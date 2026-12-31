@@ -58,9 +58,11 @@ Load scripts lazily per invitation `language` to keep bundles lean:
 | Gujarati | `Noto Serif Gujarati` | `LTR` |
 | Bengali | `Noto Serif Bengali` | `LTR` |
 
-### Option A — India-First 6-Language Pack (`src/locales/`)
-Portal & guest chrome labels ship in 6 compact JSON dictionaries with live switcher pill (`LanguageSwitcher.tsx`):
-- `en.json` (`LTR`), `hi.json` (`LTR`), `ur.json` (**`RTL`**), `kn.json` (`LTR`), `ta.json` (`LTR`), `te.json` (`LTR`).
+### Option A — India-First 6-Language Pack (`src/locales/` + `LanguageProvider.tsx` — `BUG-03`, `CR-11`)
+- Portal & guest chrome labels ship in 6 identical 75-key JSON dictionaries (`en`, `hi`, `ur` **RTL**, `kn`, `ta`, `te`), guarded by `npm run check:i18n`.
+- Global `LanguageProvider` syncs `lang`, `dir`, `data-script` (`latin | indic | rtl`), `localStorage`, and `?lang=` across every route with zero reload.
+- Script-safe CSS (`globals.css`) zeroes `letter-spacing` & disables `text-transform` on Indic/Urdu scripts (`line-height: 1.65` Indic, `1.9` Urdu Nastaliq) with graceful button wrapping.
+- Dynamic event copy auto-translates via cached `POST /api/translate` (`invitations/{slug}.translations.{lang}` + session memory cache; flagship demo includes pre-mapped 5-language sample translations).
 
 ### Portal Dark / Light Shell (`ThemeProvider.tsx` + `uiConfig.ts` — `CR-10`)
 - Default portal UI (Dark): **Matte Obsidian (`#0B0B0C`) + Antique Gold (`#C8A24A`)**.

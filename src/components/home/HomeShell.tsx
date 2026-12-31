@@ -1,12 +1,11 @@
 'use client';
 
-import { useState } from 'react';
-import { getDictionary, type LocaleCode, type TranslationKey } from '@/lib/i18n';
+import { type TranslationKey } from '@/lib/i18n';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 import { DEFAULT_PORTAL_UI_CONFIG, type PortalUiConfig } from '@/lib/config/uiConfig';
 import { PortalHeader } from '@/components/ui/PortalHeader';
 import { ZariBrandMark } from '@/components/ui/ZariBrandMark';
 import { ShimmerButton } from '@/components/ui/ShimmerButton';
-import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { LandingGallery } from '@/components/home/LandingGallery';
 
 interface HomeShellProps {
@@ -14,8 +13,7 @@ interface HomeShellProps {
 }
 
 export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProps) {
-  const [locale, setLocale] = useState<LocaleCode>('en');
-  const dict = getDictionary(locale);
+  const { lang: locale, setLang: setLocale, dict, dir } = useLanguage();
   const { brand, cta, hero, gallery } = uiConfig;
 
   const lookupLabel = (key: string): string => {
@@ -25,7 +23,7 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
 
   return (
     <div
-      dir={locale === 'ur' ? 'rtl' : 'ltr'}
+      dir={dir}
       className="min-h-[100dvh] transition-colors"
       style={{ backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
     >
@@ -79,11 +77,6 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
               )
             )}
           </nav>
-
-          {/* Mobile language switcher */}
-          <div className="sm:hidden">
-            <LanguageSwitcher value={locale} onChange={setLocale} tone="dark" />
-          </div>
         </div>
       </section>
 

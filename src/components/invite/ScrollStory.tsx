@@ -11,6 +11,7 @@ import type { ThemeConfig } from '@/lib/themes/registry';
 import type { PlanCapabilities } from '@/lib/config/planFeatures';
 import { getDictionary, getDirection, getLocaleMeta, type LocaleCode } from '@/lib/i18n';
 import { resolveVerseDisplay } from '@/lib/verses/registry';
+import { useLocalizedInvite } from '@/lib/useLocalizedInvite';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { ArchSanctuaryLayout } from './layouts/ArchSanctuaryLayout';
 import { SilkFolioLayout } from './layouts/SilkFolioLayout';
@@ -259,8 +260,10 @@ export function ScrollStory({
     [invitation.verseId, invitation.customVerseText, invitation.customVerseTranslation]
   );
 
+  const { localized: displayInvite, translating } = useLocalizedInvite(invitation, locale);
+
   const layoutProps: InnerLayoutProps = {
-    invitation,
+    invitation: displayInvite,
     theme,
     capabilities,
     guestToName,
@@ -357,6 +360,17 @@ export function ScrollStory({
             tone={palette.isDarkCard ? 'dark' : 'light'}
           />
         </header>
+
+        {/* Subtle non-blocking shimmer indicator while auto-translating */}
+        {translating && (
+          <div
+            aria-live="polite"
+            className="mx-5 mt-3 h-1 overflow-hidden rounded-full"
+            style={{ backgroundColor: palette.accentSoft }}
+          >
+            <div className="h-full w-1/2 animate-pulse rounded-full" style={{ backgroundColor: palette.accent }} />
+          </div>
+        )}
 
         {/* Dispatched Inner Layout Archetype (6 distinct editorial architectures) */}
         {theme.innerLayout === 'arch-sanctuary' && <ArchSanctuaryLayout {...layoutProps} />}

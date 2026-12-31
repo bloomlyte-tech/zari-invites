@@ -9,6 +9,7 @@ import {
   Noto_Serif_Telugu,
 } from 'next/font/google';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
+import { LanguageProvider } from '@/components/providers/LanguageProvider';
 import './globals.css';
 
 const cormorant = Cormorant_Garamond({
@@ -92,9 +93,11 @@ export default function RootLayout({
   ].join(' ');
 
   return (
-    <html lang="en" data-portal-theme="dark" className={fontVars} suppressHydrationWarning>
+    <html lang="en" dir="ltr" data-script="latin" data-portal-theme="dark" className={fontVars} suppressHydrationWarning>
       <body className="min-h-[100dvh] font-sans antialiased">
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <LanguageProvider>{children}</LanguageProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

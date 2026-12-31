@@ -158,3 +158,44 @@ a {
     display: none;
   }
 }
+
+/* Indic & Urdu Script-Safe Typography Guardrails (BUG-03) */
+[data-script='indic'] *,
+[data-script='indic'] *::before,
+[data-script='indic'] *::after {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+[data-script='indic'] body {
+  line-height: 1.65;
+  font-family: var(--font-noto-devanagari), var(--font-noto-kannada), var(--font-noto-tamil), var(--font-noto-telugu), var(--font-montserrat), system-ui, sans-serif;
+}
+
+[data-script='rtl'] *,
+[data-script='rtl'] *::before,
+[data-script='rtl'] *::after {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+[data-script='rtl'] body,
+[data-script='rtl'] p,
+[data-script='rtl'] h1,
+[data-script='rtl'] h2,
+[data-script='rtl'] h3,
+[data-script='rtl'] span,
+[data-script='rtl'] button,
+[data-script='rtl'] a {
+  line-height: 1.9;
+}
+
+/* Allow graceful wrapping for multi-script buttons & pills on 360px screens */
+[data-script='indic'] button,
+[data-script='indic'] a,
+[data-script='rtl'] button,
+[data-script='rtl'] a {
+  white-space: normal;
+  height: auto;
+  min-height: 44px;
+}

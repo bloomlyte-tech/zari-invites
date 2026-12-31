@@ -61,12 +61,11 @@ export function PortalHeader({
         )}
 
         <div className="flex items-center gap-2">
-          {header.showLanguageSwitcher && locale && onLocaleChange && (
+          {header.showLanguageSwitcher && (
             <LanguageSwitcher
               value={locale}
               onChange={onLocaleChange}
               tone="dark"
-              className="hidden sm:inline-block"
             />
           )}
           {header.showThemeToggle && <PortalThemeToggle />}

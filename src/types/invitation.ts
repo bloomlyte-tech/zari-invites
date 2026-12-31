@@ -200,6 +200,39 @@ export type InteractiveExtras = z.infer<typeof InteractiveExtrasSchema>;
 export const InvitationStatusSchema = z.enum(['draft', 'published', 'blocked']);
 export type InvitationStatus = z.infer<typeof InvitationStatusSchema>;
 
+export const TranslatedInvitePayloadSchema = z.object({
+  headline: z.string().trim().max(240).optional(),
+  greetingLine: z.string().trim().max(240).optional(),
+  scratchCardText: z.string().trim().max(200).optional(),
+  subEvents: z
+    .array(
+      z.object({
+        id: z.string().trim().max(64),
+        title: z.string().trim().max(140),
+        venueName: z.string().trim().max(180),
+        dressCode: z.string().trim().max(160).optional(),
+      })
+    )
+    .max(20)
+    .optional(),
+  storyMilestones: z
+    .array(
+      z.object({
+        title: z.string().trim().max(100),
+        note: z.string().trim().max(320),
+      })
+    )
+    .max(10)
+    .optional(),
+  travelConcierge: z
+    .object({
+      nearestTransit: z.string().trim().max(220).optional(),
+      stayNote: z.string().trim().max(280).optional(),
+    })
+    .optional(),
+});
+export type TranslatedInvitePayload = z.infer<typeof TranslatedInvitePayloadSchema>;
+
 export const InvitationSchema = z.object({
   slug: SlugSchema,
   ownerUid: z.string().trim().min(1).max(128),
@@ -234,6 +267,16 @@ export const InvitationSchema = z.object({
   storyMilestones: z.array(StoryMilestoneSchema).max(10).optional(),
   travelConcierge: TravelConciergeSchema.optional(),
   voiceWelcomeUrl: httpsUrlSchema.optional(),
+  translations: z
+    .object({
+      en: TranslatedInvitePayloadSchema.optional(),
+      hi: TranslatedInvitePayloadSchema.optional(),
+      ur: TranslatedInvitePayloadSchema.optional(),
+      kn: TranslatedInvitePayloadSchema.optional(),
+      ta: TranslatedInvitePayloadSchema.optional(),
+      te: TranslatedInvitePayloadSchema.optional(),
+    })
+    .optional(),
   status: InvitationStatusSchema.default('draft'),
   createdAt: z.string().datetime(),
   expiresAt: z.string().datetime(),

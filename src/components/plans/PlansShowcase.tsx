@@ -7,6 +7,8 @@ import type { AppSettings, CurrencyCode, PlanTier } from '@/types/invitation';
 import { resolveUiConfig } from '@/lib/config/uiConfig';
 import { PortalHeader } from '@/components/ui/PortalHeader';
 import { ShimmerButton } from '@/components/ui/ShimmerButton';
+import { useLanguage } from '@/components/providers/LanguageProvider';
+import type { TranslationKey } from '@/lib/i18n';
 
 const PLAN_DETAILS: Array<{
   tier: PlanTier;
@@ -64,7 +66,15 @@ const PLAN_DETAILS: Array<{
   },
 ];
 
+const TIER_LABEL_KEY: Record<PlanTier, TranslationKey> = {
+  free: 'tierFree',
+  classic: 'tierClassic',
+  royal: 'tierRoyal',
+  concierge: 'tierConcierge',
+};
+
 export function PlansShowcase({ settings }: { settings: AppSettings }) {
+  const { dir, t } = useLanguage();
   const uiConfig = resolveUiConfig(settings);
   const currencies = uiConfig.plans.currencies as CurrencyCode[];
   const [currency, setCurrency] = useState<CurrencyCode>(currencies[0] ?? 'INR');
@@ -72,6 +82,7 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
 
   return (
     <main
+      dir={dir}
       className="min-h-[100dvh]"
       style={{ backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
     >
@@ -133,7 +144,9 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
               >
                 <div>
                   <div className="mb-4 flex items-center justify-between">
-                    <h2 className="font-serif text-2xl font-medium">{plan.name}</h2>
+                    <h2 className="font-serif text-2xl font-medium">
+                      {plan.tier === 'concierge' ? plan.name : t(TIER_LABEL_KEY[plan.tier])}
+                    </h2>
                     {isHighlighted && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-[#C8A24A] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0B0B0C]">
                         <Sparkles className="h-3 w-3" /> Popular

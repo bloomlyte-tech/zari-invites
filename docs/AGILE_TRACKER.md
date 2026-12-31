@@ -43,6 +43,7 @@
 | `CR-08` | `US-08B` | Audit local CLIs (`ffmpeg 9.1`, `hyperframes`, Node 26, Python 3.13) & installed creative skills; author `/docs/ANIMATION_RD_PLAN.md` with 18 distinct cultural design & animation concepts + `US-09`–`US-11` roadmap | **Done** | 2026-12-31 |
 | `CR-09` | `US-09` | Upgrade `reels/zari-showcase.html` from static text slides into a live obsidian iPhone-mockup Reel showing tap-ripples opening real painted `doors.webp` art + couple names/countdown/RSVP; eliminate 0–2s static dead air; embed actual `public/brand/zari-logo-black.svg` crest; replace unlaunched `zari.bloomlite.com` CTA with `@ZARI_INVITES · DM "DEMO"` | **On Hold** — Deferred until Inner Card Redesign completes | 2026-12-31 |
 | `CR-10` | `US-03` | Config-driven portal UI (`src/lib/config/uiConfig.ts` + `config/app_settings.ui`), Always-Obsidian logo plaque (`ZariBrandMark.tsx`), shimmering Obsidian CTAs (`ShimmerButton.tsx`), `PortalHeader.tsx`, animated `layoutId` filter tabs & `/admin` Portal UI Controls | **Done** | 2026-12-31 |
+| `CR-11` | `BUG-03` | Cached on-demand auto-translation (`/api/translate`, Firestore `translations.{lang}` + session memory cache, `useLocalizedInvite` hook) and pre-mapped 5-language sample translations on flagship `rajputana-jharokha` demo | **Done** | 2026-12-31 |
 
 ## Bugs (`BUG-XX`)
 
@@ -50,6 +51,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `BUG-01` | High | Light Mode contrast & logo legibility on archival ivory (`#FAF6F0` / pale gold) — upgraded to `#FFFDF8` porcelain ivory, `#1A1512` espresso ink, `#855E14` bronze accent, `#0B0B0C` CTAs & dedicated `zari-logo-light.svg` | **Done** | 2026-12-31 |
 | `BUG-02` | Medium | Hardcoded guest/portal UI labels & missing i18n guardrail — synced 75 keys across all 6 locales (`en/hi/ur/kn/ta/te`), hardened `src/lib/i18n.ts` with typed `TranslationKey` + English fallback, wired `GuestInteractions`/`HomeShell`/layouts & added `npm run check:i18n` | **Done** | 2026-12-31 |
+| `BUG-03` | High | Isolated per-page locale state & broken Indic/Urdu tracking — added global `LanguageProvider` (`lang`/`dir`/`data-script`), synced `LanguageSwitcher`, and added script-safe CSS (`letter-spacing: 0`, `text-transform: none`, Nastaliq `line-height: 1.9`) | **Done** | 2026-12-31 |
 
 ## Delivery Log
 
@@ -75,3 +77,4 @@
 | 2026-12-31 | `US-10` | Rebuilt `ScrollStory.tsx` into 6 bespoke editorial inner layout archetypes under `src/components/invite/layouts/`, added verified Unicode verse library (`src/lib/verses/registry.ts`), wired Verse Picker in `/create` Step 2, and logged Phase 4 `US-16` Global Heritage themes. |
 | 2026-12-31 | `BUG-02` | Synced 75 identical keys across `en/hi/ur/kn/ta/te`, added typed `t()` with English fallback, wired hardcoded guest/portal labels across `GuestInteractions`, `HomeShell` & all 6 layouts, and added `scripts/check-i18n.mjs` (`npm run check:i18n`). |
 | 2026-12-31 | `CR-10` | Added config-driven `uiConfig.ts` (`config/app_settings.ui`), Always-Obsidian `ZariBrandMark`, GPU metallic gold `ShimmerButton`, shared `PortalHeader`, `layoutId` culture tabs, and live Portal UI Controls in `/admin`. |
+| 2026-12-31 | `BUG-03`, `CR-11` | Added global `LanguageProvider` (`lang`/`dir`/`data-script`), script-safe Indic/Urdu CSS, cached `POST /api/translate` (`gemini-2.5-flash`), `useLocalizedInvite` hook & flagship 5-language demo translations. |

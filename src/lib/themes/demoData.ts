@@ -87,6 +87,63 @@ export const DEMO_INVITATIONS: Record<string, DemoInvitationBundle> = {
         hostPhone: '+919820011223',
         hostWhatsapp: '919820011223',
       },
+      translations: {
+        hi: {
+          headline: 'दोनों परिवारों के आशीर्वाद से, हम आपको इस शुभ मिलन समारोह में सादर आमंत्रित करते हैं',
+          greetingLine: 'शुभ विवाह · उदयपुर, राजस्थान',
+          scratchCardText: '#AnanyaWedsRaghav · नाव द्वारा प्रस्थान शाम 4:15 बजे',
+          subEvents: [
+            { id: 'haldi', title: 'हल्दी', venueName: 'ज़नाना प्रांगण', dressCode: 'गेंदा पीला और आइवरी' },
+            { id: 'sangeet', title: 'मेहंदी और संगीत', venueName: 'दरबार टैरेस', dressCode: 'शाही पारंपरिक परिधान' },
+            { id: 'phere', title: 'फेरे', venueName: 'जगमंदिर पैविलियन', dressCode: 'पारंपरिक रेशम और स्वर्ण' },
+          ],
+          travelConcierge: {
+            nearestTransit: 'महाराणा प्रताप हवाई अड्डा (UDR) — पिछोला झील से 40 मिनट।',
+            stayNote: 'अतिथियों के लिए शटल सेवा उपलब्ध है।',
+          },
+        },
+        ur: {
+          headline: 'دونوں خاندانوں کی دعاؤں کے ساتھ، ہم آپ کو اس پُرمسرت تقریب میں مدعو کرتے ہیں',
+          greetingLine: 'شادی کی تقریب · ادے پور، راجستھان',
+          scratchCardText: '#AnanyaWedsRaghav · کشتی کا وقت شام 4:15 بجے',
+          subEvents: [
+            { id: 'haldi', title: 'ہلدی', venueName: 'زنانہ صحن', dressCode: 'زرد اور آئیوری' },
+            { id: 'sangeet', title: 'مہندی و سنگیت', venueName: 'دربار ٹیرس', dressCode: 'شاہی روایتی لباس' },
+            { id: 'phere', title: 'پھیرے', venueName: 'جگ مندر پیویلین', dressCode: 'ریشمی اور سنہری لباس' },
+          ],
+          travelConcierge: {
+            nearestTransit: 'مہارانا پرتاپ ایئرپورٹ (UDR) — 40 منٹ کی دوری پر۔',
+            stayNote: 'مہمانوں کے لیے شٹل سروس کا انتظام موجود ہے۔',
+          },
+        },
+        kn: {
+          headline: 'ಎರಡೂ ಕುಟುಂಬಗಳ ಆಶೀರ್ವಾದದೊಂದಿಗೆ, ಈ ಶುಭ ಸಂಭ್ರಮಕ್ಕೆ ನಿಮಗೆ ಆದರದ ಆಹ್ವಾನ',
+          greetingLine: 'ಶುಭ ವಿವಾಹ · ಉದಯಪುರ, ರಾಜಸ್ಥಾನ',
+          subEvents: [
+            { id: 'haldi', title: 'ಅರಿಶಿನ ಶಾಸ್ತ್ರ', venueName: 'ಜನಾನ ಅಂಗಳ', dressCode: 'ಹಳದಿ ಮತ್ತು ಐವರಿ' },
+            { id: 'sangeet', title: 'ಮೆಹಂದಿ ಮತ್ತು ಸಂಗೀತ', venueName: 'ದರ್ಬಾರ್ ಟೆರೇಸ್', dressCode: 'ರಾಜಮನೆತನದ ಉಡುಪು' },
+            { id: 'phere', title: 'ಮದುವೆ ಶಾಸ್ತ್ರ', venueName: 'ಜಗಮಂದಿರ ಮಂಟಪ', dressCode: 'ಸಾಂಪ್ರದಾಯಿಕ ರೇಷ್ಮೆ' },
+          ],
+        },
+        ta: {
+          headline: 'இரு குடும்பத்தினரின் ஆசியுடன், எங்கள் திருமண விழாவிற்கு உங்களை அன்புடன் அழைக்கிறோம்',
+          greetingLine: 'சுப முகூர்த்தம் · உதய்பூர், ராஜஸ்தான்',
+          subEvents: [
+            { id: 'haldi', title: 'ஹல்தி', venueName: 'ஜனானா முற்றம்', dressCode: 'மஞ்சள் மற்றும் ஐவரி' },
+            { id: 'sangeet', title: 'மெஹந்தி & சங்கீத்', venueName: 'தர்பார் டெரஸ்', dressCode: 'பாரம்பரிய உடை' },
+            { id: 'phere', title: 'முகூர்த்தம்', venueName: 'ஜக்மந்திர் மண்டபம்', dressCode: 'பட்டு மற்றும் தங்கம்' },
+          ],
+        },
+        te: {
+          headline: 'ఇరు కుటుంబాల ఆశీస్సులతో, ఈ శుభ వివాహ వేడుకకు మిమ్మల్ని ప్రేమతో ఆహ్వానిస్తున్నాము',
+          greetingLine: 'శుభ వివాహం · ఉదయపూర్, రాజస్థాన్',
+          subEvents: [
+            { id: 'haldi', title: 'హల్దీ', venueName: 'జనానా ప్రాంగణం', dressCode: 'పసుపు మరియు ఐవరీ' },
+            { id: 'sangeet', title: 'మెహందీ & సంగీత్', venueName: 'దర్బార్ టెర్రస్', dressCode: 'సంప్రదాయ దుస్తులు' },
+            { id: 'phere', title: 'ముహూర్తం', venueName: 'జగ్మందిర్ మండపం', dressCode: 'పట్టు మరియు బంగారు' },
+          ],
+        },
+      },
       status: 'published',
       createdAt: NOW_ISO,
       expiresAt: EXP_ISO,

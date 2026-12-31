@@ -3,10 +3,11 @@
 import { useState, useRef, useEffect } from 'react';
 import { Globe, Check } from 'lucide-react';
 import { SUPPORTED_LOCALES, resolveLocale, type LocaleCode } from '@/lib/i18n';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 
 interface LanguageSwitcherProps {
-  value: string;
-  onChange: (next: LocaleCode) => void;
+  value?: string;
+  onChange?: (next: LocaleCode) => void;
   tone?: 'dark' | 'light';
   className?: string;
 }
@@ -17,9 +18,10 @@ export function LanguageSwitcher({
   tone = 'light',
   className = '',
 }: LanguageSwitcherProps) {
+  const { lang, setLang } = useLanguage();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const active = resolveLocale(value);
+  const active = resolveLocale(value ?? lang);
   const meta = SUPPORTED_LOCALES.find((l) => l.code === active) ?? SUPPORTED_LOCALES[0];
 
   useEffect(() => {
@@ -71,7 +73,8 @@ export function LanguageSwitcher({
                   aria-selected={selected}
                   dir={loc.dir}
                   onClick={() => {
-                    onChange(loc.code);
+                    setLang(loc.code);
+                    if (onChange) onChange(loc.code);
                     setOpen(false);
                   }}
                   className={`flex min-h-[44px] w-full touch-manipulation items-center justify-between px-4 text-start text-sm transition-colors ${

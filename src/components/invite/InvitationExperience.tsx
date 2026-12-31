@@ -6,6 +6,7 @@ import type { Invitation, PlanTier } from '@/types/invitation';
 import { getThemeConfig } from '@/lib/themes/registry';
 import { getPlanCapabilities } from '@/lib/config/planFeatures';
 import { getDictionary, resolveLocale, type LocaleCode } from '@/lib/i18n';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 import { OpeningStage } from './OpeningStage';
 import { ScrollStory } from './ScrollStory';
 import { sanitizeGuestName } from './GuestInteractions';
@@ -38,13 +39,34 @@ function getPlanSnapshot(fallback: PlanTier): PlanTier {
   return fallback;
 }
 
+function getLangSnapshot(): LocaleCode | null {
+  try {
+    const raw = new URLSearchParams(window.location.search).get('lang');
+    if (raw) return resolveLocale(raw);
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
 export function InvitationExperience({
   invitation,
   initialBlessings = [],
   isDemo = false,
 }: InvitationExperienceProps) {
   const theme = getThemeConfig(invitation.themeId);
-  const [locale, setLocale] = useState<LocaleCode>(resolveLocale(invitation.language));
+  const { setLang: setGlobalLang } = useLanguage();
+  const queryLang = useSyncExternalStore(
+    subscribeSearch,
+    getLangSnapshot,
+    () => null
+  );
+  const [localeOverride, setLocaleOverride] = useState<LocaleCode | null>(null);
+  const locale = localeOverride ?? queryLang ?? resolveLocale(invitation.language);
+  const handleLocaleChange = (next: LocaleCode) => {
+    setLocaleOverride(next);
+    setGlobalLang(next);
+  };
   const [isOpen, setIsOpen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(false);
 
@@ -102,7 +124,7 @@ export function InvitationExperience({
         capabilities={capabilities}
         guestToName={guestToName}
         locale={locale}
-        onLocaleChange={setLocale}
+        onLocaleChange={handleLocaleChange}
         onReplayOpening={() => setIsOpen(false)}
         soundEnabled={soundEnabled}
         onToggleSound={() => setSoundEnabled((prev) => !prev)}

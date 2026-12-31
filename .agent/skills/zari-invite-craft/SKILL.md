@@ -33,9 +33,10 @@ Use when building or editing invitation pages (`/i/[slug]`, `/demo/[themeId]`), 
 - Pair `Cormorant Garamond` / `Playfair Display` headings with tracked uppercase `Montserrat` metadata.
 
 ## Multi-Script & RTL/LTR Rules
-- Set `dir={isRtl ? 'rtl' : 'ltr'}` and `lang={language}` on the invitation container.
+- Set `dir={isRtl ? 'rtl' : 'ltr'}` and `lang={language}` on the invitation container and keep global `data-script` (`latin | indic | rtl`) synced via `LanguageProvider`.
+- **Indic & Urdu Script-Safe Typography:** Always enforce `letter-spacing: 0 !important; text-transform: none !important;` on Indic (`hi`, `kn`, `ta`, `te`) and Urdu (`ur`) scripts so conjuncts and Nastaliq ligatures never break. Use `line-height >= 1.65` for Indic and `>= 1.9` for Urdu Nastaliq. Allow pills/buttons to wrap gracefully (`white-space: normal; min-h-[44px] h-auto`) on `360px` screens.
 - Use Tailwind logical spacing/alignment exclusively (`ms-*`, `me-*`, `ps-*`, `pe-*`, `text-start`, `text-end`, `start-*`, `end-*`). Never hardcode `left`/`right` utilities in reusable invite components.
-- Load Google Noto fonts conditionally for the invitation's script (Devanagari, Nastaliq/Arabic RTL, Kannada, Tamil, Telugu, Gurmukhi, Gujarati, Bengali). Give Nastaliq extra vertical line-height (`>=2.0`) to prevent glyph clipping.
+- Load Google Noto fonts conditionally for the invitation's script (Devanagari, Nastaliq/Arabic RTL, Kannada, Tamil, Telugu, Gurmukhi, Gujarati, Bengali).
 
 ## Cultural & Religious Accuracy Guardrails
 - **Zero AI-Drawn Sacred Text:** Never render sacred calligraphy, mantras, or religious verses inside AI-generated raster images. Render all sacred headers strictly via verified Unicode + Google Noto fonts or clean architectural/botanical vector geometry.
