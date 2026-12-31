@@ -44,6 +44,7 @@ import {
   VenueStylizerButton,
   type ExtractedInviteData,
 } from '@/components/create/AiAssistPanel';
+import { CardReaderBox, type ParsedCardData } from '@/components/create/CardReaderBox';
 import { PortalThemeToggle } from '@/components/providers/ThemeProvider';
 import { ShimmerButton } from '@/components/ui/ShimmerButton';
 import { ZariBrandMark } from '@/components/ui/ZariBrandMark';
@@ -72,7 +73,43 @@ const EVENT_TYPES = [
   'Naming Ceremony',
   'Anniversary',
   'Housewarming',
+  'Birthday',
 ];
+
+const NON_WEDDING_EVENTS = new Set(['Housewarming', 'Naming Ceremony', 'Birthday']);
+
+const COMMON_TIMEZONES = [
+  'Asia/Kolkata',
+  'Asia/Dubai',
+  'Europe/London',
+  'America/New_York',
+  'America/Los_Angeles',
+  'Asia/Singapore',
+  'Australia/Sydney',
+];
+
+const AESTHETIC_CHIPS = [
+  { id: 'all', label: 'All' },
+  { id: 'heritage-arch', label: 'Heritage' },
+  { id: 'botanical-floral', label: 'Floral' },
+  { id: 'silk-velvet', label: 'Silk' },
+  { id: 'minimal-modern', label: 'Minimal' },
+  { id: 'coastal-garden', label: 'Coastal' },
+  { id: 'festive-royal', label: 'Royal' },
+] as const;
+
+type CreateAestheticId = (typeof AESTHETIC_CHIPS)[number]['id'];
+
+function matchCreateAesthetic(t: ReturnType<typeof getThemeConfig>, id: CreateAestheticId): boolean {
+  if (id === 'all') return true;
+  const hay = `${t.id} ${t.name} ${t.subtitle} ${t.motifLabel}`.toLowerCase();
+  if (id === 'heritage-arch') return /arch|jharokha|jaali|cathedral|temple|sanctuary|stupa|courtyard/.test(hay);
+  if (id === 'botanical-floral') return /floral|flower|marigold|lotus|botanical|rose|olive|blossom/.test(hay);
+  if (id === 'silk-velvet') return /silk|velvet|phulkari|brocade|kanjeevaram|kora|ribbon|latkan/.test(hay);
+  if (id === 'minimal-modern') return /minimal|editorial|linen|washi|letterpress|pearl|obsidian|starlight|deco/.test(hay);
+  if (id === 'coastal-garden') return /coastal|goan|amalfi|garden|villa|terracotta|desert/.test(hay);
+  return t.requiredTier === 'royal' || /royal|festive|soiree|gala|gold|saffron|marigold|champagne/.test(hay);
+}
 
 const OPENINGS: Array<{ id: OpeningStyle; label: string; badge?: string }> = [
   { id: 'wax-envelope', label: 'Wax-Seal Envelope' },
@@ -132,9 +169,23 @@ function CreatorWizardInner() {
   const [language, setLanguage] = useState<LocaleCode>('en');
   const [sacredHeader, setSacredHeader] = useState<SacredHeader>('none'); // Opt-in default
   const [photoOptionalMode, setPhotoOptionalMode] = useState(true);
+  const [aestheticFilter, setAestheticFilter] = useState<CreateAestheticId>('all');
+  const [showAllThemes, setShowAllThemes] = useState(false);
 
   // Step 2
-  const [hostNames, setHostNames] = useState('');
+  const [brideName, setBrideName] = useState('');
+  const [groomName, setGroomName] = useState('');
+  const [groomFirst, setGroomFirst] = useState(false);
+  const [showVersePicker, setShowVersePicker] = useState(false);
+  const isNonWedding = NON_WEDDING_EVENTS.has(eventCategory);
+  const hostNames = useMemo(() => {
+    const a = brideName.trim();
+    const b = groomName.trim();
+    if (!a && !b) return '';
+    if (!a) return b;
+    if (!b) return a;
+    return groomFirst ? `${b} & ${a}` : `${a} & ${b}`;
+  }, [brideName, groomName, groomFirst]);
   const [headline, setHeadline] = useState('With the blessings of our families, we warmly invite you to celebrate with us.');
   const [greetingLine, setGreetingLine] = useState('');
   const [verseId, setVerseId] = useState('none');
@@ -269,7 +320,11 @@ function CreatorWizardInner() {
   };
 
   const applyExtractedInvite = (data: ExtractedInviteData) => {
-    if (data.hostNames) setHostNames(data.hostNames);
+    if (data.hostNames) {
+      const parts = data.hostNames.split(/\s*(?:&|\band\b|\bweds\b|,)\s*/i).filter(Boolean);
+      if (parts[0] && !brideName.trim()) setBrideName(parts[0]);
+      if (parts[1] && !groomName.trim()) setGroomName(parts[1]);
+    }
     if (data.headline) setHeadline(data.headline);
     if (data.greetingLine !== undefined) setGreetingLine(data.greetingLine);
     if (data.religion) setReligion(data.religion);
@@ -287,6 +342,44 @@ function CreatorWizardInner() {
           dressCode: ev.dressCode?.trim() || '',
           dressCodeColors: ['#C8A24A'],
         }))
+      );
+    }
+  };
+
+  /** Applies extracted printed-card fields only into empty inputs so user edits are never wiped. */
+  const applyParsedCard = (data: ParsedCardData) => {
+    if (data.brideName && !brideName.trim()) setBrideName(data.brideName);
+    if (data.groomName && !groomName.trim()) setGroomName(data.groomName);
+    if (data.eventType && EVENT_TYPES.includes(data.eventType)) setEventCategory(data.eventType);
+    if (data.headline && headline.startsWith('With the blessings')) setHeadline(data.headline);
+    if (data.city && !greetingLine.trim()) setGreetingLine(data.city);
+
+    if (Array.isArray(data.events) && data.events.length > 0) {
+      setSubEvents(
+        data.events.map((ev, idx) => ({
+          id: `card-${idx}-${Date.now()}`,
+          title: ev.title?.trim() || `Function ${idx + 1}`,
+          dateIso: ev.date?.trim() || data.date?.trim() || '2027-02-14',
+          startTime: ev.time?.trim() || data.time?.trim() || '18:00',
+          venueName: ev.venue?.trim() || data.venue?.trim() || '',
+          address: data.city?.trim() || '',
+          dressCode: '',
+          dressCodeColors: ['#C8A24A'],
+        }))
+      );
+    } else if (data.date || data.time || data.venue) {
+      setSubEvents((prev) =>
+        prev.map((ev, idx) =>
+          idx === 0
+            ? {
+                ...ev,
+                dateIso: data.date?.trim() || ev.dateIso,
+                startTime: data.time?.trim() || ev.startTime,
+                venueName: !ev.venueName.trim() && data.venue ? data.venue.trim() : ev.venueName,
+                address: !ev.address.trim() && data.city ? data.city.trim() : ev.address,
+              }
+            : ev
+        )
       );
     }
   };
@@ -566,43 +659,97 @@ function CreatorWizardInner() {
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-3">
                   <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
-                    Theme Edition (Free ready now · Classic/Royal unlock via /upgrade)
+                    Choose Design (tier is fixed per template)
                   </span>
-                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                    {THEME_REGISTRY.filter((t) => themeVisibility[t.id] !== false).map((t) => {
-                      const active = t.id === themeId;
+
+                  {/* Religion-free Aesthetic Filter Chips */}
+                  <div className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    {AESTHETIC_CHIPS.map((chip) => {
+                      const active = aestheticFilter === chip.id;
                       return (
                         <button
-                          key={t.id}
+                          key={chip.id}
                           type="button"
                           onClick={() => {
-                            setThemeId(t.id);
-                            setOpeningStyle(t.defaultOpening);
+                            setAestheticFilter(chip.id);
+                            setShowAllThemes(false);
                           }}
-                          className={`flex min-h-[56px] flex-col items-start justify-between gap-1 rounded-xl border px-3 py-2 text-start text-xs font-medium ${
-                            active ? 'zari-btn-primary' : 'zari-btn-secondary'
-                          }`}
+                          className="min-h-[38px] shrink-0 rounded-full border px-3.5 text-[10px] font-medium uppercase tracking-[0.12em] transition-colors"
+                          style={{
+                            borderColor: active ? '#C8A24A' : 'rgba(200,162,74,0.28)',
+                            backgroundColor: active ? '#C8A24A' : 'transparent',
+                            color: active ? '#0B0B0C' : 'rgba(250,246,240,0.72)',
+                          }}
                         >
-                          <span className="line-clamp-1">{t.name}</span>
-                          <span
-                            className="text-[9px] uppercase tracking-[0.14em] opacity-80"
-                          >
-                            {t.requiredTier === 'royal' ? '👑 Royal' : t.requiredTier === 'classic' ? 'Classic' : 'Free'}
-                          </span>
+                          {chip.label}
                         </button>
                       );
                     })}
                   </div>
-                  {activeTheme.requiredTier !== 'free' && (
-                    <p
-                      className="rounded-lg border border-dashed px-3 py-2 text-[11px]"
-                      style={{ borderColor: 'var(--portal-accent)', color: 'var(--portal-accent-strong)' }}
-                    >
-                      You selected a <strong className="uppercase">{activeTheme.requiredTier}</strong> edition — design &amp; preview freely now, then unlock watermark removal and full effects on <strong>/upgrade/[slug]</strong> after publishing.
-                    </p>
-                  )}
+
+                  {(() => {
+                    const matching = THEME_REGISTRY.filter(
+                      (t) => themeVisibility[t.id] !== false && matchCreateAesthetic(t, aestheticFilter)
+                    );
+                    const displayed = showAllThemes ? matching : matching.slice(0, 8);
+                    return (
+                      <>
+                        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                          {displayed.map((t) => {
+                            const active = t.id === themeId;
+                            const thumb = t.artAssets.doorsImage ?? t.artAssets.curtainsImage ?? t.artAssets.backdropImage;
+                            return (
+                              <button
+                                key={t.id}
+                                type="button"
+                                onClick={() => {
+                                  setThemeId(t.id);
+                                  setOpeningStyle(t.defaultOpening);
+                                }}
+                                className={`group relative flex flex-col overflow-hidden rounded-xl border text-start transition-colors ${
+                                  active ? 'border-[#C8A24A] ring-1 ring-[#C8A24A]' : 'border-[#C8A24A]/25 hover:border-[#C8A24A]/60'
+                                }`}
+                                style={{ backgroundColor: '#121110' }}
+                              >
+                                <div
+                                  className="relative aspect-[4/3] w-full overflow-hidden"
+                                  style={{ backgroundColor: t.palette.doorPrimary }}
+                                >
+                                  {thumb && (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img src={thumb} alt="" loading="lazy" className="h-full w-full object-cover" />
+                                  )}
+                                  <span
+                                    className="absolute end-1.5 top-1.5 rounded-full px-2 py-0.5 text-[8px] font-semibold uppercase tracking-[0.12em]"
+                                    style={{
+                                      backgroundColor: t.requiredTier === 'royal' ? '#C8A24A' : 'rgba(11,11,12,0.82)',
+                                      color: t.requiredTier === 'royal' ? '#0B0B0C' : '#F2D88F',
+                                    }}
+                                  >
+                                    {t.requiredTier}
+                                  </span>
+                                </div>
+                                <span className="truncate px-2.5 py-2 text-[11px] font-medium text-[#FAF6F0]">
+                                  {t.name}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {matching.length > 8 && (
+                          <button
+                            type="button"
+                            onClick={() => setShowAllThemes((p) => !p)}
+                            className="self-center rounded-full border border-[#C8A24A]/45 px-5 py-2 text-[10px] font-medium uppercase tracking-[0.14em] text-[#F2D88F]"
+                          >
+                            {showAllThemes ? 'Show Less' : `Show All (${matching.length})`}
+                          </button>
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -669,69 +816,111 @@ function CreatorWizardInner() {
               <div className="flex flex-col gap-5">
                 <h1 className="font-serif text-3xl font-medium">Details &amp; Multi-Function Itinerary</h1>
 
+                <CardReaderBox
+                  getIdToken={async () => (user ? user.getIdToken() : null)}
+                  onSignInPrompt={handleGoogleSignIn}
+                  onApply={applyParsedCard}
+                />
+
                 {aiFlags.aiEnabled && <PasteToFillDrawer onApply={applyExtractedInvite} />}
 
-                {/* Opt-In Verified Sacred / Poetic Verse Picker */}
+                {/* Collapsible Opt-In Verified Sacred / Poetic Verse Picker */}
                 <div
-                  className="flex flex-col gap-2.5 rounded-xl border p-4"
+                  className="rounded-xl border px-4 py-2.5"
                   style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)' }}
                 >
-                  <div className="flex flex-col gap-1.5">
-                    <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-accent)' }}>
-                      Opt-In Sacred / Poetic Verse (Verified Unicode · Default None)
-                    </span>
-                    <ZariSelect
-                      value={verseId}
-                      onChange={setVerseId}
-                      ariaLabel="Opt-In Sacred or Poetic Verse"
-                      options={[
-                        { value: 'none', label: 'None / Minimal' },
-                        ...getVersesForReligion(religion).map((v) => ({
-                          value: v.id,
-                          label: v.label,
-                          sublabel: v.tradition === 'universal' ? 'Universal Poetic' : undefined,
-                        })),
-                      ]}
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <input
-                      type="text"
-                      maxLength={280}
-                      value={customVerseText}
-                      onChange={(e) => setCustomVerseText(e.target.value)}
-                      placeholder="Optional custom verse / quote override"
-                      className="min-h-[40px] rounded-lg border px-3 text-xs"
-                      style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
-                    />
-                    <input
-                      type="text"
-                      maxLength={280}
-                      value={customVerseTranslation}
-                      onChange={(e) => setCustomVerseTranslation(e.target.value)}
-                      placeholder="Optional English translation"
-                      className="min-h-[40px] rounded-lg border px-3 text-xs"
-                      style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
-                    />
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowVersePicker((p) => !p)}
+                    className="flex min-h-[40px] w-full items-center justify-between text-start text-[11px] font-medium uppercase tracking-[0.14em]"
+                    style={{ color: 'var(--portal-accent)' }}
+                  >
+                    <span>Optional Sacred / Poetic Verse ({verseId === 'none' ? 'None' : 'Selected'})</span>
+                    {showVersePicker ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                  </button>
+                  {showVersePicker && (
+                    <div className="mt-3 flex flex-col gap-2.5 pb-2">
+                      <ZariSelect
+                        value={verseId}
+                        onChange={setVerseId}
+                        ariaLabel="Opt-In Sacred or Poetic Verse"
+                        options={[
+                          { value: 'none', label: 'None / Minimal' },
+                          ...getVersesForReligion(religion).map((v) => ({
+                            value: v.id,
+                            label: v.label,
+                            sublabel: v.tradition === 'universal' ? 'Universal Poetic' : undefined,
+                          })),
+                        ]}
+                      />
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <input
+                          type="text"
+                          maxLength={280}
+                          value={customVerseText}
+                          onChange={(e) => setCustomVerseText(e.target.value)}
+                          placeholder="Optional custom verse / quote override"
+                          className="min-h-[40px] rounded-lg border px-3 text-xs"
+                          style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
+                        />
+                        <input
+                          type="text"
+                          maxLength={280}
+                          value={customVerseTranslation}
+                          onChange={(e) => setCustomVerseTranslation(e.target.value)}
+                          placeholder="Optional English translation"
+                          className="min-h-[40px] rounded-lg border px-3 text-xs"
+                          style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
 
-                <label className="flex flex-col gap-1.5">
-                  <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
-                    Host / Couple Names *
-                  </span>
-                  <input
-                    type="text"
-                    required
-                    maxLength={160}
-                    value={hostNames}
-                    onChange={(e) => setHostNames(e.target.value)}
-                    placeholder="e.g. Aisha & Zain"
-                    className="min-h-[44px] rounded-lg border px-3 text-sm"
-                    style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
-                  />
-                </label>
+                {/* Separate Bride & Groom / Host & Honoree Inputs */}
+                <div className="flex flex-col gap-2.5">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <label className="flex flex-col gap-1.5">
+                      <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
+                        {isNonWedding ? 'Host / Family Name *' : "Bride's Name *"}
+                      </span>
+                      <input
+                        type="text"
+                        required
+                        maxLength={80}
+                        value={brideName}
+                        onChange={(e) => setBrideName(e.target.value)}
+                        placeholder={isNonWedding ? 'e.g. Sharma Family' : 'e.g. Meera'}
+                        className="min-h-[44px] rounded-lg border px-3 text-sm"
+                        style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1.5">
+                      <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
+                        {isNonWedding ? 'Honoree Name (Optional)' : "Groom's Name *"}
+                      </span>
+                      <input
+                        type="text"
+                        required={!isNonWedding}
+                        maxLength={80}
+                        value={groomName}
+                        onChange={(e) => setGroomName(e.target.value)}
+                        placeholder={isNonWedding ? 'e.g. Baby Aarav' : 'e.g. Arjun'}
+                        className="min-h-[44px] rounded-lg border px-3 text-sm"
+                        style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
+                      />
+                    </label>
+                  </div>
+                  {!isNonWedding && brideName.trim() && groomName.trim() && (
+                    <button
+                      type="button"
+                      onClick={() => setGroomFirst((p) => !p)}
+                      className="self-start text-[10px] uppercase tracking-[0.14em] text-[#C8A24A] underline"
+                    >
+                      Display order: {hostNames} (tap to swap)
+                    </button>
+                  )}
+                </div>
 
                 <label className="flex flex-col gap-1.5">
                   <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
@@ -763,18 +952,20 @@ function CreatorWizardInner() {
                     />
                   </label>
 
-                  <label className="flex flex-col gap-1.5">
+                  <div className="flex flex-col gap-1.5">
                     <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
-                      IANA Timezone
+                      Timezone
                     </span>
-                    <input
-                      type="text"
+                    <ZariSelect
                       value={timezone}
-                      onChange={(e) => setTimezoneOverride(e.target.value)}
-                      className="min-h-[44px] rounded-lg border px-3 text-sm"
-                      style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
+                      onChange={setTimezoneOverride}
+                      ariaLabel="Timezone"
+                      options={Array.from(new Set([detectedTimezone, ...COMMON_TIMEZONES])).map((tz) => ({
+                        value: tz,
+                        label: tz,
+                      }))}
                     />
-                  </label>
+                  </div>
                 </div>
 
                 {/* Sub-Events */}
@@ -1015,8 +1206,11 @@ function CreatorWizardInner() {
               </div>
             )}
 
-            {/* Wizard Nav Buttons */}
-            <div className="flex items-center justify-between border-t pt-5" style={{ borderColor: 'var(--portal-border)' }}>
+            {/* Sticky Compact Wizard Nav Buttons */}
+            <div
+              className="sticky bottom-0 z-20 -mx-5 flex items-center justify-between border-t px-5 py-3 backdrop-blur-md sm:-mx-7 sm:px-7"
+              style={{ borderColor: 'var(--portal-border)', backgroundColor: 'rgba(20, 19, 17, 0.94)' }}
+            >
               <button
                 type="button"
                 disabled={step === 1}

@@ -54,6 +54,7 @@
 | `BUG-04` | `US-12` | Dark-only Obsidian brand lock, opaque `#0B0B0C` PWA icons + `sw.js` `zari-v2`, `z-[9999]` splash, religion-free aesthetic filters + compact 2-col gallery w/ composed previews, global `<ZariSelect />`, locked demo tiers & non-overlapping demo bar | **Done** | 2026-12-31 |
 | `CR-17` | `US-07` | Migrate Next.js hosting from Firebase App Hosting (`apphosting.yaml` removed) to **Vercel (`bom1`)** keeping Firebase backend (`asia-south1`), hardened lazy Admin SDK credentials, `src/lib/siteUrl.ts`, updated `.env.example` & `DEPLOYMENT.md` | **Done** | 2026-12-31 |
 | `CR-18` | `CR-17` | Installable mobile PWA (`manifest.ts`, `public/icons/*`, `public/sw.js`, `PwaRegister`, `InstallAppBanner`), once-per-session `AppLaunchSplash`, and global `ZariLoader` (`loading.tsx`) | **Done** | 2026-12-31 |
+| `CR-20` | `US-03` | `/create` upgrade: compact aesthetic 2-col template picker (max 8 + Show All, read-only tier badges), separate Bride/Groom inputs, 5MB JPG/PNG/WebP/PDF card AI reader (`/api/parse-card` + `CardReaderBox`), collapsible verse & sticky bottom nav | **Done** | 2026-12-31 |
 
 ## Bugs (`BUG-XX`)
 
@@ -98,3 +99,4 @@
 | 2026-12-31 | `US-13` | Added header `AccountMenu`, `/account` hub (Account, Drafts & Designs, Settings), owner-scoped `users/{uid}` & draft-only delete rules via `firestore-rules-author`, and 6-locale keys. |
 | 2026-12-31 | `US-12` | Added 7 static showcase demos (`src/lib/demos/showcase-demos.ts`), `DemoConversionPill`, `demo/[themeId]/opengraph-image.tsx`, landing **"Try a Live Demo"** strip, and updated `robots.ts` / `sitemap.ts` + 6 locales. |
 | 2026-12-31 | `BUG-04` | Locked portal to Matte Obsidian dark-only (`ThemeProvider`), rebuilt opaque `#0B0B0C` PWA icons + `zari-v2` SW, fixed `AppLaunchSplash` (`z-[9999]`), switched gallery to religion-free aesthetic tabs + compact 2-col grid (10 initial + View More) w/ composed card previews, removed tier preview switcher, unified demo bottom bar, fixed `ThumbGatefoldCard`, and replaced all native `<select>` elements with `<ZariSelect />`. |
+| 2026-12-31 | `CR-20` | Added auth-gated `/api/parse-card` (5MB JPG/PNG/WebP/PDF Gemini 2.5 Flash reader), `CardReaderBox` review/apply UI, separate Bride/Groom (or Host/Honoree) inputs with order toggle, compact Step 1 aesthetic template picker (8 initial + Show All), timezone `<ZariSelect />`, collapsible verse picker & sticky bottom nav. |
