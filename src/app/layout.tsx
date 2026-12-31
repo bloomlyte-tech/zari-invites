@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import {
   Cormorant_Garamond,
   Montserrat,
@@ -10,6 +10,9 @@ import {
 } from 'next/font/google';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { LanguageProvider } from '@/components/providers/LanguageProvider';
+import { PwaRegister } from '@/components/pwa/PwaRegister';
+import { InstallAppBanner } from '@/components/pwa/InstallAppBanner';
+import { AppLaunchSplash } from '@/components/brand/AppLaunchSplash';
 import { getSiteUrl } from '@/lib/siteUrl';
 import './globals.css';
 
@@ -67,14 +70,26 @@ const notoTelugu = Noto_Serif_Telugu({
   preload: false,
 });
 
+export const viewport: Viewport = {
+  themeColor: '#0B0B0C',
+};
+
 export const metadata: Metadata = {
   title: 'Zari — Interactive Digital Invitations',
   description:
     'Interactive multicultural digital invitations crafted by Bloomlite Technologies for every tradition, timezone, and celebration.',
   metadataBase: new URL(getSiteUrl()),
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'Zari',
+  },
   icons: {
-    icon: '/brand/zari-favicon.png',
-    apple: '/brand/zari-favicon.png',
+    icon: [
+      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/brand/zari-favicon.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: '/icons/apple-touch-icon.png',
   },
 };
 
@@ -97,7 +112,12 @@ export default function RootLayout({
     <html lang="en" dir="ltr" data-script="latin" data-portal-theme="dark" className={fontVars} suppressHydrationWarning>
       <body className="min-h-[100dvh] font-sans antialiased">
         <ThemeProvider>
-          <LanguageProvider>{children}</LanguageProvider>
+          <LanguageProvider>
+            <PwaRegister />
+            <AppLaunchSplash />
+            {children}
+            <InstallAppBanner />
+          </LanguageProvider>
         </ThemeProvider>
       </body>
     </html>

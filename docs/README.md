@@ -121,6 +121,13 @@ npm run asset:gen -- --category florals --name marigold-test --prompt "watercolo
 npm run asset:gen -- --category scenes --name mussoorie-hills --prompt "misty Himalayan hills sunrise watercolor illustration" --tradition hindu --aspect 9:16 --max-width 900
 ```
 
+## Installable Mobile PWA, Launch Splash & Global Loader (`CR-18`)
+
+- **Web App Manifest & Icons:** `src/app/manifest.ts` (`standalone`, `#0B0B0C`) + `public/icons/{icon-192,icon-512,icon-maskable-512,apple-touch-icon}.png`.
+- **Safe Service Worker:** `public/sw.js` (registered via `PwaRegister.tsx`) uses network-first navigation with an offline fallback while bypassing `/api/*`, `/admin/*`, `/__/auth/*`, Firestore & Auth hosts.
+- **Non-Intrusive Install Banner & Splash:** `InstallAppBanner.tsx` (Chrome `beforeinstallprompt` + iOS Safari hint, 14-day dismiss) and `AppLaunchSplash.tsx` (~1.2s once/session) never interrupt guest invitation routes (`/i/`, `/invite/`, `/demo/`).
+- **Global Loader:** Reusable `<ZariLoader />` wired into `src/app/loading.tsx`.
+
 ## Admin Asset Prompt Studio (`CR-14`)
 
 Authenticated admins (`admin: true` claim) can open **`/admin/assets`** (linked as **Asset Studio ↗** in `/admin`) to compose culturally guarded prompts (non-removable Zero AI Text + Islamic non-figurative locks), launch external AI image apps via allowlisted `https://` deep links (**Gemini, ChatGPT, Canva, Adobe Firefly, Ideogram**), or copy a ready-to-run `CR-13` `npm run asset:gen` command.
