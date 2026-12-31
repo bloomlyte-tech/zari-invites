@@ -789,7 +789,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     ornamentStyle: 'editorial',
     dayNightSupported: true,
     artAssets: {
-      paperTexture: '/themes/shared/cotton-paper.webp',
+      paperTexture: '/assets/library/papers/obsidian-embossed-linen.webp',
       waxSealImage: '/themes/shared/wax-seal.png',
     },
     experience: {

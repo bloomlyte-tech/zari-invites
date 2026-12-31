@@ -110,6 +110,7 @@ function mapCatalogCategory(category) {
   const valid = new Set([
     'papers',
     'seals',
+    'ribbons',
     'florals',
     'frames',
     'scenes',

@@ -47,6 +47,7 @@
 | `CR-12` | `US-10` | Composable asset library (`public/assets/library/` + `catalog.ts`), per-theme opt-in `experience` manifest, 4 2.5D storybook modules (`LivingAtmosphere`, `ThumbGatefoldCard`, `DepthParallaxHero`, `GuestPocketDock` + `SkipOpeningPill`), `latkan-ribbon-untie` ritual & `docs/TEMPLATE_BLUEPRINT_35.md` | **Done** | 2026-12-31 |
 | `CR-13` | `CR-12` | Local dev-only Gemini + `ffmpeg` `<150KB` WebP asset generator CLI (`scripts/generate-asset.mjs`, `npm run asset:gen`) with strict path confinement, zero shell injection & cultural prompt guardrails | **Done** | 2026-12-31 |
 | `CR-14` | `CR-13` | Config-driven Admin Asset Prompt Studio (`/admin/assets`) with tradition/slot/finish/palette matrix, mandatory guardrails, 1-click AI app deep links & `CR-13` CLI copy | **Done** | 2026-12-31 |
+| `CR-15` | `CR-14` | Added `'ribbons'` category to `catalog.ts` & `generate-asset.mjs`, registered `silk-latkan-gold.webp`, and batch-generated 14 culturally distinct `<150KB` WebP assets (24 total catalog entries) | **Done** | 2026-12-31 |
 
 ## Bugs (`BUG-XX`)
 
@@ -84,3 +85,4 @@
 | 2026-12-31 | `CR-12` | Established composable asset library (`public/assets/library/` + `catalog.ts`), added per-theme opt-in `experience` manifest across all 18 themes, built 4 2.5D storybook modules + `LatkanRibbonUntie` ritual, authored `TEMPLATE_BLUEPRINT_35.md` & updated permanent rules. |
 | 2026-12-31 | `CR-13` | Added local dev-only `scripts/generate-asset.mjs` (`npm run asset:gen`) using `@google/genai` + `ffmpeg` `execFileSync` to output `<150KB` WebP assets into `public/assets/library/` with path confinement and cultural/non-figurative prompt guardrails. |
 | 2026-12-31 | `CR-14` | Built config-driven `/admin/assets` Asset Prompt Studio (`src/lib/admin/asset-prompt-config.ts`) behind existing `admin: true` auth with 5 allowlisted AI app deep links, guardrail badges, and `CR-13` CLI copy. |
+| 2026-12-31 | `CR-15` | Promoted `'ribbons'` category, registered `silk-latkan-gold.webp`, batch-generated 14 bespoke `<150KB` WebP assets via `npm run asset:gen` across all 7 categories (24 total catalog entries), and wired obsidian linen texture into `midnight-starlight`. |

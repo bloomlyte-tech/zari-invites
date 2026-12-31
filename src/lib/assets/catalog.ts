@@ -1,6 +1,7 @@
 export type AssetCategory =
   | 'papers'
   | 'seals'
+  | 'ribbons'
   | 'florals'
   | 'frames'
   | 'scenes'
@@ -47,6 +48,30 @@ export const ASSET_CATALOG: readonly LibraryAsset[] = [
     description: 'Fine warm archival handmade cotton rag paper with subtle embossed botanical relief.',
     reusableAcross: ['all-themes', 'envelopes', 'scrolls', 'stationery'],
   },
+  {
+    id: 'papers-deckle-edge-cotton',
+    category: 'papers',
+    path: '/assets/library/papers/deckle-edge-cotton.webp',
+    width: 768,
+    height: 1344,
+    format: 'webp',
+    sizeKb: 44,
+    traditionSafe: 'all',
+    description: 'Handmade deckle-edge ivory cotton rag paper texture with organic fibers and gentle lighting.',
+    reusableAcross: ['minimal-editorial', 'editorial-gazette', 'order-of-service'],
+  },
+  {
+    id: 'papers-obsidian-embossed-linen',
+    category: 'papers',
+    path: '/assets/library/papers/obsidian-embossed-linen.webp',
+    width: 768,
+    height: 1344,
+    format: 'webp',
+    sizeKb: 115,
+    traditionSafe: 'all',
+    description: 'Deep matte obsidian black embossed linen texture with fine antique gold micro-specks.',
+    reusableAcross: ['midnight-starlight', 'obsidian-stationery', 'gold-vinyl-sangeet'],
+  },
 
   // ── Seals & Fasteners ──────────────────────────────────────────────────────
   {
@@ -61,8 +86,58 @@ export const ASSET_CATALOG: readonly LibraryAsset[] = [
     description: '3D sculpted antique gold metallic wax seal stamp with organic rim and botanical ring (transparent PNG).',
     reusableAcross: ['wax-envelope', 'latkan-ribbon-untie', 'bifold-doors', 'velvet-curtains'],
   },
+  {
+    id: 'seals-antique-bronze-wax-seal',
+    category: 'seals',
+    path: '/assets/library/seals/antique-bronze-wax-seal.webp',
+    width: 640,
+    height: 640,
+    format: 'webp',
+    sizeKb: 11,
+    traditionSafe: 'all',
+    description: '3D sculpted antique bronze metallic wax seal stamp with minimal botanical ring.',
+    reusableAcross: ['minimal-editorial', 'chateau-toile', 'wedding-gazette'],
+  },
+  {
+    id: 'seals-saffron-gold-paisley-seal',
+    category: 'seals',
+    path: '/assets/library/seals/saffron-gold-paisley-seal.webp',
+    width: 640,
+    height: 640,
+    format: 'webp',
+    sizeKb: 19,
+    traditionSafe: 'sikh',
+    description: '3D sculpted royal saffron-gold metallic wax seal stamp with embossed paisley filigree rim.',
+    reusableAcross: ['kesari-floral-envelope', 'golden-phulkari', 'anand-heritage-scroll'],
+  },
 
-  // ── Florals & Liners (Indexed from existing /themes/ plates) ───────────────
+  // ── Ribbons & Tassels ──────────────────────────────────────────────────────
+  {
+    id: 'ribbons-silk-latkan-gold',
+    category: 'ribbons',
+    path: '/assets/library/ribbons/silk-latkan-gold.webp',
+    width: 1024,
+    height: 1024,
+    format: 'webp',
+    sizeKb: 74,
+    traditionSafe: 'all',
+    description: 'Ornate gold beaded silk latkan tassel and draped ribbon tie for tactile opening rituals.',
+    reusableAcross: ['mussoorie-latkan-storybook', 'latkan-ribbon-untie', 'royal-scroll'],
+  },
+  {
+    id: 'ribbons-ivory-silk-bow',
+    category: 'ribbons',
+    path: '/assets/library/ribbons/ivory-silk-bow.webp',
+    width: 800,
+    height: 1096,
+    format: 'webp',
+    sizeKb: 18,
+    traditionSafe: 'all',
+    description: 'Heirloom ivory satin silk ribbon bow with flowing draped tails and subtle champagne sheen.',
+    reusableAcross: ['ivory-lace-pearl', 'chateau-toile', 'heirloom-pressed-flower'],
+  },
+
+  // ── Florals & Liners ───────────────────────────────────────────────────────
   {
     id: 'floral-marigold-courtyard',
     category: 'florals',
@@ -87,8 +162,44 @@ export const ASSET_CATALOG: readonly LibraryAsset[] = [
     description: 'Delicate white botanical leaves, pearl sheen, and subtle gold-leaf flecks on alabaster silk.',
     reusableAcross: ['minimal-editorial', 'botanical-garden-bloom', 'ivory-lace-pearl', 'chateau-toile'],
   },
+  {
+    id: 'florals-marigold-toran-corner',
+    category: 'florals',
+    path: '/assets/library/florals/marigold-toran-corner.webp',
+    width: 800,
+    height: 800,
+    format: 'webp',
+    sizeKb: 25,
+    traditionSafe: 'hindu',
+    description: 'Watercolor corner floral arrangement of yellow-orange marigold blooms and mango leaves on ivory.',
+    reusableAcross: ['marigold-courtyard', 'rajputana-jharokha', 'haldi-mehendi'],
+  },
+  {
+    id: 'florals-ivory-rose-olive-corner',
+    category: 'florals',
+    path: '/assets/library/florals/ivory-rose-olive-corner.webp',
+    width: 800,
+    height: 800,
+    format: 'webp',
+    sizeKb: 19,
+    traditionSafe: 'christian',
+    description: 'Watercolor corner botanical bouquet of ivory garden roses and sage olive branches.',
+    reusableAcross: ['cathedral-stained-glass', 'ivory-lace-pearl', 'candlelit-choir'],
+  },
+  {
+    id: 'florals-ivory-gold-lotus-corner',
+    category: 'florals',
+    path: '/assets/library/florals/ivory-gold-lotus-corner.webp',
+    width: 800,
+    height: 800,
+    format: 'webp',
+    sizeKb: 15,
+    traditionSafe: 'jain-buddhist',
+    description: 'Watercolor corner bouquet of serene ivory and champagne-gold lotus blossoms on alabaster marble.',
+    reusableAcross: ['dilwara-lotus', 'sandalwood-sanctuary', 'marble-quietude'],
+  },
 
-  // ── Architectural Frames & Curtains (Indexed from existing /themes/ plates) ─
+  // ── Architectural Frames & Curtains ────────────────────────────────────────
   {
     id: 'frame-rajputana-doors',
     category: 'frames',
@@ -137,8 +248,44 @@ export const ASSET_CATALOG: readonly LibraryAsset[] = [
     description: 'Symmetrical deep-navy & saffron velvet curtains with golden Phulkari vertical borders and silk tassels.',
     reusableAcross: ['golden-phulkari', 'pind-sarson-courtyard'],
   },
+  {
+    id: 'frames-sandstone-jharokha-arch',
+    category: 'frames',
+    path: '/assets/library/frames/sandstone-jharokha-arch.webp',
+    width: 768,
+    height: 1344,
+    format: 'webp',
+    sizeKb: 61,
+    traditionSafe: 'hindu',
+    description: 'Symmetrical carved Rajasthani sandstone and antique gold scalloped jharokha arch frame.',
+    reusableAcross: ['rajputana-jharokha', 'kanjeevaram-temple-silk'],
+  },
+  {
+    id: 'frames-brass-jaali-arch',
+    category: 'frames',
+    path: '/assets/library/frames/brass-jaali-arch.webp',
+    width: 768,
+    height: 1344,
+    format: 'webp',
+    sizeKb: 126,
+    traditionSafe: 'islamic',
+    description: 'Symmetrical burnished brass 8-point geometric jaali arch frame with amber glow and emerald center.',
+    reusableAcross: ['mughal-jaali', 'attar-mist-courtyard', 'al-andalus-majlis'],
+  },
+  {
+    id: 'frames-gothic-stained-glass-rose',
+    category: 'frames',
+    path: '/assets/library/frames/gothic-stained-glass-rose.webp',
+    width: 768,
+    height: 1344,
+    format: 'webp',
+    sizeKb: 102,
+    traditionSafe: 'christian',
+    description: 'Symmetrical Gothic lancet arch frame with translucent pastel rose, sage, and gold stained glass.',
+    reusableAcross: ['cathedral-stained-glass', 'candlelit-choir'],
+  },
 
-  // ── Scenes & Backdrops (Indexed from existing /themes/ plates) ─────────────
+  // ── Scenes & Backdrops ─────────────────────────────────────────────────────
   {
     id: 'scene-dilwara-marble-arch',
     category: 'scenes',
@@ -150,6 +297,44 @@ export const ASSET_CATALOG: readonly LibraryAsset[] = [
     traditionSafe: 'jain-buddhist',
     description: 'Hand-painted marble sanctuary arch with sculpted ivory & sandalwood lotus medallions.',
     reusableAcross: ['dilwara-lotus', 'marble-quietude', 'darbar-marble-arch'],
+  },
+  {
+    id: 'scenes-marble-lotus-petal-arch',
+    category: 'scenes',
+    path: '/assets/library/scenes/marble-lotus-petal-arch.webp',
+    width: 768,
+    height: 1344,
+    format: 'webp',
+    sizeKb: 62,
+    traditionSafe: 'jain-buddhist',
+    description: 'Carved white marble sanctuary arch with sculpted ivory and sandalwood lotus petals in dawn light.',
+    reusableAcross: ['sandalwood-sanctuary', 'dilwara-lotus', 'marble-quietude'],
+  },
+
+  // ── Tiles & Borders ────────────────────────────────────────────────────────
+  {
+    id: 'tiles-borders-emerald-gold-arabesque-corner',
+    category: 'tiles-borders',
+    path: '/assets/library/tiles-borders/emerald-gold-arabesque-corner.webp',
+    width: 800,
+    height: 800,
+    format: 'webp',
+    sizeKb: 63,
+    traditionSafe: 'islamic',
+    description: 'Deep emerald and antique gold Islamic geometric arabesque tile corner border on archival ivory.',
+    reusableAcross: ['mughal-jaali', 'pearl-crescent-envelope', 'royal-dakhni-velvet'],
+  },
+  {
+    id: 'tiles-borders-phulkari-silk-border',
+    category: 'tiles-borders',
+    path: '/assets/library/tiles-borders/phulkari-silk-border.webp',
+    width: 1200,
+    height: 686,
+    format: 'webp',
+    sizeKb: 138,
+    traditionSafe: 'sikh',
+    description: 'Horizontal Phulkari silk embroidery diamond geometric border in saffron gold, navy, and zari.',
+    reusableAcross: ['golden-phulkari', 'pind-sarson-courtyard', 'kesari-floral-envelope'],
   },
 ] as const;
 
