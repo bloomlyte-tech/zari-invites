@@ -111,6 +111,17 @@ rules_version = '2';
 //   - slug: string (optional, valid slug)
 //   - createdAt: timestamp | ISO string (optional)
 //
+// Collection: users
+// Document ID: {uid} (Firebase Auth UID)
+// Owner-scoped profile & settings (contains PII); owner/admin read & delete;
+// owner-only create/update.
+// Fields:
+//   - preferredLanguage: string (optional) - 'en' | 'hi' | 'ur' | 'kn' | 'ta' | 'te'
+//   - themePreference: string (optional) - 'dark' | 'light'
+//   - defaultHostName: string (optional, 0..120)
+//   - defaultWhatsapp: string (optional, 0..24)
+//   - updatedAt: timestamp | ISO string (optional)
+//
 // Note: Cloud Firestore rules cannot iterate over arbitrary-length lists;
 // deep element validation for subEvents/storyMilestones/images/referenceImages
 // is also enforced by zod schemas in Next.js API routes.
@@ -516,6 +527,33 @@ service cloud.firestore {
         (!('createdAt' in data) || isTimestampOrIsoString(data.createdAt));
     }
 
+    function isValidUserProfile(data) {
+      return hasOnlyAllowedFields(data, [
+          'preferredLanguage',
+          'themePreference',
+          'defaultHostName',
+          'defaultWhatsapp',
+          'updatedAt'
+        ]) &&
+        (!('preferredLanguage' in data) || (
+          data.preferredLanguage is string &&
+          data.preferredLanguage in ['en', 'hi', 'ur', 'kn', 'ta', 'te']
+        )) &&
+        (!('themePreference' in data) || (
+          data.themePreference is string &&
+          data.themePreference in ['dark', 'light']
+        )) &&
+        (!('defaultHostName' in data) || (
+          data.defaultHostName is string &&
+          data.defaultHostName.size() <= 120
+        )) &&
+        (!('defaultWhatsapp' in data) || (
+          data.defaultWhatsapp is string &&
+          data.defaultWhatsapp.size() <= 24
+        )) &&
+        (!('updatedAt' in data) || isTimestampOrIsoString(data.updatedAt));
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -527,7 +565,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Invitations: public read only when published; owner/admin full read/delete;
+    // Invitations: public read only when published; owner/admin read; owner delete only when draft;
     // server/admin controls planTier, watermarkEnabled, aiCreditsUsed, aiCache, expiresAt.
     match /invitations/{slug} {
       allow read: if resource.data.get('status', '') == 'published'
@@ -560,7 +598,7 @@ service cloud.firestore {
           )
         );
 
-      allow delete: if isAdmin() || isOwner(resource.data.ownerUid);
+      allow delete: if isAdmin() || (isOwner(resource.data.ownerUid) && resource.data.get('status', '') == 'draft');
 
       // Guest RSVPs: public create on published invitations; immutable; owner/admin read & delete.
       match /rsvps/{rsvpId} {
@@ -609,6 +647,13 @@ service cloud.firestore {
 
       allow read, delete: if isAdmin();
       allow update: if isAdmin() && isValidConciergeOrder(request.resource.data);
+    }
+
+    // User profile & settings (owner-scoped PII)
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create, update: if isOwner(uid) && isValidUserProfile(request.resource.data);
+      allow delete: if isOwner(uid) || isAdmin();
     }
 
     // Default deny everything else

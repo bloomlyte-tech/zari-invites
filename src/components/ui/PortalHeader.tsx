@@ -6,6 +6,7 @@ import type { LocaleCode } from '@/lib/i18n';
 import { PortalThemeToggle } from '@/components/providers/ThemeProvider';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { ZariBrandMark } from '@/components/ui/ZariBrandMark';
+import { AccountMenu } from '@/components/auth/AccountMenu';
 
 interface PortalHeaderProps {
   uiConfig?: PortalUiConfig;
@@ -69,6 +70,7 @@ export function PortalHeader({
             />
           )}
           {header.showThemeToggle && <PortalThemeToggle />}
+          <AccountMenu />
         </div>
       </div>
     </header>

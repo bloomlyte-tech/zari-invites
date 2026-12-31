@@ -121,6 +121,11 @@ npm run asset:gen -- --category florals --name marigold-test --prompt "watercolo
 npm run asset:gen -- --category scenes --name mussoorie-hills --prompt "misty Himalayan hills sunrise watercolor illustration" --tradition hindu --aspect 9:16 --max-width 900
 ```
 
+## User Account Hub & Drafts (`US-13`)
+
+- **Header Dropdown (`AccountMenu.tsx`):** Shows **Sign In** when signed out; avatar/initials menu with **Account & Profile**, **My Drafts & Designs**, **Settings**, claim-gated **Admin Console**, and **Sign Out** when signed in (never shown on guest invite routes).
+- **Account Hub (`/account`):** 3-tab mobile-first hub (`account`, `designs`, `settings`) synced with `?tab=`, owner-scoped Firestore queries (`invitations` by `ownerUid`, `users/{uid}` preferences), and inline 2-step draft deletion (`status == 'draft'`).
+
 ## Installable Mobile PWA, Launch Splash & Global Loader (`CR-18`)
 
 - **Web App Manifest & Icons:** `src/app/manifest.ts` (`standalone`, `#0B0B0C`) + `public/icons/{icon-192,icon-512,icon-maskable-512,apple-touch-icon}.png`.
