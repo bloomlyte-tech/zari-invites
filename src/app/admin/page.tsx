@@ -414,6 +414,16 @@ export default function AdminConsolePage() {
                   </button>
                 );
               })}
+              <Link
+                href="/admin/assets"
+                className="inline-flex min-h-[42px] shrink-0 items-center rounded-full border px-4 text-xs font-medium uppercase tracking-[0.12em] transition"
+                style={{
+                  borderColor: 'var(--portal-accent)',
+                  color: 'var(--portal-accent-strong)',
+                }}
+              >
+                Asset Studio ↗
+              </Link>
             </nav>
 
             {/* Tab 1: Orders Queue */}

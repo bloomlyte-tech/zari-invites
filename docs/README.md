@@ -119,6 +119,10 @@ npm run asset:gen -- --category florals --name marigold-test --prompt "watercolo
 npm run asset:gen -- --category scenes --name mussoorie-hills --prompt "misty Himalayan hills sunrise watercolor illustration" --tradition hindu --aspect 9:16 --max-width 900
 ```
 
+## Admin Asset Prompt Studio (`CR-14`)
+
+Authenticated admins (`admin: true` claim) can open **`/admin/assets`** (linked as **Asset Studio ↗** in `/admin`) to compose culturally guarded prompts (non-removable Zero AI Text + Islamic non-figurative locks), launch external AI image apps via allowlisted `https://` deep links (**Gemini, ChatGPT, Canva, Adobe Firefly, Ideogram**), or copy a ready-to-run `CR-13` `npm run asset:gen` command.
+
 ## Admin Claim Bootstrap (`US-05`)
 
 Grant `{ admin: true }` once per admin account (reads `FIREBASE_SERVICE_ACCOUNT_JSON` from `.env.local`):
