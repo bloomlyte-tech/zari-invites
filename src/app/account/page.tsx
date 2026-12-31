@@ -4,9 +4,7 @@ import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from 're
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
-  GoogleAuthProvider,
   onAuthStateChanged,
-  signInWithPopup,
   signOut,
   type User,
 } from 'firebase/auth';
@@ -33,6 +31,7 @@ import {
   User as UserIcon,
 } from 'lucide-react';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase/client';
+import { completeGoogleRedirect, signInWithGoogleSmart } from '@/lib/firebase/googleAuth';
 import { getThemeConfig } from '@/lib/themes/registry';
 import { SUPPORTED_LOCALES, resolveLocale, type LocaleCode } from '@/lib/i18n';
 import { useLanguage } from '@/components/providers/LanguageProvider';
@@ -111,6 +110,9 @@ function AccountHubInner() {
   useEffect(() => {
     const auth = getFirebaseAuth();
     if (!auth) return;
+    void completeGoogleRedirect(auth).then((res) => {
+      if (res.error) setErrorMsg(res.error);
+    });
     const unsub = onAuthStateChanged(auth, (u) => {
       setUser(u && !u.isAnonymous ? u : null);
       setAuthResolved(true);
@@ -197,10 +199,9 @@ function AccountHubInner() {
   async function handleSignIn() {
     const auth = getFirebaseAuth();
     if (!auth) return;
-    try {
-      await signInWithPopup(auth, new GoogleAuthProvider());
-    } catch {
-      setErrorMsg('Google Sign-In failed or was cancelled.');
+    const outcome = await signInWithGoogleSmart(auth);
+    if (outcome.status === 'error') {
+      setErrorMsg(outcome.message);
     }
   }
 

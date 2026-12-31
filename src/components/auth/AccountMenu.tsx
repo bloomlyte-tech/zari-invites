@@ -1,12 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  GoogleAuthProvider,
   onAuthStateChanged,
-  signInWithPopup,
   signOut,
   type User,
 } from 'firebase/auth';
@@ -19,6 +17,7 @@ import {
   User as UserIcon,
 } from 'lucide-react';
 import { getFirebaseAuth } from '@/lib/firebase/client';
+import { completeGoogleRedirect, signInWithGoogleSmart } from '@/lib/firebase/googleAuth';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 
 function getInitials(user: User): string {
@@ -45,9 +44,17 @@ export function AccountMenu() {
   const [toast, setToast] = useState('');
   const menuRef = useRef<HTMLDivElement>(null);
 
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => setToast((cur) => (cur === msg ? '' : cur)), 3200);
+  }, []);
+
   useEffect(() => {
     const auth = getFirebaseAuth();
     if (!auth) return;
+    void completeGoogleRedirect(auth).then((res) => {
+      if (res.error) showToast(res.error);
+    });
     const unsub = onAuthStateChanged(auth, async (u) => {
       if (!u || u.isAnonymous) {
         setUser(null);
@@ -63,7 +70,7 @@ export function AccountMenu() {
       }
     });
     return () => unsub();
-  }, []);
+  }, [showToast]);
 
   useEffect(() => {
     if (!open) return;
@@ -83,18 +90,15 @@ export function AccountMenu() {
     };
   }, [open]);
 
-  const showToast = (msg: string) => {
-    setToast(msg);
-    window.setTimeout(() => setToast((cur) => (cur === msg ? '' : cur)), 2600);
-  };
-
   async function handleSignIn() {
     const auth = getFirebaseAuth();
-    if (!auth) return;
-    try {
-      await signInWithPopup(auth, new GoogleAuthProvider());
-    } catch {
-      // User cancelled or popup blocked
+    if (!auth) {
+      showToast('Sign-in is unavailable right now.');
+      return;
+    }
+    const outcome = await signInWithGoogleSmart(auth);
+    if (outcome.status === 'error') {
+      showToast(outcome.message);
     }
   }
 

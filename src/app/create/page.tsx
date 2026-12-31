@@ -1,14 +1,12 @@
 'use client';
 
-import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, Suspense } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
-  GoogleAuthProvider,
   onAuthStateChanged,
   signInAnonymously,
-  signInWithPopup,
   type User,
 } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
@@ -19,6 +17,7 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  Home,
   Play,
   Plus,
   Trash2,
@@ -34,6 +33,7 @@ import {
   type SubEvent,
 } from '@/types/invitation';
 import { getFirebaseAuth, getFirebaseDb, getFirebaseStorage } from '@/lib/firebase/client';
+import { completeGoogleRedirect, signInWithGoogleSmart } from '@/lib/firebase/googleAuth';
 import { THEME_REGISTRY, getThemeConfig } from '@/lib/themes/registry';
 import { getDictionary, SUPPORTED_LOCALES, type LocaleCode } from '@/lib/i18n';
 import { getPlanCapabilities } from '@/lib/config/planFeatures';
@@ -166,6 +166,9 @@ function CreatorWizardInner() {
 
   const [step, setStep] = useState(hasValidTemplateParam ? 2 : 1);
   const [user, setUser] = useState<User | null>(null);
+  const [authToast, setAuthToast] = useState('');
+  const [pickerHighlight, setPickerHighlight] = useState(false);
+  const pickerRef = useRef<HTMLDivElement | null>(null);
   const [previewModalOpen, setPreviewModalOpen] = useState(false);
   const [previewSession, setPreviewSession] = useState(0);
   const [previewStageOpen, setPreviewStageOpen] = useState(false);
@@ -272,10 +275,13 @@ function CreatorWizardInner() {
     };
   }, []);
 
-  // Auto Firebase Anonymous Auth
+  // Auto Firebase Anonymous Auth + complete redirect sign-in if returning from PWA OAuth
   useEffect(() => {
     const auth = getFirebaseAuth();
     if (!auth) return;
+    void completeGoogleRedirect(auth).then((res) => {
+      if (res.error) setAuthToast(res.error);
+    });
     const unsub = onAuthStateChanged(auth, (current) => {
       if (current) {
         setUser(current);
@@ -293,12 +299,21 @@ function CreatorWizardInner() {
   const handleGoogleSignIn = async () => {
     const auth = getFirebaseAuth();
     if (!auth) return;
-    try {
-      const provider = new GoogleAuthProvider();
-      await signInWithPopup(auth, provider);
-    } catch {
-      // ignore cancelled popup
+    const outcome = await signInWithGoogleSmart(auth);
+    if (outcome.status === 'error') {
+      setAuthToast(outcome.message);
+      window.setTimeout(() => setAuthToast(''), 3400);
     }
+  };
+
+  const handleChangeDesign = () => {
+    setStep(1);
+    setShowAllThemes(true);
+    setPickerHighlight(true);
+    window.setTimeout(() => {
+      pickerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+    window.setTimeout(() => setPickerHighlight(false), 1250);
   };
 
   const updateSubEvent = (idx: number, patch: Partial<SubEvent>) => {
@@ -653,12 +668,13 @@ function CreatorWizardInner() {
         >
           <Link
             href="/"
-            className="inline-flex min-h-[44px] items-center gap-2.5 text-xs font-medium uppercase tracking-[0.16em]"
+            aria-label="Zari Home"
+            className="inline-flex min-h-[44px] items-center gap-2 text-xs font-medium uppercase tracking-[0.16em]"
             style={{ color: 'var(--portal-accent-strong)' }}
           >
             <ZariBrandMark variant="compact" />
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Back</span>
+            <Home className="h-4 w-4" aria-hidden="true" />
+            <span className="sr-only sm:not-sr-only">Home</span>
           </Link>
 
           <div className="flex items-center gap-2">
@@ -710,7 +726,7 @@ function CreatorWizardInner() {
 
           <button
             type="button"
-            onClick={() => setStep(1)}
+            onClick={handleChangeDesign}
             className="min-h-[38px] shrink-0 touch-manipulation rounded-full border border-[#C8A24A]/50 px-3.5 text-[10px] font-medium uppercase tracking-[0.14em] text-[#F2D88F] transition-colors hover:border-[#F2D88F]"
           >
             Change
@@ -765,7 +781,14 @@ function CreatorWizardInner() {
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-3">
+                <div
+                  ref={pickerRef}
+                  className={`flex flex-col gap-3 scroll-mt-20 rounded-2xl transition-all duration-300 ${
+                    pickerHighlight
+                      ? 'p-2.5 ring-2 ring-[#F2D88F] shadow-[0_0_24px_rgba(242,216,143,0.32)]'
+                      : ''
+                  }`}
+                >
                   <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
                     Choose Design (tier is fixed per template)
                   </span>
@@ -1392,16 +1415,26 @@ function CreatorWizardInner() {
         </div>
       </div>
 
-      {/* Floating Gold Play Preview FAB (mobile & tablet, cleanly above sticky bottom nav) */}
+      {/* Floating Gold Play Preview FAB — strictly bottom-right above NEXT (BUG-07) */}
       <button
         type="button"
         onClick={openLivePreview}
         aria-label="Preview Invitation"
         title="Preview Invitation"
-        className="zari-glow-royal fixed bottom-20 right-4 z-30 inline-flex h-14 w-14 touch-manipulation items-center justify-center rounded-full border bg-[#0B0B0C] text-[#F2D88F] transition-transform active:scale-95 lg:hidden"
+        className="zari-glow-royal fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 inline-flex h-14 w-14 touch-manipulation items-center justify-center rounded-full border bg-[#0B0B0C] text-[#F2D88F] transition-transform active:scale-95 lg:hidden"
       >
         <Play className="ms-0.5 h-5 w-5 fill-current" aria-hidden="true" />
       </button>
+
+      {authToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed left-1/2 top-5 z-[95] -translate-x-1/2 rounded-full border border-[#C8A24A] bg-[#0B0B0C] px-5 py-2.5 text-xs font-medium text-[#F2D88F] shadow-2xl"
+        >
+          {authToast}
+        </div>
+      )}
 
       {/* Full-Screen Live Interactive Preview Modal (starts from opening ritual) */}
       {previewModalOpen && (
