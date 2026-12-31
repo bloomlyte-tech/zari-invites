@@ -400,7 +400,15 @@ export function ScrollStory({
           />
         )}
 
-        {/* Opt-in Scroll-Scrubbed 3D Gatefold Card */}
+        {/* Dispatched Inner Layout Archetype (6 distinct editorial architectures) */}
+        {theme.innerLayout === 'arch-sanctuary' && <ArchSanctuaryLayout {...layoutProps} />}
+        {theme.innerLayout === 'silk-folio' && <SilkFolioLayout {...layoutProps} />}
+        {theme.innerLayout === 'courtyard-mosaic' && <CourtyardMosaicLayout {...layoutProps} />}
+        {theme.innerLayout === 'order-of-service' && <OrderOfServiceLayout {...layoutProps} />}
+        {theme.innerLayout === 'editorial-gazette' && <EditorialGazetteLayout {...layoutProps} />}
+        {theme.innerLayout === 'celestial-nocturne' && <CelestialNocturneLayout {...layoutProps} />}
+
+        {/* Opt-in 3D Keepsake Gatefold Card (placed cleanly after main layout to avoid duplicate hero names) */}
         {theme.experience.innerGatefold && (
           <ThumbGatefoldCard
             hostNames={displayInvite.hostNames}
@@ -412,14 +420,6 @@ export function ScrollStory({
             prefersReduced={prefersReduced}
           />
         )}
-
-        {/* Dispatched Inner Layout Archetype (6 distinct editorial architectures) */}
-        {theme.innerLayout === 'arch-sanctuary' && <ArchSanctuaryLayout {...layoutProps} />}
-        {theme.innerLayout === 'silk-folio' && <SilkFolioLayout {...layoutProps} />}
-        {theme.innerLayout === 'courtyard-mosaic' && <CourtyardMosaicLayout {...layoutProps} />}
-        {theme.innerLayout === 'order-of-service' && <OrderOfServiceLayout {...layoutProps} />}
-        {theme.innerLayout === 'editorial-gazette' && <EditorialGazetteLayout {...layoutProps} />}
-        {theme.innerLayout === 'celestial-nocturne' && <CelestialNocturneLayout {...layoutProps} />}
 
         {/* Opt-in Auto-Dimming Guest Pocket Dock (hidden on demo routes where unified bottom bar renders) */}
         {!isDemo && theme.experience.pocketDockStyle !== 'none' && (

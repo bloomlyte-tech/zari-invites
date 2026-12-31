@@ -45,6 +45,8 @@ import {
   type ExtractedInviteData,
 } from '@/components/create/AiAssistPanel';
 import { CardReaderBox, type ParsedCardData } from '@/components/create/CardReaderBox';
+import { DressCodeSwatchPicker } from '@/components/create/DressCodeSwatchPicker';
+import { TemplateCardPreview } from '@/components/themes/TemplateCardPreview';
 import { PortalThemeToggle } from '@/components/providers/ThemeProvider';
 import { ShimmerButton } from '@/components/ui/ShimmerButton';
 import { ZariBrandMark } from '@/components/ui/ZariBrandMark';
@@ -278,15 +280,6 @@ function CreatorWizardInner() {
 
   const effectiveSlug = slugTouched ? slug : slugifyHostNames(hostNames);
 
-  const handleReligionChange = (next: ReligionCategory) => {
-    setReligion(next);
-    const meta = RELIGION_OPTIONS.find((r) => r.id === next);
-    if (meta) {
-      if (!meta.headers.includes(sacredHeader)) setSacredHeader('none');
-      setHeadline(`${meta.greeting}, we warmly invite you to celebrate with us.`);
-    }
-  };
-
   const handleGoogleSignIn = async () => {
     const auth = getFirebaseAuth();
     if (!auth) return;
@@ -519,10 +512,20 @@ function CreatorWizardInner() {
         color: activeTheme.palette.ink,
       }}
     >
-      <SacredHeaderMark header={sacredHeader} color={activeTheme.palette.accent} />
-      <p className="font-sans text-[10px] uppercase tracking-[0.2em]" style={{ color: activeTheme.palette.accent }}>
-        {eventCategory}
-      </p>
+      {activeTheme.artAssets.paperTexture && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={activeTheme.artAssets.paperTexture}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20 mix-blend-multiply"
+        />
+      )}
+      <div className="relative z-10 flex flex-col items-center gap-3.5">
+        <SacredHeaderMark header={sacredHeader} color={activeTheme.palette.accent} />
+        <p className="font-sans text-[10px] uppercase tracking-[0.2em]" style={{ color: activeTheme.palette.accent }}>
+          {eventCategory}
+        </p>
       {!photoOptionalMode && galleryUrls[0] ? (
         <div className="relative h-28 w-24 overflow-hidden rounded-t-full border" style={{ borderColor: activeTheme.palette.accent }}>
           <Image src={galleryUrls[0]} alt="Preview" fill sizes="96px" className="object-cover" />
@@ -545,6 +548,7 @@ function CreatorWizardInner() {
           {subEvents[0].dateIso} · {subEvents[0].venueName}
         </p>
       )}
+      </div>
     </div>
   );
 
@@ -596,7 +600,20 @@ function CreatorWizardInner() {
             </span>
             {previewOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </button>
-          {previewOpen && <div className="mt-3">{PreviewCard}</div>}
+          {previewOpen && (
+            <div className="mt-3 flex flex-col items-center gap-2.5">
+              {PreviewCard}
+              <Link
+                href={`/demo/${themeId}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#C8A24A]/55 px-4 text-[10px] font-medium uppercase tracking-[0.14em] text-[#F2D88F]"
+              >
+                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                Replay Opening
+              </Link>
+            </div>
+          )}
         </div>
 
         {/* Step Indicator */}
@@ -633,19 +650,7 @@ function CreatorWizardInner() {
               <div className="flex flex-col gap-5">
                 <h1 className="font-serif text-3xl font-medium">Culture, Theme &amp; Style</h1>
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="flex flex-col gap-1.5">
-                    <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
-                      Religion / Culture
-                    </span>
-                    <ZariSelect
-                      value={religion}
-                      onChange={(v) => handleReligionChange(v as ReligionCategory)}
-                      ariaLabel="Religion or Culture"
-                      options={RELIGION_OPTIONS.map((r) => ({ value: r.id, label: r.label }))}
-                    />
-                  </div>
-
+                <div className="grid grid-cols-1 gap-4">
                   <div className="flex flex-col gap-1.5">
                     <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
                       Event Type
@@ -699,7 +704,6 @@ function CreatorWizardInner() {
                         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                           {displayed.map((t) => {
                             const active = t.id === themeId;
-                            const thumb = t.artAssets.doorsImage ?? t.artAssets.curtainsImage ?? t.artAssets.backdropImage;
                             return (
                               <button
                                 key={t.id}
@@ -707,31 +711,26 @@ function CreatorWizardInner() {
                                 onClick={() => {
                                   setThemeId(t.id);
                                   setOpeningStyle(t.defaultOpening);
+                                  setReligion(t.tradition);
                                 }}
                                 className={`group relative flex flex-col overflow-hidden rounded-xl border text-start transition-colors ${
                                   active ? 'border-[#C8A24A] ring-1 ring-[#C8A24A]' : 'border-[#C8A24A]/25 hover:border-[#C8A24A]/60'
                                 }`}
                                 style={{ backgroundColor: '#121110' }}
                               >
-                                <div
-                                  className="relative aspect-[4/3] w-full overflow-hidden"
-                                  style={{ backgroundColor: t.palette.doorPrimary }}
-                                >
-                                  {thumb && (
-                                    // eslint-disable-next-line @next/next/no-img-element
-                                    <img src={thumb} alt="" loading="lazy" className="h-full w-full object-cover" />
-                                  )}
+                                <div className="relative aspect-[4/3] w-full overflow-hidden">
+                                  <TemplateCardPreview theme={t} compact />
                                   <span
-                                    className="absolute end-1.5 top-1.5 rounded-full px-2 py-0.5 text-[8px] font-semibold uppercase tracking-[0.12em]"
+                                    className="absolute end-1.5 top-1.5 z-20 rounded-full px-2 py-0.5 text-[8px] font-semibold uppercase tracking-[0.12em]"
                                     style={{
-                                      backgroundColor: t.requiredTier === 'royal' ? '#C8A24A' : 'rgba(11,11,12,0.82)',
+                                      backgroundColor: t.requiredTier === 'royal' ? '#C8A24A' : 'rgba(11,11,12,0.84)',
                                       color: t.requiredTier === 'royal' ? '#0B0B0C' : '#F2D88F',
                                     }}
                                   >
                                     {t.requiredTier}
                                   </span>
                                 </div>
-                                <span className="truncate px-2.5 py-2 text-[11px] font-medium text-[#FAF6F0]">
+                                <span className="line-clamp-2 px-2.5 py-2 text-[11px] font-medium leading-tight text-[#FAF6F0]">
                                   {t.name}
                                 </span>
                               </button>
@@ -1016,14 +1015,14 @@ function CreatorWizardInner() {
                           type="date"
                           value={ev.dateIso}
                           onChange={(e) => updateSubEvent(idx, { dateIso: e.target.value })}
-                          className="min-h-[44px] rounded-lg border px-3 text-sm"
+                          className="min-h-[44px] rounded-lg border px-3 text-sm [color-scheme:dark]"
                           style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
                         />
                         <input
                           type="time"
                           value={ev.startTime}
                           onChange={(e) => updateSubEvent(idx, { startTime: e.target.value })}
-                          className="min-h-[44px] rounded-lg border px-3 text-sm"
+                          className="min-h-[44px] rounded-lg border px-3 text-sm [color-scheme:dark]"
                           style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
                         />
                       </div>
@@ -1044,36 +1043,10 @@ function CreatorWizardInner() {
                           className="min-h-[44px] rounded-lg border px-3 text-sm"
                           style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
                         />
-                        <div className="flex items-center gap-2">
-                          {(ev.dressCodeColors ?? []).map((hex, cIdx) => (
-                            <input
-                              key={cIdx}
-                              type="color"
-                              value={hex}
-                              onChange={(e) => {
-                                const next = [...(ev.dressCodeColors ?? [])];
-                                next[cIdx] = e.target.value;
-                                updateSubEvent(idx, { dressCodeColors: next });
-                              }}
-                              aria-label="Dress code swatch"
-                              className="h-9 w-9 cursor-pointer rounded-full border-0 bg-transparent"
-                            />
-                          ))}
-                          {(ev.dressCodeColors ?? []).length < 4 && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                updateSubEvent(idx, {
-                                  dressCodeColors: [...(ev.dressCodeColors ?? []), '#C8A24A'],
-                                })
-                              }
-                              className="text-[10px] uppercase tracking-[0.12em] underline"
-                              style={{ color: 'var(--portal-accent)' }}
-                            >
-                              + Swatch
-                            </button>
-                          )}
-                        </div>
+                        <DressCodeSwatchPicker
+                          colors={ev.dressCodeColors ?? []}
+                          onChange={(next) => updateSubEvent(idx, { dressCodeColors: next })}
+                        />
                       </div>
                     </div>
                   ))}
@@ -1129,27 +1102,70 @@ function CreatorWizardInner() {
                 </div>
 
                 <div className="flex flex-col gap-3">
-                  <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border px-4 py-3 text-sm" style={{ borderColor: 'var(--portal-border)' }}>
-                    <span>Day-to-Night Ambiance Slider <em className="text-[10px] uppercase tracking-[0.14em] opacity-70">(Royal)</em></span>
-                    <input type="checkbox" checked={dayNightSlider} onChange={(e) => setDayNightSlider(e.target.checked)} className="h-4 w-4 accent-[#C8A24A]" />
+                  <label
+                    className={`flex min-h-[44px] items-center justify-between rounded-xl border px-4 py-3 text-sm ${
+                      activeTheme.requiredTier === 'royal' ? 'cursor-pointer' : 'opacity-55'
+                    }`}
+                    style={{ borderColor: 'var(--portal-border)' }}
+                  >
+                    <span>
+                      Day-to-Night Ambiance Slider{' '}
+                      <span className="ms-1 rounded-full border border-[#C8A24A]/50 px-2 py-0.5 text-[9px] uppercase tracking-[0.12em] text-[#F2D88F]">
+                        {activeTheme.requiredTier === 'royal' ? 'Included' : 'Royal Only'}
+                      </span>
+                    </span>
+                    <input
+                      type="checkbox"
+                      disabled={activeTheme.requiredTier !== 'royal'}
+                      checked={dayNightSlider}
+                      onChange={(e) => setDayNightSlider(e.target.checked)}
+                      className="h-4 w-4 accent-[#C8A24A]"
+                    />
                   </label>
 
-                  <label className="flex flex-col gap-1.5 rounded-xl border p-4 text-sm" style={{ borderColor: 'var(--portal-border)' }}>
-                    <span>Scratch-to-Reveal Note <em className="text-[10px] uppercase tracking-[0.14em] opacity-70">(Royal)</em></span>
+                  <label
+                    className={`flex flex-col gap-1.5 rounded-xl border p-4 text-sm ${
+                      activeTheme.requiredTier === 'royal' ? '' : 'opacity-55'
+                    }`}
+                    style={{ borderColor: 'var(--portal-border)' }}
+                  >
+                    <span>
+                      Scratch-to-Reveal Note{' '}
+                      <span className="ms-1 rounded-full border border-[#C8A24A]/50 px-2 py-0.5 text-[9px] uppercase tracking-[0.12em] text-[#F2D88F]">
+                        {activeTheme.requiredTier === 'royal' ? 'Included' : 'Royal Only'}
+                      </span>
+                    </span>
                     <input
                       type="text"
                       maxLength={160}
+                      disabled={activeTheme.requiredTier !== 'royal'}
                       value={scratchCardText}
                       onChange={(e) => setScratchCardText(e.target.value)}
-                      placeholder="e.g. #AishaWedsZain · Secret Venue Update"
+                      placeholder="e.g. #MeeraWedsArjun · Secret Venue Update"
                       className="min-h-[44px] rounded-lg border px-3 text-sm"
                       style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
                     />
                   </label>
 
-                  <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border px-4 py-3 text-sm" style={{ borderColor: 'var(--portal-border)' }}>
-                    <span>Blessings Wall <em className="text-[10px] uppercase tracking-[0.14em] opacity-70">(Royal)</em></span>
-                    <input type="checkbox" checked={blessingsWallEnabled} onChange={(e) => setBlessingsWallEnabled(e.target.checked)} className="h-4 w-4 accent-[#C8A24A]" />
+                  <label
+                    className={`flex min-h-[44px] items-center justify-between rounded-xl border px-4 py-3 text-sm ${
+                      activeTheme.requiredTier === 'royal' ? 'cursor-pointer' : 'opacity-55'
+                    }`}
+                    style={{ borderColor: 'var(--portal-border)' }}
+                  >
+                    <span>
+                      Blessings Wall{' '}
+                      <span className="ms-1 rounded-full border border-[#C8A24A]/50 px-2 py-0.5 text-[9px] uppercase tracking-[0.12em] text-[#F2D88F]">
+                        {activeTheme.requiredTier === 'royal' ? 'Included' : 'Royal Only'}
+                      </span>
+                    </span>
+                    <input
+                      type="checkbox"
+                      disabled={activeTheme.requiredTier !== 'royal'}
+                      checked={blessingsWallEnabled}
+                      onChange={(e) => setBlessingsWallEnabled(e.target.checked)}
+                      className="h-4 w-4 accent-[#C8A24A]"
+                    />
                   </label>
 
                   <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border px-4 py-3 text-sm" style={{ borderColor: 'var(--portal-border)' }}>
@@ -1183,11 +1199,27 @@ function CreatorWizardInner() {
                 </label>
 
                 <div className="rounded-xl border p-4 text-xs leading-relaxed" style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)' }}>
-                  <p><strong>Hosts:</strong> {hostNames || '—'}</p>
-                  <p><strong>Theme:</strong> {activeTheme.name} ({openingStyle})</p>
+                  <p>
+                    <strong>Hosts:</strong>{' '}
+                    {hostNames ? (
+                      hostNames
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setStep(2)}
+                        className="font-medium text-[#F2D88F] underline"
+                      >
+                        Add names in Step 2
+                      </button>
+                    )}
+                  </p>
+                  <p>
+                    <strong>Theme:</strong> {activeTheme.name} (
+                    {OPENINGS.find((o) => o.id === openingStyle)?.label ?? openingStyle})
+                  </p>
                   <p><strong>Sacred Header:</strong> {SACRED_LABELS[sacredHeader]}</p>
                   <p><strong>Events:</strong> {subEvents.length} · <strong>Timezone:</strong> {timezone}</p>
-                  <p><strong>Tier:</strong> Free (upgrade anytime from your dashboard)</p>
+                  <p><strong>Template Tier:</strong> <span className="uppercase">{activeTheme.requiredTier}</span></p>
                 </div>
 
                 <label className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-xl border p-4 text-xs leading-relaxed" style={{ borderColor: 'var(--portal-accent)' }}>

@@ -61,12 +61,12 @@ export function AppLaunchSplash() {
         phase === 'fading' ? 'pointer-events-none' : 'cursor-pointer'
       }`}
     >
-      <div className="relative h-28 w-28 overflow-hidden rounded-full border border-[#C8A24A]/55 bg-[#0B0B0C] shadow-[0_0_48px_rgba(200,162,74,0.22)]">
+      <div className="relative h-32 w-32 overflow-hidden rounded-full border border-[#C8A24A]/45 bg-[#0B0B0C] shadow-[0_0_52px_rgba(200,162,74,0.2)]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/brand/zari-logo-black.svg"
           alt="Zari"
-          className="h-full w-full object-contain p-1.5"
+          className="h-full w-full object-contain p-1"
         />
         <motion.span
           aria-hidden="true"

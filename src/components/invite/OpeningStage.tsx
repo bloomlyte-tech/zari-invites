@@ -880,8 +880,17 @@ export function OpeningStage({
               </div>
             )}
 
-            {/* Dead-Center 3-Beat Tactile Wax Seal / Medallion Trigger */}
-            <div className="absolute left-1/2 top-1/2 z-40 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
+            {/* Dead-Center 3-Beat Tactile Wax Seal / Medallion Trigger
+                (Anchored cleanly below centerpiece for diya/toran/latkan rituals to avoid stacking) */}
+            <div
+              className={`absolute left-1/2 z-40 flex -translate-x-1/2 flex-col items-center ${
+                openingStyle === 'diya-ignition' ||
+                openingStyle === 'toran-pull' ||
+                openingStyle === 'latkan-ribbon-untie'
+                  ? 'bottom-16'
+                  : 'top-1/2 -translate-y-1/2'
+              }`}
+            >
               {rippleKey > 0 && animating && (
                 <motion.span
                   key={rippleKey}
@@ -902,44 +911,50 @@ export function OpeningStage({
                 transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
                 className="group relative flex min-h-[64px] min-w-[64px] touch-manipulation flex-col items-center gap-4 focus:outline-none"
               >
-                <motion.span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-3 h-[178px] w-[178px] rounded-full"
-                  style={{
-                    background:
-                      'radial-gradient(circle, rgba(242,216,143,0.52) 0%, rgba(200,162,74,0.14) 55%, transparent 72%)',
-                  }}
-                  animate={
-                    prefersReduced || animating
-                      ? { scale: 1, opacity: 0.3 }
-                      : { scale: [0.94, 1.12, 0.94], opacity: [0.42, 0.85, 0.42] }
-                  }
-                  transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-                />
+                {openingStyle !== 'diya-ignition' &&
+                  openingStyle !== 'toran-pull' &&
+                  openingStyle !== 'latkan-ribbon-untie' && (
+                  <>
+                    <motion.span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -top-3 h-[178px] w-[178px] rounded-full"
+                      style={{
+                        background:
+                          'radial-gradient(circle, rgba(242,216,143,0.52) 0%, rgba(200,162,74,0.14) 55%, transparent 72%)',
+                      }}
+                      animate={
+                        prefersReduced || animating
+                          ? { scale: 1, opacity: 0.3 }
+                          : { scale: [0.94, 1.12, 0.94], opacity: [0.42, 0.85, 0.42] }
+                      }
+                      transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+                    />
 
-                {hasSealImg ? (
-                  <div className="relative flex h-[156px] w-[156px] items-center justify-center overflow-hidden rounded-full drop-shadow-[0_14px_28px_rgba(0,0,0,0.48)]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={artAssets.waxSealImage} alt="" onError={() => setSealErr(true)} className="h-full w-full object-contain" />
-                    {!prefersReduced && !animating && (
-                      <motion.span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-y-0 -start-full w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-[#FFF8DC]/50 to-transparent"
-                        animate={{ x: ['0%', '460%'] }}
-                        transition={{ duration: 1.5, repeat: Infinity, repeatDelay: 2.6, ease: 'easeInOut' }}
-                      />
+                    {hasSealImg ? (
+                      <div className="relative flex h-[156px] w-[156px] items-center justify-center overflow-hidden rounded-full drop-shadow-[0_14px_28px_rgba(0,0,0,0.48)]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={artAssets.waxSealImage} alt="" onError={() => setSealErr(true)} className="h-full w-full object-contain" />
+                        {!prefersReduced && !animating && (
+                          <motion.span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-y-0 -start-full w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-[#FFF8DC]/50 to-transparent"
+                            animate={{ x: ['0%', '460%'] }}
+                            transition={{ duration: 1.5, repeat: Infinity, repeatDelay: 2.6, ease: 'easeInOut' }}
+                          />
+                        )}
+                      </div>
+                    ) : (
+                      <div
+                        className="relative flex h-[154px] w-[154px] items-center justify-center overflow-hidden rounded-full shadow-2xl"
+                        style={{
+                          background: `radial-gradient(circle at 32% 28%, rgba(255,238,186,0.32) 0%, ${palette.sealBg} 52%, rgba(0,0,0,0.38) 100%)`,
+                          border: `2.5px solid #F2D88F`,
+                        }}
+                      >
+                        <MonogramCrest hostNames={hostNames} accent="#F2D88F" surface={palette.sealBg} size={134} isRtl={isRtl} />
+                      </div>
                     )}
-                  </div>
-                ) : (
-                  <div
-                    className="relative flex h-[154px] w-[154px] items-center justify-center overflow-hidden rounded-full shadow-2xl"
-                    style={{
-                      background: `radial-gradient(circle at 32% 28%, rgba(255,238,186,0.32) 0%, ${palette.sealBg} 52%, rgba(0,0,0,0.38) 100%)`,
-                      border: `2.5px solid #F2D88F`,
-                    }}
-                  >
-                    <MonogramCrest hostNames={hostNames} accent="#F2D88F" surface={palette.sealBg} size={134} isRtl={isRtl} />
-                  </div>
+                  </>
                 )}
 
                 <div

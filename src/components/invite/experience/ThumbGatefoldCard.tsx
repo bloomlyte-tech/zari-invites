@@ -42,15 +42,17 @@ export function ThumbGatefoldCard({
         className="relative mx-auto h-[270px] w-full max-w-[330px]"
         style={{ perspective: '1400px' }}
       >
-        {/* Inner revealed keepsake panel */}
+        {/* Inner revealed keepsake panel (hidden until flap opens so text never ghosts) */}
         <motion.div
-          animate={{ opacity: isOpen || prefersReduced ? 1 : 0.25 }}
-          transition={{ duration: prefersReduced ? 0.01 : 0.45 }}
+          animate={{ opacity: isOpen || prefersReduced ? 1 : 0 }}
+          transition={{ duration: prefersReduced ? 0.01 : 0.4 }}
           className="relative flex h-full w-full flex-col items-center justify-center gap-2.5 overflow-hidden rounded-xl border px-6 text-center shadow-inner"
           style={{
             backgroundColor: palette.surfaceAlt,
             borderColor: palette.accentSoft,
             color: palette.ink,
+            backfaceVisibility: 'hidden',
+            WebkitBackfaceVisibility: 'hidden',
           }}
         >
           {artAssets.paperTexture && (
@@ -86,7 +88,7 @@ export function ThumbGatefoldCard({
           </div>
         </motion.div>
 
-        {/* Left-hinged 3D Gatefold Cover Flap */}
+        {/* Left-hinged 3D Gatefold Cover Flap (solid opaque face, WebkitBackfaceVisibility hidden) */}
         <motion.button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
@@ -97,6 +99,7 @@ export function ThumbGatefoldCard({
             borderColor: palette.accent,
             transformStyle: 'preserve-3d',
             backfaceVisibility: 'hidden',
+            WebkitBackfaceVisibility: 'hidden',
             pointerEvents: isOpen ? 'none' : 'auto',
           }}
           animate={

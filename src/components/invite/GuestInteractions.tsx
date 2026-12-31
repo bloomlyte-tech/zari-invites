@@ -175,7 +175,7 @@ export function DressCodeSwatches({
         <span
           key={hex}
           title={hex}
-          className="h-6 w-6 rounded-full border shadow-inner"
+          className="h-6 w-6 rounded-full border shadow-inner ring-1 ring-black/20"
           style={{
             background: `radial-gradient(circle at 32% 28%, rgba(255,255,255,0.28) 0%, ${hex} 58%, rgba(0,0,0,0.2) 100%)`,
             borderColor: accentSoft,

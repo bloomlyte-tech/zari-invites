@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { type TranslationKey } from '@/lib/i18n';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { DEFAULT_PORTAL_UI_CONFIG, type PortalUiConfig } from '@/lib/config/uiConfig';
-import { THEME_REGISTRY } from '@/lib/themes/registry';
 import { PortalHeader } from '@/components/ui/PortalHeader';
 import { ZariBrandMark } from '@/components/ui/ZariBrandMark';
 import { ShimmerButton } from '@/components/ui/ShimmerButton';
@@ -16,7 +15,7 @@ interface HomeShellProps {
 }
 
 export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProps) {
-  const { lang: locale, setLang: setLocale, dict, dir } = useLanguage();
+  const { dict, dir, t } = useLanguage();
   const { brand, cta, hero, gallery } = uiConfig;
 
   const lookupLabel = (key: string): string => {
@@ -24,17 +23,12 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
     return k in dict ? dict[k] : key;
   };
 
-  // Ensure hero subtitle always reflects the live catalog count
-  const heroSubtitle = hero.subtitle.includes('18 illustrated')
-    ? `${THEME_REGISTRY.length} handcrafted interactive editions with tactile opening rituals, RTL multi-script & instant WhatsApp sharing.`
-    : hero.subtitle;
-
   return (
     <div
       dir={dir}
       className="min-h-[100dvh] bg-[#0B0B0C] text-[#FAF6F0]"
     >
-      <PortalHeader uiConfig={uiConfig} locale={locale} onLocaleChange={setLocale} />
+      <PortalHeader uiConfig={uiConfig} />
 
       {/* Above-the-fold Luxury Hero */}
       <section className="relative flex flex-col items-center justify-center px-5 pb-10 pt-10 text-center sm:pt-14">
@@ -45,18 +39,16 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
             className="text-[11px] font-medium uppercase tracking-[0.26em]"
             style={{ color: 'var(--portal-accent)' }}
           >
-            {hero.eyebrow}
+            {t('heroEyebrow')}
           </p>
 
           <h1 className="font-serif text-3xl font-medium tracking-wide text-[#FAF6F0] sm:text-5xl">
             {lookupLabel(hero.headlineKey)}
           </h1>
 
-          {heroSubtitle && (
-            <p className="max-w-xl text-sm leading-relaxed text-[#FAF6F0]/72">
-              {heroSubtitle}
-            </p>
-          )}
+          <p className="max-w-xl text-sm leading-relaxed text-[#FAF6F0]/72">
+            {t('heroSubtitle')}
+          </p>
 
           <nav
             aria-label="Primary actions"

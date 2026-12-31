@@ -30,18 +30,25 @@ export function LanguageSwitcher({
         setOpen(false);
       }
     }
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setOpen(false);
+    }
     document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
   }, []);
 
   const pillClasses =
     tone === 'dark'
-      ? 'border-[#C8A24A]/50 bg-[#0B0B0C]/75 text-[#F2D88F] hover:border-[#F2D88F]'
-      : 'border-[#8F6B24]/35 bg-[#FAF6F0]/88 text-[#3A2B12] hover:border-[#8F6B24]';
+      ? 'border-[#C8A24A]/50 bg-[#0B0B0C]/85 text-[#F2D88F] hover:border-[#F2D88F]'
+      : 'border-[#8F6B24]/35 bg-[#FAF6F0]/90 text-[#3A2B12] hover:border-[#8F6B24]';
 
   const menuClasses =
     tone === 'dark'
-      ? 'border-[#C8A24A]/35 bg-[#121213] text-[#FAF6F0]'
+      ? 'border-[#C8A24A]/45 bg-[#121110] text-[#FAF6F0]'
       : 'border-[#C8A24A]/45 bg-[#FAF6F0] text-[#241B0E]';
 
   return (
@@ -52,7 +59,7 @@ export function LanguageSwitcher({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label="Select invitation language"
-        className={`inline-flex min-h-[44px] touch-manipulation items-center gap-2 rounded-full border px-3.5 text-[11px] font-medium uppercase tracking-[0.14em] backdrop-blur-sm transition-colors ${pillClasses}`}
+        className={`inline-flex min-h-[44px] touch-manipulation items-center gap-1.5 rounded-full border px-3 text-[11px] font-medium uppercase tracking-[0.12em] backdrop-blur-sm transition-colors ${pillClasses}`}
       >
         <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span>{meta.shortLabel}</span>
@@ -61,7 +68,7 @@ export function LanguageSwitcher({
       {open && (
         <ul
           role="listbox"
-          className={`absolute end-0 top-[calc(100%+6px)] z-50 w-44 overflow-hidden rounded-xl border shadow-xl ${menuClasses}`}
+          className={`absolute end-0 top-[calc(100%+6px)] z-50 w-48 overflow-hidden rounded-xl border p-1 shadow-2xl ${menuClasses}`}
         >
           {SUPPORTED_LOCALES.map((loc) => {
             const selected = loc.code === active;
@@ -71,20 +78,27 @@ export function LanguageSwitcher({
                   type="button"
                   role="option"
                   aria-selected={selected}
-                  dir={loc.dir}
+                  dir="ltr"
                   onClick={() => {
                     setLang(loc.code);
                     if (onChange) onChange(loc.code);
                     setOpen(false);
                   }}
-                  className={`flex min-h-[44px] w-full touch-manipulation items-center justify-between px-4 text-start text-sm transition-colors ${
+                  className={`flex min-h-[44px] w-full touch-manipulation items-center justify-between gap-2 rounded-lg px-3 text-left text-sm transition-colors ${
                     selected
-                      ? 'bg-[#C8A24A]/18 font-semibold text-[#C8A24A]'
+                      ? 'bg-[#C8A24A]/20 font-medium text-[#F2D88F]'
                       : 'hover:bg-[#C8A24A]/10'
-                  }`}
+                  } ${tone === 'light' && selected ? '!text-[#855E14]' : ''}`}
                 >
-                  <span>{loc.nativeName}</span>
-                  {selected && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
+                  <span lang={loc.code} className="truncate">
+                    {loc.nativeName}
+                  </span>
+                  <span className="flex shrink-0 items-center gap-1.5">
+                    <span className="text-[10px] font-medium uppercase tracking-[0.12em] opacity-55">
+                      {loc.code.toUpperCase()}
+                    </span>
+                    {selected && <Check className="h-3.5 w-3.5 text-[#C8A24A]" aria-hidden="true" />}
+                  </span>
                 </button>
               </li>
             );
