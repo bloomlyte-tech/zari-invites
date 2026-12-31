@@ -44,7 +44,9 @@
 - [`public/brand/zari-logo.png`](../public/brand/zari-logo.png) — Transparent RGBA PNG raster (`1024×1024`) for OG overlays, navbar, and Free-tier watermark.
 - [`public/brand/zari-favicon.png`](../public/brand/zari-favicon.png) — Transparent RGBA PNG favicon/app icon (`512×512`).
 - [`public/brand/zari-loader.gif`](../public/brand/zari-loader.gif) — Seamless looping transparent loader (`480×480`, 24 fps, 2.0s, `<400KB`; skip when `prefers-reduced-motion`).
-- [`public/brand/preview.html`](../public/brand/preview.html) — Standalone 4-swatch contrast & transparency inspection page.
+- [`public/brand/zari-logo-black.svg`](../public/brand/zari-logo-black.svg) / [`zari-logo-black.png`](../public/brand/zari-logo-black.png) — Matte black (`#0B0B0C`) + gold foil variants (`1024×1024`) for `@zari_invites` avatar, Reels cover & WhatsApp Business DP.
+- [`public/brand/zari-loader-black.gif`](../public/brand/zari-loader-black.gif) — Seamless looping matte black animated loader (`480×480`, 24 fps, 2.0s, `<400KB`).
+- [`public/brand/preview.html`](../public/brand/preview.html) — Standalone 5-swatch contrast & transparency inspection page.
 - See [`public/brand/README.txt`](../public/brand/README.txt) for drop-in guidance.
 
 ## Repository Layout (Target)

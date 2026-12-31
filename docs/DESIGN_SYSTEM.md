@@ -16,7 +16,10 @@ Zari blends the warmth of handmade archival cotton paper, metallic zari embroide
 | `zari-logo.png` | `1024×1024` | Transparent RGBA PNG | Raster master for OG overlays, email/social, Free-tier watermark |
 | `zari-favicon.png` | `512×512` | Transparent RGBA PNG | Favicon, Apple touch icon & PWA icon source |
 | `zari-loader.gif` | `480×480` (24 fps, 2.0s loop) | Transparent GIF (`<400KB`) | Rotating 16-fold filigree + diagonal shimmer + glints (skip on `prefers-reduced-motion`) |
-| `preview.html` | Responsive | Static HTML | 4-swatch contrast & transparency inspection (`#FAF6F0`, `#0B3B2E`, `#4A102A`, `#0F3D3E`) |
+| `zari-logo-black.svg` | `1024×1024` viewBox | Matte Black SVG (`#0B0B0C`) | Obsidian grain/vignette backdrop + bright antique gold foil crest & wordmark |
+| `zari-logo-black.png` | `1024×1024` | Matte Black PNG (`#0B0B0C`) | `@zari_invites` dark avatar, Reels cover, WhatsApp Business DP |
+| `zari-loader-black.gif` | `480×480` (24 fps, 2.0s loop) | Matte Black GIF (`<400KB`) | Dark hero/Reels animated crest loader with rotating filigree, shimmer & soft glints |
+| `preview.html` | Responsive | Static HTML | 5-swatch contrast & transparency inspection (`#FAF6F0`, `#0B3B2E`, `#4A102A`, `#0F3D3E`, `#0B0B0C`) |
 
 Gradient stops: `#F2D88F` → `#C8A24A` → `#8F6B24` (vector path glyphs — zero font dependency).
 
