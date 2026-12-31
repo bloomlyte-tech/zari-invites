@@ -110,5 +110,10 @@
   "filterFestiveRoyal": "شاہی اور پُرروق",
   "useDesign": "ڈیزائن منتخب کریں",
   "viewMoreDesigns": "مزید ڈیزائن دیکھیں",
-  "chapter": "باب"
+  "chapter": "باب",
+  "gestureRotateRing": "رنگ گھمائیں · یا ٹیپ کریں",
+  "gesturePullDown": "نیچے کھینچیں · یا ٹیپ کریں",
+  "gestureSwipeOpen": "سوائپ کریں · یا ٹیپ کریں",
+  "gestureUnroll": "کھولیں · یا ٹیپ کریں",
+  "gestureTapSeal": "مہر پر ٹیپ کریں"
 }

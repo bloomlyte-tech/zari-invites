@@ -185,9 +185,9 @@ function CreatorWizardInner() {
   const [sacredHeader, setSacredHeader] = useState<SacredHeader>('none'); // Opt-in default
   const [photoOptionalMode, setPhotoOptionalMode] = useState(true);
   const [aestheticFilter, setAestheticFilter] = useState<CreateAestheticId>('all');
-  const [showAllThemes, setShowAllThemes] = useState(false);
 
-  // Step 2
+  // Step 2 (4 collapsible accordion cards — only 1 open at a time)
+  const [openAccordion, setOpenAccordion] = useState<'names' | 'scan' | 'copy' | 'events'>('names');
   const [brideName, setBrideName] = useState('');
   const [groomName, setGroomName] = useState('');
   const [groomFirst, setGroomFirst] = useState(false);
@@ -306,9 +306,44 @@ function CreatorWizardInner() {
     }
   };
 
+  const stepRef = useRef(step);
+  const previewOpenRef = useRef(previewModalOpen);
+
+  useEffect(() => {
+    stepRef.current = step;
+  }, [step]);
+
+  useEffect(() => {
+    previewOpenRef.current = previewModalOpen;
+  }, [previewModalOpen]);
+
+  // Smart Android hardware/gesture Back inside /create:
+  // closes fullscreen preview first, then steps backward (4 -> 3 -> 2 -> 1 -> /).
+  useEffect(() => {
+    const onPopState = () => {
+      if (previewOpenRef.current) {
+        setPreviewModalOpen(false);
+        setPreviewStageOpen(false);
+        return;
+      }
+      if (stepRef.current > 1) {
+        setStep((s) => Math.max(1, s - 1));
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const goToStep = (next: number) => {
+    const clamped = Math.min(4, Math.max(1, next));
+    if (clamped > step) {
+      window.history.pushState({ zariCreateStep: clamped }, '', window.location.href);
+    }
+    setStep(clamped);
+  };
+
   const handleChangeDesign = () => {
     setStep(1);
-    setShowAllThemes(true);
     setPickerHighlight(true);
     window.setTimeout(() => {
       pickerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -531,6 +566,7 @@ function CreatorWizardInner() {
     setPreviewLocale(language);
     setPreviewStageOpen(false);
     setPreviewSession((n) => n + 1);
+    window.history.pushState({ zariCreatePreview: true }, '', window.location.href);
     setPreviewModalOpen(true);
   };
 
@@ -803,7 +839,6 @@ function CreatorWizardInner() {
                           type="button"
                           onClick={() => {
                             setAestheticFilter(chip.id);
-                            setShowAllThemes(false);
                           }}
                           className="min-h-[38px] shrink-0 rounded-full border px-3.5 text-[10px] font-medium uppercase tracking-[0.12em] transition-colors"
                           style={{
@@ -822,11 +857,16 @@ function CreatorWizardInner() {
                     const matching = THEME_REGISTRY.filter(
                       (t) => themeVisibility[t.id] !== false && matchCreateAesthetic(t, aestheticFilter)
                     );
-                    const displayed = showAllThemes ? matching : matching.slice(0, 8);
                     return (
                       <>
-                        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                          {displayed.map((t) => {
+                        {matching.length > 4 && (
+                          <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.16em] text-[#F2D88F]/75">
+                            <span>{matching.length} designs</span>
+                            <span>Swipe →</span>
+                          </div>
+                        )}
+                        <div className="grid auto-cols-[calc(50%-0.375rem)] grid-flow-col grid-rows-2 gap-3 overflow-x-auto snap-x snap-mandatory pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                          {matching.map((t) => {
                             const active = t.id === themeId;
                             return (
                               <button
@@ -837,8 +877,8 @@ function CreatorWizardInner() {
                                   setOpeningStyle(t.defaultOpening);
                                   setReligion(t.tradition);
                                 }}
-                                className={`group relative flex flex-col overflow-hidden rounded-xl border text-start transition-colors ${
-                                  active ? 'border-[#C8A24A] ring-1 ring-[#C8A24A]' : 'border-[#C8A24A]/25 hover:border-[#C8A24A]/60'
+                                className={`group relative flex snap-start flex-col overflow-hidden rounded-xl border text-start transition-colors ${
+                                  active ? 'border-[#C8A24A] ring-2 ring-[#C8A24A]' : 'border-[#C8A24A]/25 hover:border-[#C8A24A]/60'
                                 }`}
                                 style={{ backgroundColor: '#121110' }}
                               >
@@ -861,15 +901,6 @@ function CreatorWizardInner() {
                             );
                           })}
                         </div>
-                        {matching.length > 8 && (
-                          <button
-                            type="button"
-                            onClick={() => setShowAllThemes((p) => !p)}
-                            className="self-center rounded-full border border-[#C8A24A]/45 px-5 py-2 text-[10px] font-medium uppercase tracking-[0.14em] text-[#F2D88F]"
-                          >
-                            {showAllThemes ? 'Show Less' : `Show All (${matching.length})`}
-                          </button>
-                        )}
                       </>
                     );
                   })()}
@@ -935,248 +966,371 @@ function CreatorWizardInner() {
               </div>
             )}
 
-            {step === 2 && (
-              <div className="flex flex-col gap-5">
-                <h1 className="font-serif text-3xl font-medium">Details &amp; Multi-Function Itinerary</h1>
+            {step === 2 && (() => {
+              const namesDone = Boolean(brideName.trim() && (isNonWedding || groomName.trim()));
+              const copyDone = Boolean(headline.trim());
+              const eventsDone = Boolean(subEvents[0]?.venueName?.trim());
+              const toggleCard = (id: 'names' | 'scan' | 'copy' | 'events') =>
+                setOpenAccordion((cur) => (cur === id ? id : id));
 
-                <CardReaderBox
-                  getIdToken={async () => (user ? user.getIdToken() : null)}
-                  onSignInPrompt={handleGoogleSignIn}
-                  onApply={applyParsedCard}
-                />
-
-                {aiFlags.aiEnabled && <PasteToFillDrawer onApply={applyExtractedInvite} />}
-
-                {/* Collapsible Opt-In Verified Sacred / Poetic Verse Picker */}
-                <div
-                  className="rounded-xl border px-4 py-2.5"
-                  style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)' }}
-                >
+              const AccordionHeader = ({
+                id,
+                title,
+                summary,
+                done,
+              }: {
+                id: 'names' | 'scan' | 'copy' | 'events';
+                title: string;
+                summary: string;
+                done?: boolean;
+              }) => {
+                const isOpen = openAccordion === id;
+                return (
                   <button
                     type="button"
-                    onClick={() => setShowVersePicker((p) => !p)}
-                    className="flex min-h-[40px] w-full items-center justify-between text-start text-[11px] font-medium uppercase tracking-[0.14em]"
-                    style={{ color: 'var(--portal-accent)' }}
+                    aria-expanded={isOpen}
+                    onClick={() => toggleCard(id)}
+                    className="flex min-h-[56px] w-full touch-manipulation items-center justify-between gap-3 px-4 py-3 text-start transition-colors hover:bg-[#C8A24A]/5"
                   >
-                    <span>Optional Sacred / Poetic Verse ({verseId === 'none' ? 'None' : 'Selected'})</span>
-                    {showVersePicker ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                  </button>
-                  {showVersePicker && (
-                    <div className="mt-3 flex flex-col gap-2.5 pb-2">
-                      <ZariSelect
-                        value={verseId}
-                        onChange={setVerseId}
-                        ariaLabel="Opt-In Sacred or Poetic Verse"
-                        options={[
-                          { value: 'none', label: 'None / Minimal' },
-                          ...getVersesForReligion(religion).map((v) => ({
-                            value: v.id,
-                            label: v.label,
-                            sublabel: v.tradition === 'universal' ? 'Universal Poetic' : undefined,
-                          })),
-                        ]}
-                      />
-                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                        <input
-                          type="text"
-                          maxLength={280}
-                          value={customVerseText}
-                          onChange={(e) => setCustomVerseText(e.target.value)}
-                          placeholder="Optional custom verse / quote override"
-                          className="min-h-[40px] rounded-lg border px-3 text-xs"
-                          style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
-                        />
-                        <input
-                          type="text"
-                          maxLength={280}
-                          value={customVerseTranslation}
-                          onChange={(e) => setCustomVerseTranslation(e.target.value)}
-                          placeholder="Optional English translation"
-                          className="min-h-[40px] rounded-lg border px-3 text-xs"
-                          style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
-                        />
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span
+                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold ${
+                          done
+                            ? 'border-[#C8A24A] bg-[#C8A24A] text-[#0B0B0C]'
+                            : 'border-[#C8A24A]/45 text-[#F2D88F]'
+                        }`}
+                      >
+                        {done ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : id === 'names' ? '1' : id === 'scan' ? '2' : id === 'copy' ? '3' : '4'}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate font-serif text-lg font-medium leading-tight text-[#FAF6F0]">
+                          {title}
+                        </p>
+                        <p className="truncate text-[11px] text-[#FAF6F0]/60">{summary}</p>
                       </div>
                     </div>
-                  )}
-                </div>
+                    {isOpen ? (
+                      <ChevronUp className="h-4 w-4 shrink-0 text-[#C8A24A]" aria-hidden="true" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4 shrink-0 text-[#C8A24A]/70" aria-hidden="true" />
+                    )}
+                  </button>
+                );
+              };
 
-                {/* Separate Bride & Groom / Host & Honoree Inputs */}
-                <div className="flex flex-col gap-2.5">
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <label className="flex flex-col gap-1.5">
-                      <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
-                        {isNonWedding ? 'Host / Family Name *' : "Bride's Name *"}
-                      </span>
-                      <input
-                        type="text"
-                        required
-                        maxLength={80}
-                        value={brideName}
-                        onChange={(e) => setBrideName(e.target.value)}
-                        placeholder={isNonWedding ? 'e.g. Sharma Family' : 'e.g. Meera'}
-                        className="min-h-[44px] rounded-lg border px-3 text-sm"
-                        style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
-                      />
-                    </label>
-                    <label className="flex flex-col gap-1.5">
-                      <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
-                        {isNonWedding ? 'Honoree Name (Optional)' : "Groom's Name *"}
-                      </span>
-                      <input
-                        type="text"
-                        required={!isNonWedding}
-                        maxLength={80}
-                        value={groomName}
-                        onChange={(e) => setGroomName(e.target.value)}
-                        placeholder={isNonWedding ? 'e.g. Baby Aarav' : 'e.g. Arjun'}
-                        className="min-h-[44px] rounded-lg border px-3 text-sm"
-                        style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
-                      />
-                    </label>
-                  </div>
-                  {!isNonWedding && brideName.trim() && groomName.trim() && (
-                    <button
-                      type="button"
-                      onClick={() => setGroomFirst((p) => !p)}
-                      className="self-start text-[10px] uppercase tracking-[0.14em] text-[#C8A24A] underline"
-                    >
-                      Display order: {hostNames} (tap to swap)
-                    </button>
-                  )}
-                </div>
+              return (
+                <div className="flex flex-col gap-3">
+                  <h1 className="font-serif text-3xl font-medium">Details &amp; Multi-Function Itinerary</h1>
 
-                <label className="flex flex-col gap-1.5">
-                  <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
-                    Invitation Headline (Editable) *
-                  </span>
-                  <textarea
-                    rows={2}
-                    maxLength={180}
-                    value={headline}
-                    onChange={(e) => setHeadline(e.target.value)}
-                    className="rounded-lg border px-3 py-2 text-sm"
-                    style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
-                  />
-                </label>
-
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <label className="flex flex-col gap-1.5">
-                    <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
-                      City / Subtitle Line
-                    </span>
-                    <input
-                      type="text"
-                      maxLength={240}
-                      value={greetingLine}
-                      onChange={(e) => setGreetingLine(e.target.value)}
-                      placeholder="e.g. Bengaluru, Karnataka"
-                      className="min-h-[44px] rounded-lg border px-3 text-sm"
-                      style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
+                  {/* Accordion 1: Bride & Groom / Host Names (open by default) */}
+                  <div
+                    className="overflow-hidden rounded-2xl border transition-colors"
+                    style={{
+                      borderColor: openAccordion === 'names' ? 'rgba(200,162,74,0.65)' : 'var(--portal-border)',
+                      backgroundColor: 'var(--portal-bg)',
+                    }}
+                  >
+                    <AccordionHeader
+                      id="names"
+                      title={isNonWedding ? 'Host & Honoree Names' : 'Bride & Groom Names'}
+                      summary={hostNames || 'Tap to enter names'}
+                      done={namesDone}
                     />
-                  </label>
-
-                  <div className="flex flex-col gap-1.5">
-                    <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
-                      Timezone
-                    </span>
-                    <ZariSelect
-                      value={timezone}
-                      onChange={setTimezoneOverride}
-                      ariaLabel="Timezone"
-                      options={Array.from(new Set([detectedTimezone, ...COMMON_TIMEZONES])).map((tz) => ({
-                        value: tz,
-                        label: tz,
-                      }))}
-                    />
-                  </div>
-                </div>
-
-                {/* Sub-Events */}
-                <div className="flex flex-col gap-4 border-t pt-5" style={{ borderColor: 'var(--portal-border)' }}>
-                  <div className="flex items-center justify-between">
-                    <h2 className="font-serif text-xl font-medium">Sub-Events ({subEvents.length})</h2>
-                    <button
-                      type="button"
-                      onClick={addSubEvent}
-                      className="zari-btn-secondary inline-flex min-h-[40px] items-center gap-1 rounded-full border px-3 text-[10px] font-medium uppercase tracking-[0.14em]"
-                    >
-                      <Plus className="h-3.5 w-3.5" /> Add Event
-                    </button>
-                  </div>
-
-                  {subEvents.map((ev, idx) => (
-                    <div
-                      key={ev.id}
-                      className="flex flex-col gap-3 rounded-xl border p-4"
-                      style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)' }}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-accent)' }}>
-                          Function {idx + 1}
-                        </span>
-                        {subEvents.length > 1 && (
+                    {openAccordion === 'names' && (
+                      <div className="flex flex-col gap-3 border-t px-4 pb-4 pt-3" style={{ borderColor: 'var(--portal-border)' }}>
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          <label className="flex flex-col gap-1.5">
+                            <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
+                              {isNonWedding ? 'Host / Family Name *' : "Bride's Name *"}
+                            </span>
+                            <input
+                              type="text"
+                              required
+                              maxLength={80}
+                              value={brideName}
+                              onChange={(e) => setBrideName(e.target.value)}
+                              placeholder={isNonWedding ? 'e.g. Sharma Family' : 'e.g. Meera'}
+                              className="min-h-[44px] rounded-lg border px-3 text-sm"
+                              style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
+                            />
+                          </label>
+                          <label className="flex flex-col gap-1.5">
+                            <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
+                              {isNonWedding ? 'Honoree Name (Optional)' : "Groom's Name *"}
+                            </span>
+                            <input
+                              type="text"
+                              required={!isNonWedding}
+                              maxLength={80}
+                              value={groomName}
+                              onChange={(e) => setGroomName(e.target.value)}
+                              placeholder={isNonWedding ? 'e.g. Baby Aarav' : 'e.g. Arjun'}
+                              className="min-h-[44px] rounded-lg border px-3 text-sm"
+                              style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
+                            />
+                          </label>
+                        </div>
+                        {!isNonWedding && brideName.trim() && groomName.trim() && (
                           <button
                             type="button"
-                            onClick={() => setSubEvents((prev) => prev.filter((_, i) => i !== idx))}
-                            aria-label="Remove event"
-                            className="inline-flex h-8 w-8 items-center justify-center text-red-500"
+                            onClick={() => setGroomFirst((p) => !p)}
+                            className="self-start text-[10px] uppercase tracking-[0.14em] text-[#C8A24A] underline"
                           >
-                            <Trash2 className="h-4 w-4" />
+                            Display order: {hostNames} (tap to swap)
                           </button>
                         )}
                       </div>
+                    )}
+                  </div>
 
-                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                        <input
-                          type="text"
-                          value={ev.title}
-                          onChange={(e) => updateSubEvent(idx, { title: e.target.value })}
-                          placeholder="Title (e.g. Reception)"
-                          className="min-h-[44px] rounded-lg border px-3 text-sm"
-                          style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
+                  {/* Accordion 2: Scan Printed Card (Optional · Max 5MB) */}
+                  <div
+                    className="overflow-hidden rounded-2xl border transition-colors"
+                    style={{
+                      borderColor: openAccordion === 'scan' ? 'rgba(200,162,74,0.65)' : 'var(--portal-border)',
+                      backgroundColor: 'var(--portal-bg)',
+                    }}
+                  >
+                    <AccordionHeader
+                      id="scan"
+                      title="Scan Printed Card (Optional · Max 5MB)"
+                      summary="Auto-fill names, dates & venues from photo or PDF"
+                    />
+                    {openAccordion === 'scan' && (
+                      <div className="flex flex-col gap-3 border-t px-4 pb-4 pt-3" style={{ borderColor: 'var(--portal-border)' }}>
+                        <CardReaderBox
+                          getIdToken={async () => (user ? user.getIdToken() : null)}
+                          onSignInPrompt={handleGoogleSignIn}
+                          onApply={applyParsedCard}
                         />
-                        <input
-                          type="date"
-                          value={ev.dateIso}
-                          onChange={(e) => updateSubEvent(idx, { dateIso: e.target.value })}
-                          className="min-h-[44px] rounded-lg border px-3 text-sm [color-scheme:dark]"
-                          style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
-                        />
-                        <input
-                          type="time"
-                          value={ev.startTime}
-                          onChange={(e) => updateSubEvent(idx, { startTime: e.target.value })}
-                          className="min-h-[44px] rounded-lg border px-3 text-sm [color-scheme:dark]"
-                          style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
-                        />
+                        {aiFlags.aiEnabled && <PasteToFillDrawer onApply={applyExtractedInvite} />}
                       </div>
+                    )}
+                  </div>
 
-                      <VenuePicker
-                        venueName={ev.venueName}
-                        address={ev.address}
-                        mapUrl={ev.mapUrl}
-                        onChange={(sel) => updateSubEvent(idx, sel)}
-                      />
+                  {/* Accordion 3: Headline, City & Optional Verse */}
+                  <div
+                    className="overflow-hidden rounded-2xl border transition-colors"
+                    style={{
+                      borderColor: openAccordion === 'copy' ? 'rgba(200,162,74,0.65)' : 'var(--portal-border)',
+                      backgroundColor: 'var(--portal-bg)',
+                    }}
+                  >
+                    <AccordionHeader
+                      id="copy"
+                      title="Headline, City & Optional Verse"
+                      summary={greetingLine.trim() || (verseId !== 'none' ? 'Verse selected' : 'Editable greeting & timezone')}
+                      done={copyDone}
+                    />
+                    {openAccordion === 'copy' && (
+                      <div className="flex flex-col gap-3.5 border-t px-4 pb-4 pt-3" style={{ borderColor: 'var(--portal-border)' }}>
+                        <label className="flex flex-col gap-1.5">
+                          <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
+                            Invitation Headline (Editable) *
+                          </span>
+                          <textarea
+                            rows={2}
+                            maxLength={180}
+                            value={headline}
+                            onChange={(e) => setHeadline(e.target.value)}
+                            className="rounded-lg border px-3 py-2 text-sm"
+                            style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
+                          />
+                        </label>
 
-                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                        <input
-                          type="text"
-                          value={ev.dressCode ?? ''}
-                          onChange={(e) => updateSubEvent(idx, { dressCode: e.target.value })}
-                          placeholder="Dress Code (optional)"
-                          className="min-h-[44px] rounded-lg border px-3 text-sm"
-                          style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
-                        />
-                        <DressCodeSwatchPicker
-                          colors={ev.dressCodeColors ?? []}
-                          onChange={(next) => updateSubEvent(idx, { dressCodeColors: next })}
-                        />
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          <label className="flex flex-col gap-1.5">
+                            <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
+                              City / Subtitle Line
+                            </span>
+                            <input
+                              type="text"
+                              maxLength={240}
+                              value={greetingLine}
+                              onChange={(e) => setGreetingLine(e.target.value)}
+                              placeholder="e.g. Bengaluru, Karnataka"
+                              className="min-h-[44px] rounded-lg border px-3 text-sm"
+                              style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
+                            />
+                          </label>
+
+                          <div className="flex flex-col gap-1.5">
+                            <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
+                              Timezone
+                            </span>
+                            <ZariSelect
+                              value={timezone}
+                              onChange={setTimezoneOverride}
+                              ariaLabel="Timezone"
+                              options={Array.from(new Set([detectedTimezone, ...COMMON_TIMEZONES])).map((tz) => ({
+                                value: tz,
+                                label: tz,
+                              }))}
+                            />
+                          </div>
+                        </div>
+
+                        <div
+                          className="rounded-xl border px-3 py-2"
+                          style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)' }}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setShowVersePicker((p) => !p)}
+                            className="flex min-h-[38px] w-full items-center justify-between text-start text-[10px] font-medium uppercase tracking-[0.14em]"
+                            style={{ color: 'var(--portal-accent)' }}
+                          >
+                            <span>Optional Sacred / Poetic Verse ({verseId === 'none' ? 'None' : 'Selected'})</span>
+                            {showVersePicker ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                          </button>
+                          {showVersePicker && (
+                            <div className="mt-2.5 flex flex-col gap-2 pb-1">
+                              <ZariSelect
+                                value={verseId}
+                                onChange={setVerseId}
+                                ariaLabel="Opt-In Sacred or Poetic Verse"
+                                options={[
+                                  { value: 'none', label: 'None / Minimal' },
+                                  ...getVersesForReligion(religion).map((v) => ({
+                                    value: v.id,
+                                    label: v.label,
+                                    sublabel: v.tradition === 'universal' ? 'Universal Poetic' : undefined,
+                                  })),
+                                ]}
+                              />
+                              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                <input
+                                  type="text"
+                                  maxLength={280}
+                                  value={customVerseText}
+                                  onChange={(e) => setCustomVerseText(e.target.value)}
+                                  placeholder="Optional custom verse / quote override"
+                                  className="min-h-[40px] rounded-lg border px-3 text-xs"
+                                  style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
+                                />
+                                <input
+                                  type="text"
+                                  maxLength={280}
+                                  value={customVerseTranslation}
+                                  onChange={(e) => setCustomVerseTranslation(e.target.value)}
+                                  placeholder="Optional English translation"
+                                  className="min-h-[40px] rounded-lg border px-3 text-xs"
+                                  style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
+                                />
+                              </div>
+                            </div>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    )}
+                  </div>
+
+                  {/* Accordion 4: Event Itinerary & Venues */}
+                  <div
+                    className="overflow-hidden rounded-2xl border transition-colors"
+                    style={{
+                      borderColor: openAccordion === 'events' ? 'rgba(200,162,74,0.65)' : 'var(--portal-border)',
+                      backgroundColor: 'var(--portal-bg)',
+                    }}
+                  >
+                    <AccordionHeader
+                      id="events"
+                      title={`Event Itinerary & Venues (${subEvents.length})`}
+                      summary={
+                        subEvents[0]?.venueName?.trim()
+                          ? `${subEvents[0].title} · ${subEvents[0].venueName}`
+                          : 'Add dates, timings & Google Maps venues'
+                      }
+                      done={eventsDone}
+                    />
+                    {openAccordion === 'events' && (
+                      <div className="flex flex-col gap-3.5 border-t px-4 pb-4 pt-3" style={{ borderColor: 'var(--portal-border)' }}>
+                        <div className="flex justify-end">
+                          <button
+                            type="button"
+                            onClick={addSubEvent}
+                            className="zari-btn-secondary inline-flex min-h-[38px] items-center gap-1 rounded-full border px-3 text-[10px] font-medium uppercase tracking-[0.14em]"
+                          >
+                            <Plus className="h-3.5 w-3.5" /> Add Event
+                          </button>
+                        </div>
+
+                        {subEvents.map((ev, idx) => (
+                          <div
+                            key={ev.id}
+                            className="flex flex-col gap-3 rounded-xl border p-3.5"
+                            style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)' }}
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-accent)' }}>
+                                Function {idx + 1}
+                              </span>
+                              {subEvents.length > 1 && (
+                                <button
+                                  type="button"
+                                  onClick={() => setSubEvents((prev) => prev.filter((_, i) => i !== idx))}
+                                  aria-label="Remove event"
+                                  className="inline-flex h-8 w-8 items-center justify-center text-red-500"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </button>
+                              )}
+                            </div>
+
+                            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                              <input
+                                type="text"
+                                value={ev.title}
+                                onChange={(e) => updateSubEvent(idx, { title: e.target.value })}
+                                placeholder="Title (e.g. Reception)"
+                                className="min-h-[44px] rounded-lg border px-3 text-sm"
+                                style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
+                              />
+                              <input
+                                type="date"
+                                value={ev.dateIso}
+                                onChange={(e) => updateSubEvent(idx, { dateIso: e.target.value })}
+                                className="min-h-[44px] rounded-lg border px-3 text-sm [color-scheme:dark]"
+                                style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
+                              />
+                              <input
+                                type="time"
+                                value={ev.startTime}
+                                onChange={(e) => updateSubEvent(idx, { startTime: e.target.value })}
+                                className="min-h-[44px] rounded-lg border px-3 text-sm [color-scheme:dark]"
+                                style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
+                              />
+                            </div>
+
+                            <VenuePicker
+                              venueName={ev.venueName}
+                              address={ev.address}
+                              mapUrl={ev.mapUrl}
+                              onChange={(sel) => updateSubEvent(idx, sel)}
+                            />
+
+                            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                              <input
+                                type="text"
+                                value={ev.dressCode ?? ''}
+                                onChange={(e) => updateSubEvent(idx, { dressCode: e.target.value })}
+                                placeholder="Dress Code (optional)"
+                                className="min-h-[44px] rounded-lg border px-3 text-sm"
+                                style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
+                              />
+                              <DressCodeSwatchPicker
+                                colors={ev.dressCodeColors ?? []}
+                                onChange={(next) => updateSubEvent(idx, { dressCodeColors: next })}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             {step === 3 && (
               <div className="flex flex-col gap-5">
@@ -1380,7 +1534,7 @@ function CreatorWizardInner() {
               {step < 4 ? (
                 <ShimmerButton
                   type="button"
-                  onClick={() => setStep((s) => Math.min(4, s + 1))}
+                  onClick={() => goToStep(step + 1)}
                 >
                   Next <ArrowRight className="h-4 w-4" />
                 </ShimmerButton>

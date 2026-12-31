@@ -12,6 +12,7 @@ import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { LanguageProvider } from '@/components/providers/LanguageProvider';
 import { PwaRegister } from '@/components/pwa/PwaRegister';
 import { InstallAppBanner } from '@/components/pwa/InstallAppBanner';
+import { BackNavigationGuard } from '@/components/pwa/BackNavigationGuard';
 import { AppLaunchSplash } from '@/components/brand/AppLaunchSplash';
 import { getSiteUrl } from '@/lib/siteUrl';
 import './globals.css';
@@ -126,6 +127,7 @@ export default function RootLayout({
             <AppLaunchSplash />
             {children}
             <InstallAppBanner />
+            <BackNavigationGuard />
           </LanguageProvider>
         </ThemeProvider>
       </body>

@@ -110,5 +110,10 @@
   "filterFestiveRoyal": "ఉత్సవం & రాజసం",
   "useDesign": "డిజైన్ ఎంచుకోండి",
   "viewMoreDesigns": "మరిన్ని డిజైన్లు",
-  "chapter": "అధ్యాయం"
+  "chapter": "అధ్యాయం",
+  "gestureRotateRing": "రింగ్ తిప్పండి · లేదా ట్యాప్",
+  "gesturePullDown": "కిందికి లాగండి · లేదా ట్యాప్",
+  "gestureSwipeOpen": "స్వైప్ చేయండి · లేదా ట్యాప్",
+  "gestureUnroll": "విప్పండి · లేదా ట్యాప్",
+  "gestureTapSeal": "ముద్రను ట్యాప్ చేయండి"
 }

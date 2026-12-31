@@ -110,5 +110,10 @@
   "filterFestiveRoyal": "ಹಬ್ಬ ಮತ್ತು ರಾಜಶೈಲಿ",
   "useDesign": "ವಿನ್ಯಾಸ ಬಳಸಿ",
   "viewMoreDesigns": "ಇನ್ನಷ್ಟು ವಿನ್ಯಾಸಗಳು",
-  "chapter": "ಅಧ್ಯಾಯ"
+  "chapter": "ಅಧ್ಯಾಯ",
+  "gestureRotateRing": "ಉಂಗುರ ತಿರುಗಿಸಿ · ಅಥವಾ ಟ್ಯಾಪ್",
+  "gesturePullDown": "ಕೆಳಗೆ ಎಳೆಯಿರಿ · ಅಥವಾ ಟ್ಯಾಪ್",
+  "gestureSwipeOpen": "ಸ್ವೈಪ್ ಮಾಡಿ · ಅಥವಾ ಟ್ಯಾಪ್",
+  "gestureUnroll": "ಸುರುಳಿ ಬಿಚ್ಚಿ · ಅಥವಾ ಟ್ಯಾಪ್",
+  "gestureTapSeal": "ಮುದ್ರೆ ಟ್ಯಾಪ್ ಮಾಡಿ"
 }

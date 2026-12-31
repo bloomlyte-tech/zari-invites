@@ -110,5 +110,10 @@
   "filterFestiveRoyal": "Festive & Royal",
   "useDesign": "Use Design",
   "viewMoreDesigns": "View More Designs",
-  "chapter": "Chapter"
+  "chapter": "Chapter",
+  "gestureRotateRing": "Rotate ring · or tap",
+  "gesturePullDown": "Pull down · or tap",
+  "gestureSwipeOpen": "Swipe open · or tap",
+  "gestureUnroll": "Unroll · or tap",
+  "gestureTapSeal": "Tap seal to open"
 }

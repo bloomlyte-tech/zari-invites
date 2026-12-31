@@ -139,11 +139,11 @@ export const THEME_REGISTRY: ThemeConfig[] = [
   {
     id: 'rajputana-jharokha',
     name: 'Rajputana Jharokha',
-    subtitle: 'Brass diya ignition, carved sandstone & antique gold',
+    subtitle: 'Carved sandstone bi-fold palace doors & antique gold',
     tradition: 'hindu',
     requiredTier: 'royal',
     innerLayout: 'arch-sanctuary',
-    defaultOpening: 'diya-ignition',
+    defaultOpening: 'bifold-doors',
     defaultSacredHeader: 'none',
     rtlReady: false,
     confettiPreset: 'royal-burgundy',

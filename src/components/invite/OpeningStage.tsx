@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion, AnimatePresence } from 'motion/react';
 import confetti from 'canvas-confetti';
-import { Volume2, VolumeX } from 'lucide-react';
+import { ArrowDown, MoveHorizontal, RotateCw, Volume2, VolumeX } from 'lucide-react';
 import type { OpeningStyle, SacredHeader } from '@/types/invitation';
 import type { ThemeConfig } from '@/lib/themes/registry';
 import type { Dictionary } from '@/lib/i18n';
@@ -217,6 +217,27 @@ export function OpeningStage({
   const [paperErr, setPaperErr] = useState(false);
   const [sealErr, setSealErr] = useState(false);
   const timerRef = useRef<number | null>(null);
+  const dragStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  const gestureHint = (() => {
+    if (
+      openingStyle === 'bifold-doors' ||
+      openingStyle === 'velvet-curtains' ||
+      openingStyle === 'jaali-shadow-sweep'
+    ) {
+      return { kind: 'swipe' as const, label: dict.gestureSwipeOpen };
+    }
+    if (openingStyle === 'toran-pull' || openingStyle === 'latkan-ribbon-untie') {
+      return { kind: 'pull' as const, label: dict.gesturePullDown };
+    }
+    if (openingStyle === 'royal-scroll') {
+      return { kind: 'unroll' as const, label: dict.gestureUnroll };
+    }
+    if (openingStyle === 'wax-envelope') {
+      return { kind: 'tap' as const, label: dict.gestureTapSeal };
+    }
+    return { kind: 'rotate' as const, label: dict.gestureRotateRing };
+  })();
 
   useEffect(() => {
     return () => {
@@ -252,8 +273,34 @@ export function OpeningStage({
     timerRef.current = window.setTimeout(() => {
       onOpen();
       setAnimating(false);
-    }, 2950);
+    }, 2200);
   }, [animating, isOpen, soundEnabled, prefersReduced, theme.confettiColors, onOpen]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (animating || isOpen) return;
+    dragStartRef.current = { x: e.clientX, y: e.clientY };
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragStartRef.current || animating || isOpen) return;
+    const dx = Math.abs(e.clientX - dragStartRef.current.x);
+    const dy = e.clientY - dragStartRef.current.y;
+    const dist = Math.hypot(dx, dy);
+
+    const matched =
+      (gestureHint.kind === 'swipe' && dx >= 36) ||
+      ((gestureHint.kind === 'pull' || gestureHint.kind === 'unroll') && dy >= 36) ||
+      (gestureHint.kind === 'rotate' && dist >= 36);
+
+    if (matched) {
+      dragStartRef.current = null;
+      triggerOpen();
+    }
+  };
+
+  const handlePointerEnd = () => {
+    dragStartRef.current = null;
+  };
 
   const { palette, artAssets } = theme;
   const hasDoorsImg = Boolean(artAssets.doorsImage) && !doorsErr;
@@ -269,10 +316,10 @@ export function OpeningStage({
           key="opening-overlay"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: prefersReduced ? 0.01 : 0.42, ease: 'easeOut' }}
+          transition={{ duration: prefersReduced ? 0.01 : 0.16, ease: 'easeOut' }}
           dir="ltr"
           className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden"
-          style={{ backgroundColor: palette.backdrop }}
+          style={{ backgroundColor: animating ? 'transparent' : palette.backdrop }}
         >
           {/* Ambient chime toggle */}
           <button
@@ -288,12 +335,16 @@ export function OpeningStage({
             <span className="hidden sm:inline">{soundEnabled ? dict.soundOn : dict.soundOff}</span>
           </button>
 
-          {/* Centered mobile-first 3D perspective stage — entire stage cleanly tappable (CR-24) */}
+          {/* Centered mobile-first 3D perspective stage — tactile gesture + tap fallback (CR-25) */}
           <div
             role="button"
             tabIndex={0}
             aria-label="Open invitation"
             onClick={triggerOpen}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerEnd}
+            onPointerCancel={handlePointerEnd}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
@@ -302,30 +353,12 @@ export function OpeningStage({
             }}
             className="relative flex h-[100dvh] w-full max-w-[430px] cursor-pointer items-center justify-center overflow-hidden shadow-2xl focus:outline-none"
             style={{
-              backgroundColor: palette.surface,
+              backgroundColor: animating ? 'transparent' : palette.surface,
               perspective: '1400px',
               transformStyle: 'preserve-3d',
             }}
           >
-            {/* Beat 3 underlying hero card preview — hidden on wax-envelope to prevent double calligraphy/headline */}
-            {openingStyle !== 'wax-envelope' && (
-              <motion.div
-                dir={isRtl ? 'rtl' : 'ltr'}
-                className="flex flex-col items-center justify-center gap-4 px-8 text-center"
-                animate={animating ? { scale: [0.95, 1.0, 1.0], opacity: [0.88, 1, 0] } : { scale: 0.95, opacity: 0.88 }}
-                transition={{ duration: 1.4, times: [0, 0.55, 1], ease: [0.16, 1, 0.3, 1], delay: 1.35 }}
-              >
-                <SacredHeaderMark header={sacredHeader} color={palette.accent} />
-                <p className="font-serif text-3xl font-medium" style={{ color: palette.ink }}>
-                  {hostNames}
-                </p>
-                {greetingLine && (
-                  <p className="text-[11px] uppercase tracking-[0.2em]" style={{ color: palette.inkMuted }}>
-                    {greetingLine}
-                  </p>
-                )}
-              </motion.div>
-            )}
+            {/* Real ScrollStory sits live underneath at opacity 1 for zero-delay reveal (BUG-09) */}
 
             {/* Warm golden light bloom */}
             <motion.div
@@ -966,16 +999,21 @@ export function OpeningStage({
                 </div>
               )}
 
-            {/* Frameless Bottom-Center Whisper Hint (CR-24 — zero box, zero border, clear of SKIP OPENING) */}
+            {/* Frameless Bottom-Center Gesture Whisper Hint (CR-24 + CR-25) */}
             <motion.span
               aria-hidden="true"
               animate={animating ? { opacity: 0 } : undefined}
               transition={{ duration: 0.2, ease: 'easeOut' }}
-              className={`pointer-events-none absolute inset-x-0 bottom-16 z-40 text-center font-sans text-[11px] uppercase tracking-[0.26em] text-amber-100/75 [text-shadow:0_1px_10px_rgba(0,0,0,0.88)] ${
+              className={`pointer-events-none absolute inset-x-0 bottom-16 z-40 inline-flex items-center justify-center gap-1.5 font-sans text-[11px] uppercase tracking-[0.22em] text-amber-100/80 [text-shadow:0_1px_10px_rgba(0,0,0,0.88)] ${
                 !animating ? 'zari-whisper-hint' : ''
               }`}
             >
-              {dict.tapToOpen}
+              {gestureHint.kind === 'swipe' && <MoveHorizontal className="h-3.5 w-3.5 shrink-0" />}
+              {(gestureHint.kind === 'pull' || gestureHint.kind === 'unroll') && (
+                <ArrowDown className="h-3.5 w-3.5 shrink-0" />
+              )}
+              {gestureHint.kind === 'rotate' && <RotateCw className="h-3.5 w-3.5 shrink-0" />}
+              <span>{gestureHint.label}</span>
             </motion.span>
             {/* Opt-in Skip Opening Pill — unmount immediately once opening starts exiting (CR-22) */}
             {theme.experience.showSkipOpening && !animating && !isOpen && (

@@ -89,19 +89,21 @@ export function InvitationExperience({
         onToggleSound={() => setSoundEnabled((prev) => !prev)}
       />
 
-      <ScrollStory
-        invitation={invitation}
-        theme={theme}
-        capabilities={capabilities}
-        guestToName={guestToName}
-        locale={locale}
-        onLocaleChange={handleLocaleChange}
-        onReplayOpening={() => setIsOpen(false)}
-        soundEnabled={soundEnabled}
-        onToggleSound={() => setSoundEnabled((prev) => !prev)}
-        initialBlessings={initialBlessings}
-        isDemo={isDemo}
-      />
+      <div className={isOpen ? 'pointer-events-auto' : 'pointer-events-none'}>
+        <ScrollStory
+          invitation={invitation}
+          theme={theme}
+          capabilities={capabilities}
+          guestToName={guestToName}
+          locale={locale}
+          onLocaleChange={handleLocaleChange}
+          onReplayOpening={() => setIsOpen(false)}
+          soundEnabled={soundEnabled}
+          onToggleSound={() => setSoundEnabled((prev) => !prev)}
+          initialBlessings={initialBlessings}
+          isDemo={isDemo}
+        />
+      </div>
 
       {/* Non-blocking celebration touch sparkles for Royal & Concierge once opened (CR-22) */}
       <RoyalTouchSparkles

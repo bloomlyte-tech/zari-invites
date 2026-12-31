@@ -34,15 +34,15 @@ function getErrorCode(err: unknown): string {
 function getFriendlyAuthError(code: string): string {
   switch (code) {
     case 'auth/unauthorized-domain':
-      return 'This domain is not yet authorized in Firebase Auth. Please contact support.';
+      return `This domain is not authorized in Firebase Auth (${code}).`;
     case 'auth/network-request-failed':
-      return 'Network error while signing in. Please check your connection.';
+      return `Network error while signing in (${code}). Please check your connection.`;
     case 'auth/too-many-requests':
-      return 'Too many sign-in attempts. Please try again in a moment.';
+      return `Too many sign-in attempts (${code}). Please try again shortly.`;
     case 'auth/user-disabled':
-      return 'This account has been disabled.';
+      return `This account has been disabled (${code}).`;
     default:
-      return 'Could not complete Google Sign-In. Please try again.';
+      return `Google Sign-In failed (${code}). Please try again.`;
   }
 }
 
@@ -96,14 +96,18 @@ export async function signInWithGoogleSmart(auth: Auth): Promise<GoogleSignInOut
 }
 
 /**
- * Completes a pending Google redirect sign-in on mount (if any).
+ * Completes a pending Google redirect sign-in on mount (waiting for Auth persistence
+ * to hydrate cleanly first so Android PWA sessions never bounce back signed-out).
  */
 export async function completeGoogleRedirect(
   auth: Auth
 ): Promise<{ user: User | null; error?: string }> {
   try {
+    if (typeof auth.authStateReady === 'function') {
+      await auth.authStateReady();
+    }
     const result = await getRedirectResult(auth);
-    return { user: result?.user ?? null };
+    return { user: result?.user ?? auth.currentUser ?? null };
   } catch (err) {
     const code = getErrorCode(err);
     if (SILENT_CANCEL_CODES.has(code)) return { user: null };

@@ -110,5 +110,10 @@
   "filterFestiveRoyal": "திருவிழா & அரச பாணி",
   "useDesign": "வடிவமைப்பைத் தேர்ந்தெடு",
   "viewMoreDesigns": "மேலும் வடிவமைப்புகள்",
-  "chapter": "அத்தியாயம்"
+  "chapter": "அத்தியாயம்",
+  "gestureRotateRing": "வளையம் சுழற்ற · அல்லது தட்ட",
+  "gesturePullDown": "கீழே இழுக்க · அல்லது தட்ட",
+  "gestureSwipeOpen": "ஸ்வைப் செய்ய · அல்லது தட்ட",
+  "gestureUnroll": "விரிக்க · அல்லது தட்ட",
+  "gestureTapSeal": "முத்திரையைத் தட்டவும்"
 }

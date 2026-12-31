@@ -110,5 +110,10 @@
   "filterFestiveRoyal": "उत्सव और शाही",
   "useDesign": "यह डिज़ाइन चुनें",
   "viewMoreDesigns": "और डिज़ाइन देखें",
-  "chapter": "अध्याय"
+  "chapter": "अध्याय",
+  "gestureRotateRing": "रिंग घुमाएँ · या टैप करें",
+  "gesturePullDown": "नीचे खींचें · या टैप करें",
+  "gestureSwipeOpen": "स्वाइप करें · या टैप करें",
+  "gestureUnroll": "खोलें · या टैप करें",
+  "gestureTapSeal": "मुहर टैप कर खोलें"
 }

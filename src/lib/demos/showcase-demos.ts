@@ -35,7 +35,7 @@ export const SHOWCASE_DEMOS: readonly ShowcaseDemoEntry[] = [
       religion: 'hindu',
       eventCategory: 'Royal Palace Wedding',
       themeId: 'rajputana-jharokha',
-      openingStyle: 'diya-ignition',
+      openingStyle: 'bifold-doors',
       sacredHeader: 'botanical',
       photoOptionalMode: true,
       language: 'en',
