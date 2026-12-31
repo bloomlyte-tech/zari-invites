@@ -9,6 +9,25 @@
   --zari-emerald: #0B3B2E;
   --zari-burgundy: #4A102A;
   --zari-teal: #0F3D3E;
+
+  /* Default portal shell: Matte Obsidian Dark */
+  --portal-bg: #0B0B0C;
+  --portal-surface: #141311;
+  --portal-ink: #FAF6F0;
+  --portal-ink-muted: rgba(250, 246, 240, 0.68);
+  --portal-border: rgba(200, 162, 74, 0.28);
+  --portal-accent: #C8A24A;
+  --portal-accent-strong: #F2D88F;
+}
+
+html[data-portal-theme='light'] {
+  --portal-bg: #FAF6F0;
+  --portal-surface: #F2ECE0;
+  --portal-ink: #221B12;
+  --portal-ink-muted: rgba(34, 27, 18, 0.72);
+  --portal-border: rgba(143, 107, 36, 0.28);
+  --portal-accent: #9A7428;
+  --portal-accent-strong: #6E5015;
 }
 
 @theme inline {
@@ -26,8 +45,15 @@
 
 html,
 body {
-  background-color: var(--zari-obsidian);
-  color: var(--zari-ivory);
+  background-color: var(--portal-bg);
+  color: var(--portal-ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+/* Smooth touch handling for WhatsApp in-app & mobile browsers */
+button,
+a {
+  touch-action: manipulation;
 }

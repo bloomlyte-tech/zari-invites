@@ -1,5 +1,14 @@
 import type { Metadata } from 'next';
-import { Cormorant_Garamond, Montserrat } from 'next/font/google';
+import {
+  Cormorant_Garamond,
+  Montserrat,
+  Noto_Nastaliq_Urdu,
+  Noto_Serif_Devanagari,
+  Noto_Serif_Kannada,
+  Noto_Serif_Tamil,
+  Noto_Serif_Telugu,
+} from 'next/font/google';
+import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import './globals.css';
 
 const cormorant = Cormorant_Garamond({
@@ -14,6 +23,46 @@ const montserrat = Montserrat({
   weight: ['300', '400', '500', '600'],
   variable: '--font-montserrat',
   display: 'swap',
+});
+
+const notoDevanagari = Noto_Serif_Devanagari({
+  subsets: ['devanagari'],
+  weight: ['400', '600'],
+  variable: '--font-noto-devanagari',
+  display: 'swap',
+  preload: false,
+});
+
+const notoUrdu = Noto_Nastaliq_Urdu({
+  subsets: ['arabic'],
+  weight: ['400', '600'],
+  variable: '--font-noto-urdu',
+  display: 'swap',
+  preload: false,
+});
+
+const notoKannada = Noto_Serif_Kannada({
+  subsets: ['kannada'],
+  weight: ['400', '600'],
+  variable: '--font-noto-kannada',
+  display: 'swap',
+  preload: false,
+});
+
+const notoTamil = Noto_Serif_Tamil({
+  subsets: ['tamil'],
+  weight: ['400', '600'],
+  variable: '--font-noto-tamil',
+  display: 'swap',
+  preload: false,
+});
+
+const notoTelugu = Noto_Serif_Telugu({
+  subsets: ['telugu'],
+  weight: ['400', '600'],
+  variable: '--font-noto-telugu',
+  display: 'swap',
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -32,10 +81,20 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const fontVars = [
+    cormorant.variable,
+    montserrat.variable,
+    notoDevanagari.variable,
+    notoUrdu.variable,
+    notoKannada.variable,
+    notoTamil.variable,
+    notoTelugu.variable,
+  ].join(' ');
+
   return (
-    <html lang="en" className={`${cormorant.variable} ${montserrat.variable}`}>
-      <body className="min-h-dvh bg-[#0B0B0C] text-[#FAF6F0] font-sans antialiased">
-        {children}
+    <html lang="en" data-portal-theme="dark" className={fontVars} suppressHydrationWarning>
+      <body className="min-h-[100dvh] font-sans antialiased">
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

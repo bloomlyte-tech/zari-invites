@@ -57,10 +57,21 @@ Zari/
 ├── docs/                         # Living architecture, design, pricing & Agile docs
 ├── public/brand/                 # Zari logo suite, favicons, loaders & preview.html
 ├── src/
-│   ├── app/                      # Next.js App Router (layout.tsx, globals.css, page.tsx)
+│   ├── app/
+│   │   ├── page.tsx              # Matte Black / Ivory portal landing shell
+│   │   ├── demo/                 # 6-theme interactive showcase (/demo, /demo/[themeId])
+│   │   ├── i/[slug]/page.tsx     # SSR published invitation renderer
+│   │   └── api/rsvp/route.ts     # Zod-validated server RSVP endpoint
+│   ├── components/
+│   │   ├── invite/               # OpeningStage, ScrollStory, MonogramCrest, SacredHeaderMark, ScratchRevealCard, DayNightSlider
+│   │   ├── providers/ThemeProvider.tsx  # Portal dark/light shell toggle
+│   │   └── ui/LanguageSwitcher.tsx      # 6-language pill switcher
+│   ├── locales/                  # en, hi, ur (RTL), kn, ta, te JSON dictionaries
 │   ├── lib/
 │   │   ├── config/defaultSettings.ts  # Multi-currency defaults + getAppSettings()
-│   │   └── firebase/             # client.ts (browser singleton) & admin.ts (server-only)
+│   │   ├── firebase/             # client.ts (browser singleton) & admin.ts (server-only)
+│   │   ├── themes/               # registry.ts (6 themes) & demoData.ts
+│   │   └── i18n.ts               # Locale & RTL direction helper
 │   └── types/invitation.ts       # Strict Zod schemas & TypeScript contracts
 ├── firestore.rules               # Strict Firestore RLS (US-01)
 ├── storage.rules                 # Strict Storage RLS (US-01)

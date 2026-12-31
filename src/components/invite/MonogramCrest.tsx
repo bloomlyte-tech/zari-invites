@@ -1,0 +1,70 @@
+interface MonogramCrestProps {
+  hostNames: string;
+  accent: string;
+  surface: string;
+  size?: number;
+  isRtl?: boolean;
+}
+
+function getInitials(hostNames: string): string {
+  const parts = hostNames
+    .split(/\s*(?:&|and|\+|و|और|ಮತ್ತು|மற்றும்|మరియు)\s*/i)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  if (parts.length >= 2) {
+    const a = Array.from(parts[0])[0] ?? '';
+    const b = Array.from(parts[1])[0] ?? '';
+    return `${a} · ${b}`;
+  }
+  const words = hostNames.trim().split(/\s+/).filter(Boolean);
+  if (words.length >= 2) {
+    return `${Array.from(words[0])[0] ?? ''} · ${Array.from(words[1])[0] ?? ''}`;
+  }
+  return Array.from(hostNames.trim()).slice(0, 2).join('') || 'Z';
+}
+
+export function MonogramCrest({
+  hostNames,
+  accent,
+  surface,
+  size = 148,
+  isRtl = false,
+}: MonogramCrestProps) {
+  const initials = getInitials(hostNames);
+
+  return (
+    <div
+      className="relative flex items-center justify-center"
+      style={{ width: size, height: size }}
+      aria-label={`Monogram ${initials}`}
+    >
+      <svg
+        viewBox="0 0 180 180"
+        className="absolute inset-0 h-full w-full"
+        fill="none"
+        aria-hidden="true"
+        style={{ color: accent }}
+      >
+        <circle cx="90" cy="90" r="82" stroke="currentColor" strokeWidth="1" opacity="0.55" />
+        <circle cx="90" cy="90" r="74" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2 5" opacity="0.8" />
+        <circle cx="90" cy="90" r="66" stroke="currentColor" strokeWidth="0.9" opacity="0.65" />
+        {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+          <g key={deg} transform={`rotate(${deg} 90 90)`}>
+            <polygon points="90,4 93,10 90,15 87,10" fill="currentColor" opacity="0.85" />
+          </g>
+        ))}
+        <circle cx="90" cy="90" r="58" fill={surface} opacity="0.82" />
+      </svg>
+      <span
+        dir={isRtl ? 'rtl' : 'ltr'}
+        className={`relative z-10 text-center font-serif font-medium tracking-wider ${
+          isRtl ? 'text-3xl leading-[1.8]' : 'text-3xl'
+        }`}
+        style={{ color: accent }}
+      >
+        {initials}
+      </span>
+    </div>
+  );
+}

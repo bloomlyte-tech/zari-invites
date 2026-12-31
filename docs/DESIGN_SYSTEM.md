@@ -57,6 +57,15 @@ Load scripts lazily per invitation `language` to keep bundles lean:
 | Gujarati | `Noto Serif Gujarati` | `LTR` |
 | Bengali | `Noto Serif Bengali` | `LTR` |
 
+### Option A — India-First 6-Language Pack (`src/locales/`)
+Portal & guest chrome labels ship in 6 compact JSON dictionaries with live switcher pill (`LanguageSwitcher.tsx`):
+- `en.json` (`LTR`), `hi.json` (`LTR`), `ur.json` (**`RTL`**), `kn.json` (`LTR`), `ta.json` (`LTR`), `te.json` (`LTR`).
+
+### Portal Dark / Light Shell (`ThemeProvider.tsx`)
+- Default portal UI: **Matte Obsidian (`#0B0B0C`) + Antique Gold (`#C8A24A`)**.
+- User toggle: **Warm Archival Ivory (`#FAF6F0`)** light mode persisted in `localStorage` (`zari-portal-theme`, honoring `prefers-color-scheme` on first visit).
+- Invitation routes (`/i/[slug]`, `/demo/[themeId]`) remain locked to their chosen cultural theme palette.
+
 **RTL Rule:** Set `dir={isRtl ? 'rtl' : 'ltr'}` on the invite root and use Tailwind logical utilities (`ms-*`, `me-*`, `ps-*`, `pe-*`, `text-start`, `text-end`) exclusively.
 
 ## 4. Six Starter Multicultural Themes
