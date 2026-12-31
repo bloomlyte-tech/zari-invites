@@ -154,8 +154,28 @@ export const SubEventSchema = z.object({
   lng: z.number().min(-180).max(180).optional(),
   mapUrl: httpsUrlSchema.optional(),
   dressCode: z.string().trim().max(120).optional(),
+  dressCodeColors: z
+    .array(z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Hex color required'))
+    .max(6)
+    .optional(),
 });
 export type SubEvent = z.infer<typeof SubEventSchema>;
+
+export const StoryMilestoneSchema = z.object({
+  title: z.string().trim().min(1).max(80),
+  date: z.string().trim().max(40).optional(),
+  note: z.string().trim().min(1).max(280),
+});
+export type StoryMilestone = z.infer<typeof StoryMilestoneSchema>;
+
+export const TravelConciergeSchema = z.object({
+  nearestTransit: z.string().trim().max(180).optional(),
+  stayNote: z.string().trim().max(240).optional(),
+  hostContactName: z.string().trim().max(100).optional(),
+  hostPhone: z.string().trim().max(24).optional(),
+  hostWhatsapp: z.string().trim().max(24).optional(),
+});
+export type TravelConcierge = z.infer<typeof TravelConciergeSchema>;
 
 export const InteractiveExtrasSchema = z.object({
   dayNightSlider: z.boolean().default(false),
@@ -198,6 +218,9 @@ export const InvitationSchema = z.object({
     rsvpEnabled: true,
   }),
   aiCreditsUsed: z.number().int().min(0).default(0),
+  storyMilestones: z.array(StoryMilestoneSchema).max(10).optional(),
+  travelConcierge: TravelConciergeSchema.optional(),
+  voiceWelcomeUrl: httpsUrlSchema.optional(),
   status: InvitationStatusSchema.default('draft'),
   createdAt: z.string().datetime(),
   expiresAt: z.string().datetime(),
@@ -210,6 +233,7 @@ export const RsvpSchema = z.object({
   guestCount: z.number().int().min(1).max(20),
   dietaryNotes: z.string().trim().max(240).optional(),
   blessingMessage: z.string().trim().max(500).optional(),
+  songRequest: z.string().trim().max(120).optional(),
   honeypot: z.string().max(0).optional(),
   createdAt: z.string().datetime().optional(),
 });

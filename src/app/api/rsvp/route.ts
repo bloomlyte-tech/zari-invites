@@ -58,6 +58,7 @@ export async function POST(req: Request) {
       guestCount: parsed.data.attending ? parsed.data.guestCount : 1,
       ...(parsed.data.dietaryNotes ? { dietaryNotes: parsed.data.dietaryNotes } : {}),
       ...(parsed.data.blessingMessage ? { blessingMessage: parsed.data.blessingMessage } : {}),
+      ...(parsed.data.songRequest ? { songRequest: parsed.data.songRequest } : {}),
       createdAt: new Date().toISOString(),
     });
 

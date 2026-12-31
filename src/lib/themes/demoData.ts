@@ -41,6 +41,7 @@ export const DEMO_INVITATIONS: Record<string, DemoInvitationBundle> = {
           venueName: 'Zenana Courtyard',
           address: 'City Palace Road, Udaipur, Rajasthan 313001',
           dressCode: 'Marigold Yellow & Ivory',
+          dressCodeColors: ['#F4B41A', '#E67E22', '#FAF6F0', '#C8A24A'],
         },
         {
           id: 'sangeet',
@@ -51,6 +52,7 @@ export const DEMO_INVITATIONS: Record<string, DemoInvitationBundle> = {
           venueName: 'Durbar Terrace',
           address: 'Lake Pichola Promenade, Udaipur, Rajasthan',
           dressCode: 'Royal Ethnic & Jewel Tones',
+          dressCodeColors: ['#4A102A', '#0B3B2E', '#C8A24A', '#1E3A5F'],
         },
         {
           id: 'phere',
@@ -61,6 +63,7 @@ export const DEMO_INVITATIONS: Record<string, DemoInvitationBundle> = {
           venueName: 'Jagmandir Pavilion',
           address: 'Pichola Lake, Udaipur, Rajasthan 313001',
           dressCode: 'Traditional Silk & Pastel Gold',
+          dressCodeColors: ['#FAF4E8', '#D4AF37', '#8B1E2E', '#E8C68A'],
         },
       ],
       interactiveExtras: {
@@ -71,6 +74,18 @@ export const DEMO_INVITATIONS: Record<string, DemoInvitationBundle> = {
         rsvpEnabled: true,
       },
       aiCreditsUsed: 0,
+      storyMilestones: [
+        { date: '2022', title: 'First Conversation', note: 'Met over filter coffee and shared architecture books in Bengaluru.' },
+        { date: '2024', title: 'Udaipur Sunset', note: 'Promised forever overlooking the glowing arches of Lake Pichola.' },
+        { date: '2027', title: 'The Celebration', note: 'Welcoming both families for three days of music, rituals, and warmth.' },
+      ],
+      travelConcierge: {
+        nearestTransit: 'Maharana Pratap Airport (UDR) — 40 mins by car to Lake Pichola.',
+        stayNote: 'Shuttle transfers arranged from Fateh Prakash & heritage partner hotels.',
+        hostContactName: 'Rohan Mehta (Family Desk)',
+        hostPhone: '+919820011223',
+        hostWhatsapp: '919820011223',
+      },
       status: 'published',
       createdAt: NOW_ISO,
       expiresAt: EXP_ISO,
@@ -111,6 +126,7 @@ export const DEMO_INVITATIONS: Record<string, DemoInvitationBundle> = {
           venueName: 'فلک نما پیلس لان',
           address: 'Engine Bowli, Falaknuma, Hyderabad, Telangana 500053',
           dressCode: 'زمردی سبز، آئیوری اور سنہری',
+          dressCodeColors: ['#0B3B2E', '#FAF6F0', '#DFB962', '#1B5E4A'],
         },
         {
           id: 'walima',
@@ -121,6 +137,7 @@ export const DEMO_INVITATIONS: Record<string, DemoInvitationBundle> = {
           venueName: 'گلستان بینکوئٹ ہال',
           address: 'Banjara Hills Road No. 12, Hyderabad, Telangana',
           dressCode: 'روایتی شاندار لباس',
+          dressCodeColors: ['#0B3B2E', '#4A102A', '#C8A24A', '#FAF6F0'],
         },
       ],
       interactiveExtras: {
@@ -131,6 +148,18 @@ export const DEMO_INVITATIONS: Record<string, DemoInvitationBundle> = {
         rsvpEnabled: true,
       },
       aiCreditsUsed: 0,
+      storyMilestones: [
+        { date: '2023', title: 'پہلی ملاقات', note: 'حیدرآباد میں خاندانوں کی دعاؤں سے اس خوبصورت رشتے کا آغاز ہوا۔' },
+        { date: '2025', title: 'منگنی', note: 'اپنوں کی محبت اور خوشیوں کے درمیان ایک یادگار شام۔' },
+        { date: '2027', title: 'نکاح و ولیمہ', note: 'آپ کی دعاؤں کے ساتھ نئے سفر کا آغاز۔' },
+      ],
+      travelConcierge: {
+        nearestTransit: 'راجیو گاندھی انٹرنیشنل ایئرپورٹ (HYD) — تقریباً 35 منٹ کی دوری۔',
+        stayNote: 'باہر سے آنے والے مہمانوں کے لیے ہوٹل اور سواری کا انتظام موجود ہے۔',
+        hostContactName: 'عمران صدیقی',
+        hostPhone: '+919849011223',
+        hostWhatsapp: '919849011223',
+      },
       status: 'published',
       createdAt: NOW_ISO,
       expiresAt: EXP_ISO,
@@ -171,6 +200,7 @@ export const DEMO_INVITATIONS: Record<string, DemoInvitationBundle> = {
           venueName: 'Our Lady of the Immaculate Conception',
           address: 'Altinho, Panaji, Goa 403001',
           dressCode: 'Soft Ivory, Sage & Formal Pastels',
+          dressCodeColors: ['#FBF7F2', '#A8C1B5', '#D6A8A8', '#C8A24A'],
         },
         {
           id: 'reception',
@@ -181,6 +211,7 @@ export const DEMO_INVITATIONS: Record<string, DemoInvitationBundle> = {
           venueName: 'Solstice Garden Manor',
           address: 'Dona Paula Bay, Goa 403004',
           dressCode: 'Evening Cocktail & Linen Suits',
+          dressCodeColors: ['#0F3D3E', '#FAF6F0', '#9C7A42', '#D6A8A8'],
         },
       ],
       interactiveExtras: {
@@ -191,6 +222,17 @@ export const DEMO_INVITATIONS: Record<string, DemoInvitationBundle> = {
         rsvpEnabled: true,
       },
       aiCreditsUsed: 0,
+      storyMilestones: [
+        { date: '2021', title: 'Coastal Encounter', note: 'Bonded over jazz records and monsoon walks in Panaji.' },
+        { date: '2026', title: 'The Proposal', note: 'A quiet sunset promise beside Dona Paula Bay.' },
+      ],
+      travelConcierge: {
+        nearestTransit: 'Goa Dabolim Airport (GOI) — 35 mins drive to Altinho.',
+        stayNote: 'Boutique rooms reserved near Miramar Beach for guests.',
+        hostContactName: 'Hannah D’Souza',
+        hostPhone: '+919822011223',
+        hostWhatsapp: '919822011223',
+      },
       status: 'published',
       createdAt: NOW_ISO,
       expiresAt: EXP_ISO,
@@ -230,6 +272,7 @@ export const DEMO_INVITATIONS: Record<string, DemoInvitationBundle> = {
           venueName: 'Gurdwara Sahib Courtyard',
           address: 'Heritage District, Amritsar, Punjab 143001',
           dressCode: 'Traditional Attire (Head Covering Requested)',
+          dressCodeColors: ['#E6A02E', '#FAF5E9', '#162447', '#C8A24A'],
         },
         {
           id: 'reception',
@@ -240,6 +283,7 @@ export const DEMO_INVITATIONS: Record<string, DemoInvitationBundle> = {
           venueName: 'Saffron Bagh Estate',
           address: 'Mall Road, Amritsar, Punjab',
           dressCode: 'Kesari, Navy & Zari Gold',
+          dressCodeColors: ['#162447', '#E6A02E', '#F2D88F', '#8B1E2E'],
         },
       ],
       interactiveExtras: {
@@ -250,6 +294,17 @@ export const DEMO_INVITATIONS: Record<string, DemoInvitationBundle> = {
         rsvpEnabled: true,
       },
       aiCreditsUsed: 0,
+      storyMilestones: [
+        { date: '2022', title: 'Chandigarh Evenings', note: 'Met through family friends and bonded over music and travel.' },
+        { date: '2026', title: 'Roka Ceremony', note: 'Two families came together with laughter and sweets in Amritsar.' },
+      ],
+      travelConcierge: {
+        nearestTransit: 'Sri Guru Ram Dass Jee Airport (ATQ) — 25 mins from Mall Road.',
+        stayNote: 'Heritage hospitality stays blocked near Ranjit Avenue.',
+        hostContactName: 'Manpreet Singh',
+        hostPhone: '+919814011223',
+        hostWhatsapp: '919814011223',
+      },
       status: 'published',
       createdAt: NOW_ISO,
       expiresAt: EXP_ISO,
@@ -289,6 +344,7 @@ export const DEMO_INVITATIONS: Record<string, DemoInvitationBundle> = {
           venueName: 'अमृत मार्बल मंडप',
           address: 'SG Highway, Ahmedabad, Gujarat 380054',
           dressCode: 'श्वेत, चंदन एवं स्वर्णिम',
+          dressCodeColors: ['#FCF9F3', '#D8C7AF', '#C8A24A', '#B59247'],
         },
         {
           id: 'bhoj',
@@ -299,6 +355,7 @@ export const DEMO_INVITATIONS: Record<string, DemoInvitationBundle> = {
           venueName: 'लोटस गार्डन लॉन',
           address: 'Sindhu Bhavan Road, Ahmedabad, Gujarat',
           dressCode: 'पारंपरिक परिधान (सात्विक भोजन)',
+          dressCodeColors: ['#FAF6F0', '#C8A986', '#B59247', '#3A3026'],
         },
       ],
       interactiveExtras: {
@@ -309,6 +366,17 @@ export const DEMO_INVITATIONS: Record<string, DemoInvitationBundle> = {
         rsvpEnabled: true,
       },
       aiCreditsUsed: 0,
+      storyMilestones: [
+        { date: '2024', title: 'प्रथम परिचय', note: 'दोनों परिवारों के आशीर्वाद एवं स्नेह से यह मंगल संयोग बना।' },
+        { date: '2027', title: 'हस्तमिलाप', note: 'शांति, प्रेम और सम्मान के साथ नए जीवन का शुभारंभ।' },
+      ],
+      travelConcierge: {
+        nearestTransit: 'सरदार वल्लभभाई पटेल हवाई अड्डा (AMD) — 30 मिनट।',
+        stayNote: 'अतिथियों के ठहरने हेतु एसजी हाईवे के पास व्यवस्था उपलब्ध है।',
+        hostContactName: 'सिद्धार्थ जैन',
+        hostPhone: '+919825011223',
+        hostWhatsapp: '919825011223',
+      },
       status: 'published',
       createdAt: NOW_ISO,
       expiresAt: EXP_ISO,
@@ -348,6 +416,7 @@ export const DEMO_INVITATIONS: Record<string, DemoInvitationBundle> = {
           venueName: 'The Orangery Terrace',
           address: 'Kew, Richmond, London TW9 3AE, UK',
           dressCode: 'Black Tie Optional',
+          dressCodeColors: ['#1F1B16', '#FAF6F0', '#C8A24A', '#6A5F52'],
         },
         {
           id: 'dinner',
@@ -358,6 +427,7 @@ export const DEMO_INVITATIONS: Record<string, DemoInvitationBundle> = {
           venueName: 'Palm House Conservatory',
           address: 'Royal Botanic Gardens, Kew, London',
           dressCode: 'Monochrome & Warm Gold Accents',
+          dressCodeColors: ['#0B0B0C', '#F2D88F', '#EAE2D3', '#855E14'],
         },
       ],
       interactiveExtras: {
@@ -368,6 +438,17 @@ export const DEMO_INVITATIONS: Record<string, DemoInvitationBundle> = {
         rsvpEnabled: true,
       },
       aiCreditsUsed: 0,
+      storyMilestones: [
+        { date: '2021', title: 'South Kensington', note: 'Met at a weekend photography exhibition in London.' },
+        { date: '2026', title: 'Kew Promise', note: 'Decided to celebrate right where we love spending spring mornings.' },
+      ],
+      travelConcierge: {
+        nearestTransit: 'Kew Gardens Station (District Line / Overground) — 6 mins walk.',
+        stayNote: 'Preferential rates at Richmond Hill Hotel for overseas guests.',
+        hostContactName: 'Nikhil Rao',
+        hostPhone: '+442079460192',
+        hostWhatsapp: '442079460192',
+      },
       status: 'published',
       createdAt: NOW_ISO,
       expiresAt: EXP_ISO,

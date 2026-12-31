@@ -18,12 +18,21 @@ import {
 } from 'lucide-react';
 import type { Invitation, SubEvent } from '@/types/invitation';
 import type { ThemeConfig } from '@/lib/themes/registry';
+import type { PlanCapabilities } from '@/lib/config/planFeatures';
 import { getDictionary, getDirection, getLocaleMeta, type LocaleCode } from '@/lib/i18n';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { SacredHeaderMark } from './SacredHeaderMark';
 import { MonogramCrest } from './MonogramCrest';
 import { DayNightSlider } from './DayNightSlider';
 import { ScratchRevealCard } from './ScratchRevealCard';
+import {
+  PersonalizedGreetingBanner,
+  OneTapBlessings,
+  DressCodeSwatches,
+  StoryTimeline,
+  TravelConciergeCard,
+  VoiceWelcomePill,
+} from './GuestInteractions';
 
 interface BlessingItem {
   id: string;
@@ -34,6 +43,8 @@ interface BlessingItem {
 interface ScrollStoryProps {
   invitation: Invitation;
   theme: ThemeConfig;
+  capabilities: PlanCapabilities;
+  guestToName?: string;
   locale: LocaleCode;
   onLocaleChange: (next: LocaleCode) => void;
   onReplayOpening: () => void;
@@ -129,6 +140,8 @@ function downloadIcs(invitation: Invitation, ev: SubEvent) {
 export function ScrollStory({
   invitation,
   theme,
+  capabilities,
+  guestToName,
   locale,
   onLocaleChange,
   onReplayOpening,
@@ -161,6 +174,7 @@ export function ScrollStory({
   const [guestCount, setGuestCount] = useState(2);
   const [dietaryNotes, setDietaryNotes] = useState('');
   const [blessingMessage, setBlessingMessage] = useState('');
+  const [songRequest, setSongRequest] = useState('');
   const [honeypot, setHoneypot] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [rsvpFeedback, setRsvpFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
@@ -221,6 +235,7 @@ export function ScrollStory({
       guestCount,
       dietaryNotes: dietaryNotes.trim() || undefined,
       blessingMessage: blessingMessage.trim() || undefined,
+      songRequest: capabilities.songRequest && songRequest.trim() ? songRequest.trim() : undefined,
       honeypot,
       demo: isDemo,
     };
@@ -259,6 +274,7 @@ export function ScrollStory({
         setGuestName('');
         setDietaryNotes('');
         setBlessingMessage('');
+        setSongRequest('');
       }
     } catch {
       setRsvpFeedback({ ok: false, msg: dict.rsvpError });
@@ -348,6 +364,18 @@ export function ScrollStory({
             className="pointer-events-none absolute inset-x-7 top-4 bottom-6 rounded-t-full border opacity-65"
           />
           <SacredHeaderMark header={invitation.sacredHeader} color={palette.accent} />
+
+          {capabilities.personalizedGreeting && guestToName && (
+            <PersonalizedGreetingBanner
+              guestName={guestToName}
+              locale={locale}
+              palette={palette}
+            />
+          )}
+
+          {capabilities.voiceWelcome && invitation.voiceWelcomeUrl && (
+            <VoiceWelcomePill url={invitation.voiceWelcomeUrl} palette={palette} />
+          )}
 
           <p
             className="font-sans text-[11px] font-medium uppercase tracking-[0.22em]"
@@ -528,16 +556,24 @@ export function ScrollStory({
             </div>
 
             {currentEvent.dressCode && (
-              <p
-                className="flex items-center gap-2 font-sans text-xs"
-                style={{ color: palette.inkMuted }}
-              >
-                <Sparkles className="h-3.5 w-3.5 shrink-0" style={{ color: palette.accent }} aria-hidden="true" />
-                <span>
-                  <strong className="uppercase tracking-[0.12em]">{dict.dressCode}:</strong>{' '}
-                  {currentEvent.dressCode}
-                </span>
-              </p>
+              <div className="flex flex-col gap-1.5">
+                <p
+                  className="flex items-center gap-2 font-sans text-xs"
+                  style={{ color: palette.inkMuted }}
+                >
+                  <Sparkles className="h-3.5 w-3.5 shrink-0" style={{ color: palette.accent }} aria-hidden="true" />
+                  <span>
+                    <strong className="uppercase tracking-[0.12em]">{dict.dressCode}:</strong>{' '}
+                    {currentEvent.dressCode}
+                  </span>
+                </p>
+                {capabilities.dressCodeSwatches && (
+                  <DressCodeSwatches
+                    colors={currentEvent.dressCodeColors}
+                    accentSoft={palette.accentSoft}
+                  />
+                )}
+              </div>
             )}
 
             {/* Free Google Maps Embed iframe (when API key is configured) */}
@@ -592,10 +628,21 @@ export function ScrollStory({
           </motion.div>
         </motion.section>
 
-        {/* 4. Optional Interactive Extras */}
-        {(invitation.interactiveExtras.dayNightSlider || invitation.interactiveExtras.scratchCardText) && (
+        {/* 3b. Elder-Friendly One-Tap Blessings (Classic+) */}
+        {capabilities.oneTapBlessings && (
+          <OneTapBlessings slug={invitation.slug} isDemo={isDemo} palette={palette} />
+        )}
+
+        {/* 3c. Our Story Timeline (Concierge) */}
+        {capabilities.storyTimeline && (
+          <StoryTimeline milestones={invitation.storyMilestones} palette={palette} />
+        )}
+
+        {/* 4. Optional Interactive Extras (Royal+) */}
+        {((capabilities.dayNightSlider && invitation.interactiveExtras.dayNightSlider) ||
+          (capabilities.scratchCard && invitation.interactiveExtras.scratchCardText)) && (
           <section className="relative z-10 flex flex-col gap-7 px-5 pb-10">
-            {invitation.interactiveExtras.dayNightSlider && (
+            {capabilities.dayNightSlider && invitation.interactiveExtras.dayNightSlider && (
               <div
                 className="rounded-2xl border p-5"
                 style={{ backgroundColor: palette.surfaceAlt, borderColor: palette.accentSoft }}
@@ -604,7 +651,7 @@ export function ScrollStory({
               </div>
             )}
 
-            {invitation.interactiveExtras.scratchCardText && (
+            {capabilities.scratchCard && invitation.interactiveExtras.scratchCardText && (
               <div
                 className="rounded-2xl border p-5"
                 style={{ backgroundColor: palette.surfaceAlt, borderColor: palette.accentSoft }}
@@ -651,8 +698,10 @@ export function ScrollStory({
           </section>
         )}
 
-        {/* 6. Blessings Wall */}
-        {invitation.interactiveExtras.blessingsWallEnabled && blessings.length > 0 && (
+        {/* 6. Blessings Wall (Royal+) */}
+        {capabilities.blessingsWall &&
+          invitation.interactiveExtras.blessingsWallEnabled &&
+          blessings.length > 0 && (
           <motion.section
             initial={prefersReduced ? false : { opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -832,6 +881,23 @@ export function ScrollStory({
                     />
                   </label>
 
+                  {capabilities.songRequest && (
+                    <label className="flex flex-col gap-1.5 text-start">
+                      <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: palette.inkMuted }}>
+                        Song Request (Sangeet / Reception)
+                      </span>
+                      <input
+                        type="text"
+                        maxLength={120}
+                        value={songRequest}
+                        onChange={(e) => setSongRequest(e.target.value)}
+                        placeholder="Title or artist..."
+                        className="min-h-[44px] rounded-lg border bg-transparent px-3 text-sm focus:outline-none"
+                        style={{ borderColor: palette.accentSoft, color: palette.ink }}
+                      />
+                    </label>
+                  )}
+
                   {rsvpFeedback && !rsvpFeedback.ok && (
                     <p className="text-center text-xs text-red-500">{rsvpFeedback.msg}</p>
                   )}
@@ -853,8 +919,13 @@ export function ScrollStory({
           </section>
         )}
 
-        {/* 8. Free-Tier Watermark Ribbon */}
-        {invitation.watermarkEnabled && (
+        {/* 7b. Travel & Host Contact Concierge (Concierge) */}
+        {capabilities.travelConcierge && (
+          <TravelConciergeCard concierge={invitation.travelConcierge} palette={palette} />
+        )}
+
+        {/* 8. Free-Tier Watermark Ribbon (gated by plan capabilities) */}
+        {(isDemo ? capabilities.watermarkEnabled : invitation.watermarkEnabled) && (
           <footer className="relative z-10 flex items-center justify-center border-t px-5 py-6" style={{ borderColor: palette.accentSoft }}>
             <Link
               href="/"

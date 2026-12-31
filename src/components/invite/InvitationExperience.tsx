@@ -1,16 +1,35 @@
 'use client';
 
-import { useState } from 'react';
-import type { Invitation } from '@/types/invitation';
+import { useState, useSyncExternalStore } from 'react';
+import { RotateCcw, SlidersHorizontal, User, X } from 'lucide-react';
+import type { Invitation, PlanTier } from '@/types/invitation';
 import { getThemeConfig } from '@/lib/themes/registry';
+import { getPlanCapabilities } from '@/lib/config/planFeatures';
 import { getDictionary, resolveLocale, type LocaleCode } from '@/lib/i18n';
 import { OpeningStage } from './OpeningStage';
 import { ScrollStory } from './ScrollStory';
+import { sanitizeGuestName } from './GuestInteractions';
 
 interface InvitationExperienceProps {
   invitation: Invitation;
   initialBlessings?: Array<{ id: string; guestName: string; message: string }>;
   isDemo?: boolean;
+}
+
+const PLAN_TIERS: PlanTier[] = ['free', 'classic', 'royal', 'concierge'];
+
+function subscribeSearch() {
+  return () => {};
+}
+function getGuestToSnapshot(): string {
+  try {
+    return sanitizeGuestName(new URLSearchParams(window.location.search).get('to'));
+  } catch {
+    return '';
+  }
+}
+function getServerGuestToSnapshot(): string {
+  return '';
 }
 
 export function InvitationExperience({
@@ -23,13 +42,30 @@ export function InvitationExperience({
   const [isOpen, setIsOpen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(false);
 
+  // Demo-only live tier preview state
+  const [demoTier, setDemoTier] = useState<PlanTier>(invitation.planTier);
+  const [demoPanelOpen, setDemoPanelOpen] = useState(false);
+  const [demoGuestToggle, setDemoGuestToggle] = useState(false);
+
+  const queryGuestName = useSyncExternalStore(
+    subscribeSearch,
+    getGuestToSnapshot,
+    getServerGuestToSnapshot
+  );
+
+  const activeTier: PlanTier = isDemo ? demoTier : invitation.planTier;
+  const capabilities = getPlanCapabilities(activeTier);
+  const effectiveOpening = capabilities.allOpenings ? invitation.openingStyle : 'wax-envelope';
+  const guestToName = queryGuestName || (isDemo && demoGuestToggle ? 'Sharma Family' : '');
+
   const dict = getDictionary(locale);
-  const effectiveRtl = locale === 'ur' || (locale === resolveLocale(invitation.language) && invitation.isRtl);
+  const effectiveRtl =
+    locale === 'ur' || (locale === resolveLocale(invitation.language) && invitation.isRtl);
 
   return (
     <>
       <OpeningStage
-        openingStyle={invitation.openingStyle}
+        openingStyle={effectiveOpening}
         theme={theme}
         hostNames={invitation.hostNames}
         greetingLine={invitation.greetingLine}
@@ -45,6 +81,8 @@ export function InvitationExperience({
       <ScrollStory
         invitation={invitation}
         theme={theme}
+        capabilities={capabilities}
+        guestToName={guestToName}
         locale={locale}
         onLocaleChange={setLocale}
         onReplayOpening={() => setIsOpen(false)}
@@ -53,6 +91,85 @@ export function InvitationExperience({
         initialBlessings={initialBlessings}
         isDemo={isDemo}
       />
+
+      {/* Sleek collapsible Tier Preview Pill — rendered ONLY on /demo/[themeId] */}
+      {isDemo && (
+        <div className="fixed bottom-4 end-4 z-40 flex flex-col items-end gap-2">
+          {demoPanelOpen && (
+            <div className="w-64 rounded-2xl border border-[#C8A24A]/50 bg-[#0B0B0C]/92 p-4 text-[#FAF6F0] shadow-2xl backdrop-blur-md">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#F2D88F]">
+                  Preview Plan Tier
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setDemoPanelOpen(false)}
+                  aria-label="Close tier preview"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#FAF6F0]/70 hover:text-[#F2D88F]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-1.5">
+                {PLAN_TIERS.map((tier) => {
+                  const active = demoTier === tier;
+                  return (
+                    <button
+                      key={tier}
+                      type="button"
+                      onClick={() => setDemoTier(tier)}
+                      className={`min-h-[40px] rounded-lg border text-[11px] font-medium uppercase tracking-[0.12em] transition-colors ${
+                        active
+                          ? 'border-[#C8A24A] bg-[#C8A24A] text-[#0B0B0C]'
+                          : 'border-[#C8A24A]/35 text-[#FAF6F0]/80 hover:border-[#F2D88F]'
+                      }`}
+                    >
+                      {tier}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-3 flex flex-col gap-1.5 border-t border-[#C8A24A]/25 pt-3">
+                <button
+                  type="button"
+                  onClick={() => setDemoGuestToggle((prev) => !prev)}
+                  className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border px-3 text-[10px] font-medium uppercase tracking-[0.14em] ${
+                    demoGuestToggle
+                      ? 'border-[#F2D88F] bg-[#C8A24A]/20 text-[#F2D88F]'
+                      : 'border-[#C8A24A]/30 text-[#FAF6F0]/80'
+                  }`}
+                >
+                  <User className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>?to=Sharma Family</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDemoPanelOpen(false);
+                    setIsOpen(false);
+                  }}
+                  className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[#C8A24A]/40 px-3 text-[10px] font-medium uppercase tracking-[0.14em] text-[#F2D88F] hover:bg-[#C8A24A]/15"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Replay Ceremony</span>
+                </button>
+              </div>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setDemoPanelOpen((prev) => !prev)}
+            className="inline-flex min-h-[44px] touch-manipulation items-center gap-2 rounded-full border border-[#C8A24A]/65 bg-[#0B0B0C]/88 px-4 text-[10px] font-medium uppercase tracking-[0.16em] text-[#F2D88F] shadow-xl backdrop-blur-md"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Tier: {demoTier}</span>
+          </button>
+        </div>
+      )}
     </>
   );
 }

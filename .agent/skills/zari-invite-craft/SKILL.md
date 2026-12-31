@@ -15,10 +15,12 @@ Use when building or editing invitation pages (`/i/[slug]`, `/demo/[themeId]`), 
 ## Animation & Performance Rules
 - Animate **only GPU-composited properties**: `transform`, `opacity`, and `clip-path`. Never animate `width`, `height`, `top`, `left`, `margin`, or heavy `filter`/`backdrop-filter` loops.
 - Use official `motion` and `gsap` (`>=3.15.1`) only. Never install `@motionlib/*`.
-- **3-Beat Opening Choreography:**
+- **3-Beat Ceremonial Opening Choreography (~2.8s–3.2s):**
+  - Lock the Tap-to-Open trigger (`wax-seal.png` / ornate gold medallion) at **exact dead-center** (`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40`, `>=64×64px` touch target) right over the door seam / curtain meeting line / envelope flap tip.
   1. **Living Idle State:** Subtle breathing gold halo behind the seal/latch, drifting ambient dust motes/petals, and a periodic diagonal metallic foil sheen sweep across the seal/latch.
-  2. **Tactile Tap Feedback:** Spring recoil (`scale: 0.90 → 1.08`), expanding concentric gold ripple ring, and themed `canvas-confetti` burst.
-  3. **3D Perspective Grand Reveal:** `perspective: 1400px`, `transform-style: preserve-3d`, dynamic inner depth shadow, warm golden light bloom surging from behind the parted panels, and staggered hero entrance.
+  2. **Beat 1 — Tactile Tap (`0.45s`):** Spring recoil (`scale: 0.90 → 1.07 → 0.68`), expanding concentric gold ripple ring, and themed `canvas-confetti` burst.
+  3. **Beat 2 — Slow 3D Grand Reveal (`2.2s`, ease `[0.16, 1, 0.3, 1]`):** Dramatic 3D door swing (`rotateY(±108deg)`), velvet curtain gather, envelope flap unfold (`rotateX(180deg)`) + card glide, or staggered 3-layer lotus unfurl with warm golden light bloom.
+  4. **Beat 3 — Hero Settle (`1.0s`, overlapped):** Underlying hero card scales `0.95 → 1.0` smoothly so guests savor the reveal without jarring jumps.
 - **Layered Architectural SVG Craft:** Never render flat colored rectangles for doors, envelopes, or curtains. Use multi-layered inline SVGs with cusped arches, carved lattice *jaali* cutouts, brass latches/knockers, swaying toran/lantern accents, multi-pleat draped curtain folds with embroidered hems & tassels, and realistic 4-piece envelope pocket geometry with patterned inner liners.
 - **Raster Art Layer & 50/50 3D Hinge Pattern:** Store bespoke illustrated orthographic plates under `public/themes/` (portrait plates `900×1600` WebP `<180KB`; `wax-seal.png` `320×320` transparent PNG `<60KB`). For symmetrical double doors/curtains, clip one master image cleanly into two `w-1/2 overflow-hidden` 3D hinged panels (`w-[200%] max-w-none` anchored `left: 0` / `right: 0`) with dynamic darkening inner shadows on swing — always providing an `onError` fallback to the SVG layers.
 - Honor `prefers-reduced-motion: reduce`: bypass opening ritual animations immediately into the revealed invitation state and disable confetti/parallax loops.

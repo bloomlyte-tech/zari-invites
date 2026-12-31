@@ -35,6 +35,7 @@
 | `CR-03` | `CR-02` | Add matte black (`#0B0B0C`) gold crest variants (`zari-logo-black.svg`, `zari-logo-black.png`, `zari-loader-black.gif` `<400KB`) and Black swatch in `preview.html` | **Done** | 2026-12-31 |
 | `CR-04` | `US-02` | Upgrade `zari-invite-craft` skill & rebuild all 4 opening rituals into 3-beat tactile 3D layered SVG choreography, add hero scroll parallax + upgraded Day-to-Night slider | **Done** | 2026-12-31 |
 | `CR-05` | `CR-04` | Generate 8 bespoke illustrated orthographic raster plates under `public/themes/` (WebP `<180KB`, `wax-seal.png` `<60KB`) & wire 50/50 3D hinged doors/curtains/envelope/lotus + cotton paper overlay | **Done** | 2026-12-31 |
+| `CR-06` | `US-02` | Center Tap-to-Open trigger & slow all 4 opening rituals to ~3s ceremonial cadence; add `planFeatures.ts` tier gating, `?to=` personalized greeting, one-tap blessings (`/api/reactions`), dress code swatches, song request, story timeline, travel concierge, voice welcome & `/demo/[themeId]` tier preview pill | **Done** | 2026-12-31 |
 
 ## Bugs (`BUG-XX`)
 
@@ -53,3 +54,4 @@
 | 2026-12-31 | `US-02` | Built Dark/Light portal `ThemeProvider`, 6-language i18n (`en`, `hi`, `ur` RTL, `kn`, `ta`, `te`), 6 multicultural themes, 4 GPU-only opening rituals, `ScrollStory` (countdown, tabs, Maps, `.ics`, day/night, scratch, blessings, RSVP), `/demo`, `/demo/[themeId]`, `/i/[slug]`, and `/api/rsvp`. |
 | 2026-12-31 | `BUG-01`, `CR-04` | Fixed Light Mode WCAG contrast (`#FFFDF8`/`#1A1512`/`#855E14` + `zari-logo-light.svg`), upgraded `zari-invite-craft` skill, rebuilt 4 layered SVG 3D tactile opening rituals, added hero `useScroll` parallax & enhanced Day-to-Night slider. |
 | 2026-12-31 | `CR-05` | Generated 8 bespoke illustrated art plates (`public/themes/` WebP + transparent `wax-seal.png`), wired 50/50 3D hinged doors, curtains, envelope liner, lotus backdrop, and cotton-paper overlay with SVG fallback. |
+| 2026-12-31 | `CR-06` | Dead-centered Tap-to-Open seal, slowed 4 rituals to ~2.95s ceremonial cadence, added `planFeatures.ts`, `/api/reactions`, `GuestInteractions.tsx`, enriched `demoData.ts` & live `/demo/[themeId]` tier switcher pill. |

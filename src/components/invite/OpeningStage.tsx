@@ -213,7 +213,7 @@ export function OpeningStage({
     timerRef.current = window.setTimeout(() => {
       onOpen();
       setAnimating(false);
-    }, 1220);
+    }, 2950);
   }, [animating, isOpen, soundEnabled, prefersReduced, theme.confettiColors, onOpen]);
 
   const { palette, artAssets } = theme;
@@ -230,7 +230,7 @@ export function OpeningStage({
           key="opening-overlay"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: prefersReduced ? 0.01 : 0.42, ease: 'easeOut' }}
+          transition={{ duration: prefersReduced ? 0.01 : 0.72, ease: 'easeOut' }}
           dir={isRtl ? 'rtl' : 'ltr'}
           className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden"
           style={{ backgroundColor: palette.backdrop }}
@@ -263,11 +263,11 @@ export function OpeningStage({
               transformStyle: 'preserve-3d',
             }}
           >
-            {/* Beat 3 underlying hero card preview */}
+            {/* Beat 3 underlying hero card preview (staggered 1.0s smooth reveal) */}
             <motion.div
               className="flex flex-col items-center justify-center gap-4 px-8 text-center"
-              animate={animating ? { scale: [0.94, 1.0], opacity: [0.7, 1] } : { scale: 0.94, opacity: 0.88 }}
-              transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1], delay: 0.14 }}
+              animate={animating ? { scale: [0.95, 1.0], opacity: [0.68, 1] } : { scale: 0.95, opacity: 0.85 }}
+              transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1], delay: 1.5 }}
             >
               <SacredHeaderMark header={sacredHeader} color={palette.accent} />
               <p className="font-serif text-3xl font-medium" style={{ color: palette.ink }}>
@@ -289,8 +289,8 @@ export function OpeningStage({
                   'radial-gradient(circle at 50% 50%, rgba(255,238,176,0.92) 0%, rgba(200,162,74,0.36) 40%, transparent 74%)',
               }}
               initial={{ opacity: 0, scale: 0.5 }}
-              animate={animating ? { opacity: [0, 0.88, 0], scale: [0.6, 1.7, 2.05] } : { opacity: 0 }}
-              transition={{ duration: 1.0, ease: 'easeOut', delay: 0.12 }}
+              animate={animating ? { opacity: [0, 0.86, 0], scale: [0.6, 1.75, 2.1] } : { opacity: 0 }}
+              transition={{ duration: 2.1, ease: [0.16, 1, 0.3, 1], delay: 0.28 }}
             />
 
             {/* RITUAL 1: 4-Piece Textured Cotton-Paper Wax-Seal Envelope */}
@@ -344,8 +344,8 @@ export function OpeningStage({
                     className="absolute inset-x-4 top-8 z-10 flex h-[320px] flex-col items-center justify-center gap-3 rounded-sm border bg-[#FFFDF8] p-6 text-center shadow-lg"
                     style={{ borderColor: '#C8A24A' }}
                     initial={{ y: 14, opacity: 0.96 }}
-                    animate={animating ? { y: -120, scale: 1.05, opacity: 1 } : { y: 14, opacity: 0.96 }}
-                    transition={{ duration: 0.88, ease: [0.22, 1, 0.36, 1], delay: 0.25 }}
+                    animate={animating ? { y: -130, scale: 1.05, opacity: 1 } : { y: 14, opacity: 0.96 }}
+                    transition={{ duration: 1.65, ease: [0.16, 1, 0.3, 1], delay: 0.82 }}
                   >
                     <SacredHeaderMark header={sacredHeader} color="#855E14" />
                     <p className="font-serif text-2xl font-medium text-[#1A1512]">{hostNames}</p>
@@ -387,8 +387,8 @@ export function OpeningStage({
                       transformStyle: 'preserve-3d',
                       backfaceVisibility: 'hidden',
                     }}
-                    animate={animating ? { rotateX: 180, opacity: 0.2 } : { rotateX: 0, opacity: 1 }}
-                    transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }}
+                    animate={animating ? { rotateX: 180, opacity: 0.18 } : { rotateX: 0, opacity: 1 }}
+                    transition={{ duration: 1.35, ease: [0.16, 1, 0.3, 1], delay: 0.28 }}
                   >
                     <div
                       className="relative h-full w-full overflow-hidden drop-shadow-xl"
@@ -433,7 +433,7 @@ export function OpeningStage({
                       ? { rotateY: -108, opacity: 0.96 }
                       : { rotateY: 0, opacity: 1 }
                   }
-                  transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1], delay: 0.08 }}
+                  transition={{ duration: 2.2, ease: [0.16, 1, 0.3, 1], delay: 0.32 }}
                 >
                   {hasDoorsImg ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -449,8 +449,8 @@ export function OpeningStage({
                   {/* Dynamic inner darkening depth shadow as door swings open */}
                   <motion.div
                     className="pointer-events-none absolute inset-0 bg-gradient-to-l from-black/60 via-black/20 to-transparent"
-                    animate={animating ? { opacity: 0.72 } : { opacity: 0.14 }}
-                    transition={{ duration: 1.0, ease: 'easeOut' }}
+                    animate={animating ? { opacity: 0.76 } : { opacity: 0.12 }}
+                    transition={{ duration: 2.0, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
                   />
                 </motion.div>
 
@@ -467,7 +467,7 @@ export function OpeningStage({
                       ? { rotateY: 108, opacity: 0.96 }
                       : { rotateY: 0, opacity: 1 }
                   }
-                  transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1], delay: 0.08 }}
+                  transition={{ duration: 2.2, ease: [0.16, 1, 0.3, 1], delay: 0.32 }}
                 >
                   {hasDoorsImg ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -481,8 +481,8 @@ export function OpeningStage({
                   )}
                   <motion.div
                     className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/60 via-black/20 to-transparent"
-                    animate={animating ? { opacity: 0.72 } : { opacity: 0.14 }}
-                    transition={{ duration: 1.0, ease: 'easeOut' }}
+                    animate={animating ? { opacity: 0.76 } : { opacity: 0.12 }}
+                    transition={{ duration: 2.0, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
                   />
                 </motion.div>
               </>
@@ -499,7 +499,7 @@ export function OpeningStage({
                       ? { x: '-92%', scaleX: 0.45, skewY: -1.5 }
                       : { x: '0%', scaleX: 1, skewY: 0 }
                   }
-                  transition={{ duration: 1.12, ease: [0.22, 1, 0.36, 1], delay: 0.08 }}
+                  transition={{ duration: 2.2, ease: [0.16, 1, 0.3, 1], delay: 0.32 }}
                 >
                   {hasCurtainsImg ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -522,7 +522,7 @@ export function OpeningStage({
                       ? { x: '92%', scaleX: 0.45, skewY: 1.5 }
                       : { x: '0%', scaleX: 1, skewY: 0 }
                   }
-                  transition={{ duration: 1.12, ease: [0.22, 1, 0.36, 1], delay: 0.08 }}
+                  transition={{ duration: 2.2, ease: [0.16, 1, 0.3, 1], delay: 0.32 }}
                 >
                   {hasCurtainsImg ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -554,7 +554,7 @@ export function OpeningStage({
                     onError={() => setBackdropErr(true)}
                     className="absolute inset-0 h-full w-full object-cover"
                     animate={animating ? { scale: 1.14, opacity: 0 } : { scale: 1, opacity: 0.94 }}
-                    transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 2.2, ease: [0.16, 1, 0.3, 1], delay: 0.4 }}
                   />
                 )}
 
@@ -572,7 +572,7 @@ export function OpeningStage({
                       }
                       transition={
                         animating
-                          ? { duration: 0.85, ease: [0.22, 1, 0.36, 1], delay: 0.04 }
+                          ? { duration: 1.55, ease: [0.16, 1, 0.3, 1], delay: 0.28 }
                           : { duration: 6.5, repeat: Infinity, ease: 'easeInOut' }
                       }
                     >
@@ -591,7 +591,7 @@ export function OpeningStage({
                           ? { rotate: deg - 24, scale: 1.58, opacity: 0 }
                           : { rotate: deg, scale: 0.86, opacity: 0.95 }
                       }
-                      transition={{ duration: 0.82, ease: [0.22, 1, 0.36, 1], delay: animating ? 0.16 : 0 }}
+                      transition={{ duration: 1.5, ease: [0.16, 1, 0.3, 1], delay: animating ? 0.56 : 0 }}
                     >
                       <path d="M200 200 C158 148 158 84 200 44 C242 84 242 148 200 200 Z" fill="#F6EFE2" stroke="#C8A24A" strokeWidth="1.4" />
                       <line x1="200" y1="192" x2="200" y2="54" stroke="#B59247" strokeWidth="0.9" opacity="0.7" />
@@ -608,7 +608,7 @@ export function OpeningStage({
                           ? { rotate: deg + 36, scale: 1.48, opacity: 0 }
                           : { rotate: deg, scale: 0.72, opacity: 0.94 }
                       }
-                      transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1], delay: animating ? 0.28 : 0 }}
+                      transition={{ duration: 1.45, ease: [0.16, 1, 0.3, 1], delay: animating ? 0.84 : 0 }}
                     >
                       <path d="M200 200 C172 160 172 114 200 84 C228 114 228 160 200 200 Z" fill="#FFFDF8" stroke="#855E14" strokeWidth="1.3" />
                     </motion.g>
@@ -632,16 +632,16 @@ export function OpeningStage({
               </div>
             )}
 
-            {/* Centered 3-Beat Tactile Wax Seal / Medallion Trigger */}
-            <div className="relative z-40 flex flex-col items-center">
+            {/* Dead-Center 3-Beat Tactile Wax Seal / Medallion Trigger */}
+            <div className="absolute left-1/2 top-1/2 z-40 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
               {rippleKey > 0 && animating && (
                 <motion.span
                   key={rippleKey}
                   aria-hidden="true"
-                  className="pointer-events-none absolute h-[156px] w-[156px] rounded-full border-2 border-[#F2D88F]"
+                  className="pointer-events-none absolute top-0 h-[156px] w-[156px] rounded-full border-2 border-[#F2D88F]"
                   initial={{ scale: 1, opacity: 0.92 }}
-                  animate={{ scale: 2.55, opacity: 0 }}
-                  transition={{ duration: 0.72, ease: 'easeOut' }}
+                  animate={{ scale: 2.6, opacity: 0 }}
+                  transition={{ duration: 0.85, ease: 'easeOut' }}
                 />
               )}
 
@@ -652,11 +652,11 @@ export function OpeningStage({
                 whileTap={{ scale: 0.9 }}
                 animate={
                   animating
-                    ? { scale: [1, 1.08, 0.65], opacity: [1, 1, 0] }
+                    ? { scale: [1, 1.07, 0.68], opacity: [1, 1, 0] }
                     : { scale: 1, opacity: 1 }
                 }
-                transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
-                className="group relative flex min-h-[44px] touch-manipulation flex-col items-center gap-5 focus:outline-none"
+                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                className="group relative flex min-h-[64px] min-w-[64px] touch-manipulation flex-col items-center gap-4 focus:outline-none"
               >
                 {/* Breathing golden halo */}
                 <motion.span

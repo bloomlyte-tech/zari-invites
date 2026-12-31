@@ -12,7 +12,7 @@
 | Opening Rituals | `wax-envelope` only | All 4 rituals | All 4 rituals | All 4 rituals |
 | Sub-Events | Up to **2** | Up to **5** | **Unlimited** | **Unlimited** |
 | Photo Uploads | Up to **3** | Up to **10** | Up to **20** | Up to **20+** (curated) |
-| Interactive Extras | Countdown, Maps, `.ics` | Countdown, Maps, `.ics` | + Day-to-Night slider, Scratch-to-Reveal, Blessings Wall | Everything in Royal + custom music |
+| Interactive Extras | Countdown, Maps, `.ics` | + `?to=` Personalized Greeting, One-Tap Blessings, Dress Code Swatches | + Day-to-Night slider, Scratch-to-Reveal, Blessings Wall, Song Request, Ambient Music | + Swipeable Story Timeline, Travel & Host Contact Concierge, Voice Welcome Note |
 | Caption Studio | Deterministic templates | + Optional AI Caption Writer (**3 credits**) | + AI Caption Writer & **AI Venue Watercolor Stylizer** | Custom-written by Zari team |
 | RSVP Capacity | **50** RSVPs | **Unlimited** + CSV export | **Unlimited** + CSV export | **Unlimited** + CSV export |
 | Support | Self-serve | Standard | Standard | **Priority WhatsApp support** |
