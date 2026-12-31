@@ -129,5 +129,12 @@
   "festiveCrackers": "Festive Sparklers / Crackers",
   "gestureBlowSwipe": "Blow, swipe, or tap",
   "gestureLiftFlap": "Lift flap or tap",
-  "enableBreath": "Enable breath"
+  "enableBreath": "Enable breath",
+  "listenToHostsNote": "Listen to a note from the hosts",
+  "vipPersonalizedLinks": "VIP Personalized Links",
+  "copyAllLinks": "Copy All Links",
+  "conciergeStatusBriefReceived": "Brief Received",
+  "conciergeStatusInStyling": "In Styling",
+  "conciergeStatusReviewSent": "Review Sent",
+  "conciergeStatusApprovedLive": "Approved Live"
 }

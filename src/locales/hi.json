@@ -129,5 +129,12 @@
   "festiveCrackers": "उत्सव फुलझड़ी / पटाखे",
   "gestureBlowSwipe": "फूँकें, स्वाइप करें या टैप करें",
   "gestureLiftFlap": "पर्दा उठाएँ या टैप करें",
-  "enableBreath": "साँस मोड चालू करें"
+  "enableBreath": "साँस मोड चालू करें",
+  "listenToHostsNote": "मेज़बानों का स्वागत संदेश सुनें",
+  "vipPersonalizedLinks": "VIP व्यक्तिगत लिंक",
+  "copyAllLinks": "सभी लिंक कॉपी करें",
+  "conciergeStatusBriefReceived": "विवरण प्राप्त",
+  "conciergeStatusInStyling": "स्टाइलिंग में",
+  "conciergeStatusReviewSent": "समीक्षा हेतु भेजा",
+  "conciergeStatusApprovedLive": "स्वीकृत व लाइव"
 }

@@ -279,6 +279,9 @@ export const InvitationSchema = z.object({
   storyMilestones: z.array(StoryMilestoneSchema).max(10).optional(),
   travelConcierge: TravelConciergeSchema.optional(),
   voiceWelcomeUrl: httpsUrlSchema.optional(),
+  voiceNoteUrl: httpsUrlSchema.optional(),
+  customMonogram: z.string().trim().max(8).optional(),
+  customMonogramUrl: httpsUrlSchema.optional(),
   translations: z
     .object({
       en: TranslatedInvitePayloadSchema.optional(),
@@ -332,7 +335,17 @@ export const OrderSchema = z.object({
 });
 export type Order = z.infer<typeof OrderSchema>;
 
-export const ConciergeStatusSchema = z.enum(['new', 'in_progress', 'delivered', 'cancelled']);
+export const ConciergeStatusSchema = z.enum([
+  'brief_received',
+  'in_styling',
+  'review_sent',
+  'approved_live',
+  // Legacy statuses kept for backward compatibility
+  'new',
+  'in_progress',
+  'delivered',
+  'cancelled',
+]);
 export type ConciergeStatus = z.infer<typeof ConciergeStatusSchema>;
 
 export const ConciergeOrderSchema = z.object({
@@ -341,7 +354,11 @@ export const ConciergeOrderSchema = z.object({
   eventDetails: z.string().trim().min(10).max(2000),
   referenceImages: z.array(httpsUrlSchema).max(10).default([]),
   assignedTheme: z.string().trim().max(64).optional(),
-  status: ConciergeStatusSchema.default('new'),
+  status: ConciergeStatusSchema.default('brief_received'),
+  revisionsUsed: z.number().int().min(0).max(10).optional(),
+  voiceNoteUrl: httpsUrlSchema.optional(),
+  customMonogram: z.string().trim().max(8).optional(),
+  customMonogramUrl: httpsUrlSchema.optional(),
   ownerUid: z.string().trim().max(128).optional(),
   slug: SlugSchema.optional(),
   createdAt: z.string().datetime(),

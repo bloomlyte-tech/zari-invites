@@ -143,6 +143,14 @@ npm run asset:gen -- --category scenes --name mussoorie-hills --prompt "misty Hi
 
 Authenticated admins (`admin: true` claim) can open **`/admin/assets`** (linked as **Asset Studio ↗** in `/admin`) to compose culturally guarded prompts (non-removable Zero AI Text + Islamic non-figurative locks), launch external AI image apps via allowlisted `https://` deep links (**Gemini, ChatGPT, Canva, Adobe Firefly, Ideogram**), or copy a ready-to-run `CR-13` `npm run asset:gen` command.
 
+## Concierge Fulfillment (`CR-28`)
+
+Turnkey studio workflow for the **Concierge Bundle (₹999)**:
+- **Personal Voice Welcome Note (`VoiceWelcomePlayer.tsx`):** Non-auto-playing Matte Obsidian / Antique Gold pill with animated mini waveform bars & duration readout on `concierge` invites; audio uploaded to `invitations/{slug}/voice-note.<ext>` (MP3/M4A/WebM/WAV, max `3MB`, owner/admin write, published-only public read in `storage.rules`).
+- **Custom Monogram Override:** `customMonogram` (2–4 chars, e.g. `R&K`) or transparent SVG/PNG `customMonogramUrl` rendered inside `MonogramCrest` and `OpeningStage` seal center (previewable in `/create`, saved via `/admin` Concierge fulfillment).
+- **VIP Batch WhatsApp Links (`/dashboard/[slug]`):** `VipBatchLinksCard` (Classic/Royal/Concierge) generates up to 50 personalized `?to=` links with localized 1-click `wa.me` share and **Copy All Links**.
+- **Studio Status Tracker (`/admin`):** `ConciergeFulfillmentCard` tracks `brief_received → in_styling → review_sent → approved_live`, `Revisions Used (0 / 2)`, and syncs attached audio/monogram assets straight to the host's invitation slug via `PATCH /api/admin/concierge`.
+
 ## Admin Claim Bootstrap (`US-05`)
 
 Grant `{ admin: true }` once per admin account (reads `FIREBASE_SERVICE_ACCOUNT_JSON` from `.env.local`):

@@ -30,6 +30,8 @@ interface OpeningStageProps {
   onOpen: () => void;
   soundEnabled: boolean;
   onToggleSound: () => void;
+  customMonogram?: string;
+  customMonogramUrl?: string;
 }
 
 const AMBIENT_MOTES = [
@@ -209,6 +211,8 @@ export function OpeningStage({
   onOpen,
   soundEnabled,
   onToggleSound,
+  customMonogram,
+  customMonogramUrl,
 }: OpeningStageProps) {
   const prefersReduced = useReducedMotion();
   const [animating, setAnimating] = useState(false);
@@ -1138,7 +1142,7 @@ export function OpeningStage({
                         />
                       </svg>
                     )}
-                    {hasSealImg ? (
+                    {hasSealImg && !customMonogram && !customMonogramUrl ? (
                       <div className="relative flex h-[156px] w-[156px] items-center justify-center overflow-hidden rounded-full drop-shadow-[0_14px_28px_rgba(0,0,0,0.48)]">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={artAssets.waxSealImage} alt="" onError={() => setSealErr(true)} className="h-full w-full object-contain" />
@@ -1159,7 +1163,15 @@ export function OpeningStage({
                           border: `2.5px solid #F2D88F`,
                         }}
                       >
-                        <MonogramCrest hostNames={hostNames} accent="#F2D88F" surface={palette.sealBg} size={134} isRtl={isRtl} />
+                        <MonogramCrest
+                          hostNames={hostNames}
+                          accent="#F2D88F"
+                          surface={palette.sealBg}
+                          size={134}
+                          isRtl={isRtl}
+                          customMonogram={customMonogram}
+                          customMonogramUrl={customMonogramUrl}
+                        />
                       </div>
                     )}
                   </motion.div>

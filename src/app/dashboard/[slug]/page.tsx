@@ -9,10 +9,12 @@ import {
   signInWithPopup,
   type User,
 } from 'firebase/auth';
-import { collection, getDocs, orderBy, query } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, orderBy, query } from 'firebase/firestore';
 import { ArrowLeft, Download, ExternalLink, Lock } from 'lucide-react';
+import type { PlanTier } from '@/types/invitation';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase/client';
 import { PortalThemeToggle } from '@/components/providers/ThemeProvider';
+import { VipBatchLinksCard } from '@/components/dashboard/VipBatchLinksCard';
 
 interface DashboardRsvp {
   id: string;
@@ -42,6 +44,11 @@ export default function DashboardPage() {
   const [authResolved, setAuthResolved] = useState(false);
   const loading = authAvailable && !authResolved;
   const [rsvps, setRsvps] = useState<DashboardRsvp[]>([]);
+  const [inviteMeta, setInviteMeta] = useState<{
+    planTier: PlanTier;
+    hostNames: string;
+    language: string;
+  }>({ planTier: 'free', hostNames: '', language: 'en' });
   const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
@@ -59,6 +66,18 @@ export default function DashboardPage() {
         return;
       }
       try {
+        const invSnap = await getDoc(doc(db, 'invitations', slug));
+        if (invSnap.exists()) {
+          const invData = invSnap.data();
+          const tier = String(invData.planTier ?? 'free');
+          setInviteMeta({
+            planTier: (['free', 'classic', 'royal', 'concierge'].includes(tier)
+              ? tier
+              : 'free') as PlanTier,
+            hostNames: String(invData.hostNames ?? ''),
+            language: String(invData.language ?? 'en'),
+          });
+        }
         const q = query(
           collection(db, 'invitations', slug, 'rsvps'),
           orderBy('createdAt', 'desc')
@@ -267,6 +286,14 @@ export default function DashboardPage() {
                 </tbody>
               </table>
             </div>
+
+            {/* CR-28: VIP Batch Personalized WhatsApp Links */}
+            <VipBatchLinksCard
+              slug={slug}
+              planTier={inviteMeta.planTier}
+              hostNames={inviteMeta.hostNames}
+              language={inviteMeta.language}
+            />
           </>
         )}
       </div>

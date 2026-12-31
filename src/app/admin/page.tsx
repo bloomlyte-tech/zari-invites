@@ -13,7 +13,6 @@ import {
   Check,
   ExternalLink,
   LogOut,
-  MessageCircle,
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
@@ -27,6 +26,10 @@ import { PortalThemeToggle } from '@/components/providers/ThemeProvider';
 import { ZariBrandMark } from '@/components/ui/ZariBrandMark';
 import { ShimmerButton } from '@/components/ui/ShimmerButton';
 import { ZariSelect } from '@/components/ui/ZariSelect';
+import {
+  ConciergeFulfillmentCard,
+  type AdminConciergeRow,
+} from '@/components/admin/ConciergeFulfillmentCard';
 
 type AdminTab = 'orders' | 'settings' | 'concierge' | 'moderation';
 
@@ -40,16 +43,6 @@ interface AdminOrderRow {
   utrNumber?: string;
   receiptUrl?: string;
   status: string;
-  createdAt?: string;
-}
-
-interface AdminConciergeRow {
-  id: string;
-  clientName: string;
-  whatsapp: string;
-  eventDetails: string;
-  assignedTheme?: string;
-  status: ConciergeStatus;
   createdAt?: string;
 }
 
@@ -70,7 +63,6 @@ interface ModerationStats {
 }
 
 const CURRENCIES: CurrencyCode[] = ['INR', 'USD', 'AED', 'GBP'];
-const CONCIERGE_STATUSES: ConciergeStatus[] = ['new', 'in_progress', 'delivered', 'cancelled'];
 
 export default function AdminConsolePage() {
   const authAvailable = useSyncExternalStore(
@@ -235,18 +227,37 @@ export default function AdminConsolePage() {
     }
   }
 
-  async function handleConciergeStatus(orderId: string, status: ConciergeStatus) {
+  async function handleConciergePatch(
+    orderId: string,
+    patch: {
+      status?: ConciergeStatus;
+      revisionsUsed?: number;
+      slug?: string;
+      voiceNoteUrl?: string;
+      customMonogram?: string;
+      customMonogramUrl?: string;
+    }
+  ) {
     setBusyId(orderId);
     setNotice('');
+    setErrorMsg('');
     try {
-      await adminFetch('/api/admin/concierge', {
+      const res = await adminFetch('/api/admin/concierge', {
         method: 'PATCH',
-        body: JSON.stringify({ orderId, status }),
+        body: JSON.stringify({ orderId, ...patch }),
       });
-      setConcierge((prev) => prev.map((r) => (r.id === orderId ? { ...r, status } : r)));
-      setNotice('Concierge status updated.');
+      setConcierge((prev) =>
+        prev.map((r) => (r.id === orderId ? { ...r, ...patch } : r))
+      );
+      setNotice(
+        res.invitationUpdated
+          ? `Concierge order & /i/${String(res.slug)} updated.`
+          : 'Concierge fulfillment updated.'
+      );
     } catch (err) {
-      setErrorMsg(toUserErrorMessage(err, 'Failed to update status.'));
+      const msg = toUserErrorMessage(err, 'Failed to update concierge order.');
+      setErrorMsg(msg);
+      throw err;
     } finally {
       setBusyId(null);
     }
@@ -799,49 +810,14 @@ export default function AdminConsolePage() {
                     No concierge requests yet.
                   </div>
                 ) : (
-                  concierge.map((row) => {
-                    const waDigits = row.whatsapp.replace(/[^0-9]/g, '');
-                    return (
-                      <div
-                        key={row.id}
-                        className="flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-start sm:justify-between"
-                        style={{ backgroundColor: 'var(--portal-surface)', borderColor: 'var(--portal-border)' }}
-                      >
-                        <div className="flex flex-col gap-1">
-                          <span className="font-serif text-lg font-medium">{row.clientName}</span>
-                          <p className="text-xs leading-relaxed" style={{ color: 'var(--portal-ink-muted)' }}>
-                            {row.eventDetails}
-                          </p>
-                          <p className="text-[11px]" style={{ color: 'var(--portal-accent-strong)' }}>
-                            Theme: {row.assignedTheme || 'Unassigned'} · WhatsApp: {row.whatsapp}
-                          </p>
-                        </div>
-                        <div className="flex shrink-0 flex-wrap items-center gap-2">
-                          <a
-                            href={`https://wa.me/${waDigits}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#1F8A4C] px-3.5 text-[11px] font-semibold text-white"
-                          >
-                            <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
-                          </a>
-                          <ZariSelect
-                            compact
-                            value={row.status}
-                            disabled={busyId === row.id}
-                            onChange={(v) =>
-                              handleConciergeStatus(row.id, v as ConciergeStatus)
-                            }
-                            ariaLabel="Concierge Status"
-                            options={CONCIERGE_STATUSES.map((s) => ({
-                              value: s,
-                              label: s,
-                            }))}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })
+                  concierge.map((row) => (
+                    <ConciergeFulfillmentCard
+                      key={row.id}
+                      row={row}
+                      busy={busyId === row.id}
+                      onPatch={handleConciergePatch}
+                    />
+                  ))
                 )}
               </section>
             )}

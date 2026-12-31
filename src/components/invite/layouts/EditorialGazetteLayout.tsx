@@ -12,8 +12,8 @@ import {
   DressCodeSwatches,
   StoryTimeline,
   TravelConciergeCard,
-  VoiceWelcomePill,
 } from '../GuestInteractions';
+import { VoiceWelcomePlayer } from '@/components/invitation/VoiceWelcomePlayer';
 import { GoldDiamondDivider, VerifiedVerseHeader } from './EditorialPrimitives';
 import { RsvpStationeryForm } from './RsvpStationeryForm';
 import type { InnerLayoutProps } from './types';
@@ -50,8 +50,8 @@ export function EditorialGazetteLayout(props: InnerLayoutProps) {
           {capabilities.personalizedGreeting && guestToName && (
             <PersonalizedGreetingBanner guestName={guestToName} locale={props.locale} palette={palette} />
           )}
-          {capabilities.voiceWelcome && invitation.voiceWelcomeUrl && (
-            <VoiceWelcomePill url={invitation.voiceWelcomeUrl} palette={palette} dict={dict} />
+          {capabilities.voiceWelcome && (invitation.voiceNoteUrl || invitation.voiceWelcomeUrl) && (
+            <VoiceWelcomePlayer url={invitation.voiceNoteUrl || invitation.voiceWelcomeUrl} palette={palette} dict={dict} />
           )}
 
           <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.3em]" style={{ color: palette.accent }}>
@@ -67,7 +67,15 @@ export function EditorialGazetteLayout(props: InnerLayoutProps) {
             </div>
           ) : (
             <div className="pt-2">
-              <MonogramCrest hostNames={invitation.hostNames} accent={palette.accent} surface={palette.surface} size={118} isRtl={isRtl} />
+              <MonogramCrest
+                hostNames={invitation.hostNames}
+                accent={palette.accent}
+                surface={palette.surface}
+                size={118}
+                isRtl={isRtl}
+                customMonogram={invitation.customMonogram}
+                customMonogramUrl={invitation.customMonogramUrl}
+              />
             </div>
           )}
 

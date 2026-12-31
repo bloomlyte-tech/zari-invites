@@ -1,3 +1,6 @@
+'use client';
+
+import { useState } from 'react';
 import { firstGrapheme, takeGraphemes } from '@/lib/text/grapheme';
 
 interface MonogramCrestProps {
@@ -6,6 +9,10 @@ interface MonogramCrestProps {
   surface: string;
   size?: number;
   isRtl?: boolean;
+  /** Concierge override: 2–4 character text monogram (e.g. R&K) */
+  customMonogram?: string;
+  /** Concierge override: transparent SVG/PNG custom crest URL */
+  customMonogramUrl?: string;
 }
 
 function getInitials(hostNames: string): string {
@@ -32,8 +39,13 @@ export function MonogramCrest({
   surface,
   size = 148,
   isRtl = false,
+  customMonogram,
+  customMonogramUrl,
 }: MonogramCrestProps) {
-  const initials = getInitials(hostNames);
+  const [imgErr, setImgErr] = useState(false);
+  const overrideText = customMonogram?.trim().slice(0, 6);
+  const initials = overrideText || getInitials(hostNames);
+  const showCustomCrest = Boolean(customMonogramUrl) && !imgErr;
 
   return (
     <div
@@ -58,15 +70,29 @@ export function MonogramCrest({
         ))}
         <circle cx="90" cy="90" r="58" fill={surface} opacity="0.82" />
       </svg>
-      <span
-        dir={isRtl ? 'rtl' : 'ltr'}
-        className={`relative z-10 text-center font-serif font-medium tracking-wider ${
-          isRtl ? 'text-3xl leading-[1.8]' : 'text-3xl'
-        }`}
-        style={{ color: accent }}
-      >
-        {initials}
-      </span>
+      {showCustomCrest ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={customMonogramUrl}
+          alt={`Custom crest ${initials}`}
+          onError={() => setImgErr(true)}
+          className="relative z-10 h-[58%] w-[58%] object-contain"
+        />
+      ) : (
+        <span
+          dir={overrideText ? 'ltr' : isRtl ? 'rtl' : 'ltr'}
+          className={`relative z-10 text-center font-serif font-medium tracking-wider ${
+            isRtl && !overrideText
+              ? 'text-3xl leading-[1.8]'
+              : overrideText && overrideText.length >= 4
+                ? 'text-2xl'
+                : 'text-3xl'
+          }`}
+          style={{ color: accent }}
+        >
+          {initials}
+        </span>
+      )}
     </div>
   );
 }

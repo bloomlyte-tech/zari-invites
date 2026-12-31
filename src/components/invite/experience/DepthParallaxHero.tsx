@@ -110,6 +110,8 @@ export function DepthParallaxHero({
               surface="transparent"
               size={122}
               isRtl={isRtl}
+              customMonogram={invitation.customMonogram}
+              customMonogramUrl={invitation.customMonogramUrl}
             />
           </div>
         )}

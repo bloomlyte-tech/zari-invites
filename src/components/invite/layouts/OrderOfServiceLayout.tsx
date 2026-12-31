@@ -12,8 +12,8 @@ import {
   DressCodeSwatches,
   StoryTimeline,
   TravelConciergeCard,
-  VoiceWelcomePill,
 } from '../GuestInteractions';
+import { VoiceWelcomePlayer } from '@/components/invitation/VoiceWelcomePlayer';
 import { BotanicalHairlineDivider, VerifiedVerseHeader } from './EditorialPrimitives';
 import { RsvpStationeryForm } from './RsvpStationeryForm';
 import type { InnerLayoutProps } from './types';
@@ -44,8 +44,8 @@ export function OrderOfServiceLayout(props: InnerLayoutProps) {
           {capabilities.personalizedGreeting && guestToName && (
             <PersonalizedGreetingBanner guestName={guestToName} locale={props.locale} palette={palette} />
           )}
-          {capabilities.voiceWelcome && invitation.voiceWelcomeUrl && (
-            <VoiceWelcomePill url={invitation.voiceWelcomeUrl} palette={palette} dict={dict} />
+          {capabilities.voiceWelcome && (invitation.voiceNoteUrl || invitation.voiceWelcomeUrl) && (
+            <VoiceWelcomePlayer url={invitation.voiceNoteUrl || invitation.voiceWelcomeUrl} palette={palette} dict={dict} />
           )}
 
           {!invitation.photoOptionalMode && invitation.heroImageUrl ? (
@@ -59,7 +59,15 @@ export function OrderOfServiceLayout(props: InnerLayoutProps) {
               <Image src={invitation.heroImageUrl} alt={invitation.hostNames} fill sizes="176px" className="object-cover" />
             </div>
           ) : (
-            <MonogramCrest hostNames={invitation.hostNames} accent={palette.accent} surface={palette.surface} size={132} isRtl={isRtl} />
+            <MonogramCrest
+              hostNames={invitation.hostNames}
+              accent={palette.accent}
+              surface={palette.surface}
+              size={132}
+              isRtl={isRtl}
+              customMonogram={invitation.customMonogram}
+              customMonogramUrl={invitation.customMonogramUrl}
+            />
           )}
 
           <p className="font-sans text-[10px] uppercase tracking-[0.34em]" style={{ color: palette.accent }}>

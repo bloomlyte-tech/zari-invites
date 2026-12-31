@@ -129,5 +129,12 @@
   "festiveCrackers": "పండుగ టపాసులు / చిచ్చుబుడ్డి",
   "gestureBlowSwipe": "ఊదండి, స్వైప్ లేదా ట్యాప్",
   "gestureLiftFlap": "పైకి ఎత్తండి లేదా ట్యాప్",
-  "enableBreath": "శ్వాస మోడ్ ఆన్"
+  "enableBreath": "శ్వాస మోడ్ ఆన్",
+  "listenToHostsNote": "ఆతిథేయుల స్వర సందేశం వినండి",
+  "vipPersonalizedLinks": "VIP వ్యక్తిగత లింక్‌లు",
+  "copyAllLinks": "అన్ని లింక్‌లను కాపీ చేయండి",
+  "conciergeStatusBriefReceived": "వివరాలు అందాయి",
+  "conciergeStatusInStyling": "స్టైలింగ్‌లో ఉంది",
+  "conciergeStatusReviewSent": "సమీక్ష కోసం పంపబడింది",
+  "conciergeStatusApprovedLive": "ఆమోదించబడి లైవ్‌లో"
 }

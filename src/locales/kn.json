@@ -129,5 +129,12 @@
   "festiveCrackers": "ಹಬ್ಬದ ಪಟಾಕಿ / ಸಿಡಿಮದ್ದು",
   "gestureBlowSwipe": "ಊದಿ, ಸ್ವೈಪ್ ಅಥವಾ ಟ್ಯಾಪ್ ಮಾಡಿ",
   "gestureLiftFlap": "ಮೇಲೆ ಎತ್ತಿ ಅಥವಾ ಟ್ಯಾಪ್ ಮಾಡಿ",
-  "enableBreath": "ಉಸಿರು ಮೋಡ್ ಆನ್"
+  "enableBreath": "ಉಸಿರು ಮೋಡ್ ಆನ್",
+  "listenToHostsNote": "ಆತಿಥೇಯರ ಸಂದೇಶ ಕೇಳಿ",
+  "vipPersonalizedLinks": "VIP ವೈಯಕ್ತಿಕ ಲಿಂಕ್‌ಗಳು",
+  "copyAllLinks": "ಎಲ್ಲಾ ಲಿಂಕ್‌ಗಳನ್ನು ಕಾಪಿ ಮಾಡಿ",
+  "conciergeStatusBriefReceived": "ವಿವರ ಸ್ವೀಕರಿಸಲಾಗಿದೆ",
+  "conciergeStatusInStyling": "ಸ್ಟೈಲಿಂಗ್‌ನಲ್ಲಿದೆ",
+  "conciergeStatusReviewSent": "ಪರಿಶೀಲನೆಗೆ ಕಳುಹಿಸಲಾಗಿದೆ",
+  "conciergeStatusApprovedLive": "ಅನುಮೋದಿತ ಮತ್ತು ಲೈವ್"
 }

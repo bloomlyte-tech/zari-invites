@@ -12,8 +12,8 @@ import {
   DressCodeSwatches,
   StoryTimeline,
   TravelConciergeCard,
-  VoiceWelcomePill,
 } from '../GuestInteractions';
+import { VoiceWelcomePlayer } from '@/components/invitation/VoiceWelcomePlayer';
 import { GoldDiamondDivider, VerifiedVerseHeader } from './EditorialPrimitives';
 import { EditorialDateCrest } from '@/components/invitation/EditorialDateCrest';
 import { RsvpStationeryForm } from './RsvpStationeryForm';
@@ -65,8 +65,8 @@ export function SilkFolioLayout(props: InnerLayoutProps) {
         {capabilities.personalizedGreeting && guestToName && (
           <PersonalizedGreetingBanner guestName={guestToName} locale={props.locale} palette={palette} />
         )}
-        {capabilities.voiceWelcome && invitation.voiceWelcomeUrl && (
-          <VoiceWelcomePill url={invitation.voiceWelcomeUrl} palette={palette} dict={dict} />
+        {capabilities.voiceWelcome && (invitation.voiceNoteUrl || invitation.voiceWelcomeUrl) && (
+          <VoiceWelcomePlayer url={invitation.voiceNoteUrl || invitation.voiceWelcomeUrl} palette={palette} dict={dict} />
         )}
 
         <GoldDiamondDivider color={palette.accent} className="my-1" />
@@ -82,7 +82,15 @@ export function SilkFolioLayout(props: InnerLayoutProps) {
             </div>
           </div>
         ) : (
-          <MonogramCrest hostNames={invitation.hostNames} accent={palette.accent} surface={palette.surface} size={150} isRtl={isRtl} />
+          <MonogramCrest
+            hostNames={invitation.hostNames}
+            accent={palette.accent}
+            surface={palette.surface}
+            size={150}
+            isRtl={isRtl}
+            customMonogram={invitation.customMonogram}
+            customMonogramUrl={invitation.customMonogramUrl}
+          />
         )}
 
         <h1 className={`font-serif text-[44px] font-medium italic ${headingLH}`} style={{ color: palette.ink }}>

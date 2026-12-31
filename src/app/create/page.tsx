@@ -276,6 +276,13 @@ function CreatorWizardInner() {
   const [blessingsWallEnabled, setBlessingsWallEnabled] = useState(true);
   const [rsvpEnabled, setRsvpEnabled] = useState(true);
   const [festiveCrackersEnabled, setFestiveCrackersEnabled] = useState(false);
+  const [voiceNoteUrl, setVoiceNoteUrl] = useState('');
+  const [voiceUploading, setVoiceUploading] = useState(false);
+  const [voiceMsg, setVoiceMsg] = useState('');
+  const [customMonogram, setCustomMonogram] = useState('');
+
+  const isConciergeMode =
+    searchParams.get('tier') === 'concierge' || searchParams.get('plan') === 'concierge';
 
   // Local auto-save draft recovery (CR-26)
   const [pendingRestore, setPendingRestore] = useState<AutoSaveSnapshot | null>(null);
@@ -702,6 +709,52 @@ function CreatorWizardInner() {
     slugTouched,
   ]);
 
+  const handleVoiceNoteUpload = async (file: File | undefined) => {
+    if (!file) return;
+    if (!isConciergeMode) {
+      setVoiceMsg('Voice welcome note upload is unlocked on the Concierge Bundle (₹999).');
+      return;
+    }
+    const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+    const allowedExts = new Set(['mp3', 'm4a', 'webm', 'wav']);
+    if (!allowedExts.has(ext) && !file.type.startsWith('audio/')) {
+      setVoiceMsg('Please select an MP3, M4A, WebM, or WAV audio file.');
+      return;
+    }
+    if (file.size > 3 * 1024 * 1024) {
+      setVoiceMsg('Audio file must be 3MB or smaller.');
+      return;
+    }
+    const storage = getFirebaseStorage();
+    const db = getFirebaseDb();
+    if (!storage || !db || !user) {
+      setVoiceMsg('Please sign in to upload your voice welcome note.');
+      return;
+    }
+    const safeExt = allowedExts.has(ext) ? ext : 'mp3';
+    const targetSlug = effectiveSlug.toLowerCase().trim();
+    if (!/^[a-z0-9-]{3,48}$/.test(targetSlug)) {
+      setVoiceMsg('Add bride/groom or host names in Step 2 first so a valid invite link can be reserved.');
+      return;
+    }
+    setVoiceUploading(true);
+    setVoiceMsg('Reserving draft & uploading audio...');
+    try {
+      // Ensure draft doc exists so storage.rules owner check passes for invitations/{slug}/voice-note.<ext>
+      const draftData = stripUndefined(buildPayload('draft', { allowFallbackDefaults: true }));
+      await setDoc(doc(db, 'invitations', targetSlug), draftData, { merge: true });
+      const storageRef = ref(storage, `invitations/${targetSlug}/voice-note.${safeExt}`);
+      await uploadBytes(storageRef, file, { contentType: file.type || `audio/${safeExt}` });
+      const url = await getDownloadURL(storageRef);
+      setVoiceNoteUrl(url);
+      setVoiceMsg(`Voice note uploaded (${Math.round(file.size / 1024)} KB ${safeExt.toUpperCase()})`);
+    } catch (err) {
+      setVoiceMsg(toUserErrorMessage(err, 'Voice note upload failed.'));
+    } finally {
+      setVoiceUploading(false);
+    }
+  };
+
   const buildPayload = (
     status: Invitation['status'],
     opts?: { allowFallbackDefaults?: boolean; paymentStatus?: Invitation['paymentStatus'] }
@@ -750,6 +803,7 @@ function CreatorWizardInner() {
         festiveCrackersEnabled: showCrackersOption ? festiveCrackersEnabled : false,
       },
       aiCreditsUsed: 0,
+      voiceNoteUrl: voiceNoteUrl.trim() || undefined,
       status,
       paymentStatus: opts?.paymentStatus,
       createdAt: now.toISOString(),
@@ -886,6 +940,8 @@ function CreatorWizardInner() {
         festiveCrackersEnabled: showCrackersOption ? festiveCrackersEnabled : false,
       },
       aiCreditsUsed: 0,
+      voiceNoteUrl: voiceNoteUrl.trim() || undefined,
+      customMonogram: customMonogram.trim() || undefined,
       status: 'draft',
       createdAt: nowIso,
       expiresAt: nowIso,
@@ -917,6 +973,8 @@ function CreatorWizardInner() {
     rsvpEnabled,
     festiveCrackersEnabled,
     showCrackersOption,
+    voiceNoteUrl,
+    customMonogram,
   ]);
 
   const PreviewCard = (
@@ -954,6 +1012,7 @@ function CreatorWizardInner() {
           surface={activeTheme.palette.surface}
           size={104}
           isRtl={language === 'ur'}
+          customMonogram={customMonogram.trim() || undefined}
         />
       )}
       <h3 className="font-serif text-2xl font-medium">{hostNames || 'Host Names'}</h3>
@@ -1782,6 +1841,73 @@ function CreatorWizardInner() {
                       />
                     </label>
                   )}
+
+                  {/* Concierge Studio Extras (₹999 Bundle — CR-28) */}
+                  <div
+                    className="mt-1 flex flex-col gap-3 rounded-xl border p-4"
+                    style={{ borderColor: 'rgba(200,162,74,0.4)', backgroundColor: 'var(--portal-bg)' }}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-medium text-[#F2D88F]">
+                        Concierge Studio Extras
+                      </span>
+                      <span className="rounded-full border border-[#C8A24A]/60 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#F2D88F]">
+                        {isConciergeMode ? 'Concierge Unlocked' : 'Concierge ₹999'}
+                      </span>
+                    </div>
+
+                    <label className="flex flex-col gap-1 text-xs">
+                      <span className="text-[10px] uppercase tracking-[0.14em]" style={{ color: 'var(--portal-ink-muted)' }}>
+                        Custom Monogram Preview (2–4 chars, e.g. R&amp;K)
+                      </span>
+                      <input
+                        type="text"
+                        maxLength={6}
+                        value={customMonogram}
+                        onChange={(e) => setCustomMonogram(e.target.value)}
+                        placeholder="e.g. R&K"
+                        className="min-h-[42px] rounded-lg border px-3 text-sm"
+                        style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
+                      />
+                      <span className="text-[10px]" style={{ color: 'var(--portal-ink-muted)' }}>
+                        Previews live on your crest &amp; opening seal. Applied permanently with Concierge styling.
+                      </span>
+                    </label>
+
+                    <div className="flex flex-col gap-1.5">
+                      <span className="text-[10px] uppercase tracking-[0.14em]" style={{ color: 'var(--portal-ink-muted)' }}>
+                        Personal Voice Welcome Note (MP3 / M4A / WebM / WAV, max 3MB)
+                      </span>
+                      <label
+                        className={`zari-btn-secondary inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full border px-4 text-[10px] font-medium uppercase tracking-[0.14em] ${
+                          isConciergeMode ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'
+                        }`}
+                      >
+                        <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>
+                          {voiceUploading
+                            ? 'Uploading audio...'
+                            : voiceNoteUrl
+                              ? 'Replace Voice Note'
+                              : isConciergeMode
+                                ? 'Upload Voice Note'
+                                : 'Concierge Tier Only'}
+                        </span>
+                        <input
+                          type="file"
+                          accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/webm,audio/wav,.mp3,.m4a,.webm,.wav"
+                          disabled={!isConciergeMode || voiceUploading}
+                          onChange={(e) => void handleVoiceNoteUpload(e.target.files?.[0])}
+                          className="hidden"
+                        />
+                      </label>
+                      {voiceMsg && (
+                        <p className="text-[11px]" style={{ color: 'var(--portal-ink-muted)' }}>
+                          {voiceMsg}
+                        </p>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
             )}

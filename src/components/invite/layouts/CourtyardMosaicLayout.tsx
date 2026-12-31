@@ -13,8 +13,8 @@ import {
   DressCodeSwatches,
   StoryTimeline,
   TravelConciergeCard,
-  VoiceWelcomePill,
 } from '../GuestInteractions';
+import { VoiceWelcomePlayer } from '@/components/invitation/VoiceWelcomePlayer';
 import { BotanicalHairlineDivider, GoldDiamondDivider, VerifiedVerseHeader } from './EditorialPrimitives';
 import { EditorialDateCrest } from '@/components/invitation/EditorialDateCrest';
 import { RsvpStationeryForm } from './RsvpStationeryForm';
@@ -150,8 +150,8 @@ export function CourtyardMosaicLayout(props: InnerLayoutProps) {
             {capabilities.personalizedGreeting && guestToName && (
               <PersonalizedGreetingBanner guestName={guestToName} locale={props.locale} palette={palette} />
             )}
-            {capabilities.voiceWelcome && invitation.voiceWelcomeUrl && (
-              <VoiceWelcomePill url={invitation.voiceWelcomeUrl} palette={palette} dict={dict} />
+            {capabilities.voiceWelcome && (invitation.voiceNoteUrl || invitation.voiceWelcomeUrl) && (
+              <VoiceWelcomePlayer url={invitation.voiceNoteUrl || invitation.voiceWelcomeUrl} palette={palette} dict={dict} />
             )}
 
             {!invitation.photoOptionalMode && invitation.heroImageUrl ? (
@@ -161,7 +161,15 @@ export function CourtyardMosaicLayout(props: InnerLayoutProps) {
                 </div>
               </div>
             ) : (
-              <MonogramCrest hostNames={invitation.hostNames} accent={palette.accent} surface={palette.surface} size={136} isRtl={isRtl} />
+              <MonogramCrest
+                hostNames={invitation.hostNames}
+                accent={palette.accent}
+                surface={palette.surface}
+                size={136}
+                isRtl={isRtl}
+                customMonogram={invitation.customMonogram}
+                customMonogramUrl={invitation.customMonogramUrl}
+              />
             )}
 
             <p className="font-sans text-[10px] font-medium uppercase tracking-[0.26em]" style={{ color: palette.accent }}>

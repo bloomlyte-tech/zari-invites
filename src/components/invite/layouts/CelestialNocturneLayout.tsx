@@ -13,8 +13,8 @@ import {
   DressCodeSwatches,
   StoryTimeline,
   TravelConciergeCard,
-  VoiceWelcomePill,
 } from '../GuestInteractions';
+import { VoiceWelcomePlayer } from '@/components/invitation/VoiceWelcomePlayer';
 import { ConstellationDivider, VerifiedVerseHeader } from './EditorialPrimitives';
 import { RsvpStationeryForm } from './RsvpStationeryForm';
 import type { InnerLayoutProps } from './types';
@@ -86,8 +86,8 @@ export function CelestialNocturneLayout(props: InnerLayoutProps) {
           {capabilities.personalizedGreeting && guestToName && (
             <PersonalizedGreetingBanner guestName={guestToName} locale={props.locale} palette={palette} />
           )}
-          {capabilities.voiceWelcome && invitation.voiceWelcomeUrl && (
-            <VoiceWelcomePill url={invitation.voiceWelcomeUrl} palette={palette} dict={dict} />
+          {capabilities.voiceWelcome && (invitation.voiceNoteUrl || invitation.voiceWelcomeUrl) && (
+            <VoiceWelcomePlayer url={invitation.voiceNoteUrl || invitation.voiceWelcomeUrl} palette={palette} dict={dict} />
           )}
 
           {!invitation.photoOptionalMode && invitation.heroImageUrl ? (
@@ -95,7 +95,15 @@ export function CelestialNocturneLayout(props: InnerLayoutProps) {
               <Image src={invitation.heroImageUrl} alt={invitation.hostNames} fill sizes="192px" className="object-cover" />
             </div>
           ) : (
-            <MonogramCrest hostNames={invitation.hostNames} accent={palette.accent} surface={palette.surface} size={138} isRtl={isRtl} />
+            <MonogramCrest
+              hostNames={invitation.hostNames}
+              accent={palette.accent}
+              surface={palette.surface}
+              size={138}
+              isRtl={isRtl}
+              customMonogram={invitation.customMonogram}
+              customMonogramUrl={invitation.customMonogramUrl}
+            />
           )}
 
           <p className="font-sans text-[10px] font-medium uppercase tracking-[0.3em]" style={{ color: palette.accent }}>

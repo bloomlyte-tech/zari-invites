@@ -129,5 +129,12 @@
   "festiveCrackers": "திருவிழா மத்தாப்பு / பட்டாசு",
   "gestureBlowSwipe": "ஊதுங்கள், ஸ்வைப் அல்லது தட்ட",
   "gestureLiftFlap": "மேலே தூக்கு அல்லது தட்ட",
-  "enableBreath": "மூச்சு முறை இயக்கு"
+  "enableBreath": "மூச்சு முறை இயக்கு",
+  "listenToHostsNote": "அழைப்பாளர்களின் குரல் செய்தி",
+  "vipPersonalizedLinks": "VIP தனிப்பட்ட இணைப்புகள்",
+  "copyAllLinks": "அனைத்து இணைப்புகளையும் நகலெடு",
+  "conciergeStatusBriefReceived": "விவரம் பெறப்பட்டது",
+  "conciergeStatusInStyling": "வடிவமைப்பில் உள்ளது",
+  "conciergeStatusReviewSent": "பார்வைக்கு அனுப்பப்பட்டது",
+  "conciergeStatusApprovedLive": "அங்கீகரிக்கப்பட்டு நேரலை"
 }

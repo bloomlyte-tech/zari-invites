@@ -85,6 +85,8 @@ export function InvitationExperience({
         isRtl={effectiveRtl}
         dict={dict}
         isOpen={isOpen}
+        customMonogram={invitation.customMonogram}
+        customMonogramUrl={invitation.customMonogramUrl}
         onOpen={() => {
           setIsOpen(true);
           if (invitation.interactiveExtras.festiveCrackersEnabled) {

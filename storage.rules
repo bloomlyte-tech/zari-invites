@@ -23,6 +23,37 @@ service firebase.storage {
         && request.resource.contentType.matches('image/.*');
     }
 
+    // Concierge personal voice welcome notes (MP3 / M4A / WebM / WAV, max 3MB)
+    // Public read only when invitation is published; owner or admin write only.
+    match /invitations/{slug}/{fileName} {
+      allow read: if (
+          firestore.exists(/databases/(default)/documents/invitations/$(slug))
+          && firestore.get(/databases/(default)/documents/invitations/$(slug)).data.status == 'published'
+        )
+        || (
+          request.auth != null
+          && (
+            request.auth.token.admin == true
+            || (
+              firestore.exists(/databases/(default)/documents/invitations/$(slug))
+              && firestore.get(/databases/(default)/documents/invitations/$(slug)).data.ownerUid == request.auth.uid
+            )
+          )
+        );
+      allow write: if request.auth != null
+        && fileName.matches('^voice-note\\.(mp3|m4a|webm|wav)$')
+        && request.resource != null
+        && request.resource.size <= 3 * 1024 * 1024
+        && request.resource.contentType.matches('audio/.*')
+        && (
+          request.auth.token.admin == true
+          || (
+            firestore.exists(/databases/(default)/documents/invitations/$(slug))
+            && firestore.get(/databases/(default)/documents/invitations/$(slug)).data.ownerUid == request.auth.uid
+          )
+        );
+    }
+
     // Default deny everything else
     match /{allPaths=**} {
       allow read, write: if false;
