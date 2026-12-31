@@ -48,11 +48,11 @@ export function LanguageSwitcher({
 
   const menuClasses =
     tone === 'dark'
-      ? 'border-[#C8A24A]/45 bg-[#121110] text-[#FAF6F0]'
-      : 'border-[#C8A24A]/45 bg-[#FAF6F0] text-[#241B0E]';
+      ? 'border-[#C8A24A]/55 bg-[#121110] text-[#FAF6F0]'
+      : 'border-[#855E14]/45 bg-[#FFFDF8] text-[#1A1512]';
 
   return (
-    <div ref={ref} className={`relative inline-block ${className}`}>
+    <div ref={ref} dir="ltr" className={`relative inline-block ${className}`}>
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
@@ -68,10 +68,28 @@ export function LanguageSwitcher({
       {open && (
         <ul
           role="listbox"
-          className={`absolute end-0 top-[calc(100%+6px)] z-50 w-48 overflow-hidden rounded-xl border p-1 shadow-2xl ${menuClasses}`}
+          dir="ltr"
+          className={`absolute end-0 top-[calc(100%+6px)] z-50 w-52 overflow-hidden rounded-xl border p-1 shadow-2xl ${menuClasses}`}
         >
           {SUPPORTED_LOCALES.map((loc) => {
             const selected = loc.code === active;
+            const rowClasses =
+              tone === 'dark'
+                ? selected
+                  ? 'bg-[#C8A24A] font-semibold text-[#0B0B0C]'
+                  : 'text-[#FAF6F0] hover:bg-[#C8A24A]/18'
+                : selected
+                  ? 'bg-[#0B0B0C] font-semibold text-[#F2D88F]'
+                  : 'text-[#1A1512] hover:bg-[#855E14]/12';
+            const codeClasses =
+              tone === 'dark'
+                ? selected
+                  ? 'text-[#0B0B0C]/80'
+                  : 'text-[#F2D88F]/80'
+                : selected
+                  ? 'text-[#FAF6F0]/80'
+                  : 'text-[#5C410D]';
+            const checkClasses = tone === 'dark' ? 'text-[#0B0B0C]' : 'text-[#F2D88F]';
             return (
               <li key={loc.code}>
                 <button
@@ -84,20 +102,16 @@ export function LanguageSwitcher({
                     if (onChange) onChange(loc.code);
                     setOpen(false);
                   }}
-                  className={`flex min-h-[44px] w-full touch-manipulation items-center justify-between gap-2 rounded-lg px-3 text-left text-sm transition-colors ${
-                    selected
-                      ? 'bg-[#C8A24A]/20 font-medium text-[#F2D88F]'
-                      : 'hover:bg-[#C8A24A]/10'
-                  } ${tone === 'light' && selected ? '!text-[#855E14]' : ''}`}
+                  className={`flex min-h-[44px] w-full touch-manipulation items-center justify-between gap-2 rounded-lg px-3 text-left text-sm transition-colors ${rowClasses}`}
                 >
-                  <span lang={loc.code} className="truncate">
+                  <span lang={loc.code} className="truncate leading-relaxed">
                     {loc.nativeName}
                   </span>
                   <span className="flex shrink-0 items-center gap-1.5">
-                    <span className="text-[10px] font-medium uppercase tracking-[0.12em] opacity-55">
+                    <span className={`text-[10px] font-semibold uppercase tracking-[0.12em] ${codeClasses}`}>
                       {loc.code.toUpperCase()}
                     </span>
-                    {selected && <Check className="h-3.5 w-3.5 text-[#C8A24A]" aria-hidden="true" />}
+                    {selected && <Check className={`h-3.5 w-3.5 ${checkClasses}`} aria-hidden="true" />}
                   </span>
                 </button>
               </li>

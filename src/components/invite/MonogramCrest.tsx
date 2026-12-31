@@ -1,3 +1,5 @@
+import { firstGrapheme, takeGraphemes } from '@/lib/text/grapheme';
+
 interface MonogramCrestProps {
   hostNames: string;
   accent: string;
@@ -13,15 +15,15 @@ function getInitials(hostNames: string): string {
     .filter(Boolean);
 
   if (parts.length >= 2) {
-    const a = Array.from(parts[0])[0] ?? '';
-    const b = Array.from(parts[1])[0] ?? '';
+    const a = firstGrapheme(parts[0]);
+    const b = firstGrapheme(parts[1]);
     return `${a} · ${b}`;
   }
   const words = hostNames.trim().split(/\s+/).filter(Boolean);
   if (words.length >= 2) {
-    return `${Array.from(words[0])[0] ?? ''} · ${Array.from(words[1])[0] ?? ''}`;
+    return `${firstGrapheme(words[0])} · ${firstGrapheme(words[1])}`;
   }
-  return Array.from(hostNames.trim()).slice(0, 2).join('') || 'Z';
+  return takeGraphemes(hostNames, 2) || 'Z';
 }
 
 export function MonogramCrest({

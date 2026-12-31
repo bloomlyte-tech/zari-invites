@@ -79,7 +79,7 @@ function AccountHubInner() {
   const searchParams = useSearchParams();
   const activeTab = normalizeTab(searchParams.get('tab'));
 
-  const { lang, setLang, dir, t } = useLanguage();
+  const { lang, setLang, t } = useLanguage();
   const { theme: portalTheme } = usePortalTheme();
 
   const authAvailable = useSyncExternalStore(
@@ -260,7 +260,7 @@ function AccountHubInner() {
 
   return (
     <div
-      dir={dir}
+      dir="ltr"
       className="min-h-[100dvh]"
       style={{ backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
     >

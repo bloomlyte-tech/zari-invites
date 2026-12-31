@@ -25,7 +25,7 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
 
   return (
     <div
-      dir={dir}
+      dir="ltr"
       className="min-h-[100dvh] bg-[#0B0B0C] text-[#FAF6F0]"
     >
       <PortalHeader uiConfig={uiConfig} />
@@ -36,17 +36,18 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
           <ZariBrandMark brand={brand} variant="hero" />
 
           <p
+            dir={dir}
             className="text-[11px] font-medium uppercase tracking-[0.26em]"
             style={{ color: 'var(--portal-accent)' }}
           >
             {t('heroEyebrow')}
           </p>
 
-          <h1 className="font-serif text-3xl font-medium tracking-wide text-[#FAF6F0] sm:text-5xl">
+          <h1 dir={dir} className="font-serif text-3xl font-medium tracking-wide text-[#FAF6F0] sm:text-5xl">
             {lookupLabel(hero.headlineKey)}
           </h1>
 
-          <p className="max-w-xl text-sm leading-relaxed text-[#FAF6F0]/72">
+          <p dir={dir} className="max-w-xl text-sm leading-relaxed text-[#FAF6F0]/72">
             {t('heroSubtitle')}
           </p>
 

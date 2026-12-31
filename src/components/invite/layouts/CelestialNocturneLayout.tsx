@@ -198,7 +198,7 @@ export function CelestialNocturneLayout(props: InnerLayoutProps) {
                     className="inline-flex min-h-[40px] items-center gap-1 font-sans text-[9px] uppercase tracking-[0.14em]"
                     style={{ color: palette.inkMuted }}
                   >
-                    <CalendarPlus className="h-3 w-3" /> .ICS
+                    <CalendarPlus className="h-3 w-3" /> {dict.addToCalendar}
                   </button>
                 </div>
               </div>

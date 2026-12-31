@@ -129,6 +129,7 @@ export function LandingGallery({
       {/* Single Clean Horizontal Scrollable Aesthetic Filter Row */}
       <div
         role="tablist"
+        dir="ltr"
         aria-label={t('craftedForEveryAesthetic')}
         className="mb-3 flex gap-1.5 overflow-x-auto pb-1.5 [scrollbar-width:none] sm:justify-center [&::-webkit-scrollbar]:hidden"
       >

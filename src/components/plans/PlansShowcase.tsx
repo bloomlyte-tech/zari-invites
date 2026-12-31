@@ -74,7 +74,7 @@ const TIER_LABEL_KEY: Record<PlanTier, TranslationKey> = {
 };
 
 export function PlansShowcase({ settings }: { settings: AppSettings }) {
-  const { dir, t } = useLanguage();
+  const { t } = useLanguage();
   const uiConfig = resolveUiConfig(settings);
   const currencies = uiConfig.plans.currencies as CurrencyCode[];
   const [currency, setCurrency] = useState<CurrencyCode>(currencies[0] ?? 'INR');
@@ -82,7 +82,7 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
 
   return (
     <main
-      dir={dir}
+      dir="ltr"
       className="min-h-[100dvh]"
       style={{ backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
     >

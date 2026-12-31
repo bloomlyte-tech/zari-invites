@@ -28,24 +28,29 @@ export function DemoConversionPill({
 
   return (
     <div
+      dir="ltr"
       className="fixed inset-x-0 bottom-0 z-40 px-2.5 pt-2"
       style={{ paddingBottom: 'max(0.65rem, env(safe-area-inset-bottom))' }}
     >
       <div className="relative mx-auto flex max-w-[430px] items-center justify-between gap-1.5 rounded-2xl border border-[#C8A24A]/55 bg-[#0B0B0C]/94 p-1.5 text-[#FAF6F0] shadow-2xl backdrop-blur-md">
         {langOpen && (
-          <div className="absolute bottom-[calc(100%+8px)] start-1/2 grid w-56 -translate-x-1/2 grid-cols-2 gap-1 rounded-2xl border border-[#C8A24A]/55 bg-[#121110]/96 p-2 shadow-2xl backdrop-blur-md">
+          <div
+            dir="ltr"
+            className="absolute bottom-[calc(100%+8px)] left-1/2 grid w-56 -translate-x-1/2 grid-cols-2 gap-1 rounded-2xl border border-[#C8A24A]/55 bg-[#121110]/96 p-2 shadow-2xl backdrop-blur-md"
+          >
             {SUPPORTED_LOCALES.map((loc) => (
               <button
                 key={loc.code}
                 type="button"
-                dir={loc.dir}
+                dir="ltr"
+                lang={loc.code}
                 onClick={() => {
                   onLocaleChange(loc.code);
                   setLangOpen(false);
                 }}
                 className={`min-h-[40px] rounded-xl px-2 text-xs font-medium transition-colors ${
                   locale === loc.code
-                    ? 'bg-[#C8A24A] text-[#0B0B0C]'
+                    ? 'bg-[#C8A24A] font-semibold text-[#0B0B0C]'
                     : 'text-[#FAF6F0] hover:bg-[#C8A24A]/18'
                 }`}
               >

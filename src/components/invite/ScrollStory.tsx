@@ -309,7 +309,7 @@ export function ScrollStory({
 
   return (
     <div
-      dir={dir}
+      dir="ltr"
       lang={locale}
       className="min-h-[100dvh] w-full transition-colors"
       style={{ backgroundColor: palette.backdrop }}
@@ -336,15 +336,14 @@ export function ScrollStory({
           />
         )}
 
-        {/* Top utility controls */}
-        <header className="relative z-20 flex items-center justify-between gap-2 px-5 pt-5">
+        {/* Top utility controls — strictly LTR chrome so button positions never flip in Urdu (BUG-06) */}
+        <header dir="ltr" className="relative z-20 flex items-center justify-between gap-2 px-5 pt-5">
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={onReplayOpening}
               aria-label={dict.replayOpening}
-              className="inline-flex min-h-[44px] min-w-[44px] touch-manipulation items-center justify-center rounded-full border transition-colors"
-              style={{ borderColor: palette.accentSoft, color: palette.accent }}
+              className="inline-flex min-h-[44px] min-w-[44px] touch-manipulation items-center justify-center rounded-full border border-amber-300/20 bg-black/45 text-amber-200 backdrop-blur-md transition-colors hover:bg-black/60"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -352,18 +351,19 @@ export function ScrollStory({
               type="button"
               onClick={onToggleSound}
               aria-label={soundEnabled ? dict.soundOn : dict.soundOff}
-              className="inline-flex min-h-[44px] min-w-[44px] touch-manipulation items-center justify-center rounded-full border transition-colors"
-              style={{ borderColor: palette.accentSoft, color: palette.accent }}
+              className="inline-flex min-h-[44px] min-w-[44px] touch-manipulation items-center justify-center rounded-full border border-amber-300/20 bg-black/45 text-amber-200 backdrop-blur-md transition-colors hover:bg-black/60"
             >
               {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
             </button>
           </div>
 
-          <LanguageSwitcher
-            value={locale}
-            onChange={onLocaleChange}
-            tone={palette.isDarkCard ? 'dark' : 'light'}
-          />
+          {!isDemo && (
+            <LanguageSwitcher
+              value={locale}
+              onChange={onLocaleChange}
+              tone={palette.isDarkCard ? 'dark' : 'light'}
+            />
+          )}
         </header>
 
         {/* Opt-in Composable Asset Library Layers (CR-15 / US-11) */}
@@ -388,38 +388,41 @@ export function ScrollStory({
           </div>
         )}
 
-        {/* Opt-in 2.5D Full-Bleed Depth Parallax Hero */}
-        {theme.experience.heroMode === 'fullbleed-parallax' && (
-          <DepthParallaxHero
-            invitation={displayInvite}
-            theme={theme}
-            verse={verse}
-            primaryDateLabel={primaryEvent ? formatEventDate(primaryEvent.dateIso, locale) : undefined}
-            isRtl={isRtl}
-            prefersReduced={prefersReduced}
-          />
-        )}
+        {/* Translated invitation content flows RTL for Urdu while chrome remains LTR */}
+        <div dir={dir}>
+          {/* Opt-in 2.5D Full-Bleed Depth Parallax Hero */}
+          {theme.experience.heroMode === 'fullbleed-parallax' && (
+            <DepthParallaxHero
+              invitation={displayInvite}
+              theme={theme}
+              verse={verse}
+              primaryDateLabel={primaryEvent ? formatEventDate(primaryEvent.dateIso, locale) : undefined}
+              isRtl={isRtl}
+              prefersReduced={prefersReduced}
+            />
+          )}
 
-        {/* Dispatched Inner Layout Archetype (6 distinct editorial architectures) */}
-        {theme.innerLayout === 'arch-sanctuary' && <ArchSanctuaryLayout {...layoutProps} />}
-        {theme.innerLayout === 'silk-folio' && <SilkFolioLayout {...layoutProps} />}
-        {theme.innerLayout === 'courtyard-mosaic' && <CourtyardMosaicLayout {...layoutProps} />}
-        {theme.innerLayout === 'order-of-service' && <OrderOfServiceLayout {...layoutProps} />}
-        {theme.innerLayout === 'editorial-gazette' && <EditorialGazetteLayout {...layoutProps} />}
-        {theme.innerLayout === 'celestial-nocturne' && <CelestialNocturneLayout {...layoutProps} />}
+          {/* Dispatched Inner Layout Archetype (6 distinct editorial architectures) */}
+          {theme.innerLayout === 'arch-sanctuary' && <ArchSanctuaryLayout {...layoutProps} />}
+          {theme.innerLayout === 'silk-folio' && <SilkFolioLayout {...layoutProps} />}
+          {theme.innerLayout === 'courtyard-mosaic' && <CourtyardMosaicLayout {...layoutProps} />}
+          {theme.innerLayout === 'order-of-service' && <OrderOfServiceLayout {...layoutProps} />}
+          {theme.innerLayout === 'editorial-gazette' && <EditorialGazetteLayout {...layoutProps} />}
+          {theme.innerLayout === 'celestial-nocturne' && <CelestialNocturneLayout {...layoutProps} />}
 
-        {/* Opt-in 3D Keepsake Gatefold Card (placed cleanly after main layout to avoid duplicate hero names) */}
-        {theme.experience.innerGatefold && (
-          <ThumbGatefoldCard
-            hostNames={displayInvite.hostNames}
-            headline={displayInvite.headline}
-            greetingLine={displayInvite.greetingLine}
-            primaryDateLabel={primaryEvent ? formatEventDate(primaryEvent.dateIso, locale) : undefined}
-            theme={theme}
-            isRtl={isRtl}
-            prefersReduced={prefersReduced}
-          />
-        )}
+          {/* Opt-in 3D Keepsake Gatefold Card (placed cleanly after main layout to avoid duplicate hero names) */}
+          {theme.experience.innerGatefold && (
+            <ThumbGatefoldCard
+              hostNames={displayInvite.hostNames}
+              headline={displayInvite.headline}
+              greetingLine={displayInvite.greetingLine}
+              primaryDateLabel={primaryEvent ? formatEventDate(primaryEvent.dateIso, locale) : undefined}
+              theme={theme}
+              isRtl={isRtl}
+              prefersReduced={prefersReduced}
+            />
+          )}
+        </div>
 
         {/* Opt-in Auto-Dimming Guest Pocket Dock (hidden on demo routes where unified bottom bar renders) */}
         {!isDemo && theme.experience.pocketDockStyle !== 'none' && (
@@ -436,6 +439,7 @@ export function ScrollStory({
         {/* Free-Tier Watermark Ribbon */}
         {(isDemo ? capabilities.watermarkEnabled : invitation.watermarkEnabled) && (
           <footer
+            dir="ltr"
             className="relative z-10 flex items-center justify-center border-t px-5 py-7"
             style={{ borderColor: palette.accentSoft }}
           >

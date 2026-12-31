@@ -156,7 +156,7 @@ export function EditorialGazetteLayout(props: InnerLayoutProps) {
                     className="inline-flex min-h-[44px] items-center gap-1 font-sans text-[10px] uppercase tracking-[0.16em]"
                     style={{ color: palette.inkMuted }}
                   >
-                    <CalendarPlus className="h-3 w-3" /> .ICS
+                    <CalendarPlus className="h-3 w-3" /> {dict.addToCalendar}
                   </button>
                 </div>
               </div>

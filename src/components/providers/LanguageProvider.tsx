@@ -79,10 +79,12 @@ const LanguageContext = createContext<LanguageContextValue>({
 });
 
 function applyDocumentAttrs(lang: LocaleCode) {
-  const dir = getDirection(lang);
   const script = getScriptMode(lang);
   document.documentElement.lang = lang;
-  document.documentElement.dir = dir;
+  // Lock global chrome direction to LTR so headers, nav bars, steppers & floating
+  // action buttons never swap/jump when Urdu (ur) is selected (BUG-06).
+  // RTL direction is applied strictly to translated content blocks.
+  document.documentElement.dir = 'ltr';
   document.documentElement.dataset.script = script;
 }
 

@@ -28,6 +28,7 @@ export function PortalHeader({
 
   return (
     <header
+      dir="ltr"
       className={`${header.sticky ? 'sticky top-0 z-30' : 'relative z-20'} border-b px-3.5 py-2.5 backdrop-blur-md sm:px-8`}
       style={{
         borderColor: 'var(--portal-border)',

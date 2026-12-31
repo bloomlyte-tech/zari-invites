@@ -125,7 +125,7 @@ export function SilkFolioLayout(props: InnerLayoutProps) {
             >
               <div className="flex flex-col gap-2">
                 <span className="font-sans text-[9px] uppercase tracking-[0.24em]" style={{ color: palette.accent }}>
-                  Chapter 0{idx + 1} · {ev.startTime}
+                  {dict.chapter} 0{idx + 1} · {ev.startTime}
                 </span>
                 <h3 className={`font-serif text-3xl font-medium italic ${headingLH}`}>{ev.title}</h3>
                 <p className="font-sans text-[11px]" style={{ color: palette.accent }}>
@@ -164,7 +164,7 @@ export function SilkFolioLayout(props: InnerLayoutProps) {
                   className="inline-flex min-h-[44px] items-center gap-1.5 font-sans text-[10px] font-medium uppercase tracking-[0.16em]"
                   style={{ color: palette.inkMuted }}
                 >
-                  <CalendarPlus className="h-3 w-3" /> .ICS
+                  <CalendarPlus className="h-3 w-3" /> {dict.addToCalendar}
                 </button>
               </div>
             </div>

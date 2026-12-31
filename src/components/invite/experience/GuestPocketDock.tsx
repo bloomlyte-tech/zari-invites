@@ -107,6 +107,7 @@ export function GuestPocketDock({
 
   return (
     <div
+      dir="ltr"
       className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 flex-col items-center gap-2 transition-opacity duration-300"
       style={{ opacity: drawer === 'none' && scrolling ? 0.45 : 1 }}
       onPointerDown={() => setScrolling(false)}
@@ -121,24 +122,31 @@ export function GuestPocketDock({
             transition={{ duration: 0.18 }}
             className={`grid w-60 grid-cols-2 gap-1.5 rounded-2xl border p-2.5 shadow-2xl backdrop-blur-md ${dockClasses}`}
           >
-            {SUPPORTED_LOCALES.map((loc) => (
-              <button
-                key={loc.code}
-                type="button"
-                dir={loc.dir}
-                onClick={() => {
-                  onLocaleChange(loc.code);
-                  setDrawer('none');
-                }}
-                className={`min-h-[40px] rounded-xl border px-2 text-xs font-medium transition-colors ${
-                  locale === loc.code
-                    ? 'border-[#C8A24A] bg-[#C8A24A]/22'
-                    : 'border-transparent hover:border-[#C8A24A]/40'
-                }`}
-              >
-                {loc.nativeName}
-              </button>
-            ))}
+            {SUPPORTED_LOCALES.map((loc) => {
+              const selected = locale === loc.code;
+              const btnTone = isObsidian
+                ? selected
+                  ? 'border-[#C8A24A] bg-[#C8A24A] font-semibold text-[#0B0B0C]'
+                  : 'border-transparent text-[#FAF6F0] hover:border-[#C8A24A]/40'
+                : selected
+                  ? 'border-[#0B0B0C] bg-[#0B0B0C] font-semibold text-[#F2D88F]'
+                  : 'border-transparent text-[#1A1512] hover:border-[#855E14]/40';
+              return (
+                <button
+                  key={loc.code}
+                  type="button"
+                  dir="ltr"
+                  lang={loc.code}
+                  onClick={() => {
+                    onLocaleChange(loc.code);
+                    setDrawer('none');
+                  }}
+                  className={`min-h-[40px] rounded-xl border px-2 text-xs transition-colors ${btnTone}`}
+                >
+                  {loc.nativeName}
+                </button>
+              );
+            })}
           </motion.div>
         )}
 

@@ -270,7 +270,7 @@ export function OpeningStage({
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: prefersReduced ? 0.01 : 0.72, ease: 'easeOut' }}
-          dir={isRtl ? 'rtl' : 'ltr'}
+          dir="ltr"
           className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden"
           style={{ backgroundColor: palette.backdrop }}
         >
@@ -282,12 +282,7 @@ export function OpeningStage({
               onToggleSound();
             }}
             aria-label={soundEnabled ? dict.soundOn : dict.soundOff}
-            className="absolute end-4 top-4 z-50 inline-flex min-h-[44px] min-w-[44px] touch-manipulation items-center justify-center gap-1.5 rounded-full border px-3 text-[10px] uppercase tracking-[0.16em] backdrop-blur-sm transition-colors"
-            style={{
-              borderColor: palette.accentSoft,
-              backgroundColor: 'rgba(11,11,12,0.62)',
-              color: '#F2D88F',
-            }}
+            className="absolute right-4 top-4 z-50 inline-flex min-h-[44px] min-w-[44px] touch-manipulation items-center justify-center gap-1.5 rounded-full border border-amber-300/20 bg-black/45 px-3 text-[10px] uppercase tracking-[0.16em] text-amber-200 backdrop-blur-md transition-colors hover:bg-black/60"
           >
             {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
             <span className="hidden sm:inline">{soundEnabled ? dict.soundOn : dict.soundOff}</span>
@@ -304,6 +299,7 @@ export function OpeningStage({
           >
             {/* Beat 3 underlying hero card preview */}
             <motion.div
+              dir={isRtl ? 'rtl' : 'ltr'}
               className="flex flex-col items-center justify-center gap-4 px-8 text-center"
               animate={animating ? { scale: [0.95, 1.0], opacity: [0.7, 1] } : { scale: 0.95, opacity: 0.88 }}
               transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1], delay: 1.45 }}

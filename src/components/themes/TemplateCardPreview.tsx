@@ -2,6 +2,7 @@
 
 import type { ThemeConfig } from '@/lib/themes/registry';
 import { ASSET_BY_ID } from '@/lib/assets/catalog';
+import { firstGrapheme, takeGraphemes } from '@/lib/text/grapheme';
 
 function getHeroPlate(theme: ThemeConfig): string | undefined {
   return (
@@ -26,8 +27,10 @@ function getCornerAsset(theme: ThemeConfig): string | undefined {
 
 function getMonogram(text: string): string {
   const parts = text.split(/[\s&,+]+/).filter(Boolean);
-  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  return text.slice(0, 2).toUpperCase();
+  if (parts.length >= 2) {
+    return `${firstGrapheme(parts[0])}${firstGrapheme(parts[1])}`.toUpperCase();
+  }
+  return takeGraphemes(text, 2).toUpperCase();
 }
 
 interface TemplateCardPreviewProps {
@@ -100,7 +103,7 @@ export function TemplateCardPreview({
       >
         <span
           className={`flex items-center justify-center rounded-full border font-serif font-medium ${
-            compact ? 'h-8 w-8 text-xs' : 'h-10 w-10 text-sm'
+            compact ? 'h-9 w-9 text-xs' : 'h-12 w-12 text-base'
           }`}
           style={{
             borderColor: palette.accent,
@@ -110,14 +113,6 @@ export function TemplateCardPreview({
         >
           {monogram}
         </span>
-        {!compact && (
-          <span
-            className="line-clamp-2 font-serif text-xs font-medium leading-tight"
-            style={{ color: palette.ink }}
-          >
-            {theme.name}
-          </span>
-        )}
       </div>
     </div>
   );
