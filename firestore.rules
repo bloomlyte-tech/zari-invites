@@ -1,0 +1,558 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model (Zari)
+// ===============================================================
+//
+// Collection: config
+// Document ID: app_settings (single config document)
+// Publicly readable non-sensitive config; admin-only writes.
+// Fields:
+//   - featureFlags: map (optional) - booleans: conciergeEnabled, rsvpEnabled,
+//       blessingsWallEnabled, dayToNightEnabled, scratchRevealEnabled
+//   - aiEnabled: bool (optional) - global Gemini kill switch
+//   - aiStylizerEnabled: bool (optional) - venue watercolor stylizer switch
+//   - placesAutocompleteEnabled: bool (optional) - Places API toggle
+//   - pricing: map (optional) - keyed by INR | USD | AED | GBP
+//   - limits: map (optional, max 10 keys) - per-tier limits
+//   - themeVisibility: map (optional, max 50 keys) - themeId -> bool
+//   - upi: map (optional) - pa (string), pn (string), mc (string)
+//   - upiConfig: map (optional) - pa (string), pn (string), mc (string)
+//   - paymentMode: string (optional) - 'upi_direct' | 'razorpay' | 'stripe'
+//   - updatedAt: timestamp | ISO string (optional)
+//   - updatedBy: string (optional, 1..128)
+//
+// Collection: invitations
+// Document ID: {slug} matching ^[a-z0-9-]{3,48}$ (reserved slugs blocked)
+// Publicly readable only when status == 'published', or by owner/admin.
+// Fields:
+//   - slug: string (optional, must match document ID)
+//   - ownerUid: string (required, immutable, 1..128) - owner Firebase Auth UID
+//   - planTier: string (required, immutable for clients) - 'free' on create;
+//       'free' | 'classic' | 'royal' | 'concierge'
+//   - watermarkEnabled: bool (required, immutable for clients) - true on create
+//   - aiCreditsUsed: int (optional, 0..1000, immutable for clients) - 0 on create
+//   - aiCache: map (optional, max 50 keys, immutable for clients)
+//   - currency: string (optional) - 'INR' | 'USD' | 'AED' | 'GBP'
+//   - timezone: string (optional, 1..64) - IANA timezone
+//   - religion: string (optional, 1..40)
+//   - eventCategory: string (optional, 1..60)
+//   - themeId: string (optional, 1..64)
+//   - openingStyle: string (optional) - 'wax-envelope' | 'bifold-doors' |
+//       'velvet-curtains' | 'lotus-bloom'
+//   - sacredHeader: string (optional, 0..120)
+//   - photoOptionalMode: bool (optional)
+//   - language: string (optional, 2..16) - BCP-47 code
+//   - isRtl: bool (optional)
+//   - hostNames: string (optional, 1..200)
+//   - headline: string (optional, 0..240)
+//   - greetingLine: string (optional, 0..240)
+//   - heroImageUrl: string (optional, '' or https://)
+//   - galleryUrls: list (optional, max 30 items) - https:// URLs
+//   - subEvents: list (optional, max 25 items) - SubEvent maps
+//   - images: list (optional, max 30 items) - { url, caption?, role? } maps
+//   - interactiveExtras: map (optional) - dayToNightEnabled, scratchRevealText,
+//       blessingsWallEnabled, musicUrl, dayNightSlider, scratchCardText,
+//       confettiPreset, rsvpEnabled, musicTrack
+//   - status: string (optional) - 'draft' | 'published' | 'blocked' | 'archived' | 'expired'
+//   - expiresAt: timestamp | ISO string (optional, immutable for clients)
+//   - createdAt: timestamp | ISO string (optional, immutable after create)
+//   - updatedAt: timestamp | ISO string (optional)
+//
+// Subcollection: invitations/{slug}/rsvps
+// Document ID: {rsvpId}
+// Public create on published invitations; read/delete by invitation owner or admin.
+// Immutable once created (updates denied).
+// Fields:
+//   - guestName: string (required, 1..100)
+//   - guestCount: int (required, 1..20)
+//   - attending: bool (optional)
+//   - dietaryNotes: string (optional, 0..300)
+//   - blessingMessage: string (optional, 0..500)
+//   - honeypot: string (optional, strictly == '')
+//   - createdAt: timestamp | ISO string (optional)
+//
+// Collection: orders
+// Document ID: {orderId}
+// Owner create (pending_verification only) & read; update/delete admin only.
+// Fields:
+//   - ownerUid: string (required, immutable, 1..128)
+//   - status: string (required) - 'pending_verification' on create;
+//       'pending_verification' | 'approved' | 'rejected'
+//   - slug: string (optional, immutable, valid slug owned by caller)
+//   - planTier: string (optional) - 'classic' | 'royal' | 'concierge'
+//   - amount: number (optional, > 0 and <= 1000000)
+//   - currency: string (optional) - 'INR' | 'USD' | 'AED' | 'GBP'
+//   - paymentMethod: string (optional) - 'upi_direct' | 'razorpay' | 'stripe'
+//   - utrNumber: string (optional, 6..32, alphanumeric/hyphen)
+//   - receiptUrl: string (optional, https:// only, max 2048)
+//   - reviewedBy: string (optional, admin only, 1..128)
+//   - createdAt: timestamp | ISO string (optional, immutable)
+//   - reviewedAt: timestamp | ISO string (optional, admin only)
+//
+// Collection: concierge_orders
+// Document ID: {orderId}
+// Public create with bounded validation; read/update/delete admin only (PII).
+// Fields:
+//   - clientName: string (required, 1..120)
+//   - whatsapp: string (required, 5..30)
+//   - eventDetails: string (optional, 0..3000)
+//   - referenceImages: list (optional, max 10 items) - https:// URLs
+//   - assignedTheme: string (optional, 1..64)
+//   - status: string (optional) - 'new' on create;
+//       'new' | 'in_progress' | 'delivered' | 'cancelled'
+//   - ownerUid: string (optional, must match auth.uid if present on create)
+//   - slug: string (optional, valid slug)
+//   - createdAt: timestamp | ISO string (optional)
+//
+// Note: Cloud Firestore rules cannot iterate over arbitrary-length lists;
+// deep element validation for subEvents/images/referenceImages is also
+// enforced by zod schemas in Next.js API routes.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Trusted authority comes strictly from Firebase Auth custom claims
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isInvitationOwner(slug) {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/invitations/$(slug)) &&
+        get(/databases/$(database)/documents/invitations/$(slug)).data.ownerUid == request.auth.uid;
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function isValidSlug(slug) {
+      return slug is string &&
+        slug.matches('^[a-z0-9-]{3,48}$') &&
+        !(slug in ['admin', 'api', 'create', 'dashboard', 'demo', 'share', 'i', 'login', 'pricing']);
+    }
+
+    function isValidHttpsUrl(url) {
+      return url is string &&
+        url.size() >= 10 &&
+        url.size() <= 2048 &&
+        url.matches('^https://[^\\s]+$');
+    }
+
+    function isValidList(list, maxSize) {
+      return list is list && list.size() <= maxSize;
+    }
+
+    function isRecent(time) {
+      return time is timestamp &&
+        time > request.time - duration.value(5, 'm') &&
+        time <= request.time;
+    }
+
+    function isValidIsoDateString(val) {
+      return val is string &&
+        val.size() >= 10 &&
+        val.size() <= 40 &&
+        val.matches('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*$');
+    }
+
+    function isTimestampOrIsoString(val) {
+      return val is timestamp || isValidIsoDateString(val);
+    }
+
+    function isRecentTimestampOrIsoString(val) {
+      return (val is timestamp && isRecent(val)) || isValidIsoDateString(val);
+    }
+
+    // ===============================================================
+    // Domain Validators (used in both create and update)
+    // ===============================================================
+
+    function isValidFeatureFlags(flags) {
+      return flags is map &&
+        flags.keys().hasOnly([
+          'conciergeEnabled',
+          'rsvpEnabled',
+          'blessingsWallEnabled',
+          'dayToNightEnabled',
+          'scratchRevealEnabled'
+        ]) &&
+        (!('conciergeEnabled' in flags) || flags.conciergeEnabled is bool) &&
+        (!('rsvpEnabled' in flags) || flags.rsvpEnabled is bool) &&
+        (!('blessingsWallEnabled' in flags) || flags.blessingsWallEnabled is bool) &&
+        (!('dayToNightEnabled' in flags) || flags.dayToNightEnabled is bool) &&
+        (!('scratchRevealEnabled' in flags) || flags.scratchRevealEnabled is bool);
+    }
+
+    function isValidUpiConfig(upi) {
+      return upi is map &&
+        upi.keys().hasOnly(['pa', 'pn', 'mc']) &&
+        (!('pa' in upi) || (upi.pa is string && upi.pa.size() <= 128)) &&
+        (!('pn' in upi) || (upi.pn is string && upi.pn.size() <= 128)) &&
+        (!('mc' in upi) || (upi.mc is string && upi.mc.size() <= 16));
+    }
+
+    function isValidAppSettings(data) {
+      return hasOnlyAllowedFields(data, [
+          'featureFlags',
+          'aiEnabled',
+          'aiStylizerEnabled',
+          'placesAutocompleteEnabled',
+          'pricing',
+          'limits',
+          'themeVisibility',
+          'upi',
+          'upiConfig',
+          'paymentMode',
+          'updatedAt',
+          'updatedBy'
+        ]) &&
+        (!('featureFlags' in data) || isValidFeatureFlags(data.featureFlags)) &&
+        (!('aiEnabled' in data) || data.aiEnabled is bool) &&
+        (!('aiStylizerEnabled' in data) || data.aiStylizerEnabled is bool) &&
+        (!('placesAutocompleteEnabled' in data) || data.placesAutocompleteEnabled is bool) &&
+        (!('pricing' in data) || (
+          data.pricing is map &&
+          data.pricing.keys().hasOnly(['INR', 'USD', 'AED', 'GBP'])
+        )) &&
+        (!('limits' in data) || (
+          data.limits is map &&
+          data.limits.keys().size() <= 10
+        )) &&
+        (!('themeVisibility' in data) || (
+          data.themeVisibility is map &&
+          data.themeVisibility.keys().size() <= 50
+        )) &&
+        (!('upi' in data) || isValidUpiConfig(data.upi)) &&
+        (!('upiConfig' in data) || isValidUpiConfig(data.upiConfig)) &&
+        (!('paymentMode' in data) || data.paymentMode in ['upi_direct', 'razorpay', 'stripe']) &&
+        (!('updatedAt' in data) || isTimestampOrIsoString(data.updatedAt)) &&
+        (!('updatedBy' in data) || (data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128));
+    }
+
+    function isValidSubEventSample(item) {
+      return item is map &&
+        item.keys().hasOnly([
+          'id', 'title', 'dateTimeIso', 'dateIso', 'startTime', 'endTime',
+          'venueName', 'address', 'placeId', 'mapsUrl', 'mapUrl', 'lat', 'lng',
+          'dressCode'
+        ]) &&
+        (!('id' in item) || (item.id is string && item.id.size() >= 1 && item.id.size() <= 64)) &&
+        (!('title' in item) || (item.title is string && item.title.size() >= 1 && item.title.size() <= 120)) &&
+        (!('dateTimeIso' in item) || (item.dateTimeIso is string && item.dateTimeIso.size() <= 64)) &&
+        (!('dateIso' in item) || (item.dateIso is string && item.dateIso.size() >= 1 && item.dateIso.size() <= 40)) &&
+        (!('startTime' in item) || (item.startTime is string && item.startTime.size() >= 1 && item.startTime.size() <= 20)) &&
+        (!('endTime' in item) || (item.endTime is string && item.endTime.size() <= 20)) &&
+        (!('venueName' in item) || (item.venueName is string && item.venueName.size() <= 160)) &&
+        (!('address' in item) || (item.address is string && item.address.size() <= 400)) &&
+        (!('placeId' in item) || (item.placeId is string && item.placeId.size() <= 256)) &&
+        (!('mapsUrl' in item) || item.mapsUrl == '' || isValidHttpsUrl(item.mapsUrl)) &&
+        (!('mapUrl' in item) || item.mapUrl == '' || isValidHttpsUrl(item.mapUrl)) &&
+        (!('lat' in item) || (item.lat is number && item.lat >= -90 && item.lat <= 90)) &&
+        (!('lng' in item) || (item.lng is number && item.lng >= -180 && item.lng <= 180)) &&
+        (!('dressCode' in item) || (item.dressCode is string && item.dressCode.size() <= 120));
+    }
+
+    function isValidImageItemSample(item) {
+      return item is map &&
+        item.keys().hasOnly(['url', 'caption', 'role']) &&
+        isValidHttpsUrl(item.url) &&
+        (!('caption' in item) || (item.caption is string && item.caption.size() <= 200)) &&
+        (!('role' in item) || item.role in ['hero', 'gallery', 'stylized_venue']);
+    }
+
+    function isValidInteractiveExtras(extras) {
+      return extras is map &&
+        extras.keys().hasOnly([
+          'dayToNightEnabled',
+          'dayNightSlider',
+          'scratchRevealText',
+          'scratchCardText',
+          'confettiPreset',
+          'blessingsWallEnabled',
+          'rsvpEnabled',
+          'musicUrl',
+          'musicTrack'
+        ]) &&
+        (!('dayToNightEnabled' in extras) || extras.dayToNightEnabled is bool) &&
+        (!('dayNightSlider' in extras) || extras.dayNightSlider is bool) &&
+        (!('scratchRevealText' in extras) || (extras.scratchRevealText is string && extras.scratchRevealText.size() <= 300)) &&
+        (!('scratchCardText' in extras) || (extras.scratchCardText is string && extras.scratchCardText.size() <= 160)) &&
+        (!('confettiPreset' in extras) || (extras.confettiPreset is string && extras.confettiPreset.size() <= 40)) &&
+        (!('blessingsWallEnabled' in extras) || extras.blessingsWallEnabled is bool) &&
+        (!('rsvpEnabled' in extras) || extras.rsvpEnabled is bool) &&
+        (!('musicUrl' in extras) || extras.musicUrl == '' || isValidHttpsUrl(extras.musicUrl)) &&
+        (!('musicTrack' in extras) || extras.musicTrack == '' || isValidHttpsUrl(extras.musicTrack));
+    }
+
+    function isValidInvitation(data) {
+      return hasOnlyAllowedFields(data, [
+          'slug',
+          'ownerUid',
+          'planTier',
+          'watermarkEnabled',
+          'currency',
+          'timezone',
+          'religion',
+          'eventCategory',
+          'themeId',
+          'openingStyle',
+          'sacredHeader',
+          'photoOptionalMode',
+          'language',
+          'isRtl',
+          'hostNames',
+          'headline',
+          'greetingLine',
+          'heroImageUrl',
+          'galleryUrls',
+          'subEvents',
+          'images',
+          'interactiveExtras',
+          'aiCreditsUsed',
+          'aiCache',
+          'status',
+          'expiresAt',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        (!('slug' in data) || isValidSlug(data.slug)) &&
+        data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+        data.planTier in ['free', 'classic', 'royal', 'concierge'] &&
+        data.watermarkEnabled is bool &&
+        (!('currency' in data) || data.currency in ['INR', 'USD', 'AED', 'GBP']) &&
+        (!('timezone' in data) || (data.timezone is string && data.timezone.size() >= 1 && data.timezone.size() <= 64)) &&
+        (!('religion' in data) || (data.religion is string && data.religion.size() >= 1 && data.religion.size() <= 40)) &&
+        (!('eventCategory' in data) || (data.eventCategory is string && data.eventCategory.size() >= 1 && data.eventCategory.size() <= 60)) &&
+        (!('themeId' in data) || (data.themeId is string && data.themeId.size() >= 1 && data.themeId.size() <= 64)) &&
+        (!('openingStyle' in data) || data.openingStyle in ['wax-envelope', 'bifold-doors', 'velvet-curtains', 'lotus-bloom']) &&
+        (!('sacredHeader' in data) || (data.sacredHeader is string && data.sacredHeader.size() <= 120)) &&
+        (!('photoOptionalMode' in data) || data.photoOptionalMode is bool) &&
+        (!('language' in data) || (data.language is string && data.language.size() >= 2 && data.language.size() <= 16)) &&
+        (!('isRtl' in data) || data.isRtl is bool) &&
+        (!('hostNames' in data) || (data.hostNames is string && data.hostNames.size() >= 1 && data.hostNames.size() <= 200)) &&
+        (!('headline' in data) || (data.headline is string && data.headline.size() <= 240)) &&
+        (!('greetingLine' in data) || (data.greetingLine is string && data.greetingLine.size() <= 240)) &&
+        (!('heroImageUrl' in data) || data.heroImageUrl == '' || isValidHttpsUrl(data.heroImageUrl)) &&
+        (!('galleryUrls' in data) || (
+          isValidList(data.galleryUrls, 30) &&
+          (data.galleryUrls.size() == 0 || isValidHttpsUrl(data.galleryUrls[0]))
+        )) &&
+        (!('subEvents' in data) || (
+          isValidList(data.subEvents, 25) &&
+          (data.subEvents.size() == 0 || isValidSubEventSample(data.subEvents[0]))
+        )) &&
+        (!('images' in data) || (
+          isValidList(data.images, 30) &&
+          (data.images.size() == 0 || isValidImageItemSample(data.images[0]))
+        )) &&
+        (!('interactiveExtras' in data) || isValidInteractiveExtras(data.interactiveExtras)) &&
+        (!('aiCreditsUsed' in data) || (data.aiCreditsUsed is int && data.aiCreditsUsed >= 0 && data.aiCreditsUsed <= 1000)) &&
+        (!('aiCache' in data) || (data.aiCache is map && data.aiCache.keys().size() <= 50)) &&
+        (!('status' in data) || data.status in ['draft', 'published', 'blocked', 'archived', 'expired']) &&
+        (!('expiresAt' in data) || isTimestampOrIsoString(data.expiresAt)) &&
+        (!('createdAt' in data) || isTimestampOrIsoString(data.createdAt)) &&
+        (!('updatedAt' in data) || isTimestampOrIsoString(data.updatedAt));
+    }
+
+    function isValidRsvp(data) {
+      return hasOnlyAllowedFields(data, [
+          'guestName',
+          'guestCount',
+          'attending',
+          'dietaryNotes',
+          'blessingMessage',
+          'honeypot',
+          'createdAt'
+        ]) &&
+        data.guestName is string &&
+        data.guestName.size() >= 1 &&
+        data.guestName.size() <= 100 &&
+        data.guestCount is int &&
+        data.guestCount >= 1 &&
+        data.guestCount <= 20 &&
+        (!('attending' in data) || data.attending is bool) &&
+        (!('dietaryNotes' in data) || (data.dietaryNotes is string && data.dietaryNotes.size() <= 300)) &&
+        (!('blessingMessage' in data) || (data.blessingMessage is string && data.blessingMessage.size() <= 500)) &&
+        (!('honeypot' in data) || data.honeypot == '') &&
+        (!('createdAt' in data) || isRecentTimestampOrIsoString(data.createdAt));
+    }
+
+    function isValidOrder(data) {
+      return hasOnlyAllowedFields(data, [
+          'slug',
+          'ownerUid',
+          'planTier',
+          'amount',
+          'currency',
+          'paymentMethod',
+          'utrNumber',
+          'receiptUrl',
+          'status',
+          'reviewedBy',
+          'createdAt',
+          'reviewedAt'
+        ]) &&
+        data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+        data.status in ['pending_verification', 'approved', 'rejected'] &&
+        (!('slug' in data) || isValidSlug(data.slug)) &&
+        (!('planTier' in data) || data.planTier in ['classic', 'royal', 'concierge']) &&
+        (!('amount' in data) || (data.amount is number && data.amount > 0 && data.amount <= 1000000)) &&
+        (!('currency' in data) || data.currency in ['INR', 'USD', 'AED', 'GBP']) &&
+        (!('paymentMethod' in data) || data.paymentMethod in ['upi_direct', 'razorpay', 'stripe']) &&
+        (!('utrNumber' in data) || (
+          data.utrNumber is string &&
+          data.utrNumber.matches('^[A-Za-z0-9-]{6,32}$')
+        )) &&
+        (!('receiptUrl' in data) || isValidHttpsUrl(data.receiptUrl)) &&
+        (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() >= 1 && data.reviewedBy.size() <= 128)) &&
+        (!('createdAt' in data) || isTimestampOrIsoString(data.createdAt)) &&
+        (!('reviewedAt' in data) || isTimestampOrIsoString(data.reviewedAt));
+    }
+
+    function isValidConciergeOrder(data) {
+      return hasOnlyAllowedFields(data, [
+          'clientName',
+          'whatsapp',
+          'eventDetails',
+          'referenceImages',
+          'assignedTheme',
+          'status',
+          'ownerUid',
+          'slug',
+          'createdAt'
+        ]) &&
+        data.clientName is string &&
+        data.clientName.size() >= 1 &&
+        data.clientName.size() <= 120 &&
+        data.whatsapp is string &&
+        data.whatsapp.size() >= 5 &&
+        data.whatsapp.size() <= 30 &&
+        (!('eventDetails' in data) || (data.eventDetails is string && data.eventDetails.size() <= 3000)) &&
+        (!('referenceImages' in data) || (
+          isValidList(data.referenceImages, 10) &&
+          (data.referenceImages.size() == 0 || isValidHttpsUrl(data.referenceImages[0]))
+        )) &&
+        (!('assignedTheme' in data) || (data.assignedTheme is string && data.assignedTheme.size() >= 1 && data.assignedTheme.size() <= 64)) &&
+        (!('status' in data) || data.status in ['new', 'in_progress', 'delivered', 'cancelled']) &&
+        (!('ownerUid' in data) || (data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128)) &&
+        (!('slug' in data) || isValidSlug(data.slug)) &&
+        (!('createdAt' in data) || isTimestampOrIsoString(data.createdAt));
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Non-sensitive global flags, pricing, theme visibility, and UPI display info
+    match /config/app_settings {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidAppSettings(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Invitations: public read only when published; owner/admin full read/delete;
+    // server/admin controls planTier, watermarkEnabled, aiCreditsUsed, aiCache, expiresAt.
+    match /invitations/{slug} {
+      allow read: if resource.data.get('status', '') == 'published'
+        || isOwner(resource.data.ownerUid)
+        || isAdmin();
+
+      allow create: if isAuthenticated()
+        && isValidSlug(slug)
+        && isValidInvitation(request.resource.data)
+        && (!('slug' in request.resource.data) || request.resource.data.slug == slug)
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.planTier == 'free'
+        && request.resource.data.watermarkEnabled == true
+        && request.resource.data.get('aiCreditsUsed', 0) == 0
+        && (!('createdAt' in request.resource.data) || isRecentTimestampOrIsoString(request.resource.data.createdAt))
+        && (!('updatedAt' in request.resource.data) || isRecentTimestampOrIsoString(request.resource.data.updatedAt));
+
+      allow update: if isValidInvitation(request.resource.data)
+        && (!('slug' in request.resource.data) || request.resource.data.slug == slug)
+        && (
+          isAdmin() || (
+            isOwner(resource.data.ownerUid)
+            && request.resource.data.ownerUid == resource.data.ownerUid
+            && request.resource.data.planTier == resource.data.planTier
+            && request.resource.data.watermarkEnabled == resource.data.watermarkEnabled
+            && request.resource.data.get('aiCreditsUsed', 0) == resource.data.get('aiCreditsUsed', 0)
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['aiCache', 'expiresAt'])
+            && (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt)
+            && (!('updatedAt' in request.resource.data) || isRecentTimestampOrIsoString(request.resource.data.updatedAt))
+          )
+        );
+
+      allow delete: if isAdmin() || isOwner(resource.data.ownerUid);
+
+      // Guest RSVPs: public create on published invitations; immutable; owner/admin read & delete.
+      match /rsvps/{rsvpId} {
+        allow create: if isValidRsvp(request.resource.data)
+          && exists(/databases/$(database)/documents/invitations/$(slug))
+          && get(/databases/$(database)/documents/invitations/$(slug)).data.status == 'published';
+
+        allow read, delete: if isAdmin() || isInvitationOwner(slug);
+        allow update: if false;
+      }
+    }
+
+    // Upgrade orders: owner creates strictly as pending_verification and reads own;
+    // verification/approval/deletion restricted to admins.
+    match /orders/{orderId} {
+      allow create: if isAuthenticated()
+        && isValidOrder(request.resource.data)
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.status == 'pending_verification'
+        && !('reviewedBy' in request.resource.data)
+        && !('reviewedAt' in request.resource.data)
+        && (!('createdAt' in request.resource.data) || isRecentTimestampOrIsoString(request.resource.data.createdAt))
+        && (!('slug' in request.resource.data) || isInvitationOwner(request.resource.data.slug));
+
+      allow read: if isAdmin() || isOwner(resource.data.ownerUid);
+
+      allow update: if isAdmin()
+        && isValidOrder(request.resource.data)
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && (!('slug' in resource.data) || request.resource.data.slug == resource.data.slug)
+        && (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt)
+        && (
+          request.resource.data.status == resource.data.status ||
+          (resource.data.status == 'pending_verification' && request.resource.data.status in ['approved', 'rejected'])
+        );
+
+      allow delete: if isAdmin();
+    }
+
+    // Concierge intake orders (contain client PII): public create, admin-only read/update/delete.
+    match /concierge_orders/{orderId} {
+      allow create: if isValidConciergeOrder(request.resource.data)
+        && (!('status' in request.resource.data) || request.resource.data.status == 'new')
+        && (!('ownerUid' in request.resource.data) || (isAuthenticated() && request.resource.data.ownerUid == request.auth.uid))
+        && (!('createdAt' in request.resource.data) || isRecentTimestampOrIsoString(request.resource.data.createdAt));
+
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin() && isValidConciergeOrder(request.resource.data);
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

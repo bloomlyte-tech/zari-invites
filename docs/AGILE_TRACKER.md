@@ -19,7 +19,7 @@
 | ID | Type | Title & Scope | Status | Verification / Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | `US-00` | Story | Docs (`/docs/`), all 5 Antigravity Skills (`.agent/skills/`), brand asset drop README & Agile Tracker setup | **Done** | Initial commit `docs(US-00): ...` |
-| `US-01` | Story | Next.js (App Router, TS, Tailwind) + Firebase Blaze scaffold, `firestore.rules`, `storage.rules`, `apphosting.yaml` | Todo | Dependencies vetted per `zari-firebase-security` |
+| `US-01` | Story | Next.js (App Router, TS, Tailwind) + Firebase Blaze scaffold, `firestore.rules`, `storage.rules`, `apphosting.yaml` | **Done** | Vetted deps installed, Zod schemas, Firebase client/admin SDKs & Matte Black shell verified |
 | `US-02` | Story | Interactive Theme Engine, 6 Multicultural Themes, 4 Opening Rituals, `/demo/[themeId]` & `/i/[slug]` | Todo | GPU-only motion, RTL/LTR, photo-optional monogram |
 | `US-03` | Story | Self-Serve Creator Portal (`/create`), Google Places venue picker, WebP Storage upload, Concierge Intake & Host RSVP Dashboard (`/dashboard/[slug]`) | Todo | Client `<250KB` WebP compression, `.ics` export, CSV |
 | `US-04` | Story | Dynamic WhatsApp OG Previews (`next/og`), Deterministic + Optional Gemini AI Caption Studio & Share Hub (`/share/[slug]`) | Todo | 1200×630 `<300KB`, Satori Flexbox-only rules |
@@ -47,3 +47,4 @@
 | 2026-12-31 | `US-00` | Initialized `/docs/` (`README`, `ARCHITECTURE`, `DESIGN_SYSTEM`, `PRICING_AND_PAYMENTS`, `AGILE_TRACKER`), 5 repo-local skills under `.agent/skills/`, and `public/brand/README.txt`. |
 | 2026-12-31 | `CR-02` | Generated transparent gold crest brand kit (`zari-logo.svg`, `zari-crest.svg`, `zari-logo.png`, `zari-favicon.png`, `zari-loader.gif` at 389KB, `preview.html`) and updated brand docs. |
 | 2026-12-31 | `CR-03` | Added matte obsidian black (`#0B0B0C`) logo variants (`zari-logo-black.svg`, `zari-logo-black.png`, `zari-loader-black.gif`) and updated `preview.html`, `DESIGN_SYSTEM.md`, and `README.md`. |
+| 2026-12-31 | `US-01` | Scaffolded Next.js 16 App Router (TS, Tailwind v4), vetted deps (0 vulnerabilities), Firebase client/admin SDKs, `firestore.rules`, `storage.rules`, `apphosting.yaml`, Zod v4 schemas, `DEFAULT_APP_SETTINGS`, `.env.example`, and Matte Black + Gold landing shell. |

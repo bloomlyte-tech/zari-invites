@@ -49,17 +49,24 @@
 - [`public/brand/preview.html`](../public/brand/preview.html) — Standalone 5-swatch contrast & transparency inspection page.
 - See [`public/brand/README.txt`](../public/brand/README.txt) for drop-in guidance.
 
-## Repository Layout (Target)
+## Repository Layout
 
 ```text
 Zari/
-├── .agent/skills/          # 5 repo-local Antigravity skills
-├── docs/                   # Living architecture, design, pricing & Agile docs
-├── public/brand/           # Zari logo & optional loader assets
-├── src/                    # Next.js App Router codebase (scaffolded in US-01)
-├── firestore.rules         # Strict Firestore RLS (US-01)
-├── storage.rules           # Strict Storage RLS (US-01)
-└── apphosting.yaml         # Firebase App Hosting Blaze config (US-01)
+├── .agent/skills/                # 5 repo-local Antigravity skills
+├── docs/                         # Living architecture, design, pricing & Agile docs
+├── public/brand/                 # Zari logo suite, favicons, loaders & preview.html
+├── src/
+│   ├── app/                      # Next.js App Router (layout.tsx, globals.css, page.tsx)
+│   ├── lib/
+│   │   ├── config/defaultSettings.ts  # Multi-currency defaults + getAppSettings()
+│   │   └── firebase/             # client.ts (browser singleton) & admin.ts (server-only)
+│   └── types/invitation.ts       # Strict Zod schemas & TypeScript contracts
+├── firestore.rules               # Strict Firestore RLS (US-01)
+├── storage.rules                 # Strict Storage RLS (US-01)
+├── apphosting.yaml               # Firebase App Hosting Blaze config (US-01)
+├── next.config.ts                # Security headers & Storage remotePatterns
+└── .env.example                  # Required client & server-only env template
 ```
 
 ## Non-Negotiable Principles

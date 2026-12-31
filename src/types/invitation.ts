@@ -1,0 +1,251 @@
+import { z } from 'zod';
+
+/** Strictly permits https:// URLs only (blocks http://, javascript:, data:). */
+export const httpsUrlSchema = z
+  .string()
+  .trim()
+  .url()
+  .refine((value) => {
+    try {
+      return new URL(value).protocol === 'https:';
+    } catch {
+      return false;
+    }
+  }, 'Only https:// URLs are permitted.');
+
+const RESERVED_SLUGS = new Set([
+  'admin',
+  'api',
+  'create',
+  'dashboard',
+  'demo',
+  'share',
+  'i',
+  'login',
+  'pricing',
+]);
+
+export const SlugSchema = z
+  .string()
+  .trim()
+  .regex(/^[a-z0-9-]{3,48}$/, 'Slug must be 3–48 lowercase letters, numbers, or hyphens.')
+  .refine((s) => !RESERVED_SLUGS.has(s), 'This slug is reserved.');
+
+export const IanaTimezoneSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(64)
+  .refine((tz) => {
+    try {
+      Intl.DateTimeFormat(undefined, { timeZone: tz });
+      return true;
+    } catch {
+      return false;
+    }
+  }, 'Must be a valid IANA timezone identifier.');
+
+export const CurrencyCodeSchema = z.enum(['INR', 'USD', 'AED', 'GBP']);
+export type CurrencyCode = z.infer<typeof CurrencyCodeSchema>;
+
+export const PlanTierSchema = z.enum(['free', 'classic', 'royal', 'concierge']);
+export type PlanTier = z.infer<typeof PlanTierSchema>;
+
+export const OpeningStyleSchema = z.enum([
+  'wax-envelope',
+  'bifold-doors',
+  'velvet-curtains',
+  'lotus-bloom',
+]);
+export type OpeningStyle = z.infer<typeof OpeningStyleSchema>;
+
+export const ReligionCategorySchema = z.enum([
+  'hindu',
+  'islamic',
+  'christian',
+  'sikh',
+  'jain',
+  'buddhist',
+  'parsi',
+  'secular',
+]);
+export type ReligionCategory = z.infer<typeof ReligionCategorySchema>;
+
+export const SacredHeaderSchema = z.enum([
+  'none',
+  'ganesha',
+  'om',
+  'bismillah',
+  'cross',
+  'ik-onkar',
+  'lotus',
+  'botanical',
+]);
+export type SacredHeader = z.infer<typeof SacredHeaderSchema>;
+
+export const PaymentModeSchema = z.enum(['upi_direct', 'razorpay', 'stripe']);
+export type PaymentMode = z.infer<typeof PaymentModeSchema>;
+
+export const TierPricingSchema = z.object({
+  symbol: z.string().min(1).max(8),
+  free: z.number().nonnegative(),
+  classic: z.number().nonnegative(),
+  royal: z.number().nonnegative(),
+  concierge: z.number().nonnegative(),
+});
+
+export const TierLimitsSchema = z.object({
+  maxSubEvents: z.number().int().min(1), // use large int (e.g. 999) for unlimited
+  maxPhotos: z.number().int().min(0),
+  maxRsvps: z.number().int().min(1),
+  aiCredits: z.number().int().min(0),
+  validityDays: z.number().int().min(1),
+  watermarkEnabled: z.boolean(),
+  allThemes: z.boolean(),
+  allOpenings: z.boolean(),
+  interactiveExtras: z.boolean(),
+  aiStylizer: z.boolean(),
+  csvExport: z.boolean(),
+});
+
+export const AppSettingsSchema = z.object({
+  featureFlags: z.object({
+    conciergeEnabled: z.boolean(),
+    rsvpEnabled: z.boolean(),
+    blessingsWallEnabled: z.boolean(),
+    dayToNightEnabled: z.boolean(),
+    scratchRevealEnabled: z.boolean(),
+  }),
+  aiEnabled: z.boolean(),
+  aiStylizerEnabled: z.boolean(),
+  placesAutocompleteEnabled: z.boolean(),
+  pricing: z.object({
+    INR: TierPricingSchema,
+    USD: TierPricingSchema,
+    AED: TierPricingSchema,
+    GBP: TierPricingSchema,
+  }),
+  limits: z.object({
+    free: TierLimitsSchema,
+    classic: TierLimitsSchema,
+    royal: TierLimitsSchema,
+    concierge: TierLimitsSchema,
+  }),
+  themeVisibility: z.record(z.string(), z.boolean()),
+  upiConfig: z.object({
+    pa: z.string().trim().max(120),
+    pn: z.string().trim().max(120),
+    mc: z.string().trim().max(16).default(''),
+  }),
+  paymentMode: PaymentModeSchema,
+});
+export type AppSettings = z.infer<typeof AppSettingsSchema>;
+
+export const SubEventSchema = z.object({
+  id: z.string().trim().min(1).max(64),
+  title: z.string().trim().min(1).max(120),
+  dateIso: z.string().trim().min(1).max(40),
+  startTime: z.string().trim().min(1).max(20),
+  endTime: z.string().trim().max(20).optional(),
+  venueName: z.string().trim().min(1).max(160),
+  address: z.string().trim().min(1).max(320),
+  placeId: z.string().trim().max(200).optional(),
+  lat: z.number().min(-90).max(90).optional(),
+  lng: z.number().min(-180).max(180).optional(),
+  mapUrl: httpsUrlSchema.optional(),
+  dressCode: z.string().trim().max(120).optional(),
+});
+export type SubEvent = z.infer<typeof SubEventSchema>;
+
+export const InteractiveExtrasSchema = z.object({
+  dayNightSlider: z.boolean().default(false),
+  scratchCardText: z.string().trim().max(160).optional(),
+  confettiPreset: z.enum(['gold-ivory', 'royal-burgundy', 'emerald-gold', 'minimal']).default('gold-ivory'),
+  blessingsWallEnabled: z.boolean().default(true),
+  rsvpEnabled: z.boolean().default(true),
+  musicTrack: httpsUrlSchema.optional(),
+});
+export type InteractiveExtras = z.infer<typeof InteractiveExtrasSchema>;
+
+export const InvitationStatusSchema = z.enum(['draft', 'published', 'blocked']);
+export type InvitationStatus = z.infer<typeof InvitationStatusSchema>;
+
+export const InvitationSchema = z.object({
+  slug: SlugSchema,
+  ownerUid: z.string().trim().min(1).max(128),
+  planTier: PlanTierSchema.default('free'),
+  watermarkEnabled: z.boolean().default(true),
+  currency: CurrencyCodeSchema.default('INR'),
+  timezone: IanaTimezoneSchema.default('Asia/Kolkata'),
+  religion: ReligionCategorySchema.default('secular'),
+  eventCategory: z.string().trim().min(1).max(60),
+  themeId: z.string().trim().min(1).max(64),
+  openingStyle: OpeningStyleSchema.default('wax-envelope'),
+  sacredHeader: SacredHeaderSchema.default('none'),
+  photoOptionalMode: z.boolean().default(true),
+  language: z.string().trim().min(2).max(16).default('en'),
+  isRtl: z.boolean().default(false),
+  hostNames: z.string().trim().min(1).max(160),
+  headline: z.string().trim().min(1).max(180),
+  greetingLine: z.string().trim().max(240).default(''),
+  heroImageUrl: httpsUrlSchema.optional(),
+  galleryUrls: z.array(httpsUrlSchema).max(20).default([]),
+  subEvents: z.array(SubEventSchema).min(1).max(20),
+  interactiveExtras: InteractiveExtrasSchema.default({
+    dayNightSlider: false,
+    confettiPreset: 'gold-ivory',
+    blessingsWallEnabled: true,
+    rsvpEnabled: true,
+  }),
+  aiCreditsUsed: z.number().int().min(0).default(0),
+  status: InvitationStatusSchema.default('draft'),
+  createdAt: z.string().datetime(),
+  expiresAt: z.string().datetime(),
+});
+export type Invitation = z.infer<typeof InvitationSchema>;
+
+export const RsvpSchema = z.object({
+  guestName: z.string().trim().min(1).max(100),
+  attending: z.boolean(),
+  guestCount: z.number().int().min(1).max(20),
+  dietaryNotes: z.string().trim().max(240).optional(),
+  blessingMessage: z.string().trim().max(500).optional(),
+  honeypot: z.string().max(0).optional(),
+  createdAt: z.string().datetime().optional(),
+});
+export type RsvpEntry = z.infer<typeof RsvpSchema>;
+
+export const OrderStatusSchema = z.enum(['pending_verification', 'approved', 'rejected']);
+export type OrderStatus = z.infer<typeof OrderStatusSchema>;
+
+export const OrderSchema = z.object({
+  slug: SlugSchema,
+  ownerUid: z.string().trim().min(1).max(128),
+  planTier: z.enum(['classic', 'royal', 'concierge']),
+  amount: z.number().nonnegative(),
+  currency: CurrencyCodeSchema,
+  paymentMethod: PaymentModeSchema,
+  utrNumber: z.string().trim().min(6).max(32).optional(),
+  receiptUrl: httpsUrlSchema.optional(),
+  status: OrderStatusSchema.default('pending_verification'),
+  reviewedBy: z.string().trim().max(128).optional(),
+  createdAt: z.string().datetime(),
+  reviewedAt: z.string().datetime().optional(),
+});
+export type Order = z.infer<typeof OrderSchema>;
+
+export const ConciergeStatusSchema = z.enum(['new', 'in_progress', 'delivered', 'cancelled']);
+export type ConciergeStatus = z.infer<typeof ConciergeStatusSchema>;
+
+export const ConciergeOrderSchema = z.object({
+  clientName: z.string().trim().min(1).max(120),
+  whatsapp: z.string().trim().min(7).max(24),
+  eventDetails: z.string().trim().min(10).max(2000),
+  referenceImages: z.array(httpsUrlSchema).max(10).default([]),
+  assignedTheme: z.string().trim().max(64).optional(),
+  status: ConciergeStatusSchema.default('new'),
+  ownerUid: z.string().trim().max(128).optional(),
+  slug: SlugSchema.optional(),
+  createdAt: z.string().datetime(),
+});
+export type ConciergeOrder = z.infer<typeof ConciergeOrderSchema>;

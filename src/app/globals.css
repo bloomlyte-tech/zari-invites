@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+:root {
+  --zari-obsidian: #0B0B0C;
+  --zari-ivory: #FAF6F0;
+  --zari-gold: #C8A24A;
+  --zari-gold-light: #F2D88F;
+  --zari-gold-dark: #8F6B24;
+  --zari-emerald: #0B3B2E;
+  --zari-burgundy: #4A102A;
+  --zari-teal: #0F3D3E;
+}
+
+@theme inline {
+  --color-obsidian: var(--zari-obsidian);
+  --color-ivory: var(--zari-ivory);
+  --color-gold: var(--zari-gold);
+  --color-gold-light: var(--zari-gold-light);
+  --color-gold-dark: var(--zari-gold-dark);
+  --color-emerald-deep: var(--zari-emerald);
+  --color-burgundy: var(--zari-burgundy);
+  --color-teal-deep: var(--zari-teal);
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-montserrat), system-ui, sans-serif;
+}
+
+html,
+body {
+  background-color: var(--zari-obsidian);
+  color: var(--zari-ivory);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
