@@ -37,6 +37,7 @@
 | `CR-04` | `US-02` | Upgrade `zari-invite-craft` skill & rebuild all 4 opening rituals into 3-beat tactile 3D layered SVG choreography, add hero scroll parallax + upgraded Day-to-Night slider | **Done** | 2026-12-31 |
 | `CR-05` | `CR-04` | Generate 8 bespoke illustrated orthographic raster plates under `public/themes/` (WebP `<180KB`, `wax-seal.png` `<60KB`) & wire 50/50 3D hinged doors/curtains/envelope/lotus + cotton paper overlay | **Done** | 2026-12-31 |
 | `CR-06` | `US-02` | Center Tap-to-Open trigger & slow all 4 opening rituals to ~3s ceremonial cadence; add `planFeatures.ts` tier gating, `?to=` personalized greeting, one-tap blessings (`/api/reactions`), dress code swatches, song request, story timeline, travel concierge, voice welcome & `/demo/[themeId]` tier preview pill | **Done** | 2026-12-31 |
+| `CR-08` | `US-08B` | Audit local CLIs (`ffmpeg 9.1`, `hyperframes`, Node 26, Python 3.13) & installed creative skills; author `/docs/ANIMATION_RD_PLAN.md` with 18 distinct cultural design & animation concepts + `US-09`–`US-11` roadmap | **Done** | 2026-12-31 |
 
 ## Bugs (`BUG-XX`)
 
@@ -63,3 +64,4 @@
 | 2026-12-31 | `US-07` | Hardened `next.config.ts` with CSP & security headers, audited all API routes/rules/secrets, added Zari-branded `not-found.tsx`, `robots.ts`, `sitemap.ts`, and wrote `docs/DEPLOYMENT.md` launch runbook. |
 | 2026-12-31 | `US-08A` | Registered 6 new themes (`kanjeevaram-temple-silk`, `marigold-courtyard`, `royal-dakhni-velvet`, `pearl-crescent-envelope`, `goan-heritage-villa`, `ivory-lace-pearl`) with demo invites & `marigold-courtyard/liner.webp` (`101.9 KB`); 5 raster plates paused on HTTP 429 image-gen quota (zero-404 SVG fallback active). |
 | 2026-12-31 | `US-08B` | Added 5 out-of-the-box rituals (`royal-scroll`, `kolam-trace`, `veil-lift`, `celestial-eclipse`, `palm-fan`), completed 18-theme catalog (3 per culture, 1 Free / 1 Classic / 1 Royal), wired tier badges across `/`, `/demo`, `/create` & `themeVisibility`; 6 new WebP plates await image-gen quota reset. |
+| 2026-12-31 | `CR-08` | Audited local toolchain (`ffmpeg 9.1`, `hyperframes` CLI, Node `v26.15.0`, Python `3.13.17` + `numpy`) and skills; authored `docs/ANIMATION_RD_PLAN.md` with 18 cultural concepts, vetting notes & `US-09`–`US-11` sprints. |
