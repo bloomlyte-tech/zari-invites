@@ -145,6 +145,12 @@ export default function DashboardPage() {
           </Link>
           <div className="flex items-center gap-2">
             <Link
+              href={`/upgrade/${encodeURIComponent(slug)}`}
+              className="zari-btn-primary inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 text-[10px] font-medium uppercase tracking-[0.14em]"
+            >
+              Upgrade
+            </Link>
+            <Link
               href={`/i/${slug}`}
               className="zari-btn-secondary inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 text-[10px] font-medium uppercase tracking-[0.14em]"
             >

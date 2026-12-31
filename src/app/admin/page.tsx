@@ -1,0 +1,826 @@
+'use client';
+
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import Link from 'next/link';
+import {
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+  type User,
+} from 'firebase/auth';
+import {
+  Check,
+  ExternalLink,
+  LogOut,
+  MessageCircle,
+  RefreshCw,
+  ShieldAlert,
+  ShieldCheck,
+  X,
+} from 'lucide-react';
+import type { AppSettings, ConciergeStatus, CurrencyCode, PaymentMode } from '@/types/invitation';
+import { getFirebaseAuth } from '@/lib/firebase/client';
+import { PortalThemeToggle } from '@/components/providers/ThemeProvider';
+
+type AdminTab = 'orders' | 'settings' | 'concierge' | 'moderation';
+
+interface AdminOrderRow {
+  id: string;
+  slug: string;
+  planTier: string;
+  amount: number;
+  currency: string;
+  paymentMethod: string;
+  utrNumber?: string;
+  receiptUrl?: string;
+  status: string;
+  createdAt?: string;
+}
+
+interface AdminConciergeRow {
+  id: string;
+  clientName: string;
+  whatsapp: string;
+  eventDetails: string;
+  assignedTheme?: string;
+  status: ConciergeStatus;
+  createdAt?: string;
+}
+
+interface AdminInviteRow {
+  slug: string;
+  hostNames: string;
+  planTier: string;
+  status: string;
+  watermarkEnabled: boolean;
+  aiCreditsUsed: number;
+  createdAt?: string;
+}
+
+interface ModerationStats {
+  totalInvitations: number;
+  pendingOrders: number;
+  totalAiCreditsUsed: number;
+}
+
+const CURRENCIES: CurrencyCode[] = ['INR', 'USD', 'AED', 'GBP'];
+const CONCIERGE_STATUSES: ConciergeStatus[] = ['new', 'in_progress', 'delivered', 'cancelled'];
+
+export default function AdminConsolePage() {
+  const authAvailable = useSyncExternalStore(
+    () => () => {},
+    () => Boolean(getFirebaseAuth()),
+    () => false
+  );
+
+  const [user, setUser] = useState<User | null>(null);
+  const [authResolved, setAuthResolved] = useState(false);
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const [tab, setTab] = useState<AdminTab>('orders');
+  const [notice, setNotice] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  // Data slices
+  const [orders, setOrders] = useState<AdminOrderRow[]>([]);
+  const [settings, setSettings] = useState<AppSettings | null>(null);
+  const [concierge, setConcierge] = useState<AdminConciergeRow[]>([]);
+  const [invites, setInvites] = useState<AdminInviteRow[]>([]);
+  const [stats, setStats] = useState<ModerationStats>({
+    totalInvitations: 0,
+    pendingOrders: 0,
+    totalAiCreditsUsed: 0,
+  });
+
+  const adminFetch = useCallback(
+    async (path: string, init?: RequestInit) => {
+      if (!user) throw new Error('Not signed in');
+      const token = await user.getIdToken();
+      const res = await fetch(path, {
+        ...init,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+          ...(init?.headers ?? {}),
+        },
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(String(json.error ?? `Request failed (${res.status})`));
+      }
+      return json;
+    },
+    [user]
+  );
+
+  const loadAll = useCallback(async () => {
+    setErrorMsg('');
+    try {
+      const [o, s, c, m] = await Promise.all([
+        adminFetch('/api/admin/orders'),
+        adminFetch('/api/admin/settings'),
+        adminFetch('/api/admin/concierge'),
+        adminFetch('/api/admin/moderation'),
+      ]);
+      setOrders(o.orders ?? []);
+      setSettings(s.settings ?? null);
+      setConcierge(c.orders ?? []);
+      setInvites(m.invitations ?? []);
+      if (m.stats) setStats(m.stats);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to load admin data.');
+    }
+  }, [adminFetch]);
+
+  useEffect(() => {
+    const auth = getFirebaseAuth();
+    if (!auth) return;
+    const unsub = onAuthStateChanged(auth, async (u) => {
+      setUser(u);
+      if (!u) {
+        setIsAdmin(null);
+        setAuthResolved(true);
+        return;
+      }
+      try {
+        const tokenRes = await u.getIdTokenResult(true);
+        const claimAdmin = tokenRes.claims.admin === true;
+        setIsAdmin(claimAdmin);
+      } catch {
+        setIsAdmin(false);
+      } finally {
+        setAuthResolved(true);
+      }
+    });
+    return () => unsub();
+  }, []);
+
+  useEffect(() => {
+    if (!user || isAdmin !== true) return;
+    let active = true;
+    Promise.all([
+      adminFetch('/api/admin/orders'),
+      adminFetch('/api/admin/settings'),
+      adminFetch('/api/admin/concierge'),
+      adminFetch('/api/admin/moderation'),
+    ])
+      .then(([o, s, c, m]) => {
+        if (!active) return;
+        setErrorMsg('');
+        setOrders(o.orders ?? []);
+        setSettings(s.settings ?? null);
+        setConcierge(c.orders ?? []);
+        setInvites(m.invitations ?? []);
+        if (m.stats) setStats(m.stats);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setErrorMsg(err instanceof Error ? err.message : 'Failed to load admin data.');
+      });
+    return () => {
+      active = false;
+    };
+  }, [user, isAdmin, adminFetch]);
+
+  async function handleSignIn() {
+    const auth = getFirebaseAuth();
+    if (!auth) return;
+    try {
+      await signInWithPopup(auth, new GoogleAuthProvider());
+    } catch {
+      setErrorMsg('Google Sign-In failed or was cancelled.');
+    }
+  }
+
+  async function handleSignOut() {
+    const auth = getFirebaseAuth();
+    if (!auth) return;
+    await signOut(auth);
+  }
+
+  async function handleOrderAction(orderId: string, action: 'approve' | 'reject') {
+    setBusyId(orderId);
+    setNotice('');
+    setErrorMsg('');
+    try {
+      await adminFetch('/api/admin/orders', {
+        method: 'PATCH',
+        body: JSON.stringify({ orderId, action }),
+      });
+      setNotice(action === 'approve' ? 'Order approved & invite unlocked.' : 'Order rejected.');
+      await loadAll();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Action failed.');
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleSaveSettings() {
+    if (!settings) return;
+    setBusyId('settings');
+    setNotice('');
+    setErrorMsg('');
+    try {
+      await adminFetch('/api/admin/settings', {
+        method: 'PUT',
+        body: JSON.stringify(settings),
+      });
+      setNotice('App settings & pricing saved to Firestore.');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to save settings.');
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleConciergeStatus(orderId: string, status: ConciergeStatus) {
+    setBusyId(orderId);
+    setNotice('');
+    try {
+      await adminFetch('/api/admin/concierge', {
+        method: 'PATCH',
+        body: JSON.stringify({ orderId, status }),
+      });
+      setConcierge((prev) => prev.map((r) => (r.id === orderId ? { ...r, status } : r)));
+      setNotice('Concierge status updated.');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to update status.');
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleModerationToggle(slug: string, currentStatus: string) {
+    const nextStatus = currentStatus === 'blocked' ? 'published' : 'blocked';
+    setBusyId(slug);
+    setNotice('');
+    try {
+      await adminFetch('/api/admin/moderation', {
+        method: 'PATCH',
+        body: JSON.stringify({ slug, status: nextStatus }),
+      });
+      setInvites((prev) =>
+        prev.map((i) => (i.slug === slug ? { ...i, status: nextStatus } : i))
+      );
+      setNotice(`Slug /i/${slug} set to ${nextStatus}.`);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Moderation update failed.');
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  const loading = authAvailable && !authResolved;
+
+  return (
+    <main
+      className="min-h-[100dvh] px-4 py-6 pb-16 sm:px-8"
+      style={{ backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
+    >
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-5">
+        {/* Top Bar */}
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <Link href="/" className="flex items-center gap-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/zari-logo-black.svg" alt="Zari" className="zari-logo-for-dark h-8 w-auto" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/zari-logo-light.svg" alt="Zari" className="zari-logo-for-light h-8 w-auto" />
+            <span
+              className="rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em]"
+              style={{ borderColor: 'var(--portal-accent)', color: 'var(--portal-accent-strong)' }}
+            >
+              Admin
+            </span>
+          </Link>
+          <div className="flex items-center gap-2">
+            {user && isAdmin && (
+              <button
+                type="button"
+                onClick={() => void loadAll()}
+                aria-label="Refresh admin data"
+                className="zari-btn-secondary inline-flex min-h-[40px] w-10 items-center justify-center rounded-full border"
+              >
+                <RefreshCw className="h-4 w-4" />
+              </button>
+            )}
+            <PortalThemeToggle />
+            {user && (
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="zari-btn-secondary inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3 text-[11px] font-medium"
+              >
+                <LogOut className="h-3.5 w-3.5" /> Out
+              </button>
+            )}
+          </div>
+        </header>
+
+        {/* Auth Gates */}
+        {loading && (
+          <div className="rounded-2xl border p-10 text-center text-xs" style={{ borderColor: 'var(--portal-border)' }}>
+            Checking credentials...
+          </div>
+        )}
+
+        {!loading && !user && (
+          <section
+            className="mx-auto flex w-full max-w-md flex-col items-center gap-4 rounded-2xl border p-8 text-center"
+            style={{ backgroundColor: 'var(--portal-surface)', borderColor: 'var(--portal-border)' }}
+          >
+            <ShieldCheck className="h-10 w-10" style={{ color: 'var(--portal-accent)' }} />
+            <h1 className="font-serif text-3xl font-medium">Zari Admin Console</h1>
+            <p className="text-xs leading-relaxed" style={{ color: 'var(--portal-ink-muted)' }}>
+              Sign in with an authorized Google account carrying the Firebase{' '}
+              <code>admin: true</code> custom claim.
+            </p>
+            <button
+              type="button"
+              onClick={handleSignIn}
+              className="zari-btn-primary min-h-[44px] w-full rounded-full border text-xs font-semibold uppercase tracking-[0.14em]"
+            >
+              Sign in with Google
+            </button>
+            {!authAvailable && (
+              <p className="text-[11px] text-red-500">
+                Firebase client env vars are not configured in this environment.
+              </p>
+            )}
+          </section>
+        )}
+
+        {!loading && user && isAdmin === false && (
+          <section
+            className="mx-auto flex w-full max-w-md flex-col items-center gap-3 rounded-2xl border p-8 text-center"
+            style={{ backgroundColor: 'var(--portal-surface)', borderColor: 'var(--portal-border)' }}
+          >
+            <ShieldAlert className="h-10 w-10 text-red-500" />
+            <h1 className="font-serif text-2xl font-medium">Unauthorized — Admin access required</h1>
+            <p className="text-xs" style={{ color: 'var(--portal-ink-muted)' }}>
+              Signed in as {user.email ?? user.uid}. Run{' '}
+              <code>node scripts/set-admin.mjs {user.email ?? 'your-email@gmail.com'}</code> to grant
+              access, then sign out and back in.
+            </p>
+          </section>
+        )}
+
+        {/* Authorized Console */}
+        {!loading && user && isAdmin === true && (
+          <>
+            {/* Status Banners */}
+            {notice && (
+              <div
+                className="rounded-xl border px-4 py-2.5 text-xs"
+                style={{ borderColor: 'var(--portal-accent)', backgroundColor: 'var(--portal-surface)' }}
+              >
+                {notice}
+              </div>
+            )}
+            {errorMsg && (
+              <div className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-xs text-red-400">
+                {errorMsg}
+              </div>
+            )}
+
+            {/* Tabs */}
+            <nav className="flex gap-2 overflow-x-auto pb-1" aria-label="Admin sections">
+              {(
+                [
+                  { id: 'orders', label: `Orders (${orders.filter((o) => o.status === 'pending_verification').length})` },
+                  { id: 'settings', label: 'Settings & Pricing' },
+                  { id: 'concierge', label: `Concierge (${concierge.length})` },
+                  { id: 'moderation', label: 'Usage & Moderation' },
+                ] as Array<{ id: AdminTab; label: string }>
+              ).map((t) => {
+                const active = tab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setTab(t.id)}
+                    className="min-h-[42px] shrink-0 rounded-full border px-4 text-xs font-medium uppercase tracking-[0.12em] transition"
+                    style={{
+                      borderColor: active ? 'var(--portal-accent)' : 'var(--portal-border)',
+                      backgroundColor: active ? 'var(--portal-accent)' : 'transparent',
+                      color: active ? '#0B0B0C' : 'var(--portal-ink)',
+                    }}
+                  >
+                    {t.label}
+                  </button>
+                );
+              })}
+            </nav>
+
+            {/* Tab 1: Orders Queue */}
+            {tab === 'orders' && (
+              <section className="flex flex-col gap-3">
+                {orders.length === 0 ? (
+                  <div className="rounded-2xl border p-8 text-center text-xs" style={{ borderColor: 'var(--portal-border)' }}>
+                    No upgrade orders yet.
+                  </div>
+                ) : (
+                  orders.map((order) => (
+                    <div
+                      key={order.id}
+                      className="flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between"
+                      style={{ backgroundColor: 'var(--portal-surface)', borderColor: 'var(--portal-border)' }}
+                    >
+                      <div className="flex flex-col gap-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-serif text-lg font-medium">/i/{order.slug}</span>
+                          <span className="rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-[0.12em]" style={{ borderColor: 'var(--portal-accent)' }}>
+                            {order.planTier}
+                          </span>
+                          <span className="text-[10px] uppercase tracking-[0.12em]" style={{ color: 'var(--portal-ink-muted)' }}>
+                            {order.status}
+                          </span>
+                        </div>
+                        <p className="text-xs" style={{ color: 'var(--portal-ink-muted)' }}>
+                          {order.currency} {order.amount} · UTR:{' '}
+                          <strong className="select-all">{order.utrNumber || '—'}</strong>
+                        </p>
+                        {order.receiptUrl && (
+                          <a
+                            href={order.receiptUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[11px] underline"
+                            style={{ color: 'var(--portal-accent-strong)' }}
+                          >
+                            View Receipt Thumbnail <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
+                      </div>
+
+                      {order.status === 'pending_verification' && (
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            disabled={busyId === order.id}
+                            onClick={() => handleOrderAction(order.id, 'approve')}
+                            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-[#1F8A4C] px-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-white disabled:opacity-50"
+                          >
+                            <Check className="h-3.5 w-3.5" /> Approve &amp; Unlock
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busyId === order.id}
+                            onClick={() => handleOrderAction(order.id, 'reject')}
+                            className="inline-flex min-h-[42px] items-center gap-1 rounded-full border border-red-500/50 px-3 text-[11px] font-medium text-red-400 disabled:opacity-50"
+                          >
+                            <X className="h-3.5 w-3.5" /> Reject
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ))
+                )}
+              </section>
+            )}
+
+            {/* Tab 2: App Settings & Multi-Currency Pricing */}
+            {tab === 'settings' && settings && (
+              <section
+                className="flex flex-col gap-5 rounded-2xl border p-5"
+                style={{ backgroundColor: 'var(--portal-surface)', borderColor: 'var(--portal-border)' }}
+              >
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {(
+                    [
+                      ['aiEnabled', 'AI Caption Writer (Global Kill Switch)'],
+                      ['aiStylizerEnabled', 'AI Venue Watercolor Stylizer'],
+                      ['placesAutocompleteEnabled', 'Google Places Autocomplete'],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <label
+                      key={key}
+                      className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border px-3.5 py-2 text-xs"
+                      style={{ borderColor: 'var(--portal-border)' }}
+                    >
+                      <span>{label}</span>
+                      <input
+                        type="checkbox"
+                        checked={settings[key]}
+                        onChange={(e) => setSettings({ ...settings, [key]: e.target.checked })}
+                        className="h-4 w-4 accent-[#C8A24A]"
+                      />
+                    </label>
+                  ))}
+
+                  <label
+                    className="flex min-h-[44px] items-center justify-between rounded-xl border px-3.5 py-2 text-xs"
+                    style={{ borderColor: 'var(--portal-border)' }}
+                  >
+                    <span>Payment Mode</span>
+                    <select
+                      value={settings.paymentMode}
+                      onChange={(e) =>
+                        setSettings({ ...settings, paymentMode: e.target.value as PaymentMode })
+                      }
+                      className="rounded border px-2 py-1 text-xs"
+                      style={{
+                        borderColor: 'var(--portal-border)',
+                        backgroundColor: 'var(--portal-bg)',
+                        color: 'var(--portal-ink)',
+                      }}
+                    >
+                      <option value="upi_direct">UPI Direct</option>
+                      <option value="razorpay">Razorpay</option>
+                      <option value="stripe">Stripe</option>
+                    </select>
+                  </label>
+                </div>
+
+                {/* Feature Flags */}
+                <div className="border-t pt-4" style={{ borderColor: 'var(--portal-border)' }}>
+                  <h2 className="mb-3 font-serif text-xl font-medium">Feature Flags</h2>
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {Object.entries(settings.featureFlags).map(([flag, enabled]) => (
+                      <label
+                        key={flag}
+                        className="flex min-h-[42px] cursor-pointer items-center justify-between rounded-xl border px-3 text-xs"
+                        style={{ borderColor: 'var(--portal-border)' }}
+                      >
+                        <span>{flag}</span>
+                        <input
+                          type="checkbox"
+                          checked={enabled}
+                          onChange={(e) =>
+                            setSettings({
+                              ...settings,
+                              featureFlags: { ...settings.featureFlags, [flag]: e.target.checked },
+                            })
+                          }
+                          className="h-4 w-4 accent-[#C8A24A]"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Business UPI Details */}
+                <div className="border-t pt-4" style={{ borderColor: 'var(--portal-border)' }}>
+                  <h2 className="mb-3 font-serif text-xl font-medium">Business UPI Configuration</h2>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <label className="flex flex-col gap-1 text-xs">
+                      <span className="text-[10px] uppercase tracking-[0.14em]" style={{ color: 'var(--portal-ink-muted)' }}>
+                        VPA (pa)
+                      </span>
+                      <input
+                        type="text"
+                        value={settings.upiConfig.pa}
+                        onChange={(e) =>
+                          setSettings({
+                            ...settings,
+                            upiConfig: { ...settings.upiConfig, pa: e.target.value },
+                          })
+                        }
+                        placeholder="zari@icici"
+                        className="min-h-[42px] rounded-lg border px-3 text-xs"
+                        style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1 text-xs">
+                      <span className="text-[10px] uppercase tracking-[0.14em]" style={{ color: 'var(--portal-ink-muted)' }}>
+                        Payee Name (pn)
+                      </span>
+                      <input
+                        type="text"
+                        value={settings.upiConfig.pn}
+                        onChange={(e) =>
+                          setSettings({
+                            ...settings,
+                            upiConfig: { ...settings.upiConfig, pn: e.target.value },
+                          })
+                        }
+                        className="min-h-[42px] rounded-lg border px-3 text-xs"
+                        style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1 text-xs">
+                      <span className="text-[10px] uppercase tracking-[0.14em]" style={{ color: 'var(--portal-ink-muted)' }}>
+                        MCC (optional)
+                      </span>
+                      <input
+                        type="text"
+                        value={settings.upiConfig.mc}
+                        onChange={(e) =>
+                          setSettings({
+                            ...settings,
+                            upiConfig: { ...settings.upiConfig, mc: e.target.value },
+                          })
+                        }
+                        placeholder="5947"
+                        className="min-h-[42px] rounded-lg border px-3 text-xs"
+                        style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                {/* Multi-Currency Pricing Matrix */}
+                <div className="border-t pt-4" style={{ borderColor: 'var(--portal-border)' }}>
+                  <h2 className="mb-3 font-serif text-xl font-medium">Multi-Currency Pricing</h2>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {CURRENCIES.map((cur) => (
+                      <div key={cur} className="rounded-xl border p-3" style={{ borderColor: 'var(--portal-border)' }}>
+                        <p className="mb-2 text-xs font-semibold">
+                          {cur} ({settings.pricing[cur].symbol})
+                        </p>
+                        <div className="grid grid-cols-3 gap-2">
+                          {(['classic', 'royal', 'concierge'] as const).map((tier) => (
+                            <label key={tier} className="flex flex-col gap-1 text-[10px] uppercase">
+                              <span style={{ color: 'var(--portal-ink-muted)' }}>{tier}</span>
+                              <input
+                                type="number"
+                                min={0}
+                                value={settings.pricing[cur][tier]}
+                                onChange={(e) =>
+                                  setSettings({
+                                    ...settings,
+                                    pricing: {
+                                      ...settings.pricing,
+                                      [cur]: {
+                                        ...settings.pricing[cur],
+                                        [tier]: Number(e.target.value) || 0,
+                                      },
+                                    },
+                                  })
+                                }
+                                className="min-h-[38px] rounded border px-2 text-xs"
+                                style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
+                              />
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Theme Visibility */}
+                <div className="border-t pt-4" style={{ borderColor: 'var(--portal-border)' }}>
+                  <h2 className="mb-3 font-serif text-xl font-medium">Theme Visibility</h2>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {Object.entries(settings.themeVisibility).map(([themeId, visible]) => (
+                      <label
+                        key={themeId}
+                        className="flex min-h-[40px] cursor-pointer items-center justify-between rounded-lg border px-3 text-xs"
+                        style={{ borderColor: 'var(--portal-border)' }}
+                      >
+                        <span>{themeId}</span>
+                        <input
+                          type="checkbox"
+                          checked={visible}
+                          onChange={(e) =>
+                            setSettings({
+                              ...settings,
+                              themeVisibility: { ...settings.themeVisibility, [themeId]: e.target.checked },
+                            })
+                          }
+                          className="h-4 w-4 accent-[#C8A24A]"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={busyId === 'settings'}
+                  onClick={handleSaveSettings}
+                  className="zari-btn-primary min-h-[48px] rounded-full border text-xs font-semibold uppercase tracking-[0.14em] disabled:opacity-50"
+                >
+                  {busyId === 'settings' ? 'Saving...' : 'Save App Settings'}
+                </button>
+              </section>
+            )}
+
+            {/* Tab 3: Concierge Desk */}
+            {tab === 'concierge' && (
+              <section className="flex flex-col gap-3">
+                {concierge.length === 0 ? (
+                  <div className="rounded-2xl border p-8 text-center text-xs" style={{ borderColor: 'var(--portal-border)' }}>
+                    No concierge requests yet.
+                  </div>
+                ) : (
+                  concierge.map((row) => {
+                    const waDigits = row.whatsapp.replace(/[^0-9]/g, '');
+                    return (
+                      <div
+                        key={row.id}
+                        className="flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-start sm:justify-between"
+                        style={{ backgroundColor: 'var(--portal-surface)', borderColor: 'var(--portal-border)' }}
+                      >
+                        <div className="flex flex-col gap-1">
+                          <span className="font-serif text-lg font-medium">{row.clientName}</span>
+                          <p className="text-xs leading-relaxed" style={{ color: 'var(--portal-ink-muted)' }}>
+                            {row.eventDetails}
+                          </p>
+                          <p className="text-[11px]" style={{ color: 'var(--portal-accent-strong)' }}>
+                            Theme: {row.assignedTheme || 'Unassigned'} · WhatsApp: {row.whatsapp}
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 flex-wrap items-center gap-2">
+                          <a
+                            href={`https://wa.me/${waDigits}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#1F8A4C] px-3.5 text-[11px] font-semibold text-white"
+                          >
+                            <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
+                          </a>
+                          <select
+                            value={row.status}
+                            disabled={busyId === row.id}
+                            onChange={(e) =>
+                              handleConciergeStatus(row.id, e.target.value as ConciergeStatus)
+                            }
+                            className="min-h-[40px] rounded-full border px-3 text-[11px]"
+                            style={{
+                              borderColor: 'var(--portal-border)',
+                              backgroundColor: 'var(--portal-bg)',
+                              color: 'var(--portal-ink)',
+                            }}
+                          >
+                            {CONCIERGE_STATUSES.map((s) => (
+                              <option key={s} value={s}>
+                                {s}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </section>
+            )}
+
+            {/* Tab 4: Usage & Moderation */}
+            {tab === 'moderation' && (
+              <section className="flex flex-col gap-4">
+                <div className="grid grid-cols-3 gap-3">
+                  {[
+                    { label: 'Invites', val: stats.totalInvitations },
+                    { label: 'Pending Orders', val: stats.pendingOrders },
+                    { label: 'AI Credits Used', val: stats.totalAiCreditsUsed },
+                  ].map((k) => (
+                    <div
+                      key={k.label}
+                      className="rounded-2xl border p-4 text-center"
+                      style={{ backgroundColor: 'var(--portal-surface)', borderColor: 'var(--portal-border)' }}
+                    >
+                      <p className="font-serif text-3xl font-medium" style={{ color: 'var(--portal-accent-strong)' }}>
+                        {k.val}
+                      </p>
+                      <p className="mt-1 text-[10px] uppercase tracking-[0.14em]" style={{ color: 'var(--portal-ink-muted)' }}>
+                        {k.label}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex flex-col gap-2.5">
+                  {invites.map((inv) => (
+                    <div
+                      key={inv.slug}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5"
+                      style={{ backgroundColor: 'var(--portal-surface)', borderColor: 'var(--portal-border)' }}
+                    >
+                      <div className="flex flex-col">
+                        <span className="text-sm font-medium">
+                          /i/{inv.slug}{' '}
+                          <span className="text-[10px] uppercase tracking-[0.12em]" style={{ color: 'var(--portal-accent)' }}>
+                            {inv.planTier}
+                          </span>
+                        </span>
+                        <span className="text-[11px]" style={{ color: 'var(--portal-ink-muted)' }}>
+                          {inv.hostNames} · Status: {inv.status} · AI: {inv.aiCreditsUsed}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={busyId === inv.slug}
+                        onClick={() => handleModerationToggle(inv.slug, inv.status)}
+                        className="min-h-[38px] rounded-full border px-3.5 text-[10px] font-semibold uppercase tracking-[0.14em]"
+                        style={{
+                          borderColor: inv.status === 'blocked' ? '#1F8A4C' : '#DC2626',
+                          color: inv.status === 'blocked' ? '#1F8A4C' : '#F87171',
+                        }}
+                      >
+                        {inv.status === 'blocked' ? 'Unblock' : 'Block Slug'}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+          </>
+        )}
+      </div>
+    </main>
+  );
+}

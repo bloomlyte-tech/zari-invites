@@ -63,18 +63,22 @@ Zari/
 │   │   ├── create/page.tsx       # 4-step self-serve creator wizard
 │   │   ├── concierge/page.tsx    # Done-for-you bundle intake form
 │   │   ├── share/[slug]/page.tsx # Full Share Hub (WhatsApp OG preview, ?to= links, captions, QR)
+│   │   ├── upgrade/[slug]/page.tsx # Business UPI deep-link, dynamic QR & UTR checkout
+│   │   ├── admin/page.tsx        # Custom-claim Admin Console (orders, settings, concierge, moderation)
 │   │   ├── dashboard/[slug]/page.tsx # Owner RSVP, blessings & CSV dashboard
 │   │   ├── demo/                 # 6-theme interactive showcase (/demo, /demo/[themeId])
 │   │   ├── i/[slug]/
 │   │   │   ├── page.tsx          # SSR published invitation renderer + OG metadata
 │   │   │   └── opengraph-image.tsx # Dynamic 1200×630 next/og (Satori) preview card
-│   │   └── api/                  # /api/rsvp, /api/reactions & /api/captions/generate
+│   │   └── api/                  # /api/rsvp, /api/reactions, /api/captions/generate & /api/admin/*
 │   ├── components/
 │   │   ├── invite/               # OpeningStage, ScrollStory, MonogramCrest, SacredHeaderMark, ScratchRevealCard, DayNightSlider
 │   │   ├── providers/ThemeProvider.tsx  # Portal dark/light shell toggle
 │   │   └── ui/LanguageSwitcher.tsx      # 6-language pill switcher
 │   ├── locales/                  # en, hi, ur (RTL), kn, ta, te JSON dictionaries
 │   ├── lib/
+│   │   ├── auth/verifyAdmin.ts   # Server-side Bearer token + admin custom-claim guard
+│   │   ├── payments/upi.ts       # Percent-encoded UPI deep links & multi-currency helpers
 │   │   ├── captions/templates.ts # Deterministic 6-language × 4-tone WhatsApp caption engine
 │   │   ├── invite/loadPublished.ts # Shared SSR invitation loader & event summary helper
 │   │   ├── config/defaultSettings.ts  # Multi-currency defaults + getAppSettings()
@@ -82,12 +86,23 @@ Zari/
 │   │   ├── themes/               # registry.ts (6 themes) & demoData.ts
 │   │   └── i18n.ts               # Locale & RTL direction helper
 │   └── types/invitation.ts       # Strict Zod schemas & TypeScript contracts
+├── scripts/set-admin.mjs         # One-time Firebase custom-claim admin bootstrap script
 ├── firestore.rules               # Strict Firestore RLS (US-01)
 ├── storage.rules                 # Strict Storage RLS (US-01)
 ├── apphosting.yaml               # Firebase App Hosting Blaze config (US-01)
 ├── next.config.ts                # Security headers & Storage remotePatterns
 └── .env.example                  # Required client & server-only env template
 ```
+
+## Admin Claim Bootstrap (`US-05`)
+
+Grant `{ admin: true }` once per admin account (reads `FIREBASE_SERVICE_ACCOUNT_JSON` from `.env.local`):
+
+```bash
+node scripts/set-admin.mjs your-email@gmail.com
+```
+
+Sign out and back into `/admin` afterward so Firebase refreshes the ID token custom claims.
 
 ## Non-Negotiable Principles
 

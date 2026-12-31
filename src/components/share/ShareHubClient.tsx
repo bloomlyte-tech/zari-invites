@@ -507,7 +507,7 @@ export function ShareHubClient({
         {/* 5. Upgrade / Remove Watermark Nudge */}
         {watermarkEnabled && (
           <Link
-            href="/plans"
+            href={`/upgrade/${encodeURIComponent(slug)}`}
             className="flex min-h-[52px] items-center justify-between gap-3 rounded-2xl border px-5 py-3.5 transition"
             style={{
               borderColor: 'var(--portal-accent)',

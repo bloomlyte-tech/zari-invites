@@ -28,10 +28,17 @@
 2. Limits (sub-events, photos, opening styles, interactive extras, RSVP cap, AI credits, validity window) are enforced both in UI (friendly upgrade prompts) and on server APIs / Firestore rules.
 3. Only privileged server code (`POST /api/admin/orders/[orderId]/approve` or future verified payment webhooks) may mutate `planTier`, `watermarkEnabled`, and `expiresAt`.
 
-## 3. Payment Flow (Phase 1: Direct Business UPI + Admin Queue)
+## 3. Payment Flow (Phase 1: Direct Business UPI + Admin Queue — Live in `US-05`)
+
+Checkout route: `/upgrade/[slug]` (linked from `/share/[slug]` and `/dashboard/[slug]`).
+Admin endpoints (all require `Authorization: Bearer <idToken>` with `admin: true` claim):
+- `GET`/`PUT /api/admin/settings` — Feature flags, AI kill switches, multi-currency pricing, UPI config & theme visibility
+- `GET`/`PATCH /api/admin/orders` — Pending queue + atomic Approve & Unlock transaction
+- `GET`/`PATCH /api/admin/concierge` — Concierge request statuses
+- `GET`/`PATCH /api/admin/moderation` — Usage KPIs & slug block/unblock
 
 ```text
-Host clicks "Upgrade" on /dashboard/[slug]
+Host clicks "Upgrade" on /dashboard/[slug] or /share/[slug]
    │
    ▼
 Server creates orders/{orderId} (status: pending_verification)
