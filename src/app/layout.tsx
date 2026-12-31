@@ -10,6 +10,7 @@ import {
 } from 'next/font/google';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { LanguageProvider } from '@/components/providers/LanguageProvider';
+import { getSiteUrl } from '@/lib/siteUrl';
 import './globals.css';
 
 const cormorant = Cormorant_Garamond({
@@ -70,7 +71,7 @@ export const metadata: Metadata = {
   title: 'Zari — Interactive Digital Invitations',
   description:
     'Interactive multicultural digital invitations crafted by Bloomlite Technologies for every tradition, timezone, and celebration.',
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://zari.bloomlite.com'),
+  metadataBase: new URL(getSiteUrl()),
   icons: {
     icon: '/brand/zari-favicon.png',
     apple: '/brand/zari-favicon.png',

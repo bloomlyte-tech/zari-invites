@@ -1,11 +1,9 @@
 import type { MetadataRoute } from 'next';
 import { THEME_REGISTRY } from '@/lib/themes/registry';
+import { getSiteUrl } from '@/lib/siteUrl';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://zari.bloomlite.com').replace(
-    /\/+$/,
-    ''
-  );
+  const siteUrl = getSiteUrl();
   const now = new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [

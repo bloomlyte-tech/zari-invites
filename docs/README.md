@@ -1,6 +1,7 @@
 # Zari — Engineering Hub & Single Source of Truth
 
-> **Status:** `v1.0` Launch-Ready (`US-00` through `US-07` Complete)  
+> **Status:** `v1.0` Launch-Ready (`US-00` through `US-11` Complete)  
+> **Hosting Stack:** **Vercel (`bom1` — Mumbai)** + **Firebase Backend (`zari-196fa` / `asia-south1`)** (Firestore, Auth, Storage)  
 > **Parent Company:** Bloomlite Technologies  
 > **Domain:** `zari.bloomlite.com`  
 > **Social:** `@zari_invites` (Instagram)  
@@ -28,7 +29,7 @@
 | [`TEMPLATE_BLUEPRINT_35.md`](./TEMPLATE_BLUEPRINT_35.md) | Master 35-template catalog blueprint (5/culture + 10 global) with distinct `experience` recipes |
 | [`ANIMATION_RD_PLAN.md`](./ANIMATION_RD_PLAN.md) | Audited creative toolchain matrix, 18 next-gen cultural concepts & `US-09`–`US-11` R&D sprints |
 | [`PRICING_AND_PAYMENTS.md`](./PRICING_AND_PAYMENTS.md) | 4-tier matrix (`config/app_settings`), UPI deep link + QR flow, UTR admin approval |
-| [`DEPLOYMENT.md`](./DEPLOYMENT.md) | Firebase App Hosting launch runbook, secrets, billing alerts, Maps key restrictions & domain cutover |
+| [`DEPLOYMENT.md`](./DEPLOYMENT.md) | Vercel (`bom1`) + Firebase Backend (`asia-south1`) runbook, Base64 Admin key, DNS & rules deploy |
 | [`AGILE_TRACKER.md`](./AGILE_TRACKER.md) | Classification rules (`US-XX`, `CR-XX`, `BUG-XX`), active sprint backlog & status log |
 
 ## In-Repo Antigravity Skills (`.agent/skills/`)
@@ -103,7 +104,7 @@ Zari/
 ├── reels/zari-showcase.html      # 1080×1920 HyperFrames promo storyboard (@zari_invites)
 ├── firestore.rules               # Strict Firestore RLS (US-01)
 ├── storage.rules                 # Strict Storage RLS (US-01)
-├── apphosting.yaml               # Firebase App Hosting Blaze config (US-01)
+├── vercel.json                   # Vercel Next.js config (bom1 Mumbai region, 30s API maxDuration)
 ├── next.config.ts                # Security headers & Storage remotePatterns
 └── .env.example                  # Required client & server-only env template
 ```

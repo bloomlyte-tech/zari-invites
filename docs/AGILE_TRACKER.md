@@ -49,6 +49,7 @@
 | `CR-14` | `CR-13` | Config-driven Admin Asset Prompt Studio (`/admin/assets`) with tradition/slot/finish/palette matrix, mandatory guardrails, 1-click AI app deep links & `CR-13` CLI copy | **Done** | 2026-12-31 |
 | `CR-15` | `CR-14` | Added `'ribbons'` category to `catalog.ts` & `generate-asset.mjs`, registered `silk-latkan-gold.webp`, and batch-generated 14 culturally distinct `<150KB` WebP assets (24 total catalog entries) | **Done** | 2026-12-31 |
 | `US-11` | `US-10` | Complete 35-template multicultural catalog (5 Hindu, 5 Islamic, 5 Christian, 5 Sikh, 5 Jain/Buddhist, 10 Modern/Secular) with bespoke `experience` manifests, `ComposableLayers`, opt-in sacred header defaults & `/templates` route | **Done** | 2026-12-31 |
+| `CR-17` | `US-07` | Migrate Next.js hosting from Firebase App Hosting (`apphosting.yaml` removed) to **Vercel (`bom1`)** keeping Firebase backend (`asia-south1`), hardened lazy Admin SDK credentials, `src/lib/siteUrl.ts`, updated `.env.example` & `DEPLOYMENT.md` | **Done** | 2026-12-31 |
 
 ## Bugs (`BUG-XX`)
 
@@ -88,3 +89,4 @@
 | 2026-12-31 | `CR-14` | Built config-driven `/admin/assets` Asset Prompt Studio (`src/lib/admin/asset-prompt-config.ts`) behind existing `admin: true` auth with 5 allowlisted AI app deep links, guardrail badges, and `CR-13` CLI copy. |
 | 2026-12-31 | `CR-15` | Promoted `'ribbons'` category, registered `silk-latkan-gold.webp`, batch-generated 14 bespoke `<150KB` WebP assets via `npm run asset:gen` across all 7 categories (24 total catalog entries), and wired obsidian linen texture into `midnight-starlight`. |
 | 2026-12-31 | `US-11` | Added 17 bespoke templates in `src/lib/themes/extraThemes.ts` (35 total: 5×5 cultural + 10 Modern/Secular), wired `ComposableLayers`, opt-in `defaultSacredHeader` across all 35 templates, demo bundles, tier filter pills & `/templates`. |
+| 2026-12-31 | `CR-17` | Migrated hosting layer to Vercel (`vercel.json` pinned to `bom1`, 30s API `maxDuration`), hardened `src/lib/firebase/admin.ts` with Base64/JSON/split/ADC fallback order, added `src/lib/siteUrl.ts`, expanded `next.config.ts` for `*.firebasestorage.app`, removed `apphosting.yaml`, and rewrote `docs/DEPLOYMENT.md`. |
