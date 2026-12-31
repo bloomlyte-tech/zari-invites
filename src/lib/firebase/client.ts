@@ -1,4 +1,5 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
+import { getAnalytics, isSupported as isAnalyticsSupported, type Analytics } from 'firebase/analytics';
 import { getAuth, type Auth } from 'firebase/auth';
 import { getFirestore, type Firestore } from 'firebase/firestore';
 import { getStorage, type FirebaseStorage } from 'firebase/storage';
@@ -10,6 +11,7 @@ const firebaseConfig = {
   storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
   messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
 };
 
 export function isFirebaseClientConfigured(): boolean {
@@ -25,6 +27,7 @@ let cachedApp: FirebaseApp | null = null;
 let cachedAuth: Auth | null = null;
 let cachedDb: Firestore | null = null;
 let cachedStorage: FirebaseStorage | null = null;
+let cachedAnalytics: Analytics | null = null;
 
 export function getFirebaseApp(): FirebaseApp | null {
   if (!isFirebaseClientConfigured()) return null;
@@ -52,4 +55,22 @@ export function getFirebaseStorage(): FirebaseStorage | null {
   if (!app) return null;
   if (!cachedStorage) cachedStorage = getStorage(app);
   return cachedStorage;
+}
+
+/**
+ * Browser-only lazy Firebase Analytics initializer (safe during SSR/static builds).
+ */
+export async function getFirebaseAnalytics(): Promise<Analytics | null> {
+  if (typeof window === 'undefined' || !firebaseConfig.measurementId) return null;
+  const app = getFirebaseApp();
+  if (!app) return null;
+  if (cachedAnalytics) return cachedAnalytics;
+  try {
+    const supported = await isAnalyticsSupported();
+    if (!supported) return null;
+    cachedAnalytics = getAnalytics(app);
+    return cachedAnalytics;
+  } catch {
+    return null;
+  }
 }
