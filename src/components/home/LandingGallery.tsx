@@ -96,14 +96,18 @@ export function LandingGallery() {
                 backgroundColor: 'var(--portal-surface)',
               }}
             >
-              <Link href={`/demo/${theme.id}`} className="relative block aspect-[9/12] w-full overflow-hidden">
+              <Link href={`/demo/${theme.id}`} className="relative block aspect-[9/12] w-full overflow-hidden" style={{ backgroundColor: theme.palette.doorPrimary }}>
                 {preview ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={preview}
                     alt={`${theme.name} preview`}
                     loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+                    className={`h-full w-full object-cover transition-transform duration-500 hover:scale-105 ${
+                      !theme.artAssets.doorsImage && !theme.artAssets.curtainsImage && !theme.artAssets.backdropImage
+                        ? 'opacity-35 mix-blend-soft-light'
+                        : ''
+                    }`}
                   />
                 ) : (
                   <div className="h-full w-full" style={{ backgroundColor: theme.palette.surface }} />

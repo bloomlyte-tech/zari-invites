@@ -80,6 +80,12 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
     'golden-phulkari': true,
     'dilwara-lotus': true,
     'minimal-editorial': true,
+    'kanjeevaram-temple-silk': true,
+    'marigold-courtyard': true,
+    'royal-dakhni-velvet': true,
+    'pearl-crescent-envelope': true,
+    'goan-heritage-villa': true,
+    'ivory-lace-pearl': true,
   },
   upiConfig: {
     pa: '',

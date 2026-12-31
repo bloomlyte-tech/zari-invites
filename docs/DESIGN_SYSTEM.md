@@ -105,6 +105,12 @@ Front-facing orthographic master plates optimized for 4G mobile (`<=900×1600` W
 | `public/themes/golden-phulkari/curtains.webp` | `900×1600` WebP | 50/50 gathering navy & saffron velvet curtains + Phulkari hem |
 | `public/themes/dilwara-lotus/backdrop.webp` | `900×1600` WebP | Hand-painted marble sanctuary arch beneath 3-layer lotus petals |
 | `public/themes/minimal-editorial/liner.webp` | `900×1600` WebP | Watercolor botanical silk envelope inner liner |
+| `public/themes/marigold-courtyard/liner.webp` | `756×1344` WebP | Watercolor marigold, mango leaves & ivory courtyard border (`101.9 KB`) |
+
+### Expanded Multicultural Collection (`US-08A`)
+- **Hindu (3):** `rajputana-jharokha`, `kanjeevaram-temple-silk` (pending WebP plate — SVG fallback active), `marigold-courtyard` (`liner.webp` live).
+- **Islamic (3, RTL-ready):** `mughal-jaali`, `royal-dakhni-velvet` (pending WebP plate — SVG fallback active), `pearl-crescent-envelope` (pending WebP plate — SVG fallback active).
+- **Christian (3):** `cathedral-stained-glass`, `goan-heritage-villa` (pending WebP plate — SVG fallback active), `ivory-lace-pearl` (pending WebP plate — SVG fallback active).
 
 ## 7. Scroll Storytelling Sequence (`/i/[slug]`)
 

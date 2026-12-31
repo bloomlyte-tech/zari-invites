@@ -26,6 +26,7 @@
 | `US-05` | Story | Admin Console (`/admin`) — Feature Flags, AI Kill Switches, Multi-Currency Pricing, UPI Settings, Payment Approval Queue & Concierge Orders | **Done** | `/upgrade/[slug]` UPI + QR, 4 `/api/admin/*` endpoints, `scripts/set-admin.mjs` |
 | `US-06` | Story | Optional AI Enhancements — Paste-to-Fill Card Extractor & Venue Watercolor Stylizer (`@google/genai`, `gemini-2.5-flash`) | **Done** | `/api/ai/extract-invite`, `/api/ai/stylize-venue`, `AiAssistPanel.tsx` gated by `/admin` |
 | `US-07` | Story | Security Hardening, Blaze Cost Guardrails, Performance Audit & Firebase App Hosting Deployment (`docs/DEPLOYMENT.md`) | **Done** | CSP & security headers, branded 404, `robots.ts`, `sitemap.ts`, `DEPLOYMENT.md` |
+| `US-08A` | Story | Expand Hindu, Islamic & Christian collections to 3 themes each (6 new themes + demo invites + art plates) | **Blocked (Art Quota)** | All 6 themes & demo invites live with SVG fallback; `marigold-courtyard/liner.webp` (101.9 KB) done; 5 WebP plates await `image-generator` quota reset (~3h46m) |
 
 ## Change Requests (`CR-XX`)
 
@@ -60,3 +61,4 @@
 | 2026-12-31 | `US-05` | Built percent-encoded UPI helper (`src/lib/payments/upi.ts`), `/upgrade/[slug]` checkout with dynamic local SVG QR & receipt upload, `verifyAdmin.ts`, 4 `/api/admin/*` endpoints with atomic Approve & Unlock transaction, 4-tab `/admin` console, and `scripts/set-admin.mjs`. |
 | 2026-12-31 | `US-06` | Added optional Gemini routes (`/api/ai/extract-invite` with `gemini-2.5-flash` JSON schema + anti-injection/anti-scripture guards; `/api/ai/stylize-venue` auth-gated with `gemini-2.5-flash-image` + graceful fallback) and `AiAssistPanel.tsx` wired into `/create`. |
 | 2026-12-31 | `US-07` | Hardened `next.config.ts` with CSP & security headers, audited all API routes/rules/secrets, added Zari-branded `not-found.tsx`, `robots.ts`, `sitemap.ts`, and wrote `docs/DEPLOYMENT.md` launch runbook. |
+| 2026-12-31 | `US-08A` | Registered 6 new themes (`kanjeevaram-temple-silk`, `marigold-courtyard`, `royal-dakhni-velvet`, `pearl-crescent-envelope`, `goan-heritage-villa`, `ivory-lace-pearl`) with demo invites & `marigold-courtyard/liner.webp` (`101.9 KB`); 5 raster plates paused on HTTP 429 image-gen quota (zero-404 SVG fallback active). |
