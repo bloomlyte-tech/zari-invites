@@ -62,17 +62,21 @@ Zari/
 │   │   ├── plans/page.tsx        # Multi-currency pricing & live tier previews
 │   │   ├── create/page.tsx       # 4-step self-serve creator wizard
 │   │   ├── concierge/page.tsx    # Done-for-you bundle intake form
-│   │   ├── share/[slug]/page.tsx # Post-publish share link placeholder (expanded in US-04)
+│   │   ├── share/[slug]/page.tsx # Full Share Hub (WhatsApp OG preview, ?to= links, captions, QR)
 │   │   ├── dashboard/[slug]/page.tsx # Owner RSVP, blessings & CSV dashboard
 │   │   ├── demo/                 # 6-theme interactive showcase (/demo, /demo/[themeId])
-│   │   ├── i/[slug]/page.tsx     # SSR published invitation renderer
-│   │   └── api/                  # /api/rsvp & /api/reactions server endpoints
+│   │   ├── i/[slug]/
+│   │   │   ├── page.tsx          # SSR published invitation renderer + OG metadata
+│   │   │   └── opengraph-image.tsx # Dynamic 1200×630 next/og (Satori) preview card
+│   │   └── api/                  # /api/rsvp, /api/reactions & /api/captions/generate
 │   ├── components/
 │   │   ├── invite/               # OpeningStage, ScrollStory, MonogramCrest, SacredHeaderMark, ScratchRevealCard, DayNightSlider
 │   │   ├── providers/ThemeProvider.tsx  # Portal dark/light shell toggle
 │   │   └── ui/LanguageSwitcher.tsx      # 6-language pill switcher
 │   ├── locales/                  # en, hi, ur (RTL), kn, ta, te JSON dictionaries
 │   ├── lib/
+│   │   ├── captions/templates.ts # Deterministic 6-language × 4-tone WhatsApp caption engine
+│   │   ├── invite/loadPublished.ts # Shared SSR invitation loader & event summary helper
 │   │   ├── config/defaultSettings.ts  # Multi-currency defaults + getAppSettings()
 │   │   ├── firebase/             # client.ts (browser singleton) & admin.ts (server-only)
 │   │   ├── themes/               # registry.ts (6 themes) & demoData.ts

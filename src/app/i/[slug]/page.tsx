@@ -1,85 +1,55 @@
 import { notFound } from 'next/navigation';
-import { getAdminDb } from '@/lib/firebase/admin';
-import { InvitationSchema, type Invitation } from '@/types/invitation';
+import type { Metadata } from 'next';
 import { InvitationExperience } from '@/components/invite/InvitationExperience';
+import { formatPrimaryEventSummary, loadPublishedInvitation } from '@/lib/invite/loadPublished';
 
 export const dynamic = 'force-dynamic';
-
-interface LoadedInvite {
-  invitation: Invitation;
-  blessings: Array<{ id: string; guestName: string; message: string }>;
-}
-
-function toIsoString(value: unknown): string | undefined {
-  if (typeof value === 'string') return value;
-  if (value && typeof value === 'object' && 'toDate' in value && typeof (value as { toDate: () => Date }).toDate === 'function') {
-    return (value as { toDate: () => Date }).toDate().toISOString();
-  }
-  return undefined;
-}
-
-async function loadPublishedInvitation(slug: string): Promise<LoadedInvite | null> {
-  const db = getAdminDb();
-  if (!db) return null;
-
-  try {
-    const snap = await db.collection('invitations').doc(slug).get();
-    if (!snap.exists) return null;
-
-    const raw = snap.data();
-    if (!raw || raw.status !== 'published') return null;
-
-    const normalized = {
-      ...raw,
-      slug,
-      createdAt: toIsoString(raw.createdAt) ?? new Date().toISOString(),
-      expiresAt: toIsoString(raw.expiresAt) ?? new Date(Date.now() + 30 * 86400 * 1000).toISOString(),
-    };
-
-    const parsed = InvitationSchema.safeParse(normalized);
-    if (!parsed.success) return null;
-
-    const blessings: Array<{ id: string; guestName: string; message: string }> = [];
-    if (parsed.data.interactiveExtras.blessingsWallEnabled) {
-      const rsvpSnap = await db
-        .collection('invitations')
-        .doc(slug)
-        .collection('rsvps')
-        .orderBy('createdAt', 'desc')
-        .limit(20)
-        .get();
-
-      rsvpSnap.forEach((doc) => {
-        const d = doc.data();
-        if (typeof d.blessingMessage === 'string' && d.blessingMessage.trim().length > 0) {
-          blessings.push({
-            id: doc.id,
-            guestName: String(d.guestName ?? 'Guest'),
-            message: d.blessingMessage.trim(),
-          });
-        }
-      });
-    }
-
-    return { invitation: parsed.data, blessings };
-  } catch (err) {
-    console.error('[invite-ssr] Failed to load invitation:', err);
-    return null;
-  }
-}
 
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
-}) {
+}): Promise<Metadata> {
   const { slug } = await params;
-  const loaded = await loadPublishedInvitation(slug);
-  if (!loaded) return { title: 'Invitation Not Found — Zari' };
+  const loaded = await loadPublishedInvitation(slug, { includeBlessings: false });
+  if (!loaded) {
+    return {
+      title: 'Invitation Not Found — Zari',
+    };
+  }
+
+  const { invitation } = loaded;
+  const { description } = formatPrimaryEventSummary(invitation);
+  const title = `${invitation.hostNames} — ${invitation.eventCategory} | Zari`;
+  const siteBase = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://zari.bloomlite.com').replace(
+    /\/+$/,
+    ''
+  );
+  const ogImageUrl = `${siteBase}/i/${encodeURIComponent(slug)}/opengraph-image`;
 
   return {
-    title: `${loaded.invitation.hostNames} — ${loaded.invitation.eventCategory} | Zari`,
-    description: loaded.invitation.headline,
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: 'website',
+      url: `${siteBase}/i/${encodeURIComponent(slug)}`,
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: `${invitation.hostNames} — ${invitation.eventCategory}`,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [ogImageUrl],
+    },
   };
 }
 
@@ -89,7 +59,7 @@ export default async function LiveInvitationPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const loaded = await loadPublishedInvitation(slug);
+  const loaded = await loadPublishedInvitation(slug, { includeBlessings: true });
   if (!loaded) notFound();
 
   return (
