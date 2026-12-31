@@ -48,6 +48,7 @@
 | ID | Severity | Description | Status | Date |
 | :--- | :--- | :--- | :--- | :--- |
 | `BUG-01` | High | Light Mode contrast & logo legibility on archival ivory (`#FAF6F0` / pale gold) — upgraded to `#FFFDF8` porcelain ivory, `#1A1512` espresso ink, `#855E14` bronze accent, `#0B0B0C` CTAs & dedicated `zari-logo-light.svg` | **Done** | 2026-12-31 |
+| `BUG-02` | Medium | Hardcoded guest/portal UI labels & missing i18n guardrail — synced 75 keys across all 6 locales (`en/hi/ur/kn/ta/te`), hardened `src/lib/i18n.ts` with typed `TranslationKey` + English fallback, wired `GuestInteractions`/`HomeShell`/layouts & added `npm run check:i18n` | **Done** | 2026-12-31 |
 
 ## Delivery Log
 
@@ -71,3 +72,4 @@
 | 2026-12-31 | `CR-08` | Audited local toolchain (`ffmpeg 9.1`, `hyperframes` CLI, Node `v26.15.0`, Python `3.13.17` + `numpy`) and skills; authored `docs/ANIMATION_RD_PLAN.md` with 18 cultural concepts, vetting notes & `US-09`–`US-11` sprints. |
 | 2026-12-31 | `US-09` | Implemented 4 modular zero-quota rituals (`DiyaIgnition`, `JaaliShadowSweep`, `SarovarRipple`, `ToranPull`), wired flagship defaults in `registry.ts` & `/create`, and built local `hyperframes` + `ffmpeg` 9:16 Reel exporter (`scripts/render-reel.mjs`). |
 | 2026-12-31 | `US-10` | Rebuilt `ScrollStory.tsx` into 6 bespoke editorial inner layout archetypes under `src/components/invite/layouts/`, added verified Unicode verse library (`src/lib/verses/registry.ts`), wired Verse Picker in `/create` Step 2, and logged Phase 4 `US-16` Global Heritage themes. |
+| 2026-12-31 | `BUG-02` | Synced 75 identical keys across `en/hi/ur/kn/ta/te`, added typed `t()` with English fallback, wired hardcoded guest/portal labels across `GuestInteractions`, `HomeShell` & all 6 layouts, and added `scripts/check-i18n.mjs` (`npm run check:i18n`). |

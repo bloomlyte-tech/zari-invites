@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import type { StoryMilestone, TravelConcierge } from '@/types/invitation';
 import type { ThemePalette } from '@/lib/themes/registry';
-import type { LocaleCode } from '@/lib/i18n';
+import { getDictionary, type Dictionary, type LocaleCode } from '@/lib/i18n';
 
 const GREETING_TEMPLATES: Record<LocaleCode, (name: string) => string> = {
   en: (name) => `Dear ${name}, you are warmly invited`,
@@ -75,11 +75,11 @@ export function PersonalizedGreetingBanner({
 
 type ReactionKey = 'mubarak' | 'blessings' | 'happy' | 'cantWait';
 
-const REACTION_ITEMS: Array<{ key: ReactionKey; emoji: string; label: string }> = [
-  { key: 'mubarak', emoji: '🤲', label: 'Mubarak' },
-  { key: 'blessings', emoji: '🌸', label: 'Warm Blessings' },
-  { key: 'happy', emoji: '💛', label: 'So Happy for You' },
-  { key: 'cantWait', emoji: '🎉', label: "Can't Wait!" },
+const REACTION_ITEMS: Array<{ key: ReactionKey; emoji: string; dictKey: keyof Dictionary }> = [
+  { key: 'mubarak', emoji: '🤲', dictKey: 'reactionMubarak' },
+  { key: 'blessings', emoji: '🌸', dictKey: 'reactionBlessings' },
+  { key: 'happy', emoji: '💛', dictKey: 'reactionHappy' },
+  { key: 'cantWait', emoji: '🎉', dictKey: 'reactionCantWait' },
 ];
 
 /** Classic+: Elder-Friendly One-Tap Blessings */
@@ -87,11 +87,14 @@ export function OneTapBlessings({
   slug,
   isDemo,
   palette,
+  dict,
 }: {
   slug: string;
   isDemo?: boolean;
   palette: ThemePalette;
+  dict?: Dictionary;
 }) {
+  const labels = dict ?? getDictionary('en');
   const [counts, setCounts] = useState<Record<ReactionKey, number>>({
     mubarak: 18,
     blessings: 24,
@@ -122,7 +125,7 @@ export function OneTapBlessings({
         className="mb-3 text-center font-sans text-[11px] font-medium uppercase tracking-[0.22em]"
         style={{ color: palette.accent }}
       >
-        Send a One-Tap Blessing
+        {labels.oneTapBlessingTitle}
       </p>
       <div className="grid grid-cols-2 gap-2.5">
         {REACTION_ITEMS.map((item) => {
@@ -144,7 +147,7 @@ export function OneTapBlessings({
             >
               <span className="flex items-center gap-1.5 truncate font-medium">
                 <span aria-hidden="true">{item.emoji}</span>
-                <span className="truncate text-[11px]">{item.label}</span>
+                <span className="truncate text-[11px]">{labels[item.dictKey]}</span>
               </span>
               <span className="shrink-0 text-[10px] font-semibold tabular-nums opacity-80">
                 {counts[item.key]}
@@ -187,18 +190,21 @@ export function DressCodeSwatches({
 export function StoryTimeline({
   milestones,
   palette,
+  dict,
 }: {
   milestones?: StoryMilestone[];
   palette: ThemePalette;
+  dict?: Dictionary;
 }) {
   if (!milestones || milestones.length === 0) return null;
+  const labels = dict ?? getDictionary('en');
   return (
     <section className="relative z-10 pb-10">
       <h2
         className="mb-4 px-5 text-center font-sans text-[11px] font-medium uppercase tracking-[0.24em]"
         style={{ color: palette.accent }}
       >
-        Our Story
+        {labels.ourStory}
       </h2>
       <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2">
         {milestones.map((m, idx) => (
@@ -235,11 +241,14 @@ export function StoryTimeline({
 export function TravelConciergeCard({
   concierge,
   palette,
+  dict,
 }: {
   concierge?: TravelConcierge;
   palette: ThemePalette;
+  dict?: Dictionary;
 }) {
   if (!concierge) return null;
+  const labels = dict ?? getDictionary('en');
   const cleanDigits = (v?: string) => (v ? v.replace(/[^\d+]/g, '') : '');
   const tel = cleanDigits(concierge.hostPhone);
   const wa = concierge.hostWhatsapp ? concierge.hostWhatsapp.replace(/\D/g, '') : '';
@@ -254,7 +263,7 @@ export function TravelConciergeCard({
           className="mb-4 text-center font-sans text-[11px] font-medium uppercase tracking-[0.24em]"
           style={{ color: palette.accent }}
         >
-          Travel &amp; Concierge
+          {labels.travelConcierge}
         </h2>
 
         <div className="flex flex-col gap-3 font-sans text-xs">
@@ -275,7 +284,7 @@ export function TravelConciergeCard({
             <div className="mt-2 border-t pt-3.5" style={{ borderColor: palette.accentSoft }}>
               {concierge.hostContactName && (
                 <p className="mb-2.5 text-[10px] uppercase tracking-[0.16em]" style={{ color: palette.inkMuted }}>
-                  Host Desk · {concierge.hostContactName}
+                  {labels.hostDesk} · {concierge.hostContactName}
                 </p>
               )}
               <div className="grid grid-cols-2 gap-2.5">
@@ -286,7 +295,7 @@ export function TravelConciergeCard({
                     style={{ borderColor: palette.accent, color: palette.ink }}
                   >
                     <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-                    Call
+                    {labels.callHost}
                   </a>
                 )}
                 {wa && (
@@ -302,7 +311,7 @@ export function TravelConciergeCard({
                     }}
                   >
                     <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                    WhatsApp
+                    {labels.whatsappHost}
                   </a>
                 )}
               </div>
@@ -318,14 +327,17 @@ export function TravelConciergeCard({
 export function VoiceWelcomePill({
   url,
   palette,
+  dict,
 }: {
   url?: string;
   palette: ThemePalette;
+  dict?: Dictionary;
 }) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
 
   if (!url) return null;
+  const labels = dict ?? getDictionary('en');
 
   function toggle() {
     const el = audioRef.current;
@@ -354,7 +366,7 @@ export function VoiceWelcomePill({
         }}
       >
         {playing ? <Pause className="h-3.5 w-3.5" style={{ color: palette.accent }} /> : <Play className="h-3.5 w-3.5" style={{ color: palette.accent }} />}
-        <span>{playing ? 'Playing Welcome Note' : 'Voice Welcome Note'}</span>
+        <span>{playing ? labels.voiceWelcomePlaying : labels.voiceWelcomePlay}</span>
         <Volume2 className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
       </button>
     </div>

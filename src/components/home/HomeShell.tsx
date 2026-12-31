@@ -85,7 +85,7 @@ export function HomeShell() {
             className="font-serif text-2xl font-medium tracking-wide sm:text-4xl"
             style={{ color: 'var(--portal-accent-strong)' }}
           >
-            Interactive Digital Invitations Crafted for Every Culture
+            {dict.heroTagline}
           </h1>
 
           <nav
@@ -96,13 +96,13 @@ export function HomeShell() {
               href="#themes"
               className="zari-btn-secondary inline-flex min-h-[44px] items-center justify-center rounded-full border px-6 text-[11px] font-medium uppercase tracking-[0.16em]"
             >
-              Explore Themes
+              {dict.exploreThemes}
             </a>
             <Link
               href="/plans"
               className="zari-btn-secondary inline-flex min-h-[44px] items-center justify-center rounded-full border px-6 text-[11px] font-medium uppercase tracking-[0.16em]"
             >
-              View Plans
+              {dict.viewPlans}
             </Link>
             <Link
               href="/create"

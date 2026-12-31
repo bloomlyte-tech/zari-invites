@@ -45,7 +45,7 @@ export function OrderOfServiceLayout(props: InnerLayoutProps) {
             <PersonalizedGreetingBanner guestName={guestToName} locale={props.locale} palette={palette} />
           )}
           {capabilities.voiceWelcome && invitation.voiceWelcomeUrl && (
-            <VoiceWelcomePill url={invitation.voiceWelcomeUrl} palette={palette} />
+            <VoiceWelcomePill url={invitation.voiceWelcomeUrl} palette={palette} dict={dict} />
           )}
 
           {!invitation.photoOptionalMode && invitation.heroImageUrl ? (
@@ -100,7 +100,7 @@ export function OrderOfServiceLayout(props: InnerLayoutProps) {
       {/* 3. Classic 2-Column Letterpress Order-of-Service Program */}
       <section className="px-7 py-10">
         <p className="mb-8 text-center font-sans text-[10px] font-semibold uppercase tracking-[0.32em]" style={{ color: palette.accent }}>
-          Order of Service
+          {dict.orderOfService}
         </p>
         <div className="flex flex-col divide-y" style={{ borderColor: palette.accentSoft }}>
           {invitation.subEvents.map((ev) => (
@@ -150,8 +150,8 @@ export function OrderOfServiceLayout(props: InnerLayoutProps) {
         </div>
       </section>
 
-      {capabilities.oneTapBlessings && <OneTapBlessings slug={invitation.slug} isDemo={isDemo} palette={palette} />}
-      {capabilities.storyTimeline && <StoryTimeline milestones={invitation.storyMilestones} palette={palette} />}
+      {capabilities.oneTapBlessings && <OneTapBlessings slug={invitation.slug} isDemo={isDemo} palette={palette} dict={dict} />}
+      {capabilities.storyTimeline && <StoryTimeline milestones={invitation.storyMilestones} palette={palette} dict={dict} />}
 
       {((capabilities.dayNightSlider && invitation.interactiveExtras.dayNightSlider) ||
         (capabilities.scratchCard && invitation.interactiveExtras.scratchCardText)) && (
@@ -197,7 +197,7 @@ export function OrderOfServiceLayout(props: InnerLayoutProps) {
         </section>
       )}
 
-      {capabilities.travelConcierge && <TravelConciergeCard concierge={invitation.travelConcierge} palette={palette} />}
+      {capabilities.travelConcierge && <TravelConciergeCard concierge={invitation.travelConcierge} palette={palette} dict={dict} />}
     </div>
   );
 }

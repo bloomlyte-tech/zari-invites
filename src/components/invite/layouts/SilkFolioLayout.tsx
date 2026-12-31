@@ -45,7 +45,7 @@ export function SilkFolioLayout(props: InnerLayoutProps) {
           <PersonalizedGreetingBanner guestName={guestToName} locale={props.locale} palette={palette} />
         )}
         {capabilities.voiceWelcome && invitation.voiceWelcomeUrl && (
-          <VoiceWelcomePill url={invitation.voiceWelcomeUrl} palette={palette} />
+          <VoiceWelcomePill url={invitation.voiceWelcomeUrl} palette={palette} dict={dict} />
         )}
 
         <GoldDiamondDivider color={palette.accent} className="my-1" />
@@ -112,7 +112,7 @@ export function SilkFolioLayout(props: InnerLayoutProps) {
             {dict.events}
           </p>
           <span className="font-sans text-[9px] uppercase tracking-[0.18em]" style={{ color: palette.inkMuted }}>
-            Swipe →
+            {dict.swipeHint}
           </span>
         </div>
 
@@ -172,8 +172,8 @@ export function SilkFolioLayout(props: InnerLayoutProps) {
         </div>
       </section>
 
-      {capabilities.oneTapBlessings && <OneTapBlessings slug={invitation.slug} isDemo={isDemo} palette={palette} />}
-      {capabilities.storyTimeline && <StoryTimeline milestones={invitation.storyMilestones} palette={palette} />}
+      {capabilities.oneTapBlessings && <OneTapBlessings slug={invitation.slug} isDemo={isDemo} palette={palette} dict={dict} />}
+      {capabilities.storyTimeline && <StoryTimeline milestones={invitation.storyMilestones} palette={palette} dict={dict} />}
 
       {((capabilities.dayNightSlider && invitation.interactiveExtras.dayNightSlider) ||
         (capabilities.scratchCard && invitation.interactiveExtras.scratchCardText)) && (
@@ -219,7 +219,7 @@ export function SilkFolioLayout(props: InnerLayoutProps) {
         </section>
       )}
 
-      {capabilities.travelConcierge && <TravelConciergeCard concierge={invitation.travelConcierge} palette={palette} />}
+      {capabilities.travelConcierge && <TravelConciergeCard concierge={invitation.travelConcierge} palette={palette} dict={dict} />}
     </div>
   );
 }

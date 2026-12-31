@@ -87,7 +87,7 @@ export function CelestialNocturneLayout(props: InnerLayoutProps) {
             <PersonalizedGreetingBanner guestName={guestToName} locale={props.locale} palette={palette} />
           )}
           {capabilities.voiceWelcome && invitation.voiceWelcomeUrl && (
-            <VoiceWelcomePill url={invitation.voiceWelcomeUrl} palette={palette} />
+            <VoiceWelcomePill url={invitation.voiceWelcomeUrl} palette={palette} dict={dict} />
           )}
 
           {!invitation.photoOptionalMode && invitation.heroImageUrl ? (
@@ -207,8 +207,8 @@ export function CelestialNocturneLayout(props: InnerLayoutProps) {
         </div>
       </section>
 
-      {capabilities.oneTapBlessings && <OneTapBlessings slug={invitation.slug} isDemo={isDemo} palette={palette} />}
-      {capabilities.storyTimeline && <StoryTimeline milestones={invitation.storyMilestones} palette={palette} />}
+      {capabilities.oneTapBlessings && <OneTapBlessings slug={invitation.slug} isDemo={isDemo} palette={palette} dict={dict} />}
+      {capabilities.storyTimeline && <StoryTimeline milestones={invitation.storyMilestones} palette={palette} dict={dict} />}
 
       {((capabilities.dayNightSlider && invitation.interactiveExtras.dayNightSlider) ||
         (capabilities.scratchCard && invitation.interactiveExtras.scratchCardText)) && (
@@ -254,7 +254,7 @@ export function CelestialNocturneLayout(props: InnerLayoutProps) {
         </section>
       )}
 
-      {capabilities.travelConcierge && <TravelConciergeCard concierge={invitation.travelConcierge} palette={palette} />}
+      {capabilities.travelConcierge && <TravelConciergeCard concierge={invitation.travelConcierge} palette={palette} dict={dict} />}
     </div>
   );
 }

@@ -195,14 +195,14 @@ export function RsvpStationeryForm({
           {songRequestEnabled && (
             <label className="flex flex-col gap-1 text-start">
               <span className="text-[10px] uppercase tracking-[0.2em]" style={{ color: palette.inkMuted }}>
-                Song Request
+                {dict.songRequest}
               </span>
               <input
                 type="text"
                 maxLength={120}
                 value={rsvp.songRequest}
                 onChange={(e) => rsvp.setSongRequest(e.target.value)}
-                placeholder="Title or artist..."
+                placeholder={dict.songRequestPlaceholder}
                 className="min-h-[44px] border-0 border-b bg-transparent px-0 text-sm focus:outline-none"
                 style={inputStyle}
               />
