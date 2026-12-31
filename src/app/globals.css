@@ -247,25 +247,26 @@ a {
   }
 }
 
-/* Continuous breathing & gold shimmer flash on hero "ZARI" wordmark (BUG-07) */
-.zari-wordmark-breathe {
+/* Steady warm antique-gold glow shimmer on hero "ZARI" wordmark (CR-29 — zero scale/layout shift) */
+.zari-wordmark-glow {
   display: inline-block;
-  transform-origin: center;
-  animation: zari-wordmark-pulse 3.2s ease-in-out infinite;
+  color: #E8C97A;
+  text-shadow:
+    0 0 10px rgba(200, 162, 74, 0.34),
+    0 0 20px rgba(200, 162, 74, 0.16);
+  animation: zariWordGlow 3.2s ease-in-out infinite;
 }
 
-@keyframes zari-wordmark-pulse {
+@keyframes zariWordGlow {
   0%, 100% {
-    transform: scale(0.97);
-    opacity: 0.84;
-    text-shadow: 0 0 6px rgba(200, 162, 74, 0.18);
+    text-shadow:
+      0 0 8px rgba(200, 162, 74, 0.26),
+      0 0 16px rgba(200, 162, 74, 0.12);
   }
   50% {
-    transform: scale(1.05);
-    opacity: 1;
     text-shadow:
-      0 0 14px rgba(242, 216, 143, 0.65),
-      0 0 26px rgba(200, 162, 74, 0.35);
+      0 0 14px rgba(232, 201, 122, 0.68),
+      0 0 28px rgba(200, 162, 74, 0.38);
   }
 }
 
@@ -474,7 +475,7 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .zari-wordmark-breathe,
+  .zari-wordmark-glow,
   .zari-trail-classic::before,
   .zari-trail-classic::after,
   .zari-trail-royal::before,
