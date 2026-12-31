@@ -62,10 +62,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset.portalTheme = theme;
+    document.documentElement.dataset.theme = theme;
   }, [theme]);
 
   const setTheme = useCallback((next: PortalTheme) => {
     document.documentElement.dataset.portalTheme = next;
+    document.documentElement.dataset.theme = next;
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {
@@ -97,11 +99,11 @@ export function PortalThemeToggle({ className = '' }: { className?: string }) {
     <button
       type="button"
       onClick={toggleTheme}
-      aria-label={isDark ? 'Switch to Warm Archival Ivory light mode' : 'Switch to Matte Obsidian dark mode'}
+      aria-label={isDark ? 'Switch to Archival Porcelain light mode' : 'Switch to Matte Obsidian dark mode'}
       className={`inline-flex min-h-[44px] min-w-[44px] touch-manipulation items-center justify-center gap-2 rounded-full border px-3.5 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors ${
         isDark
-          ? 'border-[#C8A24A]/45 bg-[#151412]/80 text-[#F2D88F] hover:border-[#F2D88F]'
-          : 'border-[#8F6B24]/45 bg-[#FAF6F0]/90 text-[#4A3714] hover:border-[#4A3714]'
+          ? 'border-[#C8A24A]/50 bg-[#151412]/85 text-[#F2D88F] hover:border-[#F2D88F]'
+          : 'border-[#855E14] bg-[#FFFFFF] text-[#1A1512] hover:bg-[#F5EFE2]'
       } ${className}`}
     >
       {isDark ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}

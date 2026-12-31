@@ -5,7 +5,7 @@ import { PortalThemeToggle } from '@/components/providers/ThemeProvider';
 export default function HomePage() {
   return (
     <main
-      className="relative flex min-h-[100dvh] flex-col items-center justify-center overflow-x-clip px-6 py-16 text-center"
+      className="relative flex min-h-[100dvh] flex-col items-center justify-center overflow-x-clip px-6 py-16 text-center transition-colors"
       style={{ backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
     >
       <div
@@ -19,25 +19,37 @@ export default function HomePage() {
       </div>
 
       <div className="relative z-10 flex w-full max-w-xl flex-col items-center gap-8">
-        <Image
-          src="/brand/zari-logo.svg"
-          alt="Zari — Bloomlite Technologies"
-          width={320}
-          height={320}
-          priority
-          unoptimized
-          className="h-auto w-60 select-none sm:w-80"
-        />
+        {/* Zero-flicker Dark/Light brand logo pair */}
+        <div className="relative flex items-center justify-center">
+          <Image
+            src="/brand/zari-logo-black.svg"
+            alt="Zari — Bloomlite Technologies"
+            width={320}
+            height={320}
+            priority
+            unoptimized
+            className="zari-logo-for-dark h-auto w-60 select-none rounded-2xl sm:w-80"
+          />
+          <Image
+            src="/brand/zari-logo-light.svg"
+            alt="Zari — Bloomlite Technologies"
+            width={320}
+            height={320}
+            priority
+            unoptimized
+            className="zari-logo-for-light h-auto w-60 select-none sm:w-80"
+          />
+        </div>
 
         <div className="flex flex-col items-center gap-3">
           <p
-            className="font-serif text-xl font-normal tracking-wide sm:text-2xl"
+            className="font-serif text-xl font-medium tracking-wide sm:text-2xl"
             style={{ color: 'var(--portal-accent-strong)' }}
           >
             Interactive Digital Invitations Crafted for Every Culture
           </p>
           <p
-            className="text-[11px] uppercase tracking-[0.22em]"
+            className="text-[11px] font-medium uppercase tracking-[0.22em]"
             style={{ color: 'var(--portal-ink-muted)' }}
           >
             Bloomlite Technologies · zari.bloomlite.com
@@ -50,21 +62,20 @@ export default function HomePage() {
         >
           <Link
             href="/demo"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#C8A24A] bg-[#C8A24A] px-7 text-xs font-medium uppercase tracking-[0.18em] text-[#0B0B0C] transition-opacity hover:opacity-90"
+            className="zari-btn-primary inline-flex min-h-[44px] items-center justify-center rounded-full border px-7 text-xs font-medium uppercase tracking-[0.18em] transition-colors"
           >
             Explore Demos
           </Link>
           <Link
             href="/create"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-full border px-7 text-xs font-medium uppercase tracking-[0.18em] transition-colors hover:bg-[#C8A24A]/10"
-            style={{ borderColor: 'var(--portal-accent)', color: 'var(--portal-accent-strong)' }}
+            className="zari-btn-secondary inline-flex min-h-[44px] items-center justify-center rounded-full border px-7 text-xs font-medium uppercase tracking-[0.18em] transition-colors"
           >
             Create Invitation
           </Link>
         </nav>
 
         <p
-          className="pt-8 text-[10px] uppercase tracking-[0.2em]"
+          className="pt-8 text-[10px] font-medium uppercase tracking-[0.2em]"
           style={{ color: 'var(--portal-ink-muted)' }}
         >
           @zari_invites · 6 Languages · RTL Ready · Global Timezones

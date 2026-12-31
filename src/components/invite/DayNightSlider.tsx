@@ -10,9 +10,27 @@ interface DayNightSliderProps {
   dict: Dictionary;
 }
 
+const STARS = [
+  { x: 14, y: 18, s: 1.0 },
+  { x: 26, y: 12, s: 0.7 },
+  { x: 40, y: 24, s: 1.1 },
+  { x: 54, y: 14, s: 0.8 },
+  { x: 68, y: 22, s: 1.0 },
+  { x: 82, y: 15, s: 0.75 },
+  { x: 90, y: 28, s: 0.9 },
+  { x: 32, y: 34, s: 0.65 },
+  { x: 62, y: 36, s: 0.7 },
+  { x: 76, y: 34, s: 0.85 },
+];
+
+const FAIRY_LIGHTS = [26, 62, 102, 144, 180, 218, 258, 298, 334];
+
 export function DayNightSlider({ accent, ink, dict }: DayNightSliderProps) {
-  const [value, setValue] = useState(35); // 0 = day, 100 = night
-  const nightRatio = value / 100;
+  const [value, setValue] = useState(40); // 0 = daylight, 50 = sunset, 100 = starry twilight
+  const t = value / 100;
+  const sunsetOpacity = Math.max(0, 1 - Math.abs(t - 0.5) * 2.2);
+  const nightOpacity = Math.max(0, (t - 0.25) / 0.75);
+  const glowOpacity = 0.14 + nightOpacity * 0.86;
 
   return (
     <div className="flex flex-col gap-3">
@@ -21,7 +39,7 @@ export function DayNightSlider({ accent, ink, dict }: DayNightSliderProps) {
           <Sun className="h-3.5 w-3.5" style={{ color: accent }} aria-hidden="true" />
           {dict.dayView}
         </span>
-        <span className="opacity-70" style={{ color: ink }}>
+        <span className="opacity-75" style={{ color: ink }}>
           {dict.dayToNight}
         </span>
         <span className="inline-flex items-center gap-1.5" style={{ color: ink }}>
@@ -31,52 +49,130 @@ export function DayNightSlider({ accent, ink, dict }: DayNightSliderProps) {
       </div>
 
       <div
-        className="relative h-36 w-full overflow-hidden rounded-xl border"
+        className="relative h-44 w-full overflow-hidden rounded-xl border shadow-inner"
         style={{ borderColor: accent }}
       >
-        {/* Daylight sky base */}
+        {/* 1. Daylight sky base */}
         <div
           className="absolute inset-0"
           style={{
-            background: 'linear-gradient(180deg, #F6E2B8 0%, #E7B980 58%, #6D442B 100%)',
+            background: 'linear-gradient(180deg, #BFE0EE 0%, #F7E8C8 56%, #E2C190 100%)',
           }}
         />
-        {/* Night lantern sky overlay driven purely by opacity */}
+
+        {/* 2. Golden-hour sunset crossfade */}
         <div
           className="absolute inset-0 transition-opacity duration-150"
           style={{
-            opacity: nightRatio,
-            background: 'linear-gradient(180deg, #071921 0%, #0E2F3A 52%, #1C271E 100%)',
+            opacity: sunsetOpacity,
+            background: 'linear-gradient(180deg, #3D325A 0%, #C06C54 48%, #F4B970 100%)',
+          }}
+        />
+
+        {/* 3. Starry twilight sky crossfade */}
+        <div
+          className="absolute inset-0 transition-opacity duration-150"
+          style={{
+            opacity: nightOpacity,
+            background: 'linear-gradient(180deg, #040F17 0%, #0D2936 52%, #1C271F 100%)',
           }}
         >
-          {[
-            [18, 22], [32, 14], [52, 26], [70, 16], [84, 28], [41, 34], [64, 38],
-          ].map(([cx, cy], idx) => (
-            <span
-              key={idx}
-              className="absolute h-1 w-1 rounded-full bg-[#FFF4C4]"
-              style={{ left: `${cx}%`, top: `${cy}%`, opacity: 0.55 + (idx % 3) * 0.15 }}
+          {/* Crescent moon */}
+          <svg
+            width="30"
+            height="30"
+            viewBox="0 0 36 36"
+            className="absolute end-7 top-4"
+            aria-hidden="true"
+            style={{ opacity: Math.max(0, (t - 0.4) * 1.67) }}
+          >
+            <path
+              d="M24 6 A12 12 0 1 0 30 24 A9.5 9.5 0 1 1 24 6 Z"
+              fill="#FFF3C4"
             />
-          ))}
+          </svg>
+
+          {/* Twinkling 4-point SVG stars */}
+          <svg viewBox="0 0 360 90" className="absolute inset-x-0 top-0 h-24 w-full" aria-hidden="true">
+            {STARS.map((st, idx) => (
+              <g
+                key={idx}
+                transform={`translate(${st.x * 3.6} ${st.y * 2.1}) scale(${st.s})`}
+                className="animate-pulse"
+                style={{ animationDelay: `${idx * 0.25}s`, animationDuration: '2.6s' }}
+              >
+                <path d="M0 -5 Q0 0 4 0 Q0 0 0 5 Q0 0 -4 0 Q0 0 0 -5 Z" fill="#FFF7D6" />
+              </g>
+            ))}
+          </svg>
         </div>
 
-        {/* Palace silhouette + lanterns */}
-        <svg viewBox="0 0 360 120" className="absolute inset-x-0 bottom-0 h-24 w-full" aria-hidden="true">
+        {/* 4. Rising sun / setting orb */}
+        <div
+          aria-hidden="true"
+          className="absolute h-10 w-10 rounded-full transition-transform duration-150"
+          style={{
+            left: '50%',
+            top: '20%',
+            transform: `translate(-50%, ${t * 68}px)`,
+            opacity: Math.max(0, 1 - t * 1.45),
+            background: 'radial-gradient(circle, #FFF8D6 0%, #F5C36B 65%, transparent 100%)',
+          }}
+        />
+
+        {/* 5. Palace silhouette + draped fairy lights + glowing courtyard lanterns */}
+        <svg viewBox="0 0 360 120" className="absolute inset-x-0 bottom-0 h-28 w-full" aria-hidden="true">
+          <defs>
+            <radialGradient id="lanternGlow">
+              <stop offset="0%" stopColor="#FFF5C4" stopOpacity="1" />
+              <stop offset="45%" stopColor="#F4B942" stopOpacity="0.6" />
+              <stop offset="100%" stopColor="#F4B942" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+
+          {/* Draped fairy-light string garlands */}
           <path
-            d="M0 120 L0 82 L40 82 L40 60 C40 48 64 48 64 60 L64 82 L110 82 L110 52 C110 34 150 22 180 12 C210 22 250 34 250 52 L250 82 L296 82 L296 60 C296 48 320 48 320 60 L320 82 L360 82 L360 120 Z"
-            fill="#1A120E"
-            opacity="0.88"
+            d="M0 24 Q90 52 180 28 Q270 52 360 24"
+            fill="none"
+            stroke="#C8A24A"
+            strokeWidth="0.9"
+            opacity={0.35 + glowOpacity * 0.65}
           />
-          {[140, 180, 220].map((cx) => (
-            <circle
-              key={cx}
-              cx={cx}
-              cy={cx === 180 ? 58 : 74}
-              r={cx === 180 ? 10 : 7}
-              fill="#F7D57A"
-              opacity={0.18 + nightRatio * 0.78}
-            />
-          ))}
+          {FAIRY_LIGHTS.map((lx, i) => {
+            const ly = i === 0 || i === 8 ? 29 : i === 4 ? 28 : 40;
+            return (
+              <g key={lx} opacity={glowOpacity}>
+                <circle cx={lx} cy={ly} r="7" fill="url(#lanternGlow)" />
+                <circle cx={lx} cy={ly} r="2.2" fill="#FFFBE0" />
+              </g>
+            );
+          })}
+
+          {/* Palace skyline silhouette */}
+          <path
+            d="M0 120 L0 82 L38 82 L38 60 C38 48 64 48 64 60 L64 82 L106 82 L106 54 C106 34 150 22 180 12 C210 22 254 34 254 54 L254 82 L296 82 L296 60 C296 48 322 48 322 60 L322 82 L360 82 L360 120 Z"
+            fill="#140F0C"
+            opacity="0.92"
+          />
+
+          {/* Glowing arched palace windows & courtyard lanterns */}
+          {[51, 140, 180, 220, 309].map((cx) => {
+            const isCenter = cx === 180;
+            const cy = isCenter ? 60 : cx === 51 || cx === 309 ? 76 : 74;
+            return (
+              <g key={cx} opacity={glowOpacity}>
+                <circle cx={cx} cy={cy} r={isCenter ? 22 : 14} fill="url(#lanternGlow)" />
+                <rect
+                  x={cx - (isCenter ? 6 : 4)}
+                  y={cy - (isCenter ? 8 : 6)}
+                  width={isCenter ? 12 : 8}
+                  height={isCenter ? 16 : 12}
+                  rx={isCenter ? 6 : 4}
+                  fill="#FFE69A"
+                />
+              </g>
+            );
+          })}
         </svg>
       </div>
 

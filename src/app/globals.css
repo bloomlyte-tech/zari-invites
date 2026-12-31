@@ -3,9 +3,11 @@
 :root {
   --zari-obsidian: #0B0B0C;
   --zari-ivory: #FAF6F0;
+  --zari-porcelain: #FFFDF8;
   --zari-gold: #C8A24A;
   --zari-gold-light: #F2D88F;
   --zari-gold-dark: #8F6B24;
+  --zari-bronze: #855E14;
   --zari-emerald: #0B3B2E;
   --zari-burgundy: #4A102A;
   --zari-teal: #0F3D3E;
@@ -14,28 +16,42 @@
   --portal-bg: #0B0B0C;
   --portal-surface: #141311;
   --portal-ink: #FAF6F0;
-  --portal-ink-muted: rgba(250, 246, 240, 0.68);
-  --portal-border: rgba(200, 162, 74, 0.28);
+  --portal-ink-muted: rgba(250, 246, 240, 0.72);
+  --portal-border: rgba(200, 162, 74, 0.30);
   --portal-accent: #C8A24A;
   --portal-accent-strong: #F2D88F;
+  --portal-cta-bg: #C8A24A;
+  --portal-cta-text: #0B0B0C;
+  --portal-cta-hover: #DFBF6F;
+  --portal-cta-sec-border: rgba(200, 162, 74, 0.65);
+  --portal-cta-sec-text: #F2D88F;
 }
 
-html[data-portal-theme='light'] {
-  --portal-bg: #FAF6F0;
-  --portal-surface: #F2ECE0;
-  --portal-ink: #221B12;
-  --portal-ink-muted: rgba(34, 27, 18, 0.72);
-  --portal-border: rgba(143, 107, 36, 0.28);
-  --portal-accent: #9A7428;
-  --portal-accent-strong: #6E5015;
+/* Crisp high-contrast Archival Porcelain Ivory Light Mode (WCAG AA/AAA) */
+html[data-portal-theme='light'],
+[data-theme='light'] {
+  --portal-bg: #FFFDF8;
+  --portal-surface: #FFFFFF;
+  --portal-ink: #1A1512;
+  --portal-ink-muted: #4D4135;
+  --portal-border: #E5D8C0;
+  --portal-accent: #855E14;
+  --portal-accent-strong: #5E400C;
+  --portal-cta-bg: #0B0B0C;
+  --portal-cta-text: #FFFDF8;
+  --portal-cta-hover: #2A221B;
+  --portal-cta-sec-border: #855E14;
+  --portal-cta-sec-text: #1A1512;
 }
 
 @theme inline {
   --color-obsidian: var(--zari-obsidian);
   --color-ivory: var(--zari-ivory);
+  --color-porcelain: var(--zari-porcelain);
   --color-gold: var(--zari-gold);
   --color-gold-light: var(--zari-gold-light);
   --color-gold-dark: var(--zari-gold-dark);
+  --color-bronze: var(--zari-bronze);
   --color-emerald-deep: var(--zari-emerald);
   --color-burgundy: var(--zari-burgundy);
   --color-teal-deep: var(--zari-teal);
@@ -49,7 +65,34 @@ body {
   color: var(--portal-ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 200ms ease, color 200ms ease;
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+/* Zero-flicker Dark/Light brand logo helpers */
+.zari-logo-for-light { display: none; }
+.zari-logo-for-dark { display: block; }
+html[data-portal-theme='light'] .zari-logo-for-light,
+[data-theme='light'] .zari-logo-for-light { display: block; }
+html[data-portal-theme='light'] .zari-logo-for-dark,
+[data-theme='light'] .zari-logo-for-dark { display: none; }
+
+/* Primary & Secondary CTA states */
+.zari-btn-primary {
+  background-color: var(--portal-cta-bg);
+  color: var(--portal-cta-text);
+  border-color: var(--portal-cta-bg);
+}
+.zari-btn-primary:hover {
+  background-color: var(--portal-cta-hover);
+  border-color: var(--portal-cta-hover);
+}
+.zari-btn-secondary {
+  border-color: var(--portal-cta-sec-border);
+  color: var(--portal-cta-sec-text);
+  background-color: transparent;
+}
+.zari-btn-secondary:hover {
+  background-color: rgba(133, 94, 20, 0.08);
 }
 
 /* Smooth touch handling for WhatsApp in-app & mobile browsers */

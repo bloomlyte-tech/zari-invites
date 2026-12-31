@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="Zari — Deep Burnished Bronze Logo (Light Mode)">
+  <title>Zari — Deep Burnished Bronze Logo (Light Mode)</title>
+  <defs>
+    <!-- Deep burnished antique bronze gradient for crisp legibility on #FFFDF8 porcelain ivory -->
+    <linearGradient id="zariGold" x1="12%" y1="6%" x2="88%" y2="94%" gradientUnits="objectBoundingBox">
+      <stop offset="0%" stop-color="#8A6216"/>
+      <stop offset="30%" stop-color="#7A5612"/>
+      <stop offset="62%" stop-color="#61430B"/>
+      <stop offset="100%" stop-color="#4E3508"/>
+    </linearGradient>
+    <!-- Counter-angle deep bronze bevel for inner filigree & beads -->
+    <linearGradient id="zariGoldLight" x1="0%" y1="0%" x2="100%" y2="100%" gradientUnits="objectBoundingBox">
+      <stop offset="0%" stop-color="#91681A"/>
+      <stop offset="48%" stop-color="#724F10"/>
+      <stop offset="100%" stop-color="#4E3508"/>
+    </linearGradient>
+    <!-- Rich vertical bevel for monogram & ZARI wordmark -->
+    <linearGradient id="zariGoldType" x1="18%" y1="0%" x2="82%" y2="100%" gradientUnits="objectBoundingBox">
+      <stop offset="0%" stop-color="#855E14"/>
+      <stop offset="45%" stop-color="#6B4A0D"/>
+      <stop offset="100%" stop-color="#4E3508"/>
+    </linearGradient>
+  </defs>
+  <g id="zari-filigree-ring">
+    <path d="M 470.75 191.61 C 457.36 159.28, 494.94 140.85, 512.00 123.14 C 529.06 140.85, 566.64 159.28, 553.25 191.61 M 558.24 192.60 C 558.23 157.61, 600.01 154.96, 622.54 145.13 C 631.53 168.01, 659.19 199.43, 634.45 224.17 M 638.68 226.99 C 652.06 194.66, 691.67 208.20, 716.25 207.75 C 715.80 232.33, 729.34 271.94, 697.01 285.32 M 699.83 289.55 C 724.57 264.81, 755.99 292.47, 778.87 301.46 C 769.04 323.99, 766.39 365.77, 731.40 365.76 M 732.39 370.75 C 764.72 357.36, 783.15 394.94, 800.86 412.00 C 783.15 429.06, 764.72 466.64, 732.39 453.25 M 731.40 458.24 C 766.39 458.23, 769.04 500.01, 778.87 522.54 C 755.99 531.53, 724.57 559.19, 699.83 534.45 M 697.01 538.68 C 729.34 552.06, 715.80 591.67, 716.25 616.25 C 691.67 615.80, 652.06 629.34, 638.68 597.01 M 634.45 599.83 C 659.19 624.57, 631.53 655.99, 622.54 678.87 C 600.01 669.04, 558.23 666.39, 558.24 631.40 M 553.25 632.39 C 566.64 664.72, 529.06 683.15, 512.00 700.86 C 494.94 683.15, 457.36 664.72, 470.75 632.39 M 465.76 631.40 C 465.77 666.39, 423.99 669.04, 401.46 678.87 C 392.47 655.99, 364.81 624.57, 389.55 599.83 M 385.32 597.01 C 371.94 629.34, 332.33 615.80, 307.75 616.25 C 308.20 591.67, 294.66 552.06, 326.99 538.68 M 324.17 534.45 C 299.43 559.19, 268.01 531.53, 245.13 522.54 C 254.96 500.01, 257.61 458.23, 292.60 458.24 M 291.61 453.25 C 259.28 466.64, 240.85 429.06, 223.14 412.00 C 240.85 394.94, 259.28 357.36, 291.61 370.75 M 292.60 365.76 C 257.61 365.77, 254.96 323.99, 245.13 301.46 C 268.01 292.47, 299.43 264.81, 324.17 289.55 M 326.99 285.32 C 294.66 271.94, 308.20 232.33, 307.75 207.75 C 332.33 208.20, 371.94 194.66, 385.32 226.99 M 389.55 224.17 C 364.81 199.43, 392.47 168.01, 401.46 145.13 C 423.99 154.96, 465.77 157.61, 465.76 192.60" fill="none" stroke="url(#zariGold)" stroke-width="3.43" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 482.87 184.59 C 476.27 164.08, 500.23 152.70, 512.00 142.33 C 523.77 152.70, 547.73 164.08, 541.13 184.59 M 572.11 190.75 C 573.87 169.28, 600.35 167.93, 615.20 162.86 C 622.11 176.94, 639.88 196.62, 625.94 213.05 M 652.20 230.60 C 662.04 211.43, 687.03 220.32, 702.69 221.31 C 703.68 236.97, 712.57 261.96, 693.40 271.80 M 710.95 298.06 C 727.38 284.12, 747.06 301.89, 761.14 308.80 C 756.07 323.65, 754.72 350.13, 733.25 351.89 M 739.41 382.87 C 759.92 376.27, 771.30 400.23, 781.67 412.00 C 771.30 423.77, 759.92 447.73, 739.41 441.13 M 733.25 472.11 C 754.72 473.87, 756.07 500.35, 761.14 515.20 C 747.06 522.11, 727.38 539.88, 710.95 525.94 M 693.40 552.20 C 712.57 562.04, 703.68 587.03, 702.69 602.69 C 687.03 603.68, 662.04 612.57, 652.20 593.40 M 625.94 610.95 C 639.88 627.38, 622.11 647.06, 615.20 661.14 C 600.35 656.07, 573.87 654.72, 572.11 633.25 M 541.13 639.41 C 547.73 659.92, 523.77 671.30, 512.00 681.67 C 500.23 671.30, 476.27 659.92, 482.87 639.41 M 451.89 633.25 C 450.13 654.72, 423.65 656.07, 408.80 661.14 C 401.89 647.06, 384.12 627.38, 398.06 610.95 M 371.80 593.40 C 361.96 612.57, 336.97 603.68, 321.31 602.69 C 320.32 587.03, 311.43 562.04, 330.60 552.20 M 313.05 525.94 C 296.62 539.88, 276.94 522.11, 262.86 515.20 C 267.93 500.35, 269.28 473.87, 290.75 472.11 M 284.59 441.13 C 264.08 447.73, 252.70 423.77, 242.33 412.00 C 252.70 400.23, 264.08 376.27, 284.59 382.87 M 290.75 351.89 C 269.28 350.13, 267.93 323.65, 262.86 308.80 C 276.94 301.89, 296.62 284.12, 313.05 298.06 M 330.60 271.80 C 311.43 261.96, 320.32 236.97, 321.31 221.31 C 336.97 220.32, 361.96 211.43, 371.80 230.60 M 398.06 213.05 C 384.12 196.62, 401.89 176.94, 408.80 162.86 C 423.65 167.93, 450.13 169.28, 451.89 190.75" fill="none" stroke="url(#zariGoldLight)" stroke-width="1.82" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 512.00 178.69 L 512.00 159.50 M 601.28 196.45 L 608.63 178.72 M 676.98 247.02 L 690.54 233.46 M 727.55 322.72 L 745.28 315.37 M 745.31 412.00 L 764.50 412.00 M 727.55 501.28 L 745.28 508.63 M 676.98 576.98 L 690.54 590.54 M 601.28 627.55 L 608.63 645.28 M 512.00 645.31 L 512.00 664.50 M 422.72 627.55 L 415.37 645.28 M 347.02 576.98 L 333.46 590.54 M 296.45 501.28 L 278.72 508.63 M 278.69 412.00 L 259.50 412.00 M 296.45 322.72 L 278.72 315.37 M 347.02 247.02 L 333.46 233.46 M 422.72 196.45 L 415.37 178.72" fill="none" stroke="url(#zariGold)" stroke-width="1.31" stroke-linecap="round"/>
+    <circle cx="512.00" cy="151.42" r="2.52" fill="url(#zariGoldLight)"/>
+    <polygon points="563.23,154.45 569.67,165.14 559.49,173.27 553.19,161.86" fill="url(#zariGold)"/>
+    <circle cx="565.00" cy="145.53" r="2.02" fill="url(#zariGoldLight)"/>
+    <circle cx="611.72" cy="171.26" r="2.52" fill="url(#zariGoldLight)"/>
+    <polygon points="657.89,193.66 659.75,206.00 647.23,209.61 645.78,196.66" fill="url(#zariGold)"/>
+    <circle cx="662.94" cy="186.10" r="2.02" fill="url(#zariGoldLight)"/>
+    <circle cx="696.26" cy="227.74" r="2.52" fill="url(#zariGoldLight)"/>
+    <polygon points="730.34,266.11 727.34,278.22 714.39,276.77 718.00,264.25" fill="url(#zariGold)"/>
+    <circle cx="737.90" cy="261.06" r="2.02" fill="url(#zariGoldLight)"/>
+    <circle cx="752.74" cy="312.28" r="2.52" fill="url(#zariGoldLight)"/>
+    <polygon points="769.55,360.77 762.14,370.81 750.73,364.51 758.86,354.33" fill="url(#zariGold)"/>
+    <circle cx="778.47" cy="359.00" r="2.02" fill="url(#zariGoldLight)"/>
+    <circle cx="772.58" cy="412.00" r="2.52" fill="url(#zariGoldLight)"/>
+    <polygon points="769.55,463.23 758.86,469.67 750.73,459.49 762.14,453.19" fill="url(#zariGold)"/>
+    <circle cx="778.47" cy="465.00" r="2.02" fill="url(#zariGoldLight)"/>
+    <circle cx="752.74" cy="511.72" r="2.52" fill="url(#zariGoldLight)"/>
+    <polygon points="730.34,557.89 718.00,559.75 714.39,547.23 727.34,545.78" fill="url(#zariGold)"/>
+    <circle cx="737.90" cy="562.94" r="2.02" fill="url(#zariGoldLight)"/>
+    <circle cx="696.26" cy="596.26" r="2.52" fill="url(#zariGoldLight)"/>
+    <polygon points="657.89,630.34 645.78,627.34 647.23,614.39 659.75,618.00" fill="url(#zariGold)"/>
+    <circle cx="662.94" cy="637.90" r="2.02" fill="url(#zariGoldLight)"/>
+    <circle cx="611.72" cy="652.74" r="2.52" fill="url(#zariGoldLight)"/>
+    <polygon points="563.23,669.55 553.19,662.14 559.49,650.73 569.67,658.86" fill="url(#zariGold)"/>
+    <circle cx="565.00" cy="678.47" r="2.02" fill="url(#zariGoldLight)"/>
+    <circle cx="512.00" cy="672.58" r="2.52" fill="url(#zariGoldLight)"/>
+    <polygon points="460.77,669.55 454.33,658.86 464.51,650.73 470.81,662.14" fill="url(#zariGold)"/>
+    <circle cx="459.00" cy="678.47" r="2.02" fill="url(#zariGoldLight)"/>
+    <circle cx="412.28" cy="652.74" r="2.52" fill="url(#zariGoldLight)"/>
+    <polygon points="366.11,630.34 364.25,618.00 376.77,614.39 378.22,627.34" fill="url(#zariGold)"/>
+    <circle cx="361.06" cy="637.90" r="2.02" fill="url(#zariGoldLight)"/>
+    <circle cx="327.74" cy="596.26" r="2.52" fill="url(#zariGoldLight)"/>
+    <polygon points="293.66,557.89 296.66,545.78 309.61,547.23 306.00,559.75" fill="url(#zariGold)"/>
+    <circle cx="286.10" cy="562.94" r="2.02" fill="url(#zariGoldLight)"/>
+    <circle cx="271.26" cy="511.72" r="2.52" fill="url(#zariGoldLight)"/>
+    <polygon points="254.45,463.23 261.86,453.19 273.27,459.49 265.14,469.67" fill="url(#zariGold)"/>
+    <circle cx="245.53" cy="465.00" r="2.02" fill="url(#zariGoldLight)"/>
+    <circle cx="251.42" cy="412.00" r="2.52" fill="url(#zariGoldLight)"/>
+    <polygon points="254.45,360.77 265.14,354.33 273.27,364.51 261.86,370.81" fill="url(#zariGold)"/>
+    <circle cx="245.53" cy="359.00" r="2.02" fill="url(#zariGoldLight)"/>
+    <circle cx="271.26" cy="312.28" r="2.52" fill="url(#zariGoldLight)"/>
+    <polygon points="293.66,266.11 306.00,264.25 309.61,276.77 296.66,278.22" fill="url(#zariGold)"/>
+    <circle cx="286.10" cy="261.06" r="2.02" fill="url(#zariGoldLight)"/>
+    <circle cx="327.74" cy="227.74" r="2.52" fill="url(#zariGoldLight)"/>
+    <polygon points="366.11,193.66 378.22,196.66 376.77,209.61 364.25,206.00" fill="url(#zariGold)"/>
+    <circle cx="361.06" cy="186.10" r="2.02" fill="url(#zariGoldLight)"/>
+    <circle cx="412.28" cy="171.26" r="2.52" fill="url(#zariGoldLight)"/>
+    <polygon points="460.77,154.45 470.81,161.86 464.51,173.27 454.33,165.14" fill="url(#zariGold)"/>
+    <circle cx="459.00" cy="145.53" r="2.02" fill="url(#zariGoldLight)"/>
+    <circle cx="512.00" cy="115.06" r="3.43" fill="url(#zariGold)"/>
+    <circle cx="625.63" cy="137.66" r="2.22" fill="url(#zariGold)"/>
+    <circle cx="721.97" cy="202.03" r="3.43" fill="url(#zariGold)"/>
+    <circle cx="786.34" cy="298.37" r="2.22" fill="url(#zariGold)"/>
+    <circle cx="808.94" cy="412.00" r="3.43" fill="url(#zariGold)"/>
+    <circle cx="786.34" cy="525.63" r="2.22" fill="url(#zariGold)"/>
+    <circle cx="721.97" cy="621.97" r="3.43" fill="url(#zariGold)"/>
+    <circle cx="625.63" cy="686.34" r="2.22" fill="url(#zariGold)"/>
+    <circle cx="512.00" cy="708.94" r="3.43" fill="url(#zariGold)"/>
+    <circle cx="398.37" cy="686.34" r="2.22" fill="url(#zariGold)"/>
+    <circle cx="302.03" cy="621.97" r="3.43" fill="url(#zariGold)"/>
+    <circle cx="237.66" cy="525.63" r="2.22" fill="url(#zariGold)"/>
+    <circle cx="215.06" cy="412.00" r="3.43" fill="url(#zariGold)"/>
+    <circle cx="237.66" cy="298.37" r="2.22" fill="url(#zariGold)"/>
+    <circle cx="302.03" cy="202.03" r="3.43" fill="url(#zariGold)"/>
+    <circle cx="398.37" cy="137.66" r="2.22" fill="url(#zariGold)"/>
+    <circle cx="512.00" cy="412.00" r="226.24" fill="none" stroke="url(#zariGold)" stroke-width="4.65"/>
+    <circle cx="512.00" cy="412.00" r="214.12" fill="none" stroke="url(#zariGoldLight)" stroke-width="1.72"/>
+    <circle cx="512.00" cy="213.03" r="3.43" fill="url(#zariGoldLight)"/>
+    <circle cx="537.97" cy="214.73" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="563.50" cy="219.81" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="588.14" cy="228.18" r="3.43" fill="url(#zariGoldLight)"/>
+    <circle cx="611.49" cy="239.69" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="633.13" cy="254.15" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="652.69" cy="271.31" r="3.43" fill="url(#zariGoldLight)"/>
+    <circle cx="669.85" cy="290.87" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="684.31" cy="312.51" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="695.82" cy="335.86" r="3.43" fill="url(#zariGoldLight)"/>
+    <circle cx="704.19" cy="360.50" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="709.27" cy="386.03" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="710.97" cy="412.00" r="3.43" fill="url(#zariGoldLight)"/>
+    <circle cx="709.27" cy="437.97" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="704.19" cy="463.50" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="695.82" cy="488.14" r="3.43" fill="url(#zariGoldLight)"/>
+    <circle cx="684.31" cy="511.49" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="669.85" cy="533.13" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="652.69" cy="552.69" r="3.43" fill="url(#zariGoldLight)"/>
+    <circle cx="633.13" cy="569.85" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="611.49" cy="584.31" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="588.14" cy="595.82" r="3.43" fill="url(#zariGoldLight)"/>
+    <circle cx="563.50" cy="604.19" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="537.97" cy="609.27" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="512.00" cy="610.97" r="3.43" fill="url(#zariGoldLight)"/>
+    <circle cx="486.03" cy="609.27" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="460.50" cy="604.19" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="435.86" cy="595.82" r="3.43" fill="url(#zariGoldLight)"/>
+    <circle cx="412.52" cy="584.31" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="390.87" cy="569.85" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="371.31" cy="552.69" r="3.43" fill="url(#zariGoldLight)"/>
+    <circle cx="354.15" cy="533.13" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="339.69" cy="511.49" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="328.18" cy="488.14" r="3.43" fill="url(#zariGoldLight)"/>
+    <circle cx="319.81" cy="463.50" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="314.73" cy="437.97" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="313.03" cy="412.00" r="3.43" fill="url(#zariGoldLight)"/>
+    <circle cx="314.73" cy="386.03" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="319.81" cy="360.50" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="328.18" cy="335.86" r="3.43" fill="url(#zariGoldLight)"/>
+    <circle cx="339.69" cy="312.51" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="354.15" cy="290.87" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="371.31" cy="271.31" r="3.43" fill="url(#zariGoldLight)"/>
+    <circle cx="390.87" cy="254.15" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="412.51" cy="239.69" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="435.86" cy="228.18" r="3.43" fill="url(#zariGoldLight)"/>
+    <circle cx="460.50" cy="219.81" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="486.03" cy="214.73" r="2.52" fill="url(#zariGoldLight)"/>
+    <circle cx="512.00" cy="412.00" r="183.82" fill="none" stroke="url(#zariGold)" stroke-width="3.43"/>
+    <circle cx="512.00" cy="412.00" r="173.72" fill="none" stroke="url(#zariGoldLight)" stroke-width="1.36"/>
+    <path d="M 478.50 243.60 Q 512.00 252.42 545.50 243.60 M 545.50 243.60 Q 573.07 264.57 607.39 269.24 M 607.39 269.24 Q 624.84 299.16 654.76 316.61 M 654.76 316.61 Q 659.43 350.93 680.40 378.50 M 680.40 378.50 Q 671.58 412.00 680.40 445.50 M 680.40 445.50 Q 659.43 473.07 654.76 507.39 M 654.76 507.39 Q 624.84 524.84 607.39 554.76 M 607.39 554.76 Q 573.07 559.43 545.50 580.40 M 545.50 580.40 Q 512.00 571.58 478.50 580.40 M 478.50 580.40 Q 450.93 559.43 416.61 554.76 M 416.61 554.76 Q 399.16 524.84 369.24 507.39 M 369.24 507.39 Q 364.57 473.07 343.60 445.50 M 343.60 445.50 Q 352.42 412.00 343.60 378.50 M 343.60 378.50 Q 364.57 350.93 369.24 316.61 M 369.24 316.61 Q 399.16 299.16 416.61 269.24 M 416.61 269.24 Q 450.93 264.57 478.50 243.60" fill="none" stroke="url(#zariGold)" stroke-width="1.36" opacity="0.88"/>
+  </g>
+  <g id="zari-monogram">
+    <polygon points="512.00,284.01 515.25,288.52 512.00,293.03 508.75,288.52" fill="url(#zariGoldLight)"/>
+    <path d="M 437.52 324.78 L 586.48 324.78 L 586.48 331.81 L 465.94 488.96 L 565.97 488.96 Q 581.11 487.99 583.06 459.97 L 590.88 459.97 L 587.65 499.22 L 437.52 499.22 L 437.52 492.19 L 558.06 335.04 L 457.06 335.04 Q 442.89 336.01 440.94 362.28 L 433.12 362.28 L 436.35 324.78 Z" fill="url(#zariGoldType)"/>
+    <polygon points="512.00,530.97 515.25,535.48 512.00,539.99 508.75,535.48" fill="url(#zariGoldLight)"/>
+  </g>
+  <g id="zari-wordmark">
+    <rect x="334.00" y="761.05" width="160.00" height="1.90" rx="0.95" fill="url(#zariGold)" opacity="0.92"/>
+    <rect x="530.00" y="761.05" width="160.00" height="1.90" rx="0.95" fill="url(#zariGold)" opacity="0.92"/>
+    <polygon points="512.00,755.50 518.50,762.00 512.00,768.50 505.50,762.00" fill="url(#zariGoldLight)"/>
+    <path d="M 297.90 796.00 L 369.90 796.00 L 369.90 799.71 L 313.56 882.59 L 359.08 882.59 Q 367.07 882.08 368.10 867.30 L 372.22 867.30 L 370.52 888.00 L 297.90 888.00 L 297.90 884.29 L 354.24 801.41 L 308.20 801.41 Q 300.73 801.92 299.70 815.78 L 295.58 815.78 L 297.28 796.00 Z" fill="url(#zariGoldType)"/>
+    <path d="M 467.35 794.16 L 470.45 794.16 L 505.80 883.36 Q 509.90 884.25 518.92 884.69 L 518.92 888.00 L 484.85 888.00 L 484.85 884.69 Q 494.01 884.25 491.04 883.36 L 484.53 858.56 L 444.94 858.56 L 434.30 883.36 Q 435.19 884.25 441.88 884.69 L 441.88 888.00 L 418.88 888.00 L 418.88 884.69 Q 427.90 884.25 432.00 883.36 Z M 467.67 807.50 L 479.56 853.96 L 453.73 853.96 Z" fill-rule="evenodd" fill="url(#zariGoldType)"/>
+    <path d="M 559.02 796.00 L 607.86 796.00 C 633.02 796.00, 631.54 806.12, 631.54 820.38 C 631.54 835.56, 630.06 844.76, 604.90 844.76 L 603.42 844.76 C 621.18 846.60, 626.36 858.56, 631.54 878.80 Q 634.50 886.68, 641.90 885.35 Q 646.34 884.03, 647.82 880.93 L 650.04 881.38 C 649.30 887.56, 643.38 889.84, 634.50 889.84 C 622.66 889.84, 617.48 878.80, 612.30 862.24 C 607.12 851.20, 601.94 848.73, 581.96 848.73 L 581.96 883.36 Q 583.06 884.47, 590.84 884.82 L 590.84 888.00 L 559.02 888.00 L 559.02 884.82 Q 566.80 884.47, 567.90 883.36 L 567.90 800.64 Q 566.80 799.53, 559.02 799.18 Z M 581.96 800.64 L 601.94 800.64 C 618.60 800.64, 618.60 807.50, 618.60 820.38 C 618.60 833.26, 618.60 840.56, 600.46 840.56 L 581.96 840.56 Z" fill-rule="evenodd" fill="url(#zariGoldType)"/>
+    <path d="M 691.54 796.00 L 728.66 796.00 L 728.66 799.58 Q 718.13 800.22, 717.14 801.46 L 717.14 882.54 Q 718.13 883.78, 728.66 884.42 L 728.66 888.00 L 691.54 888.00 L 691.54 884.42 Q 702.07 883.78, 703.06 882.54 L 703.06 801.46 Q 702.07 800.22, 691.54 799.58 Z" fill="url(#zariGoldType)"/>
+  </g>
+</svg>

@@ -18,6 +18,7 @@ Zari blends the warmth of handmade archival cotton paper, metallic zari embroide
 | `zari-loader.gif` | `480×480` (24 fps, 2.0s loop) | Transparent GIF (`<400KB`) | Rotating 16-fold filigree + diagonal shimmer + glints (skip on `prefers-reduced-motion`) |
 | `zari-logo-black.svg` | `1024×1024` viewBox | Matte Black SVG (`#0B0B0C`) | Obsidian grain/vignette backdrop + bright antique gold foil crest & wordmark |
 | `zari-logo-black.png` | `1024×1024` | Matte Black PNG (`#0B0B0C`) | `@zari_invites` dark avatar, Reels cover, WhatsApp Business DP |
+| `zari-logo-light.svg` | `1024×1024` viewBox | Deep Bronze SVG (transparent) | Razor-sharp Light Mode logo (`#7A5612` → `#4E3508`) on `#FFFDF8` porcelain ivory |
 | `zari-loader-black.gif` | `480×480` (24 fps, 2.0s loop) | Matte Black GIF (`<400KB`) | Dark hero/Reels animated crest loader with rotating filigree, shimmer & soft glints |
 | `preview.html` | Responsive | Static HTML | 5-swatch contrast & transparency inspection (`#FAF6F0`, `#0B3B2E`, `#4A102A`, `#0F3D3E`, `#0B0B0C`) |
 
@@ -62,9 +63,9 @@ Portal & guest chrome labels ship in 6 compact JSON dictionaries with live switc
 - `en.json` (`LTR`), `hi.json` (`LTR`), `ur.json` (**`RTL`**), `kn.json` (`LTR`), `ta.json` (`LTR`), `te.json` (`LTR`).
 
 ### Portal Dark / Light Shell (`ThemeProvider.tsx`)
-- Default portal UI: **Matte Obsidian (`#0B0B0C`) + Antique Gold (`#C8A24A`)**.
-- User toggle: **Warm Archival Ivory (`#FAF6F0`)** light mode persisted in `localStorage` (`zari-portal-theme`, honoring `prefers-color-scheme` on first visit).
-- Invitation routes (`/i/[slug]`, `/demo/[themeId]`) remain locked to their chosen cultural theme palette.
+- Default portal UI (Dark): **Matte Obsidian (`#0B0B0C`) + Antique Gold (`#C8A24A`)**, brand logo `/brand/zari-logo-black.svg`.
+- Light Mode toggle (WCAG AA/AAA): **Archival Porcelain Ivory (`#FFFDF8`)**, `#FFFFFF` cards with `#E5D8C0` border, Deep Espresso ink (`#1A1512`, **17.9:1**), Deep Burnished Antique Bronze (`#855E14`, **5.7:1**), Obsidian primary CTAs (`#0B0B0C` / `#FFFDF8`), brand logo `/brand/zari-logo-light.svg`.
+- Persisted in `localStorage` (`zari-portal-theme`, honoring `prefers-color-scheme` on first visit). Invitation routes (`/i/[slug]`, `/demo/[themeId]`) remain locked to their chosen cultural theme palette.
 
 **RTL Rule:** Set `dir={isRtl ? 'rtl' : 'ltr'}` on the invite root and use Tailwind logical utilities (`ms-*`, `me-*`, `ps-*`, `pe-*`, `text-start`, `text-end`) exclusively.
 
@@ -79,16 +80,16 @@ Portal & guest chrome labels ship in 6 compact JSON dictionaries with live switc
 | `dilwara-lotus` | Jain / Buddhist | Carved marble lotus petals, serene archival ivory `#FAF6F0`, muted gold `#C8A24A`, soft stone | No |
 | `minimal-editorial` | Pan-Indian / Global | Pure typographic print layout, hairline rules, zero religious motifs, customizable ink | **Yes** |
 
-## 5. Four Opening Rituals
+## 5. Four Opening Rituals (3-Beat Tactile 3D Choreography)
 
-All rituals animate strictly with GPU-composited properties (`transform`, `opacity`, `clip-path`) and skip straight to revealed state when `prefers-reduced-motion: reduce`.
+Every ritual uses **3-beat choreography**: (1) **Living Idle** (breathing gold halo, drifting dust motes/petals, periodic metallic sheen sweep), (2) **Tactile Tap Feedback** (spring recoil + gold ripple ring + themed confetti), (3) **3D Perspective Reveal** (`perspective: 1400px`, `preserve-3d`, warm golden light bloom, staggered hero entrance). All animations remain GPU-composited (`transform`, `opacity`, `clip-path`) and bypass directly to revealed state when `prefers-reduced-motion: reduce`.
 
-| `openingStyle` | Motion Concept | Availability |
+| `openingStyle` | Layered SVG Architectural Concept | Availability |
 | :--- | :--- | :--- |
-| `wax-envelope` | Sealed archival envelope with embossed gold/burgundy wax crest that flips open | All tiers (incl. Free) |
-| `bifold-doors` | Twin carved palace doors / jaali panels swinging outward via 3D `rotateY` | Classic, Royal, Concierge |
-| `velvet-curtains` | Layered theatrical drapes parting left/right with gold tassel shimmer | Classic, Royal, Concierge |
-| `lotus-bloom` | Concentric SVG petals unfolding smoothly to reveal monogram & date | Classic, Royal, Concierge |
+| `wax-envelope` | 4-piece stationery envelope with botanical inner liner, 3D embossed gold wax seal, `rotateX(180deg)` flap & rising invitation card | All tiers (incl. Free) |
+| `bifold-doors` | Theme-specific carved shutters (Rajputana sandstone jharokha + marigold toran; Mughal 8-pt jaali + glowing amber backlight + swaying fanoos lanterns; Cathedral stained-glass lancet + sunbeams) swinging `rotateY(±108deg)` | Classic, Royal, Concierge |
+| `velvet-curtains` | Multi-pleat draped velvet curtains, Phulkari gold hem border, tassel tie-backs & scalloped valance parting via `scaleX`/`translateX` + golden spotlight | Classic, Royal, Concierge |
+| `lotus-bloom` | 3 concentric layers of gold-veined SVG petals unfurling sequentially (`outer → middle → inner`) with spring physics around a golden core | Classic, Royal, Concierge |
 
 ## 6. Scroll Storytelling Sequence (`/i/[slug]`)
 

@@ -19,17 +19,25 @@ export default function DemoGalleryPage() {
         <header className="mb-10 flex items-center justify-between gap-4 border-b pb-5" style={{ borderColor: 'var(--portal-border)' }}>
           <Link
             href="/"
-            className="inline-flex min-h-[44px] items-center gap-2.5 text-xs uppercase tracking-[0.16em]"
+            className="inline-flex min-h-[44px] items-center gap-2.5 text-xs font-medium uppercase tracking-[0.16em]"
             style={{ color: 'var(--portal-accent-strong)' }}
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <Image
-              src="/brand/zari-crest.svg"
+              src="/brand/zari-logo-black.svg"
               alt="Zari"
-              width={28}
-              height={28}
+              width={32}
+              height={32}
               unoptimized
-              className="h-7 w-7"
+              className="zari-logo-for-dark h-8 w-8 rounded-md"
+            />
+            <Image
+              src="/brand/zari-logo-light.svg"
+              alt="Zari"
+              width={32}
+              height={32}
+              unoptimized
+              className="zari-logo-for-light h-8 w-8"
             />
             <span>Zari</span>
           </Link>

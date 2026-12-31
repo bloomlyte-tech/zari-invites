@@ -33,12 +33,13 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `CR-02` | `US-00` | Generate production-ready Zari SVG/PNG logo kit (`zari-logo.svg`, `zari-crest.svg`, `zari-logo.png`, `zari-favicon.png`), seamless looping `zari-loader.gif` (`480×480`, 24 fps, `<400KB`), and 4-swatch `preview.html` | **Done** | 2026-12-31 |
 | `CR-03` | `CR-02` | Add matte black (`#0B0B0C`) gold crest variants (`zari-logo-black.svg`, `zari-logo-black.png`, `zari-loader-black.gif` `<400KB`) and Black swatch in `preview.html` | **Done** | 2026-12-31 |
+| `CR-04` | `US-02` | Upgrade `zari-invite-craft` skill & rebuild all 4 opening rituals into 3-beat tactile 3D layered SVG choreography, add hero scroll parallax + upgraded Day-to-Night slider | **Done** | 2026-12-31 |
 
 ## Bugs (`BUG-XX`)
 
 | ID | Severity | Description | Status | Date |
 | :--- | :--- | :--- | :--- | :--- |
-| — | — | None logged yet | — | — |
+| `BUG-01` | High | Light Mode contrast & logo legibility on archival ivory (`#FAF6F0` / pale gold) — upgraded to `#FFFDF8` porcelain ivory, `#1A1512` espresso ink, `#855E14` bronze accent, `#0B0B0C` CTAs & dedicated `zari-logo-light.svg` | **Done** | 2026-12-31 |
 
 ## Delivery Log
 
@@ -49,3 +50,4 @@
 | 2026-12-31 | `CR-03` | Added matte obsidian black (`#0B0B0C`) logo variants (`zari-logo-black.svg`, `zari-logo-black.png`, `zari-loader-black.gif`) and updated `preview.html`, `DESIGN_SYSTEM.md`, and `README.md`. |
 | 2026-12-31 | `US-01` | Scaffolded Next.js 16 App Router (TS, Tailwind v4), vetted deps (0 vulnerabilities), Firebase client/admin SDKs, `firestore.rules`, `storage.rules`, `apphosting.yaml`, Zod v4 schemas, `DEFAULT_APP_SETTINGS`, `.env.example`, and Matte Black + Gold landing shell. |
 | 2026-12-31 | `US-02` | Built Dark/Light portal `ThemeProvider`, 6-language i18n (`en`, `hi`, `ur` RTL, `kn`, `ta`, `te`), 6 multicultural themes, 4 GPU-only opening rituals, `ScrollStory` (countdown, tabs, Maps, `.ics`, day/night, scratch, blessings, RSVP), `/demo`, `/demo/[themeId]`, `/i/[slug]`, and `/api/rsvp`. |
+| 2026-12-31 | `BUG-01`, `CR-04` | Fixed Light Mode WCAG contrast (`#FFFDF8`/`#1A1512`/`#855E14` + `zari-logo-light.svg`), upgraded `zari-invite-craft` skill, rebuilt 4 layered SVG 3D tactile opening rituals, added hero `useScroll` parallax & enhanced Day-to-Night slider. |

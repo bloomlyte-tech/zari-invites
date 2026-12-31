@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import confetti from 'canvas-confetti';
 import {
   CalendarPlus,
@@ -145,6 +146,14 @@ export function ScrollStory({
   const [activeTab, setActiveTab] = useState(0);
   const [countdown, setCountdown] = useState({ days: 0, hours: 0, mins: 0, secs: 0, started: false });
   const [blessings, setBlessings] = useState<BlessingItem[]>(initialBlessings);
+  const prefersReduced = useReducedMotion();
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const archY = useTransform(scrollYProgress, [0, 1], [0, prefersReduced ? 0 : 28]);
+  const archScale = useTransform(scrollYProgress, [0, 1], [1, prefersReduced ? 1 : 1.05]);
 
   // RSVP form state
   const [guestName, setGuestName] = useState('');
@@ -325,8 +334,16 @@ export function ScrollStory({
           />
         </header>
 
-        {/* 1. Hero Card */}
-        <section className="relative z-10 flex flex-col items-center gap-5 px-7 pb-10 pt-8 text-center">
+        {/* 1. Hero Card with subtle scroll-linked parallax arch frame */}
+        <section
+          ref={heroRef}
+          className="relative z-10 flex flex-col items-center gap-5 overflow-hidden px-7 pb-10 pt-8 text-center"
+        >
+          <motion.div
+            aria-hidden="true"
+            style={{ y: archY, scale: archScale, borderColor: palette.accentSoft }}
+            className="pointer-events-none absolute inset-x-7 top-4 bottom-6 rounded-t-full border opacity-65"
+          />
           <SacredHeaderMark header={invitation.sacredHeader} color={palette.accent} />
 
           <p
@@ -434,7 +451,13 @@ export function ScrollStory({
         </section>
 
         {/* 3. Multi-Function Tabs + Maps + .ics */}
-        <section className="relative z-10 px-5 pb-10">
+        <motion.section
+          initial={prefersReduced ? false : { opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 'some' }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="relative z-10 px-5 pb-10"
+        >
           <h2
             className="mb-4 text-center font-sans text-[11px] font-medium uppercase tracking-[0.24em]"
             style={{ color: palette.accent }}
@@ -470,7 +493,11 @@ export function ScrollStory({
             </div>
           )}
 
-          <div
+          <motion.div
+            key={currentEvent.id}
+            initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: 'easeOut' }}
             className="flex flex-col gap-4 rounded-2xl border p-5"
             style={{
               backgroundColor: palette.surfaceAlt,
@@ -559,8 +586,8 @@ export function ScrollStory({
                 <span>{dict.addToCalendar}</span>
               </button>
             </div>
-          </div>
-        </section>
+          </motion.div>
+        </motion.section>
 
         {/* 4. Optional Interactive Extras */}
         {(invitation.interactiveExtras.dayNightSlider || invitation.interactiveExtras.scratchCardText) && (
@@ -623,7 +650,13 @@ export function ScrollStory({
 
         {/* 6. Blessings Wall */}
         {invitation.interactiveExtras.blessingsWallEnabled && blessings.length > 0 && (
-          <section className="relative z-10 px-5 pb-10">
+          <motion.section
+            initial={prefersReduced ? false : { opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 'some' }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-10 px-5 pb-10"
+          >
             <h2
               className="mb-4 flex items-center justify-center gap-2 text-center font-sans text-[11px] font-medium uppercase tracking-[0.24em]"
               style={{ color: palette.accent }}
@@ -650,7 +683,7 @@ export function ScrollStory({
                 </blockquote>
               ))}
             </div>
-          </section>
+          </motion.section>
         )}
 
         {/* 7. Envelope RSVP Card */}

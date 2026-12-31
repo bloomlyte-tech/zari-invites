@@ -15,11 +15,17 @@ Use when building or editing invitation pages (`/i/[slug]`, `/demo/[themeId]`), 
 ## Animation & Performance Rules
 - Animate **only GPU-composited properties**: `transform`, `opacity`, and `clip-path`. Never animate `width`, `height`, `top`, `left`, `margin`, or heavy `filter`/`backdrop-filter` loops.
 - Use official `motion` and `gsap` (`>=3.15.1`) only. Never install `@motionlib/*`.
+- **3-Beat Opening Choreography:**
+  1. **Living Idle State:** Subtle breathing gold halo behind the seal/latch, drifting ambient dust motes/petals, and a periodic diagonal metallic foil sheen sweep across the seal/latch.
+  2. **Tactile Tap Feedback:** Spring recoil (`scale: 0.90 → 1.08`), expanding concentric gold ripple ring, and themed `canvas-confetti` burst.
+  3. **3D Perspective Grand Reveal:** `perspective: 1400px`, `transform-style: preserve-3d`, dynamic inner depth shadow, warm golden light bloom surging from behind the parted panels, and staggered hero entrance.
+- **Layered Architectural SVG Craft:** Never render flat colored rectangles for doors, envelopes, or curtains. Use multi-layered inline SVGs with cusped arches, carved lattice *jaali* cutouts, brass latches/knockers, swaying toran/lantern accents, multi-pleat draped curtain folds with embroidered hems & tassels, and realistic 4-piece envelope pocket geometry with patterned inner liners.
 - Honor `prefers-reduced-motion: reduce`: bypass opening ritual animations immediately into the revealed invitation state and disable confetti/parallax loops.
-- Trigger `canvas-confetti` once on explicit RSVP confirmation only (restrained gold/ivory/theme-accent palette).
+- Trigger `canvas-confetti` on explicit open and RSVP confirmation only (restrained theme-matched palette).
 
-## Tactile Aesthetic
-- Ground surfaces in Warm Archival Ivory (`#FAF6F0`), Burnished Zari Gold (`#C8A24A`), Deep Emerald (`#0B3B2E`), Mulberry Burgundy (`#4A102A`), and Deep Peacock-Teal (`#0F3D3E`).
+## Tactile Aesthetic & Contrast
+- Ground Dark Mode portal UI in Matte Obsidian (`#0B0B0C`) + Antique Gold (`#C8A24A`); ground Light Mode portal UI in bright Archival Porcelain Ivory (`#FFFDF8`, `#FFFFFF` cards, `#E5D8C0` border), Deep Espresso ink (`#1A1512`), and Deep Burnished Bronze (`#855E14`, WCAG AA `>=4.5:1`).
+- Use `/brand/zari-logo-black.svg` on Dark Mode and `/brand/zari-logo-light.svg` on Light Mode for razor-sharp crest legibility.
 - Use lightweight SVG noise grain overlays with `pointer-events-none` and low opacity (`<=0.06`).
 - Pair `Cormorant Garamond` / `Playfair Display` headings with tracked uppercase `Montserrat` metadata.
 
