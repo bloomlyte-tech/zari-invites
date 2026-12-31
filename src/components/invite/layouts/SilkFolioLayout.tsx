@@ -116,31 +116,31 @@ export function SilkFolioLayout(props: InnerLayoutProps) {
           </span>
         </div>
 
-        <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto px-7 pb-3">
+        <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3">
           {invitation.subEvents.map((ev, idx) => (
             <div
               key={ev.id}
-              className="flex w-[84%] shrink-0 snap-center flex-col justify-between gap-4 border p-6 text-start"
+              className="flex w-[84%] min-w-0 shrink-0 snap-center flex-col justify-between gap-4 border px-4 py-5 text-start"
               style={{ borderColor: palette.accent, backgroundColor: palette.surfaceAlt }}
             >
-              <div className="flex flex-col gap-2">
+              <div className="flex min-w-0 flex-col gap-2">
                 <span className="font-sans text-[9px] uppercase tracking-[0.24em]" style={{ color: palette.accent }}>
                   {dict.chapter} 0{idx + 1} · {ev.startTime}
                 </span>
-                <h3 className={`font-serif text-3xl font-medium italic ${headingLH}`}>{ev.title}</h3>
+                <h3 className={`min-w-0 break-words font-serif text-3xl font-medium italic ${headingLH}`}>{ev.title}</h3>
                 <p className="font-sans text-[11px]" style={{ color: palette.accent }}>
                   {props.formatDate(ev.dateIso)}
                 </p>
               </div>
 
-              <div className="border-t pt-3" style={{ borderColor: palette.accentSoft }}>
-                <p className="font-serif text-base">{ev.venueName}</p>
-                <p className="mt-0.5 font-sans text-[11px] leading-relaxed" style={{ color: palette.inkMuted }}>
+              <div className="min-w-0 border-t pt-3" style={{ borderColor: palette.accentSoft }}>
+                <p className="break-words font-serif text-base">{ev.venueName}</p>
+                <p className="mt-0.5 break-words font-sans text-[11px] leading-relaxed" style={{ color: palette.inkMuted }}>
                   {ev.address}
                 </p>
                 {ev.dressCode && (
-                  <div className="mt-3">
-                    <p className="font-sans text-[10px] uppercase tracking-[0.16em]" style={{ color: palette.inkMuted }}>
+                  <div className="mt-3 min-w-0">
+                    <p className="break-words font-sans text-[10px] uppercase tracking-[0.16em]" style={{ color: palette.inkMuted }}>
                       {ev.dressCode}
                     </p>
                     {capabilities.dressCodeSwatches && <DressCodeSwatches colors={ev.dressCodeColors} accentSoft={palette.accentSoft} />}

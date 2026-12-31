@@ -386,6 +386,93 @@ a {
   100% { background-position: 220% 50%; }
 }
 
+/* Floating Play Preview FAB gold halo (no position property so Tailwind fixed always wins!) */
+.zari-fab-glow {
+  border-color: rgba(242, 216, 143, 0.85);
+  box-shadow:
+    0 0 0 1px rgba(242, 216, 143, 0.35),
+    0 10px 28px rgba(200, 162, 74, 0.34),
+    0 0 22px rgba(242, 216, 143, 0.22);
+}
+
+/* Pure-CSS @property outer-ring-only running-light borders for /plans (BUG-08) */
+.zari-trail-outer-free {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.zari-trail-outer-classic,
+.zari-trail-outer-royal,
+.zari-trail-outer-concierge {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.zari-trail-outer-classic::before,
+.zari-trail-outer-royal::before,
+.zari-trail-outer-concierge::before {
+  content: '';
+  position: absolute;
+  inset: -45%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.72;
+  animation: zari-trail-spin 4.4s linear infinite;
+}
+
+.zari-trail-outer-classic::before {
+  background: conic-gradient(
+    from var(--zari-trail-angle),
+    rgba(200, 162, 74, 0.12) 0deg,
+    rgba(200, 162, 74, 0.12) 225deg,
+    rgba(143, 107, 36, 0.45) 270deg,
+    #c8a24a 322deg,
+    #f2d88f 348deg,
+    #fff4cc 357deg,
+    rgba(200, 162, 74, 0.12) 360deg
+  );
+}
+
+.zari-trail-outer-royal::before {
+  background: conic-gradient(
+    from var(--zari-trail-angle),
+    rgba(200, 162, 74, 0.12) 0deg,
+    rgba(200, 162, 74, 0.08) 110deg,
+    #d4a574 165deg,
+    #e8b4b8 198deg,
+    rgba(200, 162, 74, 0.08) 235deg,
+    rgba(200, 162, 74, 0.16) 280deg,
+    #f2d88f 338deg,
+    #fff6d6 355deg,
+    rgba(200, 162, 74, 0.12) 360deg
+  );
+  animation-duration: 3.8s;
+}
+
+.zari-trail-outer-concierge::before {
+  opacity: 0.75;
+  background: conic-gradient(
+    from var(--zari-trail-angle),
+    #f2d88f 0deg,
+    #faf6f0 72deg,
+    #34d399 144deg,
+    #60a5fa 216deg,
+    #e8a8b8 288deg,
+    #f2d88f 360deg
+  );
+  animation-duration: 5.2s;
+}
+
+/* Soft heirloom bottom whisper hint pulse (CR-24) */
+@keyframes zari-whisper-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.85; }
+}
+
+.zari-whisper-hint {
+  animation: zari-whisper-pulse 3s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .zari-wordmark-breathe,
   .zari-trail-classic::before,
@@ -394,6 +481,10 @@ a {
   .zari-trail-royal::after,
   .zari-trail-concierge::before,
   .zari-trail-concierge::after,
+  .zari-trail-outer-classic::before,
+  .zari-trail-outer-royal::before,
+  .zari-trail-outer-concierge::before,
+  .zari-whisper-hint,
   .zari-vip-badge {
     animation: none;
   }

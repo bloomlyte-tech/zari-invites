@@ -17,15 +17,17 @@ const PLAN_DETAILS: Array<{
   tier: PlanTier;
   name: string;
   tagline: string;
+  demoSlug: string;
   features: string[];
 }> = [
   {
     tier: 'free',
     name: 'Free',
-    tagline: 'Try Zari with timeless essentials',
+    tagline: 'Timeless essentials to start creating',
+    demoSlug: 'pearl-crescent-envelope',
     features: [
       'Starter themes & self-serve builder',
-      'Wax / toran / palm-fan openings',
+      'Wax, toran & palm-fan openings',
       'Up to 2 events & 3 photos',
       'Countdown, Maps, Calendar & 50 RSVPs',
       'Subtle "Crafted with Zari" mark',
@@ -35,30 +37,33 @@ const PLAN_DETAILS: Array<{
     tier: 'classic',
     name: 'Classic',
     tagline: 'Watermark-free with personal touches',
+    demoSlug: 'marigold-courtyard',
     features: [
       `Watermark-free · all ${TOTAL_THEMES} themes`,
       'Personalized ?to= guest greeting',
       'Elder-friendly One-Tap Blessings',
       'Dress code fabric color swatches',
-      '5 events, 10 photos, unlimited RSVPs',
+      '5 events, 10 photos & unlimited RSVPs',
     ],
   },
   {
     tier: 'royal',
     name: 'Royal',
     tagline: 'Full interactive celebration suite',
+    demoSlug: 'rajputana-jharokha',
     features: [
       'Everything in Classic',
       'Day-to-Night slider & touch sparkles',
       'Scratch-to-Reveal gold foil card',
       'Blessings Wall & Song Request',
-      'Unlimited events, 20 photos, 1 yr',
+      'Unlimited events, 20 photos & 1 yr',
     ],
   },
   {
     tier: 'concierge',
     name: 'Concierge Bundle',
     tagline: 'Done-for-you by Zari Studio',
+    demoSlug: 'rajputana-jharokha',
     features: [
       'Everything in Royal + bespoke craft',
       'Swipeable Our Story timeline cards',
@@ -132,25 +137,25 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
   return (
     <main
       dir="ltr"
-      className="flex h-[100dvh] flex-col overflow-hidden [@media(max-height:639px)]:h-auto [@media(max-height:639px)]:min-h-[100dvh] [@media(max-height:639px)]:overflow-y-auto lg:h-auto lg:min-h-[100dvh] lg:overflow-visible"
+      className="flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden [@media(max-height:639px)]:h-auto [@media(max-height:639px)]:max-h-none [@media(max-height:639px)]:min-h-[100dvh] [@media(max-height:639px)]:overflow-y-auto lg:h-auto lg:max-h-none lg:min-h-[100dvh] lg:overflow-visible"
       style={{ backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
     >
       <PortalHeader uiConfig={uiConfig} />
 
-      <div className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col justify-between px-4 pb-3 pt-3 sm:px-8 lg:justify-start lg:py-8">
+      <div className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col justify-between px-4 pb-2 pt-2.5 sm:px-8 lg:justify-start lg:py-8">
         {/* Compact Header & Currency Switcher */}
-        <section className="shrink-0 text-center">
+        <section className="shrink-0 pb-2 text-center lg:pb-0">
           <p
             className="text-[10px] font-medium uppercase tracking-[0.24em]"
             style={{ color: 'var(--portal-accent)' }}
           >
             Transparent Pricing
           </p>
-          <h1 className="font-serif text-2xl font-medium sm:text-4xl lg:text-5xl">
+          <h1 className="font-serif text-2xl font-medium leading-tight sm:text-4xl lg:text-5xl">
             Plans &amp; Live Previews
           </h1>
           <p
-            className="mx-auto mt-1 hidden max-w-xl text-xs leading-relaxed sm:block sm:text-sm"
+            className="mx-auto mt-1 hidden max-w-xl text-sm leading-relaxed sm:block"
             style={{ color: 'var(--portal-ink-muted)' }}
           >
             Preview every guest interaction live across all {TOTAL_THEMES} designs before choosing a plan.
@@ -159,7 +164,7 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
           {uiConfig.plans.showCurrencySwitcher && (
             <div
               dir="ltr"
-              className="mt-2.5 inline-flex rounded-full border p-0.5 lg:mt-5 lg:p-1"
+              className="mt-2 inline-flex rounded-full border p-0.5 lg:mt-5 lg:p-1"
               style={{ borderColor: 'var(--portal-border)' }}
             >
               {currencies.map((cur) => {
@@ -182,112 +187,113 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
           )}
         </section>
 
-        {/* Horizontal snap-scroll carousel fitting remaining 100dvh on mobile; 4-col grid on desktop */}
+        {/* Horizontal snap-scroll carousel fitting remaining 100dvh; outer-ring-only conic trail */}
         <div
           ref={scrollRef}
           onScroll={handleCarouselScroll}
-          className="-mx-4 my-2 flex min-h-0 flex-1 snap-x snap-mandatory items-stretch gap-4 overflow-x-auto overflow-y-hidden px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:my-8 lg:flex-none lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:px-0 lg:py-0"
+          className="-mx-4 my-1 flex min-h-0 flex-1 snap-x snap-mandatory items-stretch gap-4 overflow-x-auto overflow-y-hidden px-4 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:my-8 lg:flex-none lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:px-0 lg:py-0"
         >
           {PLAN_DETAILS.map((plan, idx) => {
             const amount = priceMap[plan.tier];
             const isHighlighted = uiConfig.plans.highlightedTier === plan.tier;
             const isConcierge = plan.tier === 'concierge';
             const isActiveMobile = activeSlide === idx;
-            const trailClass =
+            const outerTrailClass =
               plan.tier === 'concierge'
-                ? 'zari-trail-concierge'
+                ? 'zari-trail-outer-concierge'
                 : plan.tier === 'royal'
-                  ? 'zari-trail-royal'
+                  ? 'zari-trail-outer-royal'
                   : plan.tier === 'classic'
-                    ? 'zari-trail-classic'
-                    : 'zari-trail-free';
+                    ? 'zari-trail-outer-classic'
+                    : 'zari-trail-outer-free';
 
             return (
               <div
                 key={plan.tier}
-                className={`flex w-[84vw] max-w-[330px] shrink-0 snap-center flex-col justify-between rounded-2xl p-4 transition-transform duration-300 sm:p-5 lg:w-auto lg:max-w-none lg:shrink lg:scale-100 lg:opacity-100 lg:p-6 lg:hover:-translate-y-0.5 ${trailClass} ${
-                  isActiveMobile ? 'scale-100 opacity-100' : 'scale-[0.96] opacity-85'
+                className={`w-[85vw] max-w-[340px] shrink-0 snap-center rounded-2xl p-[1.5px] transition-transform duration-300 lg:w-auto lg:max-w-none lg:shrink lg:scale-100 lg:opacity-100 lg:hover:-translate-y-0.5 ${outerTrailClass} ${
+                  isActiveMobile ? 'scale-100 opacity-100' : 'scale-[0.96] opacity-90'
                 }`}
-                style={{ backgroundColor: 'var(--portal-surface)' }}
               >
-                <div className="min-h-0 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  <div className="mb-2 flex items-center justify-between gap-2">
-                    <h2 className="font-serif text-xl font-medium sm:text-2xl">
-                      {isConcierge ? plan.name : t(TIER_LABEL_KEY[plan.tier])}
-                    </h2>
-                    {isConcierge ? (
-                      <span className="zari-vip-badge inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-[#0B0B0C]">
-                        <Crown className="h-2.5 w-2.5" aria-hidden="true" /> WHITE-GLOVE VIP
-                      </span>
-                    ) : isHighlighted ? (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#C8A24A] px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#0B0B0C]">
-                        <Sparkles className="h-2.5 w-2.5" aria-hidden="true" /> Popular
-                      </span>
-                    ) : null}
+                {/* Solid opaque matte obsidian inner card — ZERO glow bleed behind text */}
+                <div className="relative z-10 flex h-full w-full flex-col justify-between rounded-[calc(1rem-1.5px)] bg-[#111113] p-5 lg:p-6">
+                  <div>
+                    <div className="mb-1.5 flex items-center justify-between gap-2">
+                      <h2 className="font-serif text-2xl font-medium text-[#FAF6F0]">
+                        {isConcierge ? plan.name : t(TIER_LABEL_KEY[plan.tier])}
+                      </h2>
+                      {isConcierge ? (
+                        <span className="zari-vip-badge inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-[#0B0B0C]">
+                          <Crown className="h-2.5 w-2.5" aria-hidden="true" /> WHITE-GLOVE VIP
+                        </span>
+                      ) : isHighlighted ? (
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#C8A24A] px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#0B0B0C]">
+                          <Sparkles className="h-2.5 w-2.5" aria-hidden="true" /> Popular
+                        </span>
+                      ) : null}
+                    </div>
+
+                    <p
+                      dir="ltr"
+                      className="inline-block font-serif text-4xl font-semibold tabular-nums text-[#F2D88F]"
+                    >
+                      {formatPlanPrice(currency, priceMap.symbol, amount)}
+                    </p>
+                    <p className="mt-0.5 text-xs text-stone-300/85">
+                      {plan.tagline}
+                    </p>
+
+                    {isConcierge && (
+                      <div className="mt-2.5 rounded-lg border border-emerald-400/35 bg-emerald-950/40 px-2.5 py-1.5 text-center text-[11px] font-medium tracking-[0.04em] text-emerald-200">
+                        24h Priority Delivery · 2 Free Revisions
+                      </div>
+                    )}
+
+                    {/* Antique-gold hairline divider */}
+                    <div className="my-3.5 h-px w-full bg-[#C8A24A]/35" aria-hidden="true" />
+
+                    <ul className="space-y-2.5 text-[15px] leading-snug text-stone-100 lg:space-y-3 lg:text-[14px]">
+                      {plan.features.map((feat) => (
+                        <li key={feat} className="flex items-start gap-2.5">
+                          <Check
+                            className="mt-1 h-4 w-4 shrink-0"
+                            style={{ color: isConcierge ? '#6EE7B7' : '#D4AF37' }}
+                            aria-hidden="true"
+                          />
+                          <span>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
 
-                  <p
-                    dir="ltr"
-                    className="inline-block font-serif text-3xl font-medium tabular-nums sm:text-4xl"
-                    style={{ color: 'var(--portal-accent-strong)' }}
-                  >
-                    {formatPlanPrice(currency, priceMap.symbol, amount)}
-                  </p>
-                  <p className="mt-0.5 text-[11px]" style={{ color: 'var(--portal-ink-muted)' }}>
-                    {plan.tagline}
-                  </p>
+                  <div className="mt-4 flex shrink-0 flex-col gap-1.5 pt-2">
+                    {isConcierge ? (
+                      <a
+                        href={whatsappHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border border-emerald-400/55 bg-emerald-950/55 px-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-200 transition-colors hover:border-emerald-300"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        Chat with Zari Studio (WhatsApp)
+                      </a>
+                    ) : (
+                      <Link
+                        href={`/demo/${plan.demoSlug}?to=Sharma+Family`}
+                        className="zari-btn-secondary inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border px-4 text-[10px] font-medium uppercase tracking-[0.14em]"
+                      >
+                        <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        Try Live Preview
+                      </Link>
+                    )}
 
-                  {isConcierge && (
-                    <div className="mt-2.5 rounded-xl border border-emerald-400/35 bg-emerald-950/35 px-3 py-1.5 text-center text-[10px] font-medium tracking-[0.06em] text-emerald-200">
-                      24h Priority Delivery · 2 Free Revisions
-                    </div>
-                  )}
-
-                  <ul
-                    className="mt-3 flex flex-col gap-2 border-t pt-3 text-[11px] leading-snug lg:mt-4 lg:gap-2.5 lg:pt-4 lg:text-xs"
-                    style={{ borderColor: 'var(--portal-border)' }}
-                  >
-                    {plan.features.map((feat) => (
-                      <li key={feat} className="flex items-start gap-2">
-                        <Check
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0"
-                          style={{ color: isConcierge ? '#6EE7B7' : 'var(--portal-accent)' }}
-                          aria-hidden="true"
-                        />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="mt-3 flex shrink-0 flex-col gap-1.5 lg:mt-5 lg:gap-2">
-                  {isConcierge ? (
-                    <a
-                      href={whatsappHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border border-emerald-400/50 bg-emerald-950/50 px-4 text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-200 transition-colors hover:border-emerald-300 lg:min-h-[44px]"
+                    <ShimmerButton
+                      href={isConcierge ? '/concierge' : '/create'}
+                      cta={uiConfig.cta}
+                      className="min-h-[40px] text-[10px]"
                     >
-                      <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                      Chat with Zari Studio (WhatsApp)
-                    </a>
-                  ) : (
-                    <Link
-                      href={`/demo/rajputana-jharokha?plan=${plan.tier}&to=Sharma+Family`}
-                      className="zari-btn-secondary inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border px-4 text-[10px] font-medium uppercase tracking-[0.14em] lg:min-h-[44px] lg:text-[11px]"
-                    >
-                      <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                      Try Live Preview
-                    </Link>
-                  )}
-
-                  <ShimmerButton
-                    href={isConcierge ? '/concierge' : '/create'}
-                    cta={uiConfig.cta}
-                    className="min-h-[42px] lg:min-h-[44px]"
-                  >
-                    {isConcierge ? 'Book Done-For-You' : 'Start Creating'}
-                  </ShimmerButton>
+                      {isConcierge ? 'Book Done-For-You' : 'Start Creating'}
+                    </ShimmerButton>
+                  </div>
                 </div>
               </div>
             );
@@ -296,7 +302,7 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
 
         {/* Gold Pagination Dots anchored cleanly at bottom (mobile only) */}
         <div
-          className="flex shrink-0 items-center justify-center gap-2 pb-1 lg:hidden"
+          className="flex shrink-0 items-center justify-center gap-2 pt-1 lg:hidden"
           role="tablist"
           aria-label="Select plan"
           style={{ paddingBottom: 'max(0.25rem, env(safe-area-inset-bottom))' }}

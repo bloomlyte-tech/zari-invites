@@ -1369,9 +1369,10 @@ function CreatorWizardInner() {
             >
               <button
                 type="button"
-                disabled={step === 1}
-                onClick={() => setStep((s) => Math.max(1, s - 1))}
-                className="zari-btn-secondary inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-5 text-xs font-medium uppercase tracking-[0.14em] disabled:opacity-40"
+                onClick={() =>
+                  step === 1 ? router.push('/#themes') : setStep((s) => Math.max(1, s - 1))
+                }
+                className="zari-btn-secondary inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-5 text-xs font-medium uppercase tracking-[0.14em]"
               >
                 <ArrowLeft className="h-4 w-4" /> Back
               </button>
@@ -1415,15 +1416,16 @@ function CreatorWizardInner() {
         </div>
       </div>
 
-      {/* Floating Gold Play Preview FAB — strictly bottom-right above NEXT (BUG-07) */}
+      {/* Floating Gold Play Preview FAB — strictly right-pinned above NEXT (BUG-08) */}
       <button
         type="button"
+        dir="ltr"
         onClick={openLivePreview}
         aria-label="Preview Invitation"
         title="Preview Invitation"
-        className="zari-glow-royal fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 inline-flex h-14 w-14 touch-manipulation items-center justify-center rounded-full border bg-[#0B0B0C] text-[#F2D88F] transition-transform active:scale-95 lg:hidden"
+        className="zari-fab-glow fixed right-4 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-50 inline-flex h-14 w-14 touch-manipulation items-center justify-center rounded-full border bg-[#0B0B0C] text-[#F2D88F] transition-transform active:scale-95 lg:hidden"
       >
-        <Play className="ms-0.5 h-5 w-5 fill-current" aria-hidden="true" />
+        <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" />
       </button>
 
       {authToast && (

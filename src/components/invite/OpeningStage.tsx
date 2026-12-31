@@ -288,32 +288,44 @@ export function OpeningStage({
             <span className="hidden sm:inline">{soundEnabled ? dict.soundOn : dict.soundOff}</span>
           </button>
 
-          {/* Centered mobile-first 3D perspective stage */}
+          {/* Centered mobile-first 3D perspective stage — entire stage cleanly tappable (CR-24) */}
           <div
-            className="relative flex h-[100dvh] w-full max-w-[430px] items-center justify-center overflow-hidden shadow-2xl"
+            role="button"
+            tabIndex={0}
+            aria-label="Open invitation"
+            onClick={triggerOpen}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                triggerOpen();
+              }
+            }}
+            className="relative flex h-[100dvh] w-full max-w-[430px] cursor-pointer items-center justify-center overflow-hidden shadow-2xl focus:outline-none"
             style={{
               backgroundColor: palette.surface,
               perspective: '1400px',
               transformStyle: 'preserve-3d',
             }}
           >
-            {/* Beat 3 underlying hero card preview — fades out cleanly late in exit to prevent headline ghosting */}
-            <motion.div
-              dir={isRtl ? 'rtl' : 'ltr'}
-              className="flex flex-col items-center justify-center gap-4 px-8 text-center"
-              animate={animating ? { scale: [0.95, 1.0, 1.0], opacity: [0.88, 1, 0] } : { scale: 0.95, opacity: 0.88 }}
-              transition={{ duration: 1.4, times: [0, 0.55, 1], ease: [0.16, 1, 0.3, 1], delay: 1.35 }}
-            >
-              <SacredHeaderMark header={sacredHeader} color={palette.accent} />
-              <p className="font-serif text-3xl font-medium" style={{ color: palette.ink }}>
-                {hostNames}
-              </p>
-              {greetingLine && (
-                <p className="text-[11px] uppercase tracking-[0.2em]" style={{ color: palette.inkMuted }}>
-                  {greetingLine}
+            {/* Beat 3 underlying hero card preview — hidden on wax-envelope to prevent double calligraphy/headline */}
+            {openingStyle !== 'wax-envelope' && (
+              <motion.div
+                dir={isRtl ? 'rtl' : 'ltr'}
+                className="flex flex-col items-center justify-center gap-4 px-8 text-center"
+                animate={animating ? { scale: [0.95, 1.0, 1.0], opacity: [0.88, 1, 0] } : { scale: 0.95, opacity: 0.88 }}
+                transition={{ duration: 1.4, times: [0, 0.55, 1], ease: [0.16, 1, 0.3, 1], delay: 1.35 }}
+              >
+                <SacredHeaderMark header={sacredHeader} color={palette.accent} />
+                <p className="font-serif text-3xl font-medium" style={{ color: palette.ink }}>
+                  {hostNames}
                 </p>
-              )}
-            </motion.div>
+                {greetingLine && (
+                  <p className="text-[11px] uppercase tracking-[0.2em]" style={{ color: palette.inkMuted }}>
+                    {greetingLine}
+                  </p>
+                )}
+              </motion.div>
+            )}
 
             {/* Warm golden light bloom */}
             <motion.div
@@ -376,8 +388,17 @@ export function OpeningStage({
                     className="absolute inset-x-4 top-8 z-10 flex h-[320px] flex-col items-center justify-center gap-3 rounded-sm border bg-[#FFFDF8] p-6 text-center shadow-lg"
                     style={{ borderColor: '#C8A24A' }}
                     initial={{ y: 14, opacity: 0.96 }}
-                    animate={animating ? { y: -130, scale: 1.05, opacity: 1 } : { y: 14, opacity: 0.96 }}
-                    transition={{ duration: 1.65, ease: [0.16, 1, 0.3, 1], delay: 0.82 }}
+                    animate={
+                      animating
+                        ? { y: -130, scale: 1.05, opacity: [0.96, 1, 0] }
+                        : { y: 14, opacity: 0.96 }
+                    }
+                    transition={{
+                      duration: 1.85,
+                      times: [0, 0.72, 1],
+                      ease: [0.16, 1, 0.3, 1],
+                      delay: 0.82,
+                    }}
                   >
                     <SacredHeaderMark header={sacredHeader} color="#855E14" />
                     <p className="font-serif text-2xl font-medium text-[#1A1512]">{hostNames}</p>
@@ -876,56 +897,47 @@ export function OpeningStage({
               </div>
             )}
 
-            {/* Dead-Center 3-Beat Tactile Wax Seal / Medallion Trigger
-                (Anchored cleanly below centerpiece for diya/toran/latkan rituals to avoid stacking) */}
-            <div
-              className={`absolute left-1/2 z-40 flex -translate-x-1/2 flex-col items-center ${
-                openingStyle === 'diya-ignition' ||
-                openingStyle === 'toran-pull' ||
-                openingStyle === 'latkan-ribbon-untie'
-                  ? 'bottom-16'
-                  : 'top-1/2 -translate-y-1/2'
-              }`}
-            >
-              {rippleKey > 0 && animating && (
-                <motion.span
-                  key={rippleKey}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-0 h-[156px] w-[156px] rounded-full border-2 border-[#F2D88F]"
-                  initial={{ scale: 1, opacity: 0.92 }}
-                  animate={{ scale: 2.6, opacity: 0 }}
-                  transition={{ duration: 0.85, ease: 'easeOut' }}
-                />
-              )}
-
-              <motion.button
-                type="button"
-                onClick={triggerOpen}
-                disabled={animating}
-                whileTap={{ scale: 0.9 }}
-                animate={animating ? { scale: [1, 1.07, 0.68], opacity: [1, 1, 0] } : { scale: 1, opacity: 1 }}
-                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                className="group relative flex min-h-[64px] min-w-[64px] touch-manipulation flex-col items-center gap-4 focus:outline-none"
-              >
-                {openingStyle !== 'diya-ignition' &&
-                  openingStyle !== 'toran-pull' &&
-                  openingStyle !== 'latkan-ribbon-untie' && (
-                  <>
+            {/* Dead-Center 3-Beat Tactile Wax Seal / Medallion with subtle 1px heirloom ripple (CR-24) */}
+            {openingStyle !== 'diya-ignition' &&
+              openingStyle !== 'toran-pull' &&
+              openingStyle !== 'latkan-ribbon-untie' && (
+                <div className="pointer-events-none absolute left-1/2 top-1/2 z-40 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
+                  {rippleKey > 0 && animating && (
                     <motion.span
+                      key={rippleKey}
                       aria-hidden="true"
-                      className="pointer-events-none absolute -top-3 h-[178px] w-[178px] rounded-full"
-                      style={{
-                        background:
-                          'radial-gradient(circle, rgba(242,216,143,0.52) 0%, rgba(200,162,74,0.14) 55%, transparent 72%)',
-                      }}
-                      animate={
-                        prefersReduced || animating
-                          ? { scale: 1, opacity: 0.3 }
-                          : { scale: [0.94, 1.12, 0.94], opacity: [0.42, 0.85, 0.42] }
-                      }
-                      transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+                      className="pointer-events-none absolute top-0 h-[156px] w-[156px] rounded-full border border-[#F2D88F]"
+                      initial={{ scale: 1, opacity: 0.9 }}
+                      animate={{ scale: 2.6, opacity: 0 }}
+                      transition={{ duration: 0.85, ease: 'easeOut' }}
                     />
+                  )}
 
+                  {/* Soft Expanding 1px Gold Halo Ripple */}
+                  <motion.span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-0 h-[156px] w-[156px] rounded-full border border-[#F2D88F]"
+                    initial={{ scale: 1, opacity: prefersReduced ? 0.42 : 0.55 }}
+                    animate={
+                      animating
+                        ? { opacity: 0 }
+                        : prefersReduced
+                          ? { scale: 1.08, opacity: 0.42 }
+                          : { scale: [1, 1.42], opacity: [0.55, 0] }
+                    }
+                    transition={
+                      animating
+                        ? { duration: 0.2, ease: 'easeOut' }
+                        : { duration: 2.8, repeat: Infinity, ease: [0.22, 1, 0.36, 1] }
+                    }
+                  />
+
+                  <motion.div
+                    whileTap={{ scale: 0.92 }}
+                    animate={animating ? { scale: [1, 1.06, 0.72], opacity: [1, 1, 0] } : { scale: 1, opacity: 1 }}
+                    transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+                    className="relative flex min-h-[64px] min-w-[64px] flex-col items-center"
+                  >
                     {hasSealImg ? (
                       <div className="relative flex h-[156px] w-[156px] items-center justify-center overflow-hidden rounded-full drop-shadow-[0_14px_28px_rgba(0,0,0,0.48)]">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -950,24 +962,21 @@ export function OpeningStage({
                         <MonogramCrest hostNames={hostNames} accent="#F2D88F" surface={palette.sealBg} size={134} isRtl={isRtl} />
                       </div>
                     )}
-                  </>
-                )}
-
-                <div
-                  className="flex flex-col items-center gap-1 rounded-full border px-6 py-2.5 backdrop-blur-md"
-                  style={{
-                    backgroundColor: 'rgba(11,11,12,0.75)',
-                    borderColor: 'rgba(242,216,143,0.68)',
-                    color: '#FAF6F0',
-                  }}
-                >
-                  <span className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#F2D88F]">
-                    {dict.tapToOpen}
-                  </span>
-                  <span className="text-[10px] opacity-85">{dict.openingNote}</span>
+                  </motion.div>
                 </div>
-              </motion.button>
-            </div>
+              )}
+
+            {/* Frameless Bottom-Center Whisper Hint (CR-24 — zero box, zero border, clear of SKIP OPENING) */}
+            <motion.span
+              aria-hidden="true"
+              animate={animating ? { opacity: 0 } : undefined}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+              className={`pointer-events-none absolute inset-x-0 bottom-16 z-40 text-center font-sans text-[11px] uppercase tracking-[0.26em] text-amber-100/75 [text-shadow:0_1px_10px_rgba(0,0,0,0.88)] ${
+                !animating ? 'zari-whisper-hint' : ''
+              }`}
+            >
+              {dict.tapToOpen}
+            </motion.span>
             {/* Opt-in Skip Opening Pill — unmount immediately once opening starts exiting (CR-22) */}
             {theme.experience.showSkipOpening && !animating && !isOpen && (
               <SkipOpeningPill
