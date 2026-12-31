@@ -19,10 +19,11 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
-  Eye,
+  Play,
   Plus,
   Trash2,
   Upload,
+  X,
 } from 'lucide-react';
 import {
   InvitationSchema,
@@ -34,7 +35,8 @@ import {
 } from '@/types/invitation';
 import { getFirebaseAuth, getFirebaseDb, getFirebaseStorage } from '@/lib/firebase/client';
 import { THEME_REGISTRY, getThemeConfig } from '@/lib/themes/registry';
-import { SUPPORTED_LOCALES, type LocaleCode } from '@/lib/i18n';
+import { getDictionary, SUPPORTED_LOCALES, type LocaleCode } from '@/lib/i18n';
+import { getPlanCapabilities } from '@/lib/config/planFeatures';
 import { compressImageToWebP } from '@/lib/media/compressImage';
 import { getAppSettings } from '@/lib/config/defaultSettings';
 import { getVersesForReligion } from '@/lib/verses/registry';
@@ -53,6 +55,9 @@ import { ZariBrandMark } from '@/components/ui/ZariBrandMark';
 import { ZariSelect } from '@/components/ui/ZariSelect';
 import { SacredHeaderMark } from '@/components/invite/SacredHeaderMark';
 import { MonogramCrest } from '@/components/invite/MonogramCrest';
+import { OpeningStage } from '@/components/invite/OpeningStage';
+import { ScrollStory } from '@/components/invite/ScrollStory';
+import { RoyalTouchSparkles } from '@/components/invite/experience/RoyalTouchSparkles';
 
 const RELIGION_OPTIONS: Array<{ id: ReligionCategory; label: string; greeting: string; headers: SacredHeader[] }> = [
   { id: 'secular', label: 'Pan-Indian / Secular', greeting: 'With warm wishes and joy', headers: ['none', 'botanical'] },
@@ -154,13 +159,18 @@ function CreatorWizardInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialThemeParam = searchParams.get('template') ?? searchParams.get('theme');
-  const initialTheme = THEME_REGISTRY.some((t) => t.id === initialThemeParam)
-    ? String(initialThemeParam)
-    : 'minimal-editorial';
+  const hasValidTemplateParam = Boolean(
+    initialThemeParam && THEME_REGISTRY.some((t) => t.id === initialThemeParam)
+  );
+  const initialTheme = hasValidTemplateParam ? String(initialThemeParam) : 'minimal-editorial';
 
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(hasValidTemplateParam ? 2 : 1);
   const [user, setUser] = useState<User | null>(null);
-  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewModalOpen, setPreviewModalOpen] = useState(false);
+  const [previewSession, setPreviewSession] = useState(0);
+  const [previewStageOpen, setPreviewStageOpen] = useState(false);
+  const [previewSound, setPreviewSound] = useState(false);
+  const [previewLocale, setPreviewLocale] = useState<LocaleCode>('en');
 
   // Step 1
   const matchedTheme = getThemeConfig(initialTheme);
@@ -502,6 +512,85 @@ function CreatorWizardInner() {
     }
   };
 
+  const openLivePreview = () => {
+    setPreviewLocale(language);
+    setPreviewStageOpen(false);
+    setPreviewSession((n) => n + 1);
+    setPreviewModalOpen(true);
+  };
+
+  const previewInvitation = useMemo<Invitation>(() => {
+    const nowIso = new Date().toISOString();
+    const cleanSubEvents = subEvents.map((ev, i) => ({
+      ...ev,
+      id: ev.id || `event-${i + 1}`,
+      title: ev.title.trim() || 'Celebration',
+      venueName: ev.venueName.trim() || 'Venue to be announced',
+      address: ev.address.trim() || 'Location shared with guests',
+    }));
+    return {
+      slug: `demo-${effectiveSlug || 'preview'}`,
+      ownerUid: user?.uid ?? 'preview',
+      planTier: activeTheme.requiredTier,
+      watermarkEnabled: activeTheme.requiredTier === 'free',
+      currency: 'INR',
+      timezone,
+      religion,
+      eventCategory,
+      themeId,
+      openingStyle,
+      sacredHeader,
+      verseId: verseId !== 'none' ? verseId : undefined,
+      customVerseText: customVerseText.trim() || undefined,
+      customVerseTranslation: customVerseTranslation.trim() || undefined,
+      photoOptionalMode,
+      language,
+      isRtl: language === 'ur',
+      hostNames: hostNames.trim() || (isNonWedding ? 'Your Family' : 'Bride & Groom'),
+      headline: headline.trim() || 'We warmly invite you to celebrate with us.',
+      greetingLine: greetingLine.trim(),
+      heroImageUrl: !photoOptionalMode && galleryUrls[0] ? galleryUrls[0] : undefined,
+      galleryUrls,
+      subEvents: cleanSubEvents,
+      interactiveExtras: {
+        dayNightSlider,
+        scratchCardText: scratchCardText.trim() || undefined,
+        confettiPreset: activeTheme.confettiPreset,
+        blessingsWallEnabled,
+        rsvpEnabled,
+      },
+      aiCreditsUsed: 0,
+      status: 'draft',
+      createdAt: nowIso,
+      expiresAt: nowIso,
+    };
+  }, [
+    subEvents,
+    effectiveSlug,
+    user?.uid,
+    activeTheme,
+    timezone,
+    religion,
+    eventCategory,
+    themeId,
+    openingStyle,
+    sacredHeader,
+    verseId,
+    customVerseText,
+    customVerseTranslation,
+    photoOptionalMode,
+    language,
+    hostNames,
+    isNonWedding,
+    headline,
+    greetingLine,
+    galleryUrls,
+    dayNightSlider,
+    scratchCardText,
+    blessingsWallEnabled,
+    rsvpEnabled,
+  ]);
+
   const PreviewCard = (
     <div
       dir={language === 'ur' ? 'rtl' : 'ltr'}
@@ -586,34 +675,46 @@ function CreatorWizardInner() {
           </div>
         </header>
 
-        {/* Collapsible Mobile Preview Drawer */}
-        <div className="mb-5 lg:hidden">
+        {/* Compact Pinned Selected Design Chip (CR-22) */}
+        <div
+          dir="ltr"
+          className="mb-4 flex items-center justify-between gap-3 rounded-2xl border px-3 py-2"
+          style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)' }}
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="relative h-12 w-10 shrink-0 overflow-hidden rounded-lg border border-[#C8A24A]/35">
+              <TemplateCardPreview theme={activeTheme} compact />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <p className="truncate font-serif text-sm font-medium text-[#FAF6F0]">
+                  {activeTheme.name}
+                </p>
+                <span
+                  className={`shrink-0 rounded-full px-2 py-0.5 text-[8px] font-semibold uppercase tracking-[0.12em] ${
+                    activeTheme.requiredTier === 'royal'
+                      ? 'bg-[#C8A24A] text-[#0B0B0C]'
+                      : activeTheme.requiredTier === 'classic'
+                        ? 'border border-[#F2D88F]/70 bg-[#0B0B0C] text-[#F2D88F]'
+                        : 'border border-white/25 bg-black/50 text-[#FAF6F0]'
+                  }`}
+                >
+                  {activeTheme.requiredTier}
+                </span>
+              </div>
+              <p className="truncate text-[10px] uppercase tracking-[0.12em] text-[#FAF6F0]/60">
+                {activeTheme.motifLabel}
+              </p>
+            </div>
+          </div>
+
           <button
             type="button"
-            onClick={() => setPreviewOpen((p) => !p)}
-            className="flex min-h-[44px] w-full items-center justify-between rounded-xl border px-4 text-xs font-medium uppercase tracking-[0.16em]"
-            style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)' }}
+            onClick={() => setStep(1)}
+            className="min-h-[38px] shrink-0 touch-manipulation rounded-full border border-[#C8A24A]/50 px-3.5 text-[10px] font-medium uppercase tracking-[0.14em] text-[#F2D88F] transition-colors hover:border-[#F2D88F]"
           >
-            <span className="inline-flex items-center gap-2">
-              <Eye className="h-4 w-4" style={{ color: 'var(--portal-accent)' }} />
-              Live Mobile Preview
-            </span>
-            {previewOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+            Change
           </button>
-          {previewOpen && (
-            <div className="mt-3 flex flex-col items-center gap-2.5">
-              {PreviewCard}
-              <Link
-                href={`/demo/${themeId}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#C8A24A]/55 px-4 text-[10px] font-medium uppercase tracking-[0.14em] text-[#F2D88F]"
-              >
-                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                Replay Opening
-              </Link>
-            </div>
-          )}
         </div>
 
         {/* Step Indicator */}
@@ -1278,10 +1379,85 @@ function CreatorWizardInner() {
                 Live Preview
               </p>
               {PreviewCard}
+              <button
+                type="button"
+                onClick={openLivePreview}
+                className="inline-flex min-h-[44px] touch-manipulation items-center gap-2 rounded-full border border-[#C8A24A]/70 bg-[#0B0B0C] px-5 text-[11px] font-medium uppercase tracking-[0.14em] text-[#F2D88F] transition-colors hover:border-[#F2D88F]"
+              >
+                <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                Preview Full Opening
+              </button>
             </div>
           </aside>
         </div>
       </div>
+
+      {/* Floating Gold Play Preview FAB (mobile & tablet, cleanly above sticky bottom nav) */}
+      <button
+        type="button"
+        onClick={openLivePreview}
+        aria-label="Preview Invitation"
+        title="Preview Invitation"
+        className="zari-glow-royal fixed bottom-20 right-4 z-30 inline-flex h-14 w-14 touch-manipulation items-center justify-center rounded-full border bg-[#0B0B0C] text-[#F2D88F] transition-transform active:scale-95 lg:hidden"
+      >
+        <Play className="ms-0.5 h-5 w-5 fill-current" aria-hidden="true" />
+      </button>
+
+      {/* Full-Screen Live Interactive Preview Modal (starts from opening ritual) */}
+      {previewModalOpen && (
+        <div
+          key={previewSession}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Live Invitation Preview"
+          dir="ltr"
+          className="fixed inset-0 z-[70] h-[100dvh] w-full overflow-y-auto bg-[#0B0B0C]"
+        >
+          <button
+            type="button"
+            onClick={() => {
+              setPreviewModalOpen(false);
+              setPreviewStageOpen(false);
+            }}
+            aria-label="Close Preview"
+            className="fixed left-4 top-4 z-[90] inline-flex min-h-[44px] touch-manipulation items-center gap-1.5 rounded-full border border-amber-300/35 bg-black/65 px-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-200 backdrop-blur-md transition-colors hover:bg-black/85"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+            <span>Close</span>
+          </button>
+
+          <OpeningStage
+            openingStyle={openingStyle}
+            theme={activeTheme}
+            hostNames={previewInvitation.hostNames}
+            greetingLine={previewInvitation.greetingLine}
+            sacredHeader={previewInvitation.sacredHeader}
+            isRtl={previewLocale === 'ur'}
+            dict={getDictionary(previewLocale)}
+            isOpen={previewStageOpen}
+            onOpen={() => setPreviewStageOpen(true)}
+            soundEnabled={previewSound}
+            onToggleSound={() => setPreviewSound((p) => !p)}
+          />
+
+          <ScrollStory
+            invitation={previewInvitation}
+            theme={activeTheme}
+            capabilities={getPlanCapabilities(activeTheme.requiredTier)}
+            locale={previewLocale}
+            onLocaleChange={setPreviewLocale}
+            onReplayOpening={() => setPreviewStageOpen(false)}
+            soundEnabled={previewSound}
+            onToggleSound={() => setPreviewSound((p) => !p)}
+            isDemo
+          />
+
+          <RoyalTouchSparkles
+            theme={activeTheme}
+            enabled={previewStageOpen && activeTheme.requiredTier === 'royal'}
+          />
+        </div>
+      )}
     </main>
   );
 }

@@ -55,10 +55,14 @@ export async function POST(req: Request) {
     await inviteRef.collection('rsvps').add({
       guestName: parsed.data.guestName,
       attending: parsed.data.attending,
-      guestCount: parsed.data.attending ? parsed.data.guestCount : 1,
-      ...(parsed.data.dietaryNotes ? { dietaryNotes: parsed.data.dietaryNotes } : {}),
+      guestCount: parsed.data.attending ? parsed.data.guestCount : 0,
+      ...(parsed.data.attending && parsed.data.dietaryNotes
+        ? { dietaryNotes: parsed.data.dietaryNotes }
+        : {}),
       ...(parsed.data.blessingMessage ? { blessingMessage: parsed.data.blessingMessage } : {}),
-      ...(parsed.data.songRequest ? { songRequest: parsed.data.songRequest } : {}),
+      ...(parsed.data.attending && parsed.data.songRequest
+        ? { songRequest: parsed.data.songRequest }
+        : {}),
       createdAt: new Date().toISOString(),
     });
 

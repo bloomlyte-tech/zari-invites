@@ -269,7 +269,7 @@ export function OpeningStage({
           key="opening-overlay"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: prefersReduced ? 0.01 : 0.72, ease: 'easeOut' }}
+          transition={{ duration: prefersReduced ? 0.01 : 0.42, ease: 'easeOut' }}
           dir="ltr"
           className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden"
           style={{ backgroundColor: palette.backdrop }}
@@ -297,12 +297,12 @@ export function OpeningStage({
               transformStyle: 'preserve-3d',
             }}
           >
-            {/* Beat 3 underlying hero card preview */}
+            {/* Beat 3 underlying hero card preview — fades out cleanly late in exit to prevent headline ghosting */}
             <motion.div
               dir={isRtl ? 'rtl' : 'ltr'}
               className="flex flex-col items-center justify-center gap-4 px-8 text-center"
-              animate={animating ? { scale: [0.95, 1.0], opacity: [0.7, 1] } : { scale: 0.95, opacity: 0.88 }}
-              transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1], delay: 1.45 }}
+              animate={animating ? { scale: [0.95, 1.0, 1.0], opacity: [0.88, 1, 0] } : { scale: 0.95, opacity: 0.88 }}
+              transition={{ duration: 1.4, times: [0, 0.55, 1], ease: [0.16, 1, 0.3, 1], delay: 1.35 }}
             >
               <SacredHeaderMark header={sacredHeader} color={palette.accent} />
               <p className="font-serif text-3xl font-medium" style={{ color: palette.ink }}>
@@ -968,8 +968,8 @@ export function OpeningStage({
                 </div>
               </motion.button>
             </div>
-            {/* Opt-in Skip Opening Pill */}
-            {theme.experience.showSkipOpening && (
+            {/* Opt-in Skip Opening Pill — unmount immediately once opening starts exiting (CR-22) */}
+            {theme.experience.showSkipOpening && !animating && !isOpen && (
               <SkipOpeningPill
                 onSkip={() => {
                   if (timerRef.current) window.clearTimeout(timerRef.current);

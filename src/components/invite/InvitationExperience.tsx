@@ -10,6 +10,7 @@ import { OpeningStage } from './OpeningStage';
 import { ScrollStory } from './ScrollStory';
 import { DemoConversionPill } from './DemoConversionPill';
 import { sanitizeGuestName } from './GuestInteractions';
+import { RoyalTouchSparkles } from './experience/RoyalTouchSparkles';
 
 interface InvitationExperienceProps {
   invitation: Invitation;
@@ -100,6 +101,12 @@ export function InvitationExperience({
         onToggleSound={() => setSoundEnabled((prev) => !prev)}
         initialBlessings={initialBlessings}
         isDemo={isDemo}
+      />
+
+      {/* Non-blocking celebration touch sparkles for Royal & Concierge once opened (CR-22) */}
+      <RoyalTouchSparkles
+        theme={theme}
+        enabled={isOpen && (activeTier === 'royal' || activeTier === 'concierge')}
       />
 
       {/* Unified non-overlapping bottom bar for demo routes */}

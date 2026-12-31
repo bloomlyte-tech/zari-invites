@@ -191,11 +191,17 @@ export function LandingGallery({
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
         {shown.map((theme) => {
           const demoSlug = SHOWCASE_DEMO_BY_THEME_ID[theme.id]?.slug ?? theme.id;
+          const glowClass =
+            theme.requiredTier === 'royal'
+              ? 'zari-glow-royal'
+              : theme.requiredTier === 'classic'
+                ? 'zari-glow-classic'
+                : 'zari-glow-free';
 
           return (
             <article
               key={theme.id}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-[#C8A24A]/25 bg-[#141311] shadow-sm transition-transform duration-300 hover:-translate-y-0.5 hover:border-[#C8A24A]/55"
+              className={`group flex flex-col overflow-hidden rounded-2xl border bg-[#141311] transition-transform duration-300 hover:-translate-y-0.5 ${glowClass}`}
             >
               <Link
                 href={`/demo/${demoSlug}`}

@@ -144,37 +144,39 @@ export function RsvpStationeryForm({
           </div>
 
           {rsvp.attending && (
-            <div className="flex flex-col gap-1 text-start">
-              <span className="text-[10px] uppercase tracking-[0.2em]" style={{ color: palette.inkMuted }}>
-                {dict.guestCount}
-              </span>
-              <ZariSelect
-                value={String(rsvp.guestCount)}
-                onChange={(v) => rsvp.setGuestCount(Number(v))}
-                tone={palette.isDarkCard ? 'dark' : 'light'}
-                ariaLabel={dict.guestCount}
-                options={[1, 2, 3, 4, 5, 6, 8, 10].map((n) => ({
-                  value: String(n),
-                  label: String(n),
-                }))}
-              />
-            </div>
-          )}
+            <>
+              <div className="flex flex-col gap-1 text-start">
+                <span className="text-[10px] uppercase tracking-[0.2em]" style={{ color: palette.inkMuted }}>
+                  {dict.guestCount} *
+                </span>
+                <ZariSelect
+                  value={String(rsvp.guestCount)}
+                  onChange={(v) => rsvp.setGuestCount(Number(v))}
+                  tone={palette.isDarkCard ? 'dark' : 'light'}
+                  ariaLabel={dict.guestCount}
+                  options={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => ({
+                    value: String(n),
+                    label: String(n),
+                  }))}
+                />
+              </div>
 
-          <label className="flex flex-col gap-1 text-start">
-            <span className="text-[10px] uppercase tracking-[0.2em]" style={{ color: palette.inkMuted }}>
-              {dict.dietaryNotes}
-            </span>
-            <input
-              type="text"
-              maxLength={240}
-              value={rsvp.dietaryNotes}
-              onChange={(e) => rsvp.setDietaryNotes(e.target.value)}
-              placeholder={dict.dietaryPlaceholder}
-              className="min-h-[44px] border-0 border-b bg-transparent px-0 text-sm focus:outline-none"
-              style={inputStyle}
-            />
-          </label>
+              <label className="flex flex-col gap-1 text-start">
+                <span className="text-[10px] uppercase tracking-[0.2em]" style={{ color: palette.inkMuted }}>
+                  {dict.dietaryNotes}
+                </span>
+                <input
+                  type="text"
+                  maxLength={240}
+                  value={rsvp.dietaryNotes}
+                  onChange={(e) => rsvp.setDietaryNotes(e.target.value)}
+                  placeholder={dict.dietaryPlaceholder}
+                  className="min-h-[44px] border-0 border-b bg-transparent px-0 text-sm focus:outline-none"
+                  style={inputStyle}
+                />
+              </label>
+            </>
+          )}
 
           <label className="flex flex-col gap-1 text-start">
             <span className="text-[10px] uppercase tracking-[0.2em]" style={{ color: palette.inkMuted }}>
@@ -191,7 +193,7 @@ export function RsvpStationeryForm({
             />
           </label>
 
-          {songRequestEnabled && (
+          {rsvp.attending && songRequestEnabled && (
             <label className="flex flex-col gap-1 text-start">
               <span className="text-[10px] uppercase tracking-[0.2em]" style={{ color: palette.inkMuted }}>
                 {dict.songRequest}

@@ -284,16 +284,21 @@ export const InvitationSchema = z.object({
 });
 export type Invitation = z.infer<typeof InvitationSchema>;
 
-export const RsvpSchema = z.object({
-  guestName: z.string().trim().min(1).max(100),
-  attending: z.boolean(),
-  guestCount: z.number().int().min(1).max(20),
-  dietaryNotes: z.string().trim().max(240).optional(),
-  blessingMessage: z.string().trim().max(500).optional(),
-  songRequest: z.string().trim().max(120).optional(),
-  honeypot: z.string().max(0).optional(),
-  createdAt: z.string().datetime().optional(),
-});
+export const RsvpSchema = z
+  .object({
+    guestName: z.string().trim().min(1).max(100),
+    attending: z.boolean(),
+    guestCount: z.number().int().min(0).max(20),
+    dietaryNotes: z.string().trim().max(240).optional(),
+    blessingMessage: z.string().trim().max(500).optional(),
+    songRequest: z.string().trim().max(120).optional(),
+    honeypot: z.string().max(0).optional(),
+    createdAt: z.string().datetime().optional(),
+  })
+  .refine((data) => !data.attending || data.guestCount >= 1, {
+    message: 'Please select at least 1 guest.',
+    path: ['guestCount'],
+  });
 export type RsvpEntry = z.infer<typeof RsvpSchema>;
 
 export const OrderStatusSchema = z.enum(['pending_verification', 'approved', 'rejected']);

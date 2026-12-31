@@ -213,10 +213,13 @@ export function ScrollStory({
           slug: invitation.slug,
           guestName: guestName.trim(),
           attending,
-          guestCount,
-          dietaryNotes: dietaryNotes.trim() || undefined,
+          guestCount: attending ? guestCount : 0,
+          dietaryNotes: attending ? dietaryNotes.trim() || undefined : undefined,
           blessingMessage: blessingMessage.trim() || undefined,
-          songRequest: capabilities.songRequest && songRequest.trim() ? songRequest.trim() : undefined,
+          songRequest:
+            attending && capabilities.songRequest && songRequest.trim()
+              ? songRequest.trim()
+              : undefined,
           honeypot,
           demo: isDemo,
         }),
