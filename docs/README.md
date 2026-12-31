@@ -3,8 +3,9 @@
 > **Parent Company:** Bloomlite Technologies  
 > **Domain:** `zari.bloomlite.com`  
 > **Social:** `@zari_invites` (Instagram)  
-> **Master Logo:** `public/brand/zari-logo.png` (Transparent Gold Crest)  
-> **Optional Loader:** `public/brand/zari-loader.gif`
+> **Master Logo:** [`public/brand/zari-logo.svg`](../public/brand/zari-logo.svg) / [`zari-logo.png`](../public/brand/zari-logo.png) (Transparent Gold Crest)  
+> **Compact Crest / Favicon:** [`public/brand/zari-crest.svg`](../public/brand/zari-crest.svg) / [`zari-favicon.png`](../public/brand/zari-favicon.png)  
+> **Animated Loader:** [`public/brand/zari-loader.gif`](../public/brand/zari-loader.gif) · Preview: [`public/brand/preview.html`](../public/brand/preview.html)
 
 ## Vision
 
@@ -38,9 +39,13 @@
 
 ## Core Brand Assets
 
-- `public/brand/zari-logo.png` — Primary Transparent Gold Crest (navbar, footer, subtle watermark).
-- `public/brand/zari-loader.gif` — Optional lightweight crest loader (respect `prefers-reduced-motion`).
-- See [`public/brand/README.txt`](../public/brand/README.txt) for drop-in requirements.
+- [`public/brand/zari-logo.svg`](../public/brand/zari-logo.svg) — Vector master Transparent Gold Crest + `ZARI` wordmark (`1024×1024` viewBox, metallic `#F2D88F → #C8A24A → #8F6B24`).
+- [`public/brand/zari-crest.svg`](../public/brand/zari-crest.svg) — Compact crest + `Z` monogram vector (`1024×1024` viewBox, favicon / wax seal / mobile navbar).
+- [`public/brand/zari-logo.png`](../public/brand/zari-logo.png) — Transparent RGBA PNG raster (`1024×1024`) for OG overlays, navbar, and Free-tier watermark.
+- [`public/brand/zari-favicon.png`](../public/brand/zari-favicon.png) — Transparent RGBA PNG favicon/app icon (`512×512`).
+- [`public/brand/zari-loader.gif`](../public/brand/zari-loader.gif) — Seamless looping transparent loader (`480×480`, 24 fps, 2.0s, `<400KB`; skip when `prefers-reduced-motion`).
+- [`public/brand/preview.html`](../public/brand/preview.html) — Standalone 4-swatch contrast & transparency inspection page.
+- See [`public/brand/README.txt`](../public/brand/README.txt) for drop-in guidance.
 
 ## Repository Layout (Target)
 

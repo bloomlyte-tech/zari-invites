@@ -31,7 +31,7 @@
 
 | ID | Related | Description | Status | Date |
 | :--- | :--- | :--- | :--- | :--- |
-| — | — | None logged yet | — | — |
+| `CR-02` | `US-00` | Generate production-ready Zari SVG/PNG logo kit (`zari-logo.svg`, `zari-crest.svg`, `zari-logo.png`, `zari-favicon.png`), seamless looping `zari-loader.gif` (`480×480`, 24 fps, `<400KB`), and 4-swatch `preview.html` | **Done** | 2026-12-31 |
 
 ## Bugs (`BUG-XX`)
 
@@ -44,3 +44,4 @@
 | Date | Item | Summary |
 | :--- | :--- | :--- |
 | 2026-12-31 | `US-00` | Initialized `/docs/` (`README`, `ARCHITECTURE`, `DESIGN_SYSTEM`, `PRICING_AND_PAYMENTS`, `AGILE_TRACKER`), 5 repo-local skills under `.agent/skills/`, and `public/brand/README.txt`. |
+| 2026-12-31 | `CR-02` | Generated transparent gold crest brand kit (`zari-logo.svg`, `zari-crest.svg`, `zari-logo.png`, `zari-favicon.png`, `zari-loader.gif` at 389KB, `preview.html`) and updated brand docs. |

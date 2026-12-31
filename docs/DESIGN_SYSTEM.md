@@ -7,6 +7,19 @@ Zari blends the warmth of handmade archival cotton paper, metallic zari embroide
 - **Canvas Frame:** Centered mobile-first invite card (`max-w-[430px]`) on a subtly tinted desktop backdrop featuring gentle ambient texture and optional watermark crest (`public/brand/zari-logo.png`).
 - **Tactile Cues:** Fine SVG paper-grain overlay (low opacity, `pointer-events-none`), hairline gold rules (`1px` translucent `#C8A24A`), subtle inner bevels, generous negative space.
 
+### Brand Assets (`public/brand/`)
+
+| Asset | Dimensions | Format | Usage |
+| :--- | :--- | :--- | :--- |
+| `zari-logo.svg` | `1024×1024` viewBox | Transparent SVG (vector) | Master gold crest + `Z` monogram + `ZARI` wordmark (hero, print, high-DPI UI) |
+| `zari-crest.svg` | `1024×1024` viewBox | Transparent SVG (vector) | Crest + `Z` monogram only (compact mobile navbar, wax seals, badges) |
+| `zari-logo.png` | `1024×1024` | Transparent RGBA PNG | Raster master for OG overlays, email/social, Free-tier watermark |
+| `zari-favicon.png` | `512×512` | Transparent RGBA PNG | Favicon, Apple touch icon & PWA icon source |
+| `zari-loader.gif` | `480×480` (24 fps, 2.0s loop) | Transparent GIF (`<400KB`) | Rotating 16-fold filigree + diagonal shimmer + glints (skip on `prefers-reduced-motion`) |
+| `preview.html` | Responsive | Static HTML | 4-swatch contrast & transparency inspection (`#FAF6F0`, `#0B3B2E`, `#4A102A`, `#0F3D3E`) |
+
+Gradient stops: `#F2D88F` → `#C8A24A` → `#8F6B24` (vector path glyphs — zero font dependency).
+
 ## 2. Core Color Palette
 
 | Token | Name | Hex | Usage |
