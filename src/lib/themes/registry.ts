@@ -14,6 +14,14 @@ export interface ThemePalette {
   isDarkCard: boolean;   // Helps controls adapt contrast
 }
 
+export interface ThemeArtAssets {
+  doorsImage?: string;
+  curtainsImage?: string;
+  backdropImage?: string;
+  paperTexture?: string;
+  waxSealImage?: string;
+}
+
 export interface ThemeConfig {
   id: string;
   name: string;
@@ -28,6 +36,7 @@ export interface ThemeConfig {
   palette: ThemePalette;
   dayNightSupported: boolean;
   ornamentStyle: 'jharokha' | 'jaali' | 'cathedral' | 'phulkari' | 'lotus' | 'editorial';
+  artAssets: ThemeArtAssets;
 }
 
 export const THEME_REGISTRY: ThemeConfig[] = [
@@ -44,6 +53,11 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     motifLabel: 'Royal Rajasthani',
     ornamentStyle: 'jharokha',
     dayNightSupported: true,
+    artAssets: {
+      doorsImage: '/themes/rajputana-jharokha/doors.webp',
+      paperTexture: '/themes/shared/cotton-paper.webp',
+      waxSealImage: '/themes/shared/wax-seal.png',
+    },
     palette: {
       backdrop: '#2A0B14',
       surface: '#FAF4E8',
@@ -71,6 +85,11 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     motifLabel: 'Nikah & Walima',
     ornamentStyle: 'jaali',
     dayNightSupported: true,
+    artAssets: {
+      doorsImage: '/themes/mughal-jaali/doors.webp',
+      paperTexture: '/themes/shared/cotton-paper.webp',
+      waxSealImage: '/themes/shared/wax-seal.png',
+    },
     palette: {
       backdrop: '#061F18',
       surface: '#0B3B2E',
@@ -98,6 +117,11 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     motifLabel: 'Classic Cathedral',
     ornamentStyle: 'cathedral',
     dayNightSupported: false,
+    artAssets: {
+      doorsImage: '/themes/cathedral-stained-glass/doors.webp',
+      paperTexture: '/themes/shared/cotton-paper.webp',
+      waxSealImage: '/themes/shared/wax-seal.png',
+    },
     palette: {
       backdrop: '#0D2A2B',
       surface: '#FBF7F2',
@@ -125,6 +149,11 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     motifLabel: 'Anand Karaj',
     ornamentStyle: 'phulkari',
     dayNightSupported: true,
+    artAssets: {
+      curtainsImage: '/themes/golden-phulkari/curtains.webp',
+      paperTexture: '/themes/shared/cotton-paper.webp',
+      waxSealImage: '/themes/shared/wax-seal.png',
+    },
     palette: {
       backdrop: '#0C162C',
       surface: '#FAF5E9',
@@ -152,6 +181,11 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     motifLabel: 'Jain / Buddhist',
     ornamentStyle: 'lotus',
     dayNightSupported: false,
+    artAssets: {
+      backdropImage: '/themes/dilwara-lotus/backdrop.webp',
+      paperTexture: '/themes/shared/cotton-paper.webp',
+      waxSealImage: '/themes/shared/wax-seal.png',
+    },
     palette: {
       backdrop: '#362D24',
       surface: '#FCF9F3',
@@ -179,6 +213,11 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     motifLabel: 'Pan-Indian / Global',
     ornamentStyle: 'editorial',
     dayNightSupported: false,
+    artAssets: {
+      backdropImage: '/themes/minimal-editorial/liner.webp',
+      paperTexture: '/themes/shared/cotton-paper.webp',
+      waxSealImage: '/themes/shared/wax-seal.png',
+    },
     palette: {
       backdrop: '#1A1815',
       surface: '#FAF6F0',

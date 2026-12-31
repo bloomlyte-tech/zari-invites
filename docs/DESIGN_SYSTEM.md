@@ -91,7 +91,22 @@ Every ritual uses **3-beat choreography**: (1) **Living Idle** (breathing gold h
 | `velvet-curtains` | Multi-pleat draped velvet curtains, Phulkari gold hem border, tassel tie-backs & scalloped valance parting via `scaleX`/`translateX` + golden spotlight | Classic, Royal, Concierge |
 | `lotus-bloom` | 3 concentric layers of gold-veined SVG petals unfurling sequentially (`outer → middle → inner`) with spring physics around a golden core | Classic, Royal, Concierge |
 
-## 6. Scroll Storytelling Sequence (`/i/[slug]`)
+## 6. Bespoke Illustrated Art Layers (`public/themes/`)
+
+Front-facing orthographic master plates optimized for 4G mobile (`<=900×1600` WebP `<180KB`; `wax-seal.png` `320×320` `<60KB`):
+
+| Asset | Format | Used By |
+| :--- | :--- | :--- |
+| `public/themes/shared/wax-seal.png` | `320×320` Transparent PNG | 3D sculpted gold wax seal tap trigger across rituals |
+| `public/themes/shared/cotton-paper.webp` | `900×1600` WebP | Envelope body & `ScrollStory` blend overlay (`multiply`/`soft-light`, `0.14`) |
+| `public/themes/rajputana-jharokha/doors.webp` | `900×1600` WebP | 50/50 3D hinged carved sandstone palace doors + toran |
+| `public/themes/mughal-jaali/doors.webp` | `900×1600` WebP | 50/50 3D hinged emerald backlit jaali shutters + fanoos |
+| `public/themes/cathedral-stained-glass/doors.webp` | `900×1600` WebP | 50/50 3D hinged ivory cathedral doors + pastel transom |
+| `public/themes/golden-phulkari/curtains.webp` | `900×1600` WebP | 50/50 gathering navy & saffron velvet curtains + Phulkari hem |
+| `public/themes/dilwara-lotus/backdrop.webp` | `900×1600` WebP | Hand-painted marble sanctuary arch beneath 3-layer lotus petals |
+| `public/themes/minimal-editorial/liner.webp` | `900×1600` WebP | Watercolor botanical silk envelope inner liner |
+
+## 7. Scroll Storytelling Sequence (`/i/[slug]`)
 
 1. **Hero / Monogram:** Optional sacred header, host/couple names or intertwined crest monogram, primary date + city, subtle photo or pure typographic centerpiece.
 2. **Live Countdown:** Real-time countdown calculated against the event's UTC ISO timestamp & IANA `timezone` (with viewer-local fallback label when zones differ).

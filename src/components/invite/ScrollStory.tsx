@@ -286,16 +286,19 @@ export function ScrollStory({
           fontFamily: `${localeMeta.fontVar}, var(--font-cormorant), Georgia, serif`,
         }}
       >
-        {/* Subtle archival SVG paper-grain overlay (pointer-events-none, <=0.05 opacity) */}
-        <svg
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-0 h-full w-full opacity-[0.04]"
-        >
-          <filter id="zari-grain">
-            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
-          </filter>
-          <rect width="100%" height="100%" filter="url(#zari-grain)" />
-        </svg>
+        {/* Bespoke cotton paper texture overlay (CR-05) with theme-aware blend mode */}
+        {theme.artAssets.paperTexture && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 opacity-[0.14]"
+            style={{
+              backgroundImage: `url(${theme.artAssets.paperTexture})`,
+              backgroundSize: '430px auto',
+              backgroundRepeat: 'repeat-y',
+              mixBlendMode: palette.isDarkCard ? 'soft-light' : 'multiply',
+            }}
+          />
+        )}
 
         {/* Ornamental inner hairline border */}
         <div
