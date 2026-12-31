@@ -25,7 +25,7 @@
 | `US-04` | Story | Dynamic WhatsApp OG Previews (`next/og`), Deterministic + Optional Gemini AI Caption Studio & Share Hub (`/share/[slug]`) | **Done** | 1200×630 Satori Flexbox OG card, `?to=` builder, 6-lang × 4-tone templates, pure-SVG QR |
 | `US-05` | Story | Admin Console (`/admin`) — Feature Flags, AI Kill Switches, Multi-Currency Pricing, UPI Settings, Payment Approval Queue & Concierge Orders | **Done** | `/upgrade/[slug]` UPI + QR, 4 `/api/admin/*` endpoints, `scripts/set-admin.mjs` |
 | `US-06` | Story | Optional AI Enhancements — Paste-to-Fill Card Extractor & Venue Watercolor Stylizer (`@google/genai`, `gemini-2.5-flash`) | **Done** | `/api/ai/extract-invite`, `/api/ai/stylize-venue`, `AiAssistPanel.tsx` gated by `/admin` |
-| `US-07` | Story | Security Hardening, Blaze Cost Guardrails, Performance Audit & Firebase App Hosting Deployment (`docs/DEPLOYMENT.md`) | Todo | Billing alerts, referrer-restricted Maps key |
+| `US-07` | Story | Security Hardening, Blaze Cost Guardrails, Performance Audit & Firebase App Hosting Deployment (`docs/DEPLOYMENT.md`) | **Done** | CSP & security headers, branded 404, `robots.ts`, `sitemap.ts`, `DEPLOYMENT.md` |
 
 ## Change Requests (`CR-XX`)
 
@@ -59,3 +59,4 @@
 | 2026-12-31 | `US-04` | Built dynamic `next/og` 1200×630 WhatsApp preview (`opengraph-image.tsx`), updated `generateMetadata`, added 6-language × 4-tone deterministic caption studio + guarded `@google/genai` route (`/api/captions/generate`), pure-SVG downloadable QR code (`QrCodeCard.tsx`), and full `/share/[slug]` hub. |
 | 2026-12-31 | `US-05` | Built percent-encoded UPI helper (`src/lib/payments/upi.ts`), `/upgrade/[slug]` checkout with dynamic local SVG QR & receipt upload, `verifyAdmin.ts`, 4 `/api/admin/*` endpoints with atomic Approve & Unlock transaction, 4-tab `/admin` console, and `scripts/set-admin.mjs`. |
 | 2026-12-31 | `US-06` | Added optional Gemini routes (`/api/ai/extract-invite` with `gemini-2.5-flash` JSON schema + anti-injection/anti-scripture guards; `/api/ai/stylize-venue` auth-gated with `gemini-2.5-flash-image` + graceful fallback) and `AiAssistPanel.tsx` wired into `/create`. |
+| 2026-12-31 | `US-07` | Hardened `next.config.ts` with CSP & security headers, audited all API routes/rules/secrets, added Zari-branded `not-found.tsx`, `robots.ts`, `sitemap.ts`, and wrote `docs/DEPLOYMENT.md` launch runbook. |

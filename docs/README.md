@@ -1,5 +1,6 @@
 # Zari — Engineering Hub & Single Source of Truth
 
+> **Status:** `v1.0` Launch-Ready (`US-00` through `US-07` Complete)  
 > **Parent Company:** Bloomlite Technologies  
 > **Domain:** `zari.bloomlite.com`  
 > **Social:** `@zari_invites` (Instagram)  
@@ -25,6 +26,7 @@
 | [`ARCHITECTURE.md`](./ARCHITECTURE.md) | Tech stack, route map, Firestore schemas, security & Blaze cost guardrails |
 | [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) | Palette, multi-script typography, 6 themes, 4 opening rituals, scroll flow & cultural rules |
 | [`PRICING_AND_PAYMENTS.md`](./PRICING_AND_PAYMENTS.md) | 4-tier matrix (`config/app_settings`), UPI deep link + QR flow, UTR admin approval |
+| [`DEPLOYMENT.md`](./DEPLOYMENT.md) | Firebase App Hosting launch runbook, secrets, billing alerts, Maps key restrictions & domain cutover |
 | [`AGILE_TRACKER.md`](./AGILE_TRACKER.md) | Classification rules (`US-XX`, `CR-XX`, `BUG-XX`), active sprint backlog & status log |
 
 ## In-Repo Antigravity Skills (`.agent/skills/`)
