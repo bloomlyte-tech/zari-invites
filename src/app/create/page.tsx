@@ -72,9 +72,14 @@ const EVENT_TYPES = [
 
 const OPENINGS: Array<{ id: OpeningStyle; label: string; badge?: string }> = [
   { id: 'wax-envelope', label: 'Wax-Seal Envelope' },
+  { id: 'palm-fan', label: 'Palm Fan Folio' },
   { id: 'bifold-doors', label: 'Carved Bi-Fold Doors', badge: 'Classic+' },
   { id: 'velvet-curtains', label: 'Velvet Curtains', badge: 'Classic+' },
   { id: 'lotus-bloom', label: 'Lotus Bloom', badge: 'Classic+' },
+  { id: 'royal-scroll', label: 'Royal Scroll', badge: 'Royal' },
+  { id: 'kolam-trace', label: 'Kolam Trace Mandala', badge: 'Royal' },
+  { id: 'veil-lift', label: 'Sheer Veil Lift', badge: 'Royal' },
+  { id: 'celestial-eclipse', label: 'Celestial Eclipse', badge: 'Royal' },
 ];
 
 const SACRED_LABELS: Record<SacredHeader, string> = {
@@ -154,6 +159,7 @@ function CreatorWizardInner() {
   const [galleryUrls, setGalleryUrls] = useState<string[]>([]);
   const [previousGalleryUrls, setPreviousGalleryUrls] = useState<string[] | null>(null);
   const [aiFlags, setAiFlags] = useState({ aiEnabled: false, aiStylizerEnabled: false });
+  const [themeVisibility, setThemeVisibility] = useState<Record<string, boolean>>({});
   const [uploading, setUploading] = useState(false);
   const [uploadMsg, setUploadMsg] = useState('');
   const [dayNightSlider, setDayNightSlider] = useState(false);
@@ -184,6 +190,7 @@ function CreatorWizardInner() {
           aiEnabled: s.aiEnabled,
           aiStylizerEnabled: s.aiStylizerEnabled,
         });
+        setThemeVisibility(s.themeVisibility ?? {});
       })
       .catch(() => {});
     return () => {
@@ -552,28 +559,44 @@ function CreatorWizardInner() {
                   </label>
                 </div>
 
-                <label className="flex flex-col gap-1.5">
+                <div className="flex flex-col gap-2">
                   <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
-                    Theme Edition
+                    Theme Edition (Free ready now · Classic/Royal unlock via /upgrade)
                   </span>
                   <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                    {THEME_REGISTRY.map((t) => {
+                    {THEME_REGISTRY.filter((t) => themeVisibility[t.id] !== false).map((t) => {
                       const active = t.id === themeId;
                       return (
                         <button
                           key={t.id}
                           type="button"
-                          onClick={() => setThemeId(t.id)}
-                          className={`min-h-[48px] rounded-xl border px-3 py-2 text-start text-xs font-medium ${
+                          onClick={() => {
+                            setThemeId(t.id);
+                            setOpeningStyle(t.defaultOpening);
+                          }}
+                          className={`flex min-h-[56px] flex-col items-start justify-between gap-1 rounded-xl border px-3 py-2 text-start text-xs font-medium ${
                             active ? 'zari-btn-primary' : 'zari-btn-secondary'
                           }`}
                         >
-                          {t.name}
+                          <span className="line-clamp-1">{t.name}</span>
+                          <span
+                            className="text-[9px] uppercase tracking-[0.14em] opacity-80"
+                          >
+                            {t.requiredTier === 'royal' ? '👑 Royal' : t.requiredTier === 'classic' ? 'Classic' : 'Free'}
+                          </span>
                         </button>
                       );
                     })}
                   </div>
-                </label>
+                  {activeTheme.requiredTier !== 'free' && (
+                    <p
+                      className="rounded-lg border border-dashed px-3 py-2 text-[11px]"
+                      style={{ borderColor: 'var(--portal-accent)', color: 'var(--portal-accent-strong)' }}
+                    >
+                      You selected a <strong className="uppercase">{activeTheme.requiredTier}</strong> edition — design &amp; preview freely now, then unlock watermark removal and full effects on <strong>/upgrade/[slug]</strong> after publishing.
+                    </p>
+                  )}
+                </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <label className="flex flex-col gap-1.5">

@@ -26,7 +26,7 @@
 | `US-05` | Story | Admin Console (`/admin`) — Feature Flags, AI Kill Switches, Multi-Currency Pricing, UPI Settings, Payment Approval Queue & Concierge Orders | **Done** | `/upgrade/[slug]` UPI + QR, 4 `/api/admin/*` endpoints, `scripts/set-admin.mjs` |
 | `US-06` | Story | Optional AI Enhancements — Paste-to-Fill Card Extractor & Venue Watercolor Stylizer (`@google/genai`, `gemini-2.5-flash`) | **Done** | `/api/ai/extract-invite`, `/api/ai/stylize-venue`, `AiAssistPanel.tsx` gated by `/admin` |
 | `US-07` | Story | Security Hardening, Blaze Cost Guardrails, Performance Audit & Firebase App Hosting Deployment (`docs/DEPLOYMENT.md`) | **Done** | CSP & security headers, branded 404, `robots.ts`, `sitemap.ts`, `DEPLOYMENT.md` |
-| `US-08A` | Story | Expand Hindu, Islamic & Christian collections to 3 themes each (6 new themes + demo invites + art plates) | **Blocked (Art Quota)** | All 6 themes & demo invites live with SVG fallback; `marigold-courtyard/liner.webp` (101.9 KB) done; 5 WebP plates await `image-generator` quota reset (~3h46m) |
+| `US-08B` | Story | 5 New Opening Rituals (`royal-scroll`, `kolam-trace`, `veil-lift`, `celestial-eclipse`, `palm-fan`), 18-Theme Catalog (1 Free / 1 Classic / 1 Royal per culture) & Tier Badges | **Blocked (Art Quota)** | All 9 rituals, 18 themes, demo invites & tier badges live (zero 404s); 6 new WebP plates + 5 from `US-08A` await `image-generator` quota reset (~3h38m) |
 
 ## Change Requests (`CR-XX`)
 
@@ -62,3 +62,4 @@
 | 2026-12-31 | `US-06` | Added optional Gemini routes (`/api/ai/extract-invite` with `gemini-2.5-flash` JSON schema + anti-injection/anti-scripture guards; `/api/ai/stylize-venue` auth-gated with `gemini-2.5-flash-image` + graceful fallback) and `AiAssistPanel.tsx` wired into `/create`. |
 | 2026-12-31 | `US-07` | Hardened `next.config.ts` with CSP & security headers, audited all API routes/rules/secrets, added Zari-branded `not-found.tsx`, `robots.ts`, `sitemap.ts`, and wrote `docs/DEPLOYMENT.md` launch runbook. |
 | 2026-12-31 | `US-08A` | Registered 6 new themes (`kanjeevaram-temple-silk`, `marigold-courtyard`, `royal-dakhni-velvet`, `pearl-crescent-envelope`, `goan-heritage-villa`, `ivory-lace-pearl`) with demo invites & `marigold-courtyard/liner.webp` (`101.9 KB`); 5 raster plates paused on HTTP 429 image-gen quota (zero-404 SVG fallback active). |
+| 2026-12-31 | `US-08B` | Added 5 out-of-the-box rituals (`royal-scroll`, `kolam-trace`, `veil-lift`, `celestial-eclipse`, `palm-fan`), completed 18-theme catalog (3 per culture, 1 Free / 1 Classic / 1 Royal), wired tier badges across `/`, `/demo`, `/create` & `themeVisibility`; 6 new WebP plates await image-gen quota reset. |

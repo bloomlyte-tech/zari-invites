@@ -86,6 +86,12 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
     'pearl-crescent-envelope': true,
     'goan-heritage-villa': true,
     'ivory-lace-pearl': true,
+    'darbar-marble-arch': true,
+    'kesari-floral-envelope': true,
+    'sandalwood-sanctuary': true,
+    'serene-stupa-envelope': true,
+    'midnight-starlight': true,
+    'botanical-garden-bloom': true,
   },
   upiConfig: {
     pa: '',

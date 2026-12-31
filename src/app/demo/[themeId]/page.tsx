@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import { THEME_REGISTRY } from '@/lib/themes/registry';
+import { THEME_REGISTRY, getThemeConfig } from '@/lib/themes/registry';
 import { DEMO_INVITATIONS } from '@/lib/themes/demoData';
 import { InvitationExperience } from '@/components/invite/InvitationExperience';
 
@@ -31,6 +31,12 @@ export default async function DemoThemePage({
   const { themeId } = await params;
   const bundle = DEMO_INVITATIONS[themeId];
   if (!bundle) notFound();
+  const theme = getThemeConfig(themeId);
+  const demoInvite = {
+    ...bundle.invitation,
+    planTier: theme.requiredTier,
+    openingStyle: theme.defaultOpening,
+  };
 
   return (
     <div className="relative">
@@ -44,7 +50,7 @@ export default async function DemoThemePage({
       </Link>
 
       <InvitationExperience
-        invitation={bundle.invitation}
+        invitation={demoInvite}
         initialBlessings={bundle.blessings}
         isDemo
       />

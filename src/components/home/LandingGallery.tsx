@@ -2,8 +2,31 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Eye, Sparkles } from 'lucide-react';
-import { THEME_REGISTRY, type ThemeConfig } from '@/lib/themes/registry';
+import { Crown, Eye, Sparkles } from 'lucide-react';
+import { THEME_REGISTRY, type TemplateTier, type ThemeConfig } from '@/lib/themes/registry';
+
+function TierBadge({ tier }: { tier: TemplateTier }) {
+  if (tier === 'royal') {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-[#C8A24A] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-[#0B0B0C] shadow">
+        <Crown className="h-2.5 w-2.5" aria-hidden="true" />
+        Royal
+      </span>
+    );
+  }
+  if (tier === 'classic') {
+    return (
+      <span className="inline-flex items-center rounded-full border border-[#F2D88F]/70 bg-[#0B0B0C]/75 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-[#F2D88F] backdrop-blur-sm">
+        Classic
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center rounded-full border border-white/40 bg-black/55 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-[#FAF6F0] backdrop-blur-sm">
+      Free
+    </span>
+  );
+}
 
 type FilterId =
   | 'all'
@@ -112,6 +135,9 @@ export function LandingGallery() {
                 ) : (
                   <div className="h-full w-full" style={{ backgroundColor: theme.palette.surface }} />
                 )}
+                <div className="absolute end-3 top-3 z-10">
+                  <TierBadge tier={theme.requiredTier} />
+                </div>
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-4 text-start text-[#FAF6F0]">
                   <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#F2D88F]">
                     {theme.motifLabel}

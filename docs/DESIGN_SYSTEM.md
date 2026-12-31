@@ -107,10 +107,19 @@ Front-facing orthographic master plates optimized for 4G mobile (`<=900×1600` W
 | `public/themes/minimal-editorial/liner.webp` | `900×1600` WebP | Watercolor botanical silk envelope inner liner |
 | `public/themes/marigold-courtyard/liner.webp` | `756×1344` WebP | Watercolor marigold, mango leaves & ivory courtyard border (`101.9 KB`) |
 
-### Expanded Multicultural Collection (`US-08A`)
-- **Hindu (3):** `rajputana-jharokha`, `kanjeevaram-temple-silk` (pending WebP plate — SVG fallback active), `marigold-courtyard` (`liner.webp` live).
-- **Islamic (3, RTL-ready):** `mughal-jaali`, `royal-dakhni-velvet` (pending WebP plate — SVG fallback active), `pearl-crescent-envelope` (pending WebP plate — SVG fallback active).
-- **Christian (3):** `cathedral-stained-glass`, `goan-heritage-villa` (pending WebP plate — SVG fallback active), `ivory-lace-pearl` (pending WebP plate — SVG fallback active).
+### Complete 18-Theme Tier Matrix (`US-08B` — 1 Free, 1 Classic, 1 Royal per Culture)
+| Culture | Free | Classic | Royal |
+| :--- | :--- | :--- | :--- |
+| Hindu | `marigold-courtyard` (`wax-envelope`) | `rajputana-jharokha` (`bifold-doors`) | `kanjeevaram-temple-silk` (`royal-scroll`) |
+| Islamic (RTL) | `pearl-crescent-envelope` (`wax-envelope`) | `mughal-jaali` (`bifold-doors`) | `royal-dakhni-velvet` (`celestial-eclipse`) |
+| Christian | `goan-heritage-villa` (`wax-envelope`) | `cathedral-stained-glass` (`bifold-doors`) | `ivory-lace-pearl` (`veil-lift`) |
+| Sikh | `kesari-floral-envelope` (`wax-envelope`) | `golden-phulkari` (`velvet-curtains`) | `darbar-marble-arch` (`royal-scroll`) |
+| Jain / Buddhist | `serene-stupa-envelope` (`palm-fan`) | `sandalwood-sanctuary` (`bifold-doors`) | `dilwara-lotus` (`kolam-trace`) |
+| Milestones / Global | `minimal-editorial` (`wax-envelope`) | `botanical-garden-bloom` (`lotus-bloom`) | `midnight-starlight` (`celestial-eclipse`) |
+
+### Nine Ceremonial Opening Rituals (`OpeningStage.tsx`)
+All 9 rituals use dead-center Tap-to-Open trigger, `~2.8s–3.2s` ease `[0.16, 1, 0.3, 1]`, GPU-only motion, zero CSS `repeating-linear-gradient` stripes, and `prefers-reduced-motion` bypass:
+1. `wax-envelope` (Free+) · 2. `palm-fan` (Free+) · 3. `bifold-doors` (Classic+) · 4. `velvet-curtains` (Classic+) · 5. `lotus-bloom` (Classic+) · 6. `royal-scroll` (Royal) · 7. `kolam-trace` (Royal) · 8. `veil-lift` (Royal) · 9. `celestial-eclipse` (Royal).
 
 ## 7. Scroll Storytelling Sequence (`/i/[slug]`)
 

@@ -68,7 +68,7 @@ Zari/
 │   │   ├── upgrade/[slug]/page.tsx # Business UPI deep-link, dynamic QR & UTR checkout
 │   │   ├── admin/page.tsx        # Custom-claim Admin Console (orders, settings, concierge, moderation)
 │   │   ├── dashboard/[slug]/page.tsx # Owner RSVP, blessings & CSV dashboard
-│   │   ├── demo/                 # 6-theme interactive showcase (/demo, /demo/[themeId])
+│   │   ├── demo/                 # 18-theme interactive showcase (/demo, /demo/[themeId])
 │   │   ├── i/[slug]/
 │   │   │   ├── page.tsx          # SSR published invitation renderer + OG metadata
 │   │   │   └── opengraph-image.tsx # Dynamic 1200×630 next/og (Satori) preview card
@@ -85,7 +85,7 @@ Zari/
 │   │   ├── invite/loadPublished.ts # Shared SSR invitation loader & event summary helper
 │   │   ├── config/defaultSettings.ts  # Multi-currency defaults + getAppSettings()
 │   │   ├── firebase/             # client.ts (browser singleton) & admin.ts (server-only)
-│   │   ├── themes/               # registry.ts (6 themes) & demoData.ts
+│   │   ├── themes/               # registry.ts (18 themes, 3/culture) & demoData.ts
 │   │   └── i18n.ts               # Locale & RTL direction helper
 │   └── types/invitation.ts       # Strict Zod schemas & TypeScript contracts
 ├── scripts/set-admin.mjs         # One-time Firebase custom-claim admin bootstrap script

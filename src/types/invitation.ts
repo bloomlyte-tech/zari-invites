@@ -56,6 +56,11 @@ export const OpeningStyleSchema = z.enum([
   'bifold-doors',
   'velvet-curtains',
   'lotus-bloom',
+  'royal-scroll',
+  'kolam-trace',
+  'veil-lift',
+  'celestial-eclipse',
+  'palm-fan',
 ]);
 export type OpeningStyle = z.infer<typeof OpeningStyleSchema>;
 

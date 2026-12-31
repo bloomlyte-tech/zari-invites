@@ -68,7 +68,10 @@ export function InvitationExperience({
 
   const activeTier: PlanTier = isDemo ? demoTier : invitation.planTier;
   const capabilities = getPlanCapabilities(activeTier);
-  const effectiveOpening = capabilities.allOpenings ? invitation.openingStyle : 'wax-envelope';
+  const effectiveOpening =
+    capabilities.allOpenings || invitation.openingStyle === 'palm-fan'
+      ? invitation.openingStyle
+      : 'wax-envelope';
   const guestToName = queryGuestName || (isDemo && demoGuestToggle ? 'Sharma Family' : '');
 
   const dict = getDictionary(locale);

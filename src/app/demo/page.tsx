@@ -1,12 +1,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, Globe, Sparkles } from 'lucide-react';
+import { ArrowLeft, Crown, Globe, Sparkles } from 'lucide-react';
 import { THEME_REGISTRY } from '@/lib/themes/registry';
 import { PortalThemeToggle } from '@/components/providers/ThemeProvider';
 
 export const metadata = {
-  title: 'Explore Themes — Zari Invitations',
-  description: 'Preview all 6 multicultural interactive invitation themes and 4 tactile opening rituals.',
+  title: 'Explore 18 Themes — Zari Invitations',
+  description: 'Preview all 18 multicultural interactive invitation themes and 9 tactile opening rituals.',
 };
 
 export default function DemoGalleryPage() {
@@ -49,10 +49,10 @@ export default function DemoGalleryPage() {
             Interactive Showcase
           </p>
           <h1 className="font-serif text-4xl font-medium sm:text-5xl">
-            Six Multicultural Editions
+            Eighteen Multicultural Editions
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed" style={{ color: 'var(--portal-ink-muted)' }}>
-            Tap any card to experience its tactile opening ritual, live timezone countdown, 6-language switcher (including RTL Urdu), and stationery RSVP.
+            Tap any card to preview its Free, Classic, or Royal edition live — featuring 9 ceremonial opening rituals, 6 languages (including RTL Urdu), and stationery RSVP.
           </p>
         </section>
 
@@ -80,6 +80,22 @@ export default function DemoGalleryPage() {
                   className="pointer-events-none absolute inset-3 rounded-sm border"
                   style={{ borderColor: theme.palette.accentSoft }}
                 />
+                <div className="absolute end-4 top-4">
+                  {theme.requiredTier === 'royal' ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#C8A24A] px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#0B0B0C]">
+                      <Crown className="h-2.5 w-2.5" aria-hidden="true" />
+                      Royal
+                    </span>
+                  ) : theme.requiredTier === 'classic' ? (
+                    <span className="inline-flex items-center rounded-full border border-[#C8A24A] px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em]" style={{ color: theme.palette.accent }}>
+                      Classic
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em]" style={{ borderColor: theme.palette.accentSoft, color: theme.palette.inkMuted }}>
+                      Free
+                    </span>
+                  )}
+                </div>
                 <span
                   className="font-sans text-[10px] font-medium uppercase tracking-[0.22em]"
                   style={{ color: theme.palette.accent }}
