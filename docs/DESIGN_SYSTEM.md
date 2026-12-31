@@ -62,9 +62,12 @@ Load scripts lazily per invitation `language` to keep bundles lean:
 Portal & guest chrome labels ship in 6 compact JSON dictionaries with live switcher pill (`LanguageSwitcher.tsx`):
 - `en.json` (`LTR`), `hi.json` (`LTR`), `ur.json` (**`RTL`**), `kn.json` (`LTR`), `ta.json` (`LTR`), `te.json` (`LTR`).
 
-### Portal Dark / Light Shell (`ThemeProvider.tsx`)
-- Default portal UI (Dark): **Matte Obsidian (`#0B0B0C`) + Antique Gold (`#C8A24A`)**, brand logo `/brand/zari-logo-black.svg`.
-- Light Mode toggle (WCAG AA/AAA): **Archival Porcelain Ivory (`#FFFDF8`)**, `#FFFFFF` cards with `#E5D8C0` border, Deep Espresso ink (`#1A1512`, **17.9:1**), Deep Burnished Antique Bronze (`#855E14`, **5.7:1**), Obsidian primary CTAs (`#0B0B0C` / `#FFFDF8`), brand logo `/brand/zari-logo-light.svg`.
+### Portal Dark / Light Shell (`ThemeProvider.tsx` + `uiConfig.ts` — `CR-10`)
+- Default portal UI (Dark): **Matte Obsidian (`#0B0B0C`) + Antique Gold (`#C8A24A`)**.
+- Light Mode toggle (WCAG AA/AAA): **Archival Porcelain Ivory (`#FFFDF8`)**, `#FFFFFF` cards with `#E5D8C0` border, Deep Espresso ink (`#1A1512`, **17.9:1**), Deep Burnished Antique Bronze (`#855E14`, **5.7:1**).
+- **Always-Obsidian Logo Plaque (`ZariBrandMark.tsx`):** Both Light & Dark modes frame `zari-logo-black.svg` / `zari-crest.svg` inside a Matte Obsidian (`#0B0B0C`) plaque with a `1px` antique-gold hairline border for constant jewel-box contrast.
+- **Shimmering Obsidian Primary CTAs (`ShimmerButton.tsx`):** Matte Obsidian gradient (`#1B1A18 → #0B0B0C`), gold rim (`rgba(200,162,74,0.55)`), ivory text (`#FAF6F0`), GPU-composited metallic sheen sweep (toggled via `config/app_settings.ui.cta.shimmerEnabled` & respects `prefers-reduced-motion`).
+- **Config-Driven UI (`src/lib/config/uiConfig.ts`):** Brand, CTA, header nav, hero actions, gallery tabs & card aspect, and highlighted plan tier all resolve from Firestore `config/app_settings.ui` merged over `DEFAULT_PORTAL_UI_CONFIG`.
 - Persisted in `localStorage` (`zari-portal-theme`, honoring `prefers-color-scheme` on first visit). Invitation routes (`/i/[slug]`, `/demo/[themeId]`) remain locked to their chosen cultural theme palette.
 
 **RTL Rule:** Set `dir={isRtl ? 'rtl' : 'ltr'}` on the invite root and use Tailwind logical utilities (`ms-*`, `me-*`, `ps-*`, `pe-*`, `text-start`, `text-end`) exclusively.

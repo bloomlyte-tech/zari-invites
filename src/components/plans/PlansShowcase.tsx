@@ -1,19 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, Check, Eye, Sparkles } from 'lucide-react';
+import { Check, Eye, Sparkles } from 'lucide-react';
 import type { AppSettings, CurrencyCode, PlanTier } from '@/types/invitation';
-import { PortalThemeToggle } from '@/components/providers/ThemeProvider';
-
-const CURRENCIES: CurrencyCode[] = ['INR', 'USD', 'AED', 'GBP'];
+import { resolveUiConfig } from '@/lib/config/uiConfig';
+import { PortalHeader } from '@/components/ui/PortalHeader';
+import { ShimmerButton } from '@/components/ui/ShimmerButton';
 
 const PLAN_DETAILS: Array<{
   tier: PlanTier;
   name: string;
   tagline: string;
-  featured?: boolean;
   features: string[];
 }> = [
   {
@@ -22,7 +20,7 @@ const PLAN_DETAILS: Array<{
     tagline: 'Try Zari with timeless essentials',
     features: [
       'Self-serve builder & starter themes',
-      'Dead-centered wax envelope opening',
+      'Dead-centered wax / toran / palm-fan openings',
       'Up to 2 sub-events & 3 compressed photos',
       'Live countdown, Maps, .ics & 50 RSVPs',
       'Tasteful "Crafted with Zari" watermark',
@@ -33,7 +31,7 @@ const PLAN_DETAILS: Array<{
     name: 'Classic',
     tagline: 'Watermark-free with personal touches',
     features: [
-      'Watermark removed · all 6+ themes & 4 openings',
+      'Watermark removed · all 18 themes & 13 openings',
       'Personalized ?to= guest greeting banner',
       'Elder-friendly One-Tap Blessings',
       'Dress code fabric color swatches',
@@ -44,7 +42,6 @@ const PLAN_DETAILS: Array<{
     tier: 'royal',
     name: 'Royal',
     tagline: 'Full interactive celebration suite',
-    featured: true,
     features: [
       'Everything in Classic',
       'Day-to-Night ambiance slider',
@@ -68,47 +65,20 @@ const PLAN_DETAILS: Array<{
 ];
 
 export function PlansShowcase({ settings }: { settings: AppSettings }) {
-  const [currency, setCurrency] = useState<CurrencyCode>('INR');
+  const uiConfig = resolveUiConfig(settings);
+  const currencies = uiConfig.plans.currencies as CurrencyCode[];
+  const [currency, setCurrency] = useState<CurrencyCode>(currencies[0] ?? 'INR');
   const priceMap = settings.pricing[currency];
 
   return (
     <main
-      className="min-h-[100dvh] px-5 py-8 sm:px-8"
+      className="min-h-[100dvh]"
       style={{ backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
     >
-      <div className="mx-auto max-w-6xl">
-        <header
-          className="mb-10 flex items-center justify-between border-b pb-5"
-          style={{ borderColor: 'var(--portal-border)' }}
-        >
-          <Link
-            href="/"
-            className="inline-flex min-h-[44px] items-center gap-2.5 text-xs font-medium uppercase tracking-[0.16em]"
-            style={{ color: 'var(--portal-accent-strong)' }}
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <Image
-              src="/brand/zari-logo-black.svg"
-              alt="Zari"
-              width={30}
-              height={30}
-              unoptimized
-              className="zari-logo-for-dark h-7 w-7 rounded-md"
-            />
-            <Image
-              src="/brand/zari-logo-light.svg"
-              alt="Zari"
-              width={30}
-              height={30}
-              unoptimized
-              className="zari-logo-for-light h-7 w-7"
-            />
-            <span>Zari</span>
-          </Link>
-          <PortalThemeToggle />
-        </header>
+      <PortalHeader uiConfig={uiConfig} />
 
-        <section className="mb-8 text-center">
+      <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+        <section className="mb-10 text-center">
           <p
             className="mb-2 text-[11px] font-medium uppercase tracking-[0.24em]"
             style={{ color: 'var(--portal-accent)' }}
@@ -125,47 +95,47 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
             Preview every guest interaction live before choosing a plan. Multi-currency pricing updates directly from Zari settings.
           </p>
 
-          {/* Currency Switcher */}
-          <div className="mt-6 inline-flex rounded-full border p-1" style={{ borderColor: 'var(--portal-border)' }}>
-            {CURRENCIES.map((cur) => {
-              const active = currency === cur;
-              return (
-                <button
-                  key={cur}
-                  type="button"
-                  onClick={() => setCurrency(cur)}
-                  className={`min-h-[40px] rounded-full px-4 text-xs font-medium tracking-[0.12em] transition-colors ${
-                    active ? 'zari-btn-primary' : ''
-                  }`}
-                  style={!active ? { color: 'var(--portal-ink-muted)' } : undefined}
-                >
-                  {cur}
-                </button>
-              );
-            })}
-          </div>
+          {uiConfig.plans.showCurrencySwitcher && (
+            <div className="mt-6 inline-flex rounded-full border p-1" style={{ borderColor: 'var(--portal-border)' }}>
+              {currencies.map((cur) => {
+                const active = currency === cur;
+                return (
+                  <button
+                    key={cur}
+                    type="button"
+                    onClick={() => setCurrency(cur)}
+                    className={`min-h-[40px] rounded-full px-4 text-xs font-medium tracking-[0.12em] transition-colors ${
+                      active ? 'bg-[#0B0B0C] text-[#FAF6F0] border border-[#C8A24A]/65' : ''
+                    }`}
+                    style={!active ? { color: 'var(--portal-ink-muted)' } : undefined}
+                  >
+                    {cur}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </section>
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {PLAN_DETAILS.map((plan) => {
             const amount = priceMap[plan.tier];
+            const isHighlighted = uiConfig.plans.highlightedTier === plan.tier;
             return (
               <div
                 key={plan.tier}
-                className="flex flex-col justify-between rounded-2xl border p-6 shadow-sm"
+                className="flex flex-col justify-between rounded-2xl border p-6 transition-transform duration-200 hover:-translate-y-0.5"
                 style={{
                   backgroundColor: 'var(--portal-surface)',
-                  borderColor: plan.featured ? 'var(--portal-accent)' : 'var(--portal-border)',
+                  borderColor: isHighlighted ? '#C8A24A' : 'var(--portal-border)',
+                  boxShadow: isHighlighted ? '0 14px 36px rgba(200, 162, 74, 0.16)' : undefined,
                 }}
               >
                 <div>
                   <div className="mb-4 flex items-center justify-between">
                     <h2 className="font-serif text-2xl font-medium">{plan.name}</h2>
-                    {plan.featured && (
-                      <span
-                        className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.12em]"
-                        style={{ backgroundColor: 'var(--portal-cta-bg)', color: 'var(--portal-cta-text)' }}
-                      >
+                    {isHighlighted && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#C8A24A] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0B0B0C]">
                         <Sparkles className="h-3 w-3" /> Popular
                       </span>
                     )}
@@ -179,10 +149,17 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
                     {plan.tagline}
                   </p>
 
-                  <ul className="mt-5 flex flex-col gap-2.5 border-t pt-5 text-xs leading-relaxed" style={{ borderColor: 'var(--portal-border)' }}>
+                  <ul
+                    className="mt-5 flex flex-col gap-2.5 border-t pt-5 text-xs leading-relaxed"
+                    style={{ borderColor: 'var(--portal-border)' }}
+                  >
                     {plan.features.map((feat) => (
                       <li key={feat} className="flex items-start gap-2">
-                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0" style={{ color: 'var(--portal-accent)' }} aria-hidden="true" />
+                        <Check
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                          style={{ color: 'var(--portal-accent)' }}
+                          aria-hidden="true"
+                        />
                         <span>{feat}</span>
                       </li>
                     ))}
@@ -198,21 +175,12 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
                     Try Live Preview
                   </Link>
 
-                  {plan.tier === 'concierge' ? (
-                    <Link
-                      href="/concierge"
-                      className="zari-btn-primary inline-flex min-h-[44px] items-center justify-center rounded-full border px-4 text-[11px] font-medium uppercase tracking-[0.14em]"
-                    >
-                      Book Done-For-You
-                    </Link>
-                  ) : (
-                    <Link
-                      href="/create"
-                      className="zari-btn-primary inline-flex min-h-[44px] items-center justify-center rounded-full border px-4 text-[11px] font-medium uppercase tracking-[0.14em]"
-                    >
-                      Start Creating
-                    </Link>
-                  )}
+                  <ShimmerButton
+                    href={plan.tier === 'concierge' ? '/concierge' : '/create'}
+                    cta={uiConfig.cta}
+                  >
+                    {plan.tier === 'concierge' ? 'Book Done-For-You' : 'Start Creating'}
+                  </ShimmerButton>
                 </div>
               </div>
             );

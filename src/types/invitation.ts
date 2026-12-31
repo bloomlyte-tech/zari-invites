@@ -147,6 +147,7 @@ export const AppSettingsSchema = z.object({
     mc: z.string().trim().max(16).default(''),
   }),
   paymentMode: PaymentModeSchema,
+  ui: z.record(z.string(), z.unknown()).optional(),
 });
 export type AppSettings = z.infer<typeof AppSettingsSchema>;
 

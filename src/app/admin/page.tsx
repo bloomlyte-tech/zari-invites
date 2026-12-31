@@ -19,9 +19,12 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
-import type { AppSettings, ConciergeStatus, CurrencyCode, PaymentMode } from '@/types/invitation';
+import type { AppSettings, ConciergeStatus, CurrencyCode, PaymentMode, PlanTier } from '@/types/invitation';
+import { resolveUiConfig } from '@/lib/config/uiConfig';
 import { getFirebaseAuth } from '@/lib/firebase/client';
 import { PortalThemeToggle } from '@/components/providers/ThemeProvider';
+import { ZariBrandMark } from '@/components/ui/ZariBrandMark';
+import { ShimmerButton } from '@/components/ui/ShimmerButton';
 
 type AdminTab = 'orders' | 'settings' | 'concierge' | 'moderation';
 
@@ -282,11 +285,11 @@ export default function AdminConsolePage() {
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-5">
         {/* Top Bar */}
         <header className="flex flex-wrap items-center justify-between gap-3">
-          <Link href="/" className="flex items-center gap-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/zari-logo-black.svg" alt="Zari" className="zari-logo-for-dark h-8 w-auto" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/zari-logo-light.svg" alt="Zari" className="zari-logo-for-light h-8 w-auto" />
+          <Link href="/" className="flex items-center gap-2.5">
+            <ZariBrandMark variant="compact" />
+            <span className="font-serif text-lg font-medium tracking-[0.2em]" style={{ color: 'var(--portal-accent-strong)' }}>
+              ZARI
+            </span>
             <span
               className="rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em]"
               style={{ borderColor: 'var(--portal-accent)', color: 'var(--portal-accent-strong)' }}
@@ -687,14 +690,103 @@ export default function AdminConsolePage() {
                   </div>
                 </div>
 
-                <button
+                {/* Portal UI Controls (config/app_settings.ui) */}
+                <div className="border-t pt-4" style={{ borderColor: 'var(--portal-border)' }}>
+                  <h2 className="mb-3 font-serif text-xl font-medium">Portal UI Controls</h2>
+                  {(() => {
+                    const ui = resolveUiConfig(settings);
+                    const patchUi = (nextUi: typeof ui) =>
+                      setSettings({
+                        ...settings,
+                        ui: nextUi as unknown as Record<string, unknown>,
+                      });
+                    return (
+                      <div className="flex flex-col gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          <label
+                            className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border px-3 text-xs"
+                            style={{ borderColor: 'var(--portal-border)' }}
+                          >
+                            <span>Obsidian CTA Gold Shimmer</span>
+                            <input
+                              type="checkbox"
+                              checked={ui.cta.shimmerEnabled}
+                              onChange={(e) =>
+                                patchUi({
+                                  ...ui,
+                                  cta: { ...ui.cta, shimmerEnabled: e.target.checked },
+                                })
+                              }
+                              className="h-4 w-4 accent-[#C8A24A]"
+                            />
+                          </label>
+
+                          <label
+                            className="flex min-h-[44px] items-center justify-between rounded-xl border px-3 text-xs"
+                            style={{ borderColor: 'var(--portal-border)' }}
+                          >
+                            <span>Highlighted Plan</span>
+                            <select
+                              value={ui.plans.highlightedTier}
+                              onChange={(e) =>
+                                patchUi({
+                                  ...ui,
+                                  plans: { ...ui.plans, highlightedTier: e.target.value as PlanTier },
+                                })
+                              }
+                              className="rounded border px-2 py-1 text-xs"
+                              style={{
+                                borderColor: 'var(--portal-border)',
+                                backgroundColor: 'var(--portal-bg)',
+                                color: 'var(--portal-ink)',
+                              }}
+                            >
+                              <option value="free">Free</option>
+                              <option value="classic">Classic</option>
+                              <option value="royal">Royal</option>
+                              <option value="concierge">Concierge</option>
+                            </select>
+                          </label>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                          {ui.gallery.cultureTabs.map((ct, idx) => (
+                            <label
+                              key={ct.id}
+                              className="flex min-h-[40px] cursor-pointer items-center justify-between rounded-lg border px-2.5 text-[11px]"
+                              style={{ borderColor: 'var(--portal-border)' }}
+                            >
+                              <span className="truncate">{ct.label}</span>
+                              <input
+                                type="checkbox"
+                                checked={ct.enabled}
+                                onChange={(e) => {
+                                  const nextTabs = ui.gallery.cultureTabs.map((item, i) =>
+                                    i === idx ? { ...item, enabled: e.target.checked } : item
+                                  );
+                                  patchUi({
+                                    ...ui,
+                                    gallery: { ...ui.gallery, cultureTabs: nextTabs },
+                                  });
+                                }}
+                                className="h-3.5 w-3.5 accent-[#C8A24A]"
+                              />
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+
+                <ShimmerButton
                   type="button"
                   disabled={busyId === 'settings'}
                   onClick={handleSaveSettings}
-                  className="zari-btn-primary min-h-[48px] rounded-full border text-xs font-semibold uppercase tracking-[0.14em] disabled:opacity-50"
+                  className="min-h-[48px] w-full"
                 >
                   {busyId === 'settings' ? 'Saving...' : 'Save App Settings'}
-                </button>
+                </ShimmerButton>
               </section>
             )}
 

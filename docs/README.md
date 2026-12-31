@@ -85,7 +85,9 @@ Zari/
 │   │   ├── payments/upi.ts       # Percent-encoded UPI deep links & multi-currency helpers
 │   │   ├── captions/templates.ts # Deterministic 6-language × 4-tone WhatsApp caption engine
 │   │   ├── invite/loadPublished.ts # Shared SSR invitation loader & event summary helper
-│   │   ├── config/defaultSettings.ts  # Multi-currency defaults + getAppSettings()
+│   │   ├── config/
+│   │   │   ├── defaultSettings.ts  # Multi-currency defaults + getAppSettings()
+│   │   │   └── uiConfig.ts         # Config-driven portal UI schema & resolveUiConfig()
 │   │   ├── firebase/             # client.ts (browser singleton) & admin.ts (server-only)
 │   │   ├── themes/               # registry.ts (18 themes, 3/culture) & demoData.ts
 │   │   └── i18n.ts               # Locale & RTL direction helper

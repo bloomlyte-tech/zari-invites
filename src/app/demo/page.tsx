@@ -1,8 +1,7 @@
-import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, Crown, Globe, Sparkles } from 'lucide-react';
+import { Crown, Globe, Sparkles } from 'lucide-react';
 import { THEME_REGISTRY } from '@/lib/themes/registry';
-import { PortalThemeToggle } from '@/components/providers/ThemeProvider';
+import { PortalHeader } from '@/components/ui/PortalHeader';
 
 export const metadata = {
   title: 'Explore 18 Themes — Zari Invitations',
@@ -12,37 +11,11 @@ export const metadata = {
 export default function DemoGalleryPage() {
   return (
     <main
-      className="min-h-[100dvh] px-5 py-8 sm:px-8"
+      className="min-h-[100dvh]"
       style={{ backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
     >
-      <div className="mx-auto max-w-5xl">
-        <header className="mb-10 flex items-center justify-between gap-4 border-b pb-5" style={{ borderColor: 'var(--portal-border)' }}>
-          <Link
-            href="/"
-            className="inline-flex min-h-[44px] items-center gap-2.5 text-xs font-medium uppercase tracking-[0.16em]"
-            style={{ color: 'var(--portal-accent-strong)' }}
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <Image
-              src="/brand/zari-logo-black.svg"
-              alt="Zari"
-              width={32}
-              height={32}
-              unoptimized
-              className="zari-logo-for-dark h-8 w-8 rounded-md"
-            />
-            <Image
-              src="/brand/zari-logo-light.svg"
-              alt="Zari"
-              width={32}
-              height={32}
-              unoptimized
-              className="zari-logo-for-light h-8 w-8"
-            />
-            <span>Zari</span>
-          </Link>
-          <PortalThemeToggle />
-        </header>
+      <PortalHeader />
+      <div className="mx-auto max-w-5xl px-5 py-10 sm:px-8">
 
         <section className="mb-10 text-center">
           <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.24em]" style={{ color: 'var(--portal-accent)' }}>

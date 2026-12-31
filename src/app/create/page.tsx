@@ -45,6 +45,8 @@ import {
   type ExtractedInviteData,
 } from '@/components/create/AiAssistPanel';
 import { PortalThemeToggle } from '@/components/providers/ThemeProvider';
+import { ShimmerButton } from '@/components/ui/ShimmerButton';
+import { ZariBrandMark } from '@/components/ui/ZariBrandMark';
 import { SacredHeaderMark } from '@/components/invite/SacredHeaderMark';
 import { MonogramCrest } from '@/components/invite/MonogramCrest';
 
@@ -464,10 +466,11 @@ function CreatorWizardInner() {
         >
           <Link
             href="/"
-            className="inline-flex min-h-[44px] items-center gap-2 text-xs font-medium uppercase tracking-[0.16em]"
+            className="inline-flex min-h-[44px] items-center gap-2.5 text-xs font-medium uppercase tracking-[0.16em]"
             style={{ color: 'var(--portal-accent-strong)' }}
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <ZariBrandMark variant="compact" />
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Back</span>
           </Link>
 
@@ -1037,22 +1040,20 @@ function CreatorWizardInner() {
               </button>
 
               {step < 4 ? (
-                <button
+                <ShimmerButton
                   type="button"
                   onClick={() => setStep((s) => Math.min(4, s + 1))}
-                  className="zari-btn-primary inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-6 text-xs font-medium uppercase tracking-[0.14em]"
                 >
                   Next <ArrowRight className="h-4 w-4" />
-                </button>
+                </ShimmerButton>
               ) : (
-                <button
+                <ShimmerButton
                   type="button"
                   disabled={publishing}
                   onClick={handlePublish}
-                  className="zari-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-full border px-6 text-xs font-medium uppercase tracking-[0.16em] disabled:opacity-60"
                 >
                   {publishing ? 'Publishing...' : 'Publish Invitation'}
-                </button>
+                </ShimmerButton>
               )}
             </div>
           </div>

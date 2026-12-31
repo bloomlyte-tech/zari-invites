@@ -2,8 +2,20 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { motion } from 'motion/react';
 import { Crown, Eye, Sparkles } from 'lucide-react';
 import { THEME_REGISTRY, type TemplateTier, type ThemeConfig } from '@/lib/themes/registry';
+import { DEFAULT_PORTAL_UI_CONFIG, type PortalUiConfig } from '@/lib/config/uiConfig';
+import { ShimmerButton } from '@/components/ui/ShimmerButton';
+
+type FilterId =
+  | 'all'
+  | 'hindu'
+  | 'islamic'
+  | 'christian'
+  | 'sikh'
+  | 'jain-buddhist'
+  | 'milestones';
 
 function TierBadge({ tier }: { tier: TemplateTier }) {
   if (tier === 'royal') {
@@ -28,25 +40,6 @@ function TierBadge({ tier }: { tier: TemplateTier }) {
   );
 }
 
-type FilterId =
-  | 'all'
-  | 'hindu'
-  | 'islamic'
-  | 'christian'
-  | 'sikh'
-  | 'jain-buddhist'
-  | 'milestones';
-
-const FILTERS: Array<{ id: FilterId; label: string }> = [
-  { id: 'all', label: 'All' },
-  { id: 'hindu', label: 'Hindu' },
-  { id: 'islamic', label: 'Islamic' },
-  { id: 'christian', label: 'Christian' },
-  { id: 'sikh', label: 'Sikh' },
-  { id: 'jain-buddhist', label: 'Jain & Buddhist' },
-  { id: 'milestones', label: 'Milestones' },
-];
-
 function matchesFilter(theme: ThemeConfig, filter: FilterId): boolean {
   if (filter === 'all') return true;
   if (filter === 'jain-buddhist') return theme.tradition === 'jain' || theme.tradition === 'buddhist';
@@ -63,9 +56,25 @@ function getPreviewImage(theme: ThemeConfig): string | undefined {
   );
 }
 
-export function LandingGallery() {
-  const [filter, setFilter] = useState<FilterId>('all');
+interface LandingGalleryProps {
+  galleryConfig?: PortalUiConfig['gallery'];
+  ctaConfig?: PortalUiConfig['cta'];
+}
+
+export function LandingGallery({
+  galleryConfig = DEFAULT_PORTAL_UI_CONFIG.gallery,
+  ctaConfig = DEFAULT_PORTAL_UI_CONFIG.cta,
+}: LandingGalleryProps) {
+  const activeTabs = galleryConfig.cultureTabs.filter((t) => t.enabled);
+  const [filter, setFilter] = useState<FilterId>(activeTabs[0]?.id ?? 'all');
   const filtered = THEME_REGISTRY.filter((t) => matchesFilter(t, filter));
+
+  const aspectClass =
+    galleryConfig.cardAspect === '9/16'
+      ? 'aspect-[9/14]'
+      : galleryConfig.cardAspect === '3/4'
+        ? 'aspect-[3/4]'
+        : 'aspect-[9/12]';
 
   return (
     <section id="themes" className="mx-auto w-full max-w-6xl px-5 pb-20 pt-6 sm:px-8">
@@ -81,13 +90,13 @@ export function LandingGallery() {
         </h2>
       </div>
 
-      {/* Horizontal scrollable culture filter pills */}
+      {/* Animated motion layoutId culture filter tabs */}
       <div
         role="tablist"
         aria-label="Filter themes by culture"
         className="mb-8 flex gap-2 overflow-x-auto pb-2 sm:justify-center"
       >
-        {FILTERS.map((f) => {
+        {activeTabs.map((f) => {
           const active = filter === f.id;
           return (
             <button
@@ -96,38 +105,56 @@ export function LandingGallery() {
               role="tab"
               aria-selected={active}
               onClick={() => setFilter(f.id)}
-              className={`min-h-[44px] shrink-0 touch-manipulation rounded-full border px-5 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors ${
-                active ? 'zari-btn-primary' : 'zari-btn-secondary'
-              }`}
+              className="relative min-h-[44px] shrink-0 touch-manipulation rounded-full px-5 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors"
+              style={{
+                color: active ? '#FAF6F0' : 'var(--portal-ink-muted)',
+              }}
             >
-              {f.label}
+              {active && (
+                <motion.span
+                  layoutId="culture-tab-pill"
+                  transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                  className="absolute inset-0 -z-0 rounded-full border"
+                  style={{
+                    backgroundColor: '#0B0B0C',
+                    borderColor: 'rgba(200, 162, 74, 0.72)',
+                  }}
+                />
+              )}
+              <span className="relative z-10">{f.label}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Mobile-aspect illustrated theme cards */}
+      {/* Elevated 9:16 illustrated theme cards */}
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((theme) => {
           const preview = getPreviewImage(theme);
           return (
             <article
               key={theme.id}
-              className="flex flex-col overflow-hidden rounded-2xl border shadow-sm transition-transform duration-300 hover:-translate-y-1"
+              className="group flex flex-col overflow-hidden rounded-2xl border shadow-sm transition-transform duration-300 hover:-translate-y-1"
               style={{
                 borderColor: 'var(--portal-border)',
                 backgroundColor: 'var(--portal-surface)',
               }}
             >
-              <Link href={`/demo/${theme.id}`} className="relative block aspect-[9/12] w-full overflow-hidden" style={{ backgroundColor: theme.palette.doorPrimary }}>
+              <Link
+                href={`/demo/${theme.id}`}
+                className={`relative block ${aspectClass} w-full overflow-hidden`}
+                style={{ backgroundColor: theme.palette.doorPrimary }}
+              >
                 {preview ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={preview}
                     alt={`${theme.name} preview`}
                     loading="lazy"
-                    className={`h-full w-full object-cover transition-transform duration-500 hover:scale-105 ${
-                      !theme.artAssets.doorsImage && !theme.artAssets.curtainsImage && !theme.artAssets.backdropImage
+                    className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${
+                      !theme.artAssets.doorsImage &&
+                      !theme.artAssets.curtainsImage &&
+                      !theme.artAssets.backdropImage
                         ? 'opacity-35 mix-blend-soft-light'
                         : ''
                     }`}
@@ -135,10 +162,14 @@ export function LandingGallery() {
                 ) : (
                   <div className="h-full w-full" style={{ backgroundColor: theme.palette.surface }} />
                 )}
-                <div className="absolute end-3 top-3 z-10">
-                  <TierBadge tier={theme.requiredTier} />
-                </div>
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-4 text-start text-[#FAF6F0]">
+
+                {galleryConfig.showTierBadges && (
+                  <div className="absolute end-3 top-3 z-10">
+                    <TierBadge tier={theme.requiredTier} />
+                  </div>
+                )}
+
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-4 text-start text-[#FAF6F0]">
                   <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#F2D88F]">
                     {theme.motifLabel}
                   </p>
@@ -159,13 +190,14 @@ export function LandingGallery() {
                     <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                     Live Demo
                   </Link>
-                  <Link
+                  <ShimmerButton
                     href={`/create?theme=${theme.id}`}
-                    className="zari-btn-primary inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border px-3 text-[10px] font-medium uppercase tracking-[0.14em]"
+                    cta={ctaConfig}
+                    className="px-3 text-[10px]"
                   >
                     <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                     Use Theme
-                  </Link>
+                  </ShimmerButton>
                 </div>
               </div>
             </article>
