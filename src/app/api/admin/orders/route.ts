@@ -107,6 +107,8 @@ export async function PATCH(req: NextRequest) {
           tx.update(inviteRef, {
             planTier,
             watermarkEnabled: false,
+            status: 'published',
+            paymentStatus: 'paid',
             expiresAt,
             updatedAt: nowIso,
           });

@@ -4,13 +4,11 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import qrcode from 'qrcode-generator';
 import {
-  GoogleAuthProvider,
   onAuthStateChanged,
   signInAnonymously,
-  signInWithPopup,
   type User,
 } from 'firebase/auth';
-import { addDoc, collection } from 'firebase/firestore';
+import { addDoc, collection, doc, updateDoc } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { useEffect } from 'react';
 import {
@@ -25,6 +23,9 @@ import {
 } from 'lucide-react';
 import type { AppSettings, CurrencyCode, PlanTier } from '@/types/invitation';
 import { getFirebaseAuth, getFirebaseDb, getFirebaseStorage } from '@/lib/firebase/client';
+import { signInWithGoogleSmart } from '@/lib/firebase/googleAuth';
+import { stripUndefined } from '@/lib/firebase/sanitize';
+import { toUserErrorMessage } from '@/lib/utils/error-message';
 import { compressImageToWebP } from '@/lib/media/compressImage';
 import {
   UPGRADE_TIERS,
@@ -38,6 +39,7 @@ interface UpgradeCheckoutClientProps {
   slug: string;
   hostNames: string;
   currentTier: PlanTier;
+  initialTier?: Exclude<PlanTier, 'free'>;
   initialCurrency: CurrencyCode;
   settings: AppSettings;
 }
@@ -48,12 +50,13 @@ export function UpgradeCheckoutClient({
   slug,
   hostNames,
   currentTier,
+  initialTier = 'classic',
   initialCurrency,
   settings,
 }: UpgradeCheckoutClientProps) {
   const [user, setUser] = useState<User | null>(null);
   const [currency, setCurrency] = useState<CurrencyCode>(initialCurrency);
-  const [selectedTier, setSelectedTier] = useState<Exclude<PlanTier, 'free'>>('classic');
+  const [selectedTier, setSelectedTier] = useState<Exclude<PlanTier, 'free'>>(initialTier);
   const [utrNumber, setUtrNumber] = useState('');
   const [receiptUrl, setReceiptUrl] = useState('');
   const [uploadingReceipt, setUploadingReceipt] = useState(false);
@@ -104,7 +107,10 @@ export function UpgradeCheckoutClient({
   async function signInGoogle() {
     const auth = getFirebaseAuth();
     if (!auth) return;
-    await signInWithPopup(auth, new GoogleAuthProvider()).catch(() => {});
+    const outcome = await signInWithGoogleSmart(auth);
+    if (outcome.status === 'error') {
+      setErrorMsg(outcome.message);
+    }
   }
 
   async function copyVpa() {
@@ -157,7 +163,8 @@ export function UpgradeCheckoutClient({
 
     setSubmitting(true);
     try {
-      const orderRef = await addDoc(collection(db, 'orders'), {
+      const nowIso = new Date().toISOString();
+      const orderPayload = stripUndefined({
         slug,
         ownerUid: user.uid,
         planTier: selectedTier,
@@ -165,13 +172,24 @@ export function UpgradeCheckoutClient({
         currency,
         paymentMethod: settings.paymentMode,
         utrNumber: utrNumber.trim(),
-        ...(receiptUrl ? { receiptUrl } : {}),
+        receiptUrl: receiptUrl || undefined,
         status: 'pending_verification',
-        createdAt: new Date().toISOString(),
+        createdAt: nowIso,
       });
+      const orderRef = await addDoc(collection(db, 'orders'), orderPayload);
+      // Reflect pending verification on the invitation (non-blocking if rules/doc differ)
+      await updateDoc(doc(db, 'invitations', slug), {
+        paymentStatus: 'pending_verification',
+        updatedAt: nowIso,
+      }).catch(() => {});
       setSubmittedOrderId(orderRef.id);
-    } catch {
-      setErrorMsg('Could not submit order. Ensure you are the invitation owner and try again.');
+    } catch (err) {
+      setErrorMsg(
+        toUserErrorMessage(
+          err,
+          'Could not submit order. Ensure you are the invitation owner and try again.'
+        )
+      );
     } finally {
       setSubmitting(false);
     }

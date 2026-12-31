@@ -205,22 +205,25 @@ export function LandingGallery({
             >
               <Link
                 href={`/demo/${demoSlug}`}
-                className="relative block aspect-[3/4] w-full overflow-hidden"
+                className="relative flex flex-col overflow-hidden"
                 style={{ backgroundColor: theme.palette.doorPrimary }}
               >
-                <TemplateCardPreview theme={theme} />
+                <div className="relative aspect-[3/4] w-full overflow-hidden">
+                  <TemplateCardPreview theme={theme} />
 
-                {galleryConfig.showTierBadges && (
-                  <div className="absolute end-2 top-2 z-10">
-                    <TierBadge tier={theme.requiredTier} label={tierLabel(theme.requiredTier)} />
-                  </div>
-                )}
+                  {galleryConfig.showTierBadges && (
+                    <div className="absolute end-2 top-2 z-10">
+                      <TierBadge tier={theme.requiredTier} label={tierLabel(theme.requiredTier)} />
+                    </div>
+                  )}
+                </div>
 
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/82 via-black/35 to-transparent px-2.5 pb-2.5 pt-8 text-start text-[#FAF6F0]">
-                  <p className="truncate text-[8px] font-medium uppercase tracking-[0.16em] text-[#F2D88F]">
+                {/* Solid opaque Matte Obsidian caption bar — guaranteed WCAG AA+ contrast on light ivory cards (BUG-10) */}
+                <div className="border-t border-[#C8A24A]/20 bg-[#111113] px-2.5 py-2.5 text-start text-[#FAF6F0]">
+                  <p className="truncate text-[9px] font-medium uppercase tracking-[0.14em] text-[#F2D88F]">
                     {theme.motifLabel}
                   </p>
-                  <h3 className="line-clamp-2 font-serif text-sm font-medium leading-snug sm:text-base">
+                  <h3 className="mt-0.5 line-clamp-2 font-serif text-sm font-medium leading-snug text-[#FAF6F0] sm:text-base">
                     {theme.name}
                   </h3>
                 </div>

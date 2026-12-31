@@ -22,6 +22,7 @@ import {
 import type { AppSettings, ConciergeStatus, CurrencyCode, PaymentMode, PlanTier } from '@/types/invitation';
 import { resolveUiConfig } from '@/lib/config/uiConfig';
 import { getFirebaseAuth } from '@/lib/firebase/client';
+import { safeFetchJson, toUserErrorMessage } from '@/lib/utils/error-message';
 import { PortalThemeToggle } from '@/components/providers/ThemeProvider';
 import { ZariBrandMark } from '@/components/ui/ZariBrandMark';
 import { ShimmerButton } from '@/components/ui/ShimmerButton';
@@ -99,9 +100,9 @@ export default function AdminConsolePage() {
 
   const adminFetch = useCallback(
     async (path: string, init?: RequestInit) => {
-      if (!user) throw new Error('Not signed in');
+      if (!user) throw new Error('Please sign in to continue.');
       const token = await user.getIdToken();
-      const res = await fetch(path, {
+      return safeFetchJson<Record<string, unknown>>(path, {
         ...init,
         headers: {
           'Content-Type': 'application/json',
@@ -109,11 +110,6 @@ export default function AdminConsolePage() {
           ...(init?.headers ?? {}),
         },
       });
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(String(json.error ?? `Request failed (${res.status})`));
-      }
-      return json;
     },
     [user]
   );
@@ -127,13 +123,13 @@ export default function AdminConsolePage() {
         adminFetch('/api/admin/concierge'),
         adminFetch('/api/admin/moderation'),
       ]);
-      setOrders(o.orders ?? []);
-      setSettings(s.settings ?? null);
-      setConcierge(c.orders ?? []);
-      setInvites(m.invitations ?? []);
-      if (m.stats) setStats(m.stats);
+      setOrders((o.orders as AdminOrderRow[]) ?? []);
+      setSettings((s.settings as AppSettings) ?? null);
+      setConcierge((c.orders as AdminConciergeRow[]) ?? []);
+      setInvites((m.invitations as AdminInviteRow[]) ?? []);
+      if (m.stats) setStats(m.stats as ModerationStats);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Failed to load admin data.');
+      setErrorMsg(toUserErrorMessage(err, 'Failed to load admin data.'));
     }
   }, [adminFetch]);
 
@@ -172,15 +168,15 @@ export default function AdminConsolePage() {
       .then(([o, s, c, m]) => {
         if (!active) return;
         setErrorMsg('');
-        setOrders(o.orders ?? []);
-        setSettings(s.settings ?? null);
-        setConcierge(c.orders ?? []);
-        setInvites(m.invitations ?? []);
-        if (m.stats) setStats(m.stats);
+        setOrders((o.orders as AdminOrderRow[]) ?? []);
+        setSettings((s.settings as AppSettings) ?? null);
+        setConcierge((c.orders as AdminConciergeRow[]) ?? []);
+        setInvites((m.invitations as AdminInviteRow[]) ?? []);
+        if (m.stats) setStats(m.stats as ModerationStats);
       })
       .catch((err) => {
         if (!active) return;
-        setErrorMsg(err instanceof Error ? err.message : 'Failed to load admin data.');
+        setErrorMsg(toUserErrorMessage(err, 'Failed to load admin data.'));
       });
     return () => {
       active = false;
@@ -215,7 +211,7 @@ export default function AdminConsolePage() {
       setNotice(action === 'approve' ? 'Order approved & invite unlocked.' : 'Order rejected.');
       await loadAll();
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Action failed.');
+      setErrorMsg(toUserErrorMessage(err, 'Action failed.'));
     } finally {
       setBusyId(null);
     }
@@ -233,7 +229,7 @@ export default function AdminConsolePage() {
       });
       setNotice('App settings & pricing saved to Firestore.');
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Failed to save settings.');
+      setErrorMsg(toUserErrorMessage(err, 'Failed to save settings.'));
     } finally {
       setBusyId(null);
     }
@@ -250,7 +246,7 @@ export default function AdminConsolePage() {
       setConcierge((prev) => prev.map((r) => (r.id === orderId ? { ...r, status } : r)));
       setNotice('Concierge status updated.');
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Failed to update status.');
+      setErrorMsg(toUserErrorMessage(err, 'Failed to update status.'));
     } finally {
       setBusyId(null);
     }

@@ -39,8 +39,13 @@ rules_version = '2';
 //   - eventCategory: string (optional, 1..60)
 //   - themeId: string (optional, 1..64)
 //   - openingStyle: string (optional) - 'wax-envelope' | 'bifold-doors' |
-//       'velvet-curtains' | 'lotus-bloom'
+//       'velvet-curtains' | 'lotus-bloom' | 'royal-scroll' | 'kolam-trace' |
+//       'veil-lift' | 'celestial-eclipse' | 'palm-fan' | 'diya-ignition' |
+//       'jaali-shadow-sweep' | 'sarovar-ripple' | 'toran-pull' | 'latkan-ribbon-untie'
 //   - sacredHeader: string (optional, 0..120)
+//   - verseId: string (optional, 0..64)
+//   - customVerseText: string (optional, 0..280)
+//   - customVerseTranslation: string (optional, 0..280)
 //   - photoOptionalMode: bool (optional)
 //   - language: string (optional, 2..16) - BCP-47 code
 //   - isRtl: bool (optional)
@@ -59,7 +64,9 @@ rules_version = '2';
 //   - travelConcierge: map (optional) - nearestTransit, stayNote,
 //       hostContactName, hostPhone, hostWhatsapp
 //   - voiceWelcomeUrl: string (optional, '' or https://)
-//   - status: string (optional) - 'draft' | 'published' | 'blocked' | 'archived' | 'expired'
+//   - status: string (optional) - 'draft' | 'pending_payment' | 'published' | 'blocked' | 'archived' | 'expired'
+//   - paymentStatus: string (optional, 'unpaid' on non-admin create; non-admin cannot
+//       escalate to 'paid', remove, or alter once 'paid') - 'unpaid' | 'pending_verification' | 'paid'
 //   - expiresAt: timestamp | ISO string (optional, immutable for clients)
 //   - createdAt: timestamp | ISO string (optional, immutable after create)
 //   - updatedAt: timestamp | ISO string (optional)
@@ -374,6 +381,9 @@ service cloud.firestore {
           'themeId',
           'openingStyle',
           'sacredHeader',
+          'verseId',
+          'customVerseText',
+          'customVerseTranslation',
           'photoOptionalMode',
           'language',
           'isRtl',
@@ -391,6 +401,7 @@ service cloud.firestore {
           'travelConcierge',
           'voiceWelcomeUrl',
           'status',
+          'paymentStatus',
           'expiresAt',
           'createdAt',
           'updatedAt'
@@ -404,8 +415,26 @@ service cloud.firestore {
         (!('religion' in data) || (data.religion is string && data.religion.size() >= 1 && data.religion.size() <= 40)) &&
         (!('eventCategory' in data) || (data.eventCategory is string && data.eventCategory.size() >= 1 && data.eventCategory.size() <= 60)) &&
         (!('themeId' in data) || (data.themeId is string && data.themeId.size() >= 1 && data.themeId.size() <= 64)) &&
-        (!('openingStyle' in data) || data.openingStyle in ['wax-envelope', 'bifold-doors', 'velvet-curtains', 'lotus-bloom']) &&
+        (!('openingStyle' in data) || data.openingStyle in [
+          'wax-envelope',
+          'bifold-doors',
+          'velvet-curtains',
+          'lotus-bloom',
+          'royal-scroll',
+          'kolam-trace',
+          'veil-lift',
+          'celestial-eclipse',
+          'palm-fan',
+          'diya-ignition',
+          'jaali-shadow-sweep',
+          'sarovar-ripple',
+          'toran-pull',
+          'latkan-ribbon-untie'
+        ]) &&
         (!('sacredHeader' in data) || (data.sacredHeader is string && data.sacredHeader.size() <= 120)) &&
+        (!('verseId' in data) || (data.verseId is string && data.verseId.size() <= 64)) &&
+        (!('customVerseText' in data) || (data.customVerseText is string && data.customVerseText.size() <= 280)) &&
+        (!('customVerseTranslation' in data) || (data.customVerseTranslation is string && data.customVerseTranslation.size() <= 280)) &&
         (!('photoOptionalMode' in data) || data.photoOptionalMode is bool) &&
         (!('language' in data) || (data.language is string && data.language.size() >= 2 && data.language.size() <= 16)) &&
         (!('isRtl' in data) || data.isRtl is bool) &&
@@ -434,7 +463,8 @@ service cloud.firestore {
         )) &&
         (!('travelConcierge' in data) || isValidTravelConcierge(data.travelConcierge)) &&
         (!('voiceWelcomeUrl' in data) || data.voiceWelcomeUrl == '' || isValidHttpsUrl(data.voiceWelcomeUrl)) &&
-        (!('status' in data) || data.status in ['draft', 'published', 'blocked', 'archived', 'expired']) &&
+        (!('status' in data) || data.status in ['draft', 'pending_payment', 'published', 'blocked', 'archived', 'expired']) &&
+        (!('paymentStatus' in data) || data.paymentStatus in ['unpaid', 'pending_verification', 'paid']) &&
         (!('expiresAt' in data) || isTimestampOrIsoString(data.expiresAt)) &&
         (!('createdAt' in data) || isTimestampOrIsoString(data.createdAt)) &&
         (!('updatedAt' in data) || isTimestampOrIsoString(data.updatedAt));
@@ -580,6 +610,7 @@ service cloud.firestore {
         && request.resource.data.planTier == 'free'
         && request.resource.data.watermarkEnabled == true
         && request.resource.data.get('aiCreditsUsed', 0) == 0
+        && (isAdmin() || !('paymentStatus' in request.resource.data) || request.resource.data.paymentStatus == 'unpaid')
         && (!('createdAt' in request.resource.data) || isRecentTimestampOrIsoString(request.resource.data.createdAt))
         && (!('updatedAt' in request.resource.data) || isRecentTimestampOrIsoString(request.resource.data.updatedAt));
 
@@ -593,6 +624,14 @@ service cloud.firestore {
             && request.resource.data.watermarkEnabled == resource.data.watermarkEnabled
             && request.resource.data.get('aiCreditsUsed', 0) == resource.data.get('aiCreditsUsed', 0)
             && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['aiCache', 'expiresAt'])
+            && (
+              !request.resource.data.diff(resource.data).affectedKeys().hasAny(['paymentStatus'])
+              || (
+                resource.data.get('paymentStatus', '') != 'paid'
+                && 'paymentStatus' in request.resource.data
+                && request.resource.data.paymentStatus in ['unpaid', 'pending_verification']
+              )
+            )
             && (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt)
             && (!('updatedAt' in request.resource.data) || isRecentTimestampOrIsoString(request.resource.data.updatedAt))
           )

@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, Suspense } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   onAuthStateChanged,
@@ -34,6 +33,8 @@ import {
 } from '@/types/invitation';
 import { getFirebaseAuth, getFirebaseDb, getFirebaseStorage } from '@/lib/firebase/client';
 import { completeGoogleRedirect, signInWithGoogleSmart } from '@/lib/firebase/googleAuth';
+import { stripUndefined } from '@/lib/firebase/sanitize';
+import { toUserErrorMessage } from '@/lib/utils/error-message';
 import { THEME_REGISTRY, getThemeConfig } from '@/lib/themes/registry';
 import { getDictionary, SUPPORTED_LOCALES, type LocaleCode } from '@/lib/i18n';
 import { getPlanCapabilities } from '@/lib/config/planFeatures';
@@ -249,7 +250,10 @@ function CreatorWizardInner() {
   const [slugTouched, setSlugTouched] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const [savingDraft, setSavingDraft] = useState(false);
+  const [draftNotice, setDraftNotice] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [pendingExitHref, setPendingExitHref] = useState<string | null>(null);
 
   const activeTheme = useMemo(() => getThemeConfig(themeId), [themeId]);
   const allowedSacredHeaders = useMemo<SacredHeader[]>(
@@ -488,24 +492,52 @@ function CreatorWizardInner() {
     }
   };
 
-  const handlePublish = async () => {
-    setErrorMsg('');
-    if (!confirmed) {
-      setErrorMsg('Please confirm all names, greetings, dates, and venues before publishing.');
+  const isDirty = useMemo(
+    () =>
+      Boolean(
+        brideName.trim() ||
+          groomName.trim() ||
+          greetingLine.trim() ||
+          galleryUrls.length > 0 ||
+          customVerseText.trim() ||
+          scratchCardText.trim() ||
+          verseId !== 'none' ||
+          subEvents.length > 1 ||
+          subEvents[0]?.venueName.trim() ||
+          subEvents[0]?.address.trim()
+      ),
+    [
+      brideName,
+      groomName,
+      greetingLine,
+      galleryUrls.length,
+      customVerseText,
+      scratchCardText,
+      verseId,
+      subEvents,
+    ]
+  );
+
+  const requestExit = (href: string) => {
+    if (isDirty) {
+      setPendingExitHref(href);
       return;
     }
+    router.push(href);
+  };
 
-    const db = getFirebaseDb();
-    if (!db || !user) {
-      setErrorMsg('Firebase is not connected. Add NEXT_PUBLIC_FIREBASE_* values in .env.local to publish.');
-      return;
-    }
-
+  const buildPayload = (
+    status: Invitation['status'],
+    opts?: { allowFallbackDefaults?: boolean; paymentStatus?: Invitation['paymentStatus'] }
+  ): Invitation => {
     const now = new Date();
     const expires = new Date(now.getTime() + 30 * 86400 * 1000);
-    const candidate: Invitation = {
+    const useFallback = Boolean(opts?.allowFallbackDefaults);
+
+    return {
       slug: effectiveSlug.toLowerCase().trim(),
-      ownerUid: user.uid,
+      ownerUid: user?.uid ?? '',
+      // Security rule: client writes start at free/watermarkEnabled; admin approval unlocks paid tier.
       planTier: 'free',
       watermarkEnabled: true,
       currency: 'INR',
@@ -521,16 +553,16 @@ function CreatorWizardInner() {
       photoOptionalMode,
       language,
       isRtl: language === 'ur',
-      hostNames: hostNames.trim(),
-      headline: headline.trim(),
+      hostNames: hostNames.trim() || (useFallback ? 'Untitled Draft' : ''),
+      headline: headline.trim() || (useFallback ? 'Draft invitation' : ''),
       greetingLine: greetingLine.trim(),
       heroImageUrl: !photoOptionalMode && galleryUrls[0] ? galleryUrls[0] : undefined,
       galleryUrls,
       subEvents: subEvents.map((ev) => ({
         ...ev,
-        title: ev.title.trim(),
-        venueName: ev.venueName.trim(),
-        address: ev.address.trim(),
+        title: ev.title.trim() || (useFallback ? 'Ceremony' : ''),
+        venueName: ev.venueName.trim() || (useFallback ? 'Venue TBD' : ''),
+        address: ev.address.trim() || (useFallback ? 'Address TBD' : ''),
         mapUrl: ev.mapUrl?.trim() || undefined,
       })),
       interactiveExtras: {
@@ -541,10 +573,68 @@ function CreatorWizardInner() {
         rsvpEnabled,
       },
       aiCreditsUsed: 0,
-      status: 'published',
+      status,
+      paymentStatus: opts?.paymentStatus,
       createdAt: now.toISOString(),
       expiresAt: expires.toISOString(),
     };
+  };
+
+  const handleSaveDraft = async (exitHref?: string) => {
+    setErrorMsg('');
+    setDraftNotice('');
+    const db = getFirebaseDb();
+    if (!db || !user) {
+      setErrorMsg('Please sign in first to save your draft.');
+      void handleGoogleSignIn();
+      return;
+    }
+
+    const candidate = buildPayload('draft', { allowFallbackDefaults: true });
+    const parsed = InvitationSchema.safeParse(candidate);
+    if (!parsed.success) {
+      setErrorMsg(parsed.error.issues[0]?.message ?? 'Please add a valid title or names to save a draft.');
+      return;
+    }
+
+    setSavingDraft(true);
+    try {
+      const cleanData = stripUndefined(parsed.data);
+      await setDoc(doc(db, 'invitations', parsed.data.slug), cleanData);
+      setDraftNotice('Draft saved — find it in My Designs.');
+      if (exitHref) {
+        setPendingExitHref(null);
+        router.push(exitHref);
+      } else {
+        window.setTimeout(() => setDraftNotice(''), 3200);
+      }
+    } catch (err) {
+      setErrorMsg(toUserErrorMessage(err, 'Could not save your draft right now.'));
+    } finally {
+      setSavingDraft(false);
+    }
+  };
+
+  const isPaidTheme = activeTheme.requiredTier !== 'free';
+
+  const handlePublish = async () => {
+    setErrorMsg('');
+    setDraftNotice('');
+    if (!confirmed) {
+      setErrorMsg('Please confirm all names, greetings, dates, and venues before continuing.');
+      return;
+    }
+
+    const db = getFirebaseDb();
+    if (!db || !user) {
+      setErrorMsg('Firebase is not connected. Please sign in and try again.');
+      return;
+    }
+
+    const targetStatus: Invitation['status'] = isPaidTheme ? 'pending_payment' : 'published';
+    const candidate = buildPayload(targetStatus, {
+      paymentStatus: isPaidTheme ? 'unpaid' : undefined,
+    });
 
     const parsed = InvitationSchema.safeParse(candidate);
     if (!parsed.success) {
@@ -554,10 +644,15 @@ function CreatorWizardInner() {
 
     setPublishing(true);
     try {
-      await setDoc(doc(db, 'invitations', parsed.data.slug), parsed.data);
-      router.push(`/share/${parsed.data.slug}`);
+      const cleanData = stripUndefined(parsed.data);
+      await setDoc(doc(db, 'invitations', parsed.data.slug), cleanData);
+      if (isPaidTheme) {
+        router.push(`/upgrade/${parsed.data.slug}?tier=${activeTheme.requiredTier}`);
+      } else {
+        router.push(`/share/${parsed.data.slug}`);
+      }
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Could not publish invitation.');
+      setErrorMsg(toUserErrorMessage(err, 'Could not publish invitation.'));
       setPublishing(false);
     }
   };
@@ -702,8 +797,9 @@ function CreatorWizardInner() {
           className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b pb-4"
           style={{ borderColor: 'var(--portal-border)' }}
         >
-          <Link
-            href="/"
+          <button
+            type="button"
+            onClick={() => requestExit('/')}
             aria-label="Zari Home"
             className="inline-flex min-h-[44px] items-center gap-2 text-xs font-medium uppercase tracking-[0.16em]"
             style={{ color: 'var(--portal-accent-strong)' }}
@@ -711,7 +807,7 @@ function CreatorWizardInner() {
             <ZariBrandMark variant="compact" />
             <Home className="h-4 w-4" aria-hidden="true" />
             <span className="sr-only sm:not-sr-only">Home</span>
-          </Link>
+          </button>
 
           <div className="flex items-center gap-2">
             {user?.isAnonymous !== false && (
@@ -894,7 +990,7 @@ function CreatorWizardInner() {
                                     {t.requiredTier}
                                   </span>
                                 </div>
-                                <span className="line-clamp-2 px-2.5 py-2 text-[11px] font-medium leading-tight text-[#FAF6F0]">
+                                <span className="line-clamp-2 border-t border-[#C8A24A]/20 bg-[#111113] px-2.5 py-2 text-[11px] font-medium leading-tight text-[#FAF6F0]">
                                   {t.name}
                                 </span>
                               </button>
@@ -1512,41 +1608,63 @@ function CreatorWizardInner() {
                   </span>
                 </label>
 
-                {errorMsg && <p className="text-xs text-red-500">{errorMsg}</p>}
+                {draftNotice && <p className="text-xs text-emerald-300">{draftNotice}</p>}
+                {errorMsg && <p className="text-xs text-red-400">{errorMsg}</p>}
+                {isPaidTheme && (
+                  <p className="rounded-xl border border-[#C8A24A]/40 bg-[#C8A24A]/10 px-3.5 py-2.5 text-xs text-[#F2D88F]">
+                    <strong>{activeTheme.requiredTier.toUpperCase()} Edition:</strong> Save as Draft to preview, or continue to UPI checkout to unlock and publish live.
+                  </p>
+                )}
               </div>
             )}
 
             {/* Sticky Compact Wizard Nav Buttons */}
             <div
-              className="sticky bottom-0 z-20 -mx-5 flex items-center justify-between border-t px-5 py-3 backdrop-blur-md sm:-mx-7 sm:px-7"
+              className="sticky bottom-0 z-20 -mx-5 flex items-center justify-between gap-2 border-t px-5 py-3 backdrop-blur-md sm:-mx-7 sm:px-7"
               style={{ borderColor: 'var(--portal-border)', backgroundColor: 'rgba(20, 19, 17, 0.94)' }}
             >
               <button
                 type="button"
                 onClick={() =>
-                  step === 1 ? router.push('/#themes') : setStep((s) => Math.max(1, s - 1))
+                  step === 1 ? requestExit('/#themes') : setStep((s) => Math.max(1, s - 1))
                 }
-                className="zari-btn-secondary inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-5 text-xs font-medium uppercase tracking-[0.14em]"
+                className="zari-btn-secondary inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-4 text-xs font-medium uppercase tracking-[0.14em]"
               >
                 <ArrowLeft className="h-4 w-4" /> Back
               </button>
 
-              {step < 4 ? (
-                <ShimmerButton
-                  type="button"
-                  onClick={() => goToStep(step + 1)}
-                >
-                  Next <ArrowRight className="h-4 w-4" />
-                </ShimmerButton>
-              ) : (
-                <ShimmerButton
-                  type="button"
-                  disabled={publishing}
-                  onClick={handlePublish}
-                >
-                  {publishing ? 'Publishing...' : 'Publish Invitation'}
-                </ShimmerButton>
-              )}
+              <div className="flex items-center gap-2">
+                {step === 4 && (
+                  <button
+                    type="button"
+                    disabled={savingDraft || publishing}
+                    onClick={() => void handleSaveDraft()}
+                    className="zari-btn-secondary inline-flex min-h-[44px] shrink-0 items-center rounded-full border px-4 text-[10px] font-medium uppercase tracking-[0.14em] disabled:opacity-50"
+                  >
+                    {savingDraft ? 'Saving...' : 'Save Draft'}
+                  </button>
+                )}
+                {step < 4 ? (
+                  <ShimmerButton
+                    type="button"
+                    onClick={() => goToStep(step + 1)}
+                  >
+                    Next <ArrowRight className="h-4 w-4" />
+                  </ShimmerButton>
+                ) : (
+                  <ShimmerButton
+                    type="button"
+                    disabled={publishing || savingDraft}
+                    onClick={handlePublish}
+                  >
+                    {publishing
+                      ? 'Saving...'
+                      : isPaidTheme
+                        ? 'Proceed to Payment & Publish'
+                        : 'Publish Free Invite'}
+                  </ShimmerButton>
+                )}
+              </div>
             </div>
           </div>
 
@@ -1589,6 +1707,55 @@ function CreatorWizardInner() {
           className="fixed left-1/2 top-5 z-[95] -translate-x-1/2 rounded-full border border-[#C8A24A] bg-[#0B0B0C] px-5 py-2.5 text-xs font-medium text-[#F2D88F] shadow-2xl"
         >
           {authToast}
+        </div>
+      )}
+
+      {/* Unsaved Changes "Save as Draft?" Confirmation Modal (BUG-10) */}
+      {pendingExitHref && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Save unsaved draft"
+          dir="ltr"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+        >
+          <div className="w-full max-w-sm rounded-2xl border border-[#C8A24A]/65 bg-[#111113] p-6 text-center text-[#FAF6F0] shadow-2xl">
+            <h2 className="font-serif text-2xl font-medium text-[#F2D88F]">Save as Draft?</h2>
+            <p className="mt-2 text-xs leading-relaxed text-stone-300">
+              You have unsaved invitation details. Save them as a draft so you can finish later from My Designs.
+            </p>
+            {errorMsg && <p className="mt-2 text-xs text-red-400">{errorMsg}</p>}
+            <div className="mt-5 flex flex-col gap-2">
+              <button
+                type="button"
+                disabled={savingDraft}
+                onClick={() => void handleSaveDraft(pendingExitHref)}
+                className="min-h-[44px] w-full rounded-full bg-[#C8A24A] px-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#0B0B0C] disabled:opacity-60"
+              >
+                {savingDraft ? 'Saving Draft...' : 'Save Draft & Exit'}
+              </button>
+              <button
+                type="button"
+                disabled={savingDraft}
+                onClick={() => {
+                  const target = pendingExitHref;
+                  setPendingExitHref(null);
+                  router.push(target);
+                }}
+                className="min-h-[44px] w-full rounded-full border border-red-400/45 px-4 text-xs font-medium uppercase tracking-[0.14em] text-red-300 hover:bg-red-500/10"
+              >
+                Discard &amp; Exit
+              </button>
+              <button
+                type="button"
+                disabled={savingDraft}
+                onClick={() => setPendingExitHref(null)}
+                className="min-h-[40px] w-full rounded-full px-4 text-xs font-medium uppercase tracking-[0.14em] text-stone-300 hover:text-[#F2D88F]"
+              >
+                Keep Editing
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

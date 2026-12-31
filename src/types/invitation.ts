@@ -198,8 +198,16 @@ export const InteractiveExtrasSchema = z.object({
 });
 export type InteractiveExtras = z.infer<typeof InteractiveExtrasSchema>;
 
-export const InvitationStatusSchema = z.enum(['draft', 'published', 'blocked']);
+export const InvitationStatusSchema = z.enum([
+  'draft',
+  'pending_payment',
+  'published',
+  'blocked',
+]);
 export type InvitationStatus = z.infer<typeof InvitationStatusSchema>;
+
+export const PaymentStatusSchema = z.enum(['unpaid', 'pending_verification', 'paid']);
+export type PaymentStatus = z.infer<typeof PaymentStatusSchema>;
 
 export const TranslatedInvitePayloadSchema = z.object({
   headline: z.string().trim().max(240).optional(),
@@ -279,6 +287,7 @@ export const InvitationSchema = z.object({
     })
     .optional(),
   status: InvitationStatusSchema.default('draft'),
+  paymentStatus: PaymentStatusSchema.optional(),
   createdAt: z.string().datetime(),
   expiresAt: z.string().datetime(),
 });
