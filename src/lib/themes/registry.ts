@@ -1,6 +1,13 @@
 import type { OpeningStyle, ReligionCategory, SacredHeader } from '@/types/invitation';
 
 export type TemplateTier = 'free' | 'classic' | 'royal';
+export type InnerLayoutType =
+  | 'arch-sanctuary'
+  | 'silk-folio'
+  | 'courtyard-mosaic'
+  | 'order-of-service'
+  | 'editorial-gazette'
+  | 'celestial-nocturne';
 
 export interface ThemePalette {
   backdrop: string;
@@ -30,6 +37,7 @@ export interface ThemeConfig {
   subtitle: string;
   tradition: ReligionCategory;
   requiredTier: TemplateTier;
+  innerLayout: InnerLayoutType;
   defaultOpening: OpeningStyle;
   defaultSacredHeader: SacredHeader;
   rtlReady: boolean;
@@ -54,6 +62,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     subtitle: 'Pullable marigold toran, mango leaves & warm ivory cotton',
     tradition: 'hindu',
     requiredTier: 'free',
+    innerLayout: 'courtyard-mosaic',
     defaultOpening: 'toran-pull',
     defaultSacredHeader: 'lotus',
     rtlReady: false,
@@ -87,6 +96,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     subtitle: 'Brass diya ignition, carved sandstone & antique gold',
     tradition: 'hindu',
     requiredTier: 'classic',
+    innerLayout: 'arch-sanctuary',
     defaultOpening: 'diya-ignition',
     defaultSacredHeader: 'ganesha',
     rtlReady: false,
@@ -120,6 +130,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     subtitle: 'Temple-maroon zari royal scroll, jasmine & brass-lamp glow',
     tradition: 'hindu',
     requiredTier: 'royal',
+    innerLayout: 'silk-folio',
     defaultOpening: 'royal-scroll',
     defaultSacredHeader: 'ganesha',
     rtlReady: false,
@@ -154,6 +165,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     subtitle: 'Pearlescent ivory silk & embossed champagne arabesque',
     tradition: 'islamic',
     requiredTier: 'free',
+    innerLayout: 'order-of-service',
     defaultOpening: 'wax-envelope',
     defaultSacredHeader: 'bismillah',
     rtlReady: true,
@@ -186,6 +198,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     subtitle: 'Backlit emerald jaali shadow sweep, RTL Urdu ready',
     tradition: 'islamic',
     requiredTier: 'classic',
+    innerLayout: 'courtyard-mosaic',
     defaultOpening: 'jaali-shadow-sweep',
     defaultSacredHeader: 'bismillah',
     rtlReady: true,
@@ -219,6 +232,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     subtitle: 'Nizam burgundy starlight eclipse & champagne gold arabesque',
     tradition: 'islamic',
     requiredTier: 'royal',
+    innerLayout: 'silk-folio',
     defaultOpening: 'celestial-eclipse',
     defaultSacredHeader: 'bismillah',
     rtlReady: true,
@@ -253,6 +267,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     subtitle: 'Azulejo blue tiles, terracotta & bougainvillea courtyard',
     tradition: 'christian',
     requiredTier: 'free',
+    innerLayout: 'courtyard-mosaic',
     defaultOpening: 'wax-envelope',
     defaultSacredHeader: 'cross',
     rtlReady: false,
@@ -285,6 +300,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     subtitle: 'Arched lancet shutters, ivory, sage & dusty rose',
     tradition: 'christian',
     requiredTier: 'classic',
+    innerLayout: 'order-of-service',
     defaultOpening: 'bifold-doors',
     defaultSacredHeader: 'cross',
     rtlReady: false,
@@ -318,6 +334,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     subtitle: 'Sheer Chantilly veil lift, pearl strands & dusty-rose florals',
     tradition: 'christian',
     requiredTier: 'royal',
+    innerLayout: 'editorial-gazette',
     defaultOpening: 'veil-lift',
     defaultSacredHeader: 'botanical',
     rtlReady: false,
@@ -352,6 +369,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     subtitle: 'Warm saffron-ivory paper, gold paisley filigree & marigold',
     tradition: 'sikh',
     requiredTier: 'free',
+    innerLayout: 'editorial-gazette',
     defaultOpening: 'wax-envelope',
     defaultSacredHeader: 'ik-onkar',
     rtlReady: false,
@@ -384,6 +402,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     subtitle: 'Royal kesari velvet curtains, deep navy & zari gold',
     tradition: 'sikh',
     requiredTier: 'classic',
+    innerLayout: 'silk-folio',
     defaultOpening: 'velvet-curtains',
     defaultSacredHeader: 'ik-onkar',
     rtlReady: false,
@@ -417,6 +436,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     subtitle: 'Sarovar dawn water ripple & white marble gold glow',
     tradition: 'sikh',
     requiredTier: 'royal',
+    innerLayout: 'arch-sanctuary',
     defaultOpening: 'sarovar-ripple',
     defaultSacredHeader: 'ik-onkar',
     rtlReady: false,
@@ -451,6 +471,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     subtitle: 'Layered palm-fan stationery with bodhi-leaf gold borders',
     tradition: 'buddhist',
     requiredTier: 'free',
+    innerLayout: 'celestial-nocturne',
     defaultOpening: 'palm-fan',
     defaultSacredHeader: 'lotus',
     rtlReady: false,
@@ -483,6 +504,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     subtitle: 'Carved sandalwood & ivory double doors with lotus lattice',
     tradition: 'jain',
     requiredTier: 'classic',
+    innerLayout: 'arch-sanctuary',
     defaultOpening: 'bifold-doors',
     defaultSacredHeader: 'lotus',
     rtlReady: false,
@@ -515,6 +537,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     subtitle: 'Self-tracing gold kolam mandala on serene marble ivory',
     tradition: 'jain',
     requiredTier: 'royal',
+    innerLayout: 'order-of-service',
     defaultOpening: 'kolam-trace',
     defaultSacredHeader: 'lotus',
     rtlReady: false,
@@ -550,6 +573,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     subtitle: 'Embossed wax-seal envelope, archival ivory & gold',
     tradition: 'secular',
     requiredTier: 'free',
+    innerLayout: 'editorial-gazette',
     defaultOpening: 'wax-envelope',
     defaultSacredHeader: 'none',
     rtlReady: true,
@@ -583,6 +607,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     subtitle: 'Blush peonies, sage eucalyptus & champagne lotus bloom',
     tradition: 'secular',
     requiredTier: 'classic',
+    innerLayout: 'courtyard-mosaic',
     defaultOpening: 'lotus-bloom',
     defaultSacredHeader: 'botanical',
     rtlReady: false,
@@ -615,6 +640,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     subtitle: 'Matte obsidian celestial eclipse & Art-Deco gold constellations',
     tradition: 'secular',
     requiredTier: 'royal',
+    innerLayout: 'celestial-nocturne',
     defaultOpening: 'celestial-eclipse',
     defaultSacredHeader: 'none',
     rtlReady: true,

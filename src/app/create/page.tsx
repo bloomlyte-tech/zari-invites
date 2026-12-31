@@ -37,6 +37,7 @@ import { THEME_REGISTRY, getThemeConfig } from '@/lib/themes/registry';
 import { SUPPORTED_LOCALES, type LocaleCode } from '@/lib/i18n';
 import { compressImageToWebP } from '@/lib/media/compressImage';
 import { getAppSettings } from '@/lib/config/defaultSettings';
+import { getVersesForReligion } from '@/lib/verses/registry';
 import { VenuePicker } from '@/components/create/VenuePicker';
 import {
   PasteToFillDrawer,
@@ -133,6 +134,9 @@ function CreatorWizardInner() {
   const [hostNames, setHostNames] = useState('');
   const [headline, setHeadline] = useState('With the blessings of our families, we warmly invite you to celebrate with us.');
   const [greetingLine, setGreetingLine] = useState('');
+  const [verseId, setVerseId] = useState('none');
+  const [customVerseText, setCustomVerseText] = useState('');
+  const [customVerseTranslation, setCustomVerseTranslation] = useState('');
   const detectedTimezone = useSyncExternalStore(
     () => () => {},
     () => {
@@ -362,6 +366,9 @@ function CreatorWizardInner() {
       themeId,
       openingStyle,
       sacredHeader,
+      verseId: verseId !== 'none' ? verseId : undefined,
+      customVerseText: customVerseText.trim() || undefined,
+      customVerseTranslation: customVerseTranslation.trim() || undefined,
       photoOptionalMode,
       language,
       isRtl: language === 'ur',
@@ -673,6 +680,52 @@ function CreatorWizardInner() {
                 <h1 className="font-serif text-3xl font-medium">Details &amp; Multi-Function Itinerary</h1>
 
                 {aiFlags.aiEnabled && <PasteToFillDrawer onApply={applyExtractedInvite} />}
+
+                {/* Opt-In Verified Sacred / Poetic Verse Picker */}
+                <div
+                  className="flex flex-col gap-2.5 rounded-xl border p-4"
+                  style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)' }}
+                >
+                  <label className="flex flex-col gap-1.5">
+                    <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-accent)' }}>
+                      Opt-In Sacred / Poetic Verse (Verified Unicode · Default None)
+                    </span>
+                    <select
+                      value={verseId}
+                      onChange={(e) => setVerseId(e.target.value)}
+                      className="min-h-[44px] rounded-lg border px-3 text-sm"
+                      style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
+                    >
+                      <option value="none">None / Minimal</option>
+                      {getVersesForReligion(religion).map((v) => (
+                        <option key={v.id} value={v.id}>
+                          {v.label} {v.tradition === 'universal' ? '(Universal Poetic)' : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <input
+                      type="text"
+                      maxLength={280}
+                      value={customVerseText}
+                      onChange={(e) => setCustomVerseText(e.target.value)}
+                      placeholder="Optional custom verse / quote override"
+                      className="min-h-[40px] rounded-lg border px-3 text-xs"
+                      style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
+                    />
+                    <input
+                      type="text"
+                      maxLength={280}
+                      value={customVerseTranslation}
+                      onChange={(e) => setCustomVerseTranslation(e.target.value)}
+                      placeholder="Optional English translation"
+                      className="min-h-[40px] rounded-lg border px-3 text-xs"
+                      style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
+                    />
+                  </div>
+                </div>
 
                 <label className="flex flex-col gap-1.5">
                   <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>

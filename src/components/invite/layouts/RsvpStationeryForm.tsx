@@ -1,0 +1,231 @@
+'use client';
+
+import { CheckCircle2 } from 'lucide-react';
+import type { ThemePalette } from '@/lib/themes/registry';
+import type { Dictionary } from '@/lib/i18n';
+import type { RsvpController } from './types';
+
+export type RsvpVariant = 'arch' | 'farman' | 'postcard' | 'pocket' | 'ticket' | 'velvet';
+
+interface RsvpStationeryFormProps {
+  rsvp: RsvpController;
+  palette: ThemePalette;
+  dict: Dictionary;
+  songRequestEnabled: boolean;
+  variant: RsvpVariant;
+}
+
+/**
+ * Boutique letterpress RSVP form using bottom hairline inputs (zero raw SaaS boxes).
+ * Wrapped in each archetype's signature stationery frame.
+ */
+export function RsvpStationeryForm({
+  rsvp,
+  palette,
+  dict,
+  songRequestEnabled,
+  variant,
+}: RsvpStationeryFormProps) {
+  const frameStyle = (() => {
+    switch (variant) {
+      case 'arch':
+        return {
+          className: 'rounded-t-[160px] rounded-b-lg border px-7 pb-8 pt-14',
+          style: { borderColor: palette.accent, backgroundColor: palette.surfaceAlt },
+        };
+      case 'farman':
+        return {
+          className: 'border-2 px-6 py-8 outline outline-1 -outline-offset-[7px]',
+          style: { borderColor: palette.accent, outlineColor: palette.accentSoft, backgroundColor: palette.surfaceAlt },
+        };
+      case 'postcard':
+        return {
+          className: 'rounded-sm border border-dashed px-6 py-8',
+          style: { borderColor: palette.accent, backgroundColor: palette.surfaceAlt },
+        };
+      case 'pocket':
+        return {
+          className: 'rounded-t-2xl border-t-2 border-x border-b px-6 py-8',
+          style: { borderColor: palette.accentSoft, borderTopColor: palette.accent, backgroundColor: palette.surface },
+        };
+      case 'ticket':
+        return {
+          className: 'rounded-sm border-y-2 border-dashed px-6 py-8',
+          style: { borderColor: palette.accent, backgroundColor: palette.surfaceAlt },
+        };
+      case 'velvet':
+      default:
+        return {
+          className: 'rounded-2xl border px-6 py-8',
+          style: { borderColor: palette.accentSoft, backgroundColor: palette.surfaceAlt },
+        };
+    }
+  })();
+
+  const inputStyle = {
+    borderColor: palette.accentSoft,
+    color: palette.ink,
+  };
+
+  return (
+    <div className={frameStyle.className} style={frameStyle.style}>
+      <div className="mb-7 text-center">
+        <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.28em]" style={{ color: palette.accent }}>
+          {dict.rsvp}
+        </p>
+        <p className="mt-1.5 font-serif text-lg italic" style={{ color: palette.inkMuted }}>
+          {dict.rsvpSubtitle}
+        </p>
+      </div>
+
+      {rsvp.feedback?.ok ? (
+        <div className="flex flex-col items-center gap-3 py-8 text-center">
+          <CheckCircle2 className="h-9 w-9" style={{ color: palette.accent }} aria-hidden="true" />
+          <p className="font-serif text-xl">{rsvp.feedback.msg}</p>
+        </div>
+      ) : (
+        <form onSubmit={rsvp.onSubmit} className="flex flex-col gap-5 font-sans text-xs">
+          <input
+            type="text"
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            value={rsvp.honeypot}
+            onChange={(e) => rsvp.setHoneypot(e.target.value)}
+            className="hidden"
+            aria-hidden="true"
+          />
+
+          <label className="flex flex-col gap-1 text-start">
+            <span className="text-[10px] uppercase tracking-[0.2em]" style={{ color: palette.inkMuted }}>
+              {dict.guestName} *
+            </span>
+            <input
+              type="text"
+              required
+              maxLength={100}
+              value={rsvp.guestName}
+              onChange={(e) => rsvp.setGuestName(e.target.value)}
+              placeholder={dict.guestNamePlaceholder}
+              className="min-h-[44px] border-0 border-b bg-transparent px-0 text-sm focus:outline-none"
+              style={inputStyle}
+            />
+          </label>
+
+          <div className="flex flex-col gap-2 text-start">
+            <span className="text-[10px] uppercase tracking-[0.2em]" style={{ color: palette.inkMuted }}>
+              {dict.attending}
+            </span>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => rsvp.setAttending(true)}
+                className="min-h-[44px] touch-manipulation border-b-2 px-2 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors"
+                style={{
+                  borderColor: rsvp.attending ? palette.accent : palette.accentSoft,
+                  color: rsvp.attending ? palette.accent : palette.inkMuted,
+                }}
+              >
+                {dict.yesAttending}
+              </button>
+              <button
+                type="button"
+                onClick={() => rsvp.setAttending(false)}
+                className="min-h-[44px] touch-manipulation border-b-2 px-2 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors"
+                style={{
+                  borderColor: !rsvp.attending ? palette.accent : palette.accentSoft,
+                  color: !rsvp.attending ? palette.accent : palette.inkMuted,
+                }}
+              >
+                {dict.notAttending}
+              </button>
+            </div>
+          </div>
+
+          {rsvp.attending && (
+            <label className="flex flex-col gap-1 text-start">
+              <span className="text-[10px] uppercase tracking-[0.2em]" style={{ color: palette.inkMuted }}>
+                {dict.guestCount}
+              </span>
+              <select
+                value={rsvp.guestCount}
+                onChange={(e) => rsvp.setGuestCount(Number(e.target.value))}
+                className="min-h-[44px] border-0 border-b bg-transparent px-0 text-sm focus:outline-none"
+                style={{ ...inputStyle, backgroundColor: 'transparent' }}
+              >
+                {[1, 2, 3, 4, 5, 6, 8, 10].map((n) => (
+                  <option key={n} value={n} style={{ color: '#1A1512', backgroundColor: '#FFFDF8' }}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+
+          <label className="flex flex-col gap-1 text-start">
+            <span className="text-[10px] uppercase tracking-[0.2em]" style={{ color: palette.inkMuted }}>
+              {dict.dietaryNotes}
+            </span>
+            <input
+              type="text"
+              maxLength={240}
+              value={rsvp.dietaryNotes}
+              onChange={(e) => rsvp.setDietaryNotes(e.target.value)}
+              placeholder={dict.dietaryPlaceholder}
+              className="min-h-[44px] border-0 border-b bg-transparent px-0 text-sm focus:outline-none"
+              style={inputStyle}
+            />
+          </label>
+
+          <label className="flex flex-col gap-1 text-start">
+            <span className="text-[10px] uppercase tracking-[0.2em]" style={{ color: palette.inkMuted }}>
+              {dict.blessingMessage}
+            </span>
+            <textarea
+              rows={2}
+              maxLength={500}
+              value={rsvp.blessingMessage}
+              onChange={(e) => rsvp.setBlessingMessage(e.target.value)}
+              placeholder={dict.blessingPlaceholder}
+              className="border-0 border-b bg-transparent px-0 py-2 text-sm focus:outline-none"
+              style={inputStyle}
+            />
+          </label>
+
+          {songRequestEnabled && (
+            <label className="flex flex-col gap-1 text-start">
+              <span className="text-[10px] uppercase tracking-[0.2em]" style={{ color: palette.inkMuted }}>
+                Song Request
+              </span>
+              <input
+                type="text"
+                maxLength={120}
+                value={rsvp.songRequest}
+                onChange={(e) => rsvp.setSongRequest(e.target.value)}
+                placeholder="Title or artist..."
+                className="min-h-[44px] border-0 border-b bg-transparent px-0 text-sm focus:outline-none"
+                style={inputStyle}
+              />
+            </label>
+          )}
+
+          {rsvp.feedback && !rsvp.feedback.ok && (
+            <p className="text-center text-xs text-red-500">{rsvp.feedback.msg}</p>
+          )}
+
+          <button
+            type="submit"
+            disabled={rsvp.submitting}
+            className="mt-2 min-h-[48px] w-full touch-manipulation rounded-full font-sans text-[11px] font-semibold uppercase tracking-[0.24em] transition-opacity hover:opacity-90 disabled:opacity-60"
+            style={{
+              backgroundColor: palette.accent,
+              color: palette.isDarkCard ? '#0B0B0C' : '#FAF6F0',
+            }}
+          >
+            {rsvp.submitting ? dict.sending : dict.sendRsvp}
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}

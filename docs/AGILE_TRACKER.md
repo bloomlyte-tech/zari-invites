@@ -28,6 +28,8 @@
 | `US-07` | Story | Security Hardening, Blaze Cost Guardrails, Performance Audit & Firebase App Hosting Deployment (`docs/DEPLOYMENT.md`) | **Done** | CSP & security headers, branded 404, `robots.ts`, `sitemap.ts`, `DEPLOYMENT.md` |
 | `US-08B` | Story | 5 New Opening Rituals (`royal-scroll`, `kolam-trace`, `veil-lift`, `celestial-eclipse`, `palm-fan`), 18-Theme Catalog (1 Free / 1 Classic / 1 Royal per culture) & Tier Badges | **Blocked (Art Quota)** | All 9 rituals, 18 themes, demo invites & tier badges live (zero 404s); 6 new WebP plates + 5 from `US-08A` await `image-generator` quota reset (~3h38m) |
 | `US-09` | Story | 4 Zero-Quota Flagship Opening Rituals (`diya-ignition`, `jaali-shadow-sweep`, `sarovar-ripple`, `toran-pull`) & local `hyperframes` + `ffmpeg` 9:16 Reels Exporter | **Done** | Modular `rituals/*`, flagship defaults, `reels/zari-showcase.html`, `scripts/render-reel.mjs` |
+| `US-10` | Story | 6 Editorial Inner Layout Archetypes (`arch-sanctuary`, `silk-folio`, `courtyard-mosaic`, `order-of-service`, `editorial-gazette`, `celestial-nocturne`) & Verified Opt-In Sacred/Poetic Verse Library | **Done** | Zero SaaS boxes, unique inner layouts per culture, Unicode verse picker in `/create` |
+| `US-16` | Story (Phase 4) | Global Heritage Collection (6 themes: *Bosphorus Iznik & Tulip*, *Al-Andalus Majlis*, *Zagros Golden Kilim*, *Tuscan Villa & Amalfi*, *Château Toile & Lace*, *Kyoto Gold Kintsugi*) | Todo | Planned Phase 4 global expansion |
 
 ## Change Requests (`CR-XX`)
 
@@ -68,3 +70,4 @@
 | 2026-12-31 | `US-08B` | Added 5 out-of-the-box rituals (`royal-scroll`, `kolam-trace`, `veil-lift`, `celestial-eclipse`, `palm-fan`), completed 18-theme catalog (3 per culture, 1 Free / 1 Classic / 1 Royal), wired tier badges across `/`, `/demo`, `/create` & `themeVisibility`; 6 new WebP plates await image-gen quota reset. |
 | 2026-12-31 | `CR-08` | Audited local toolchain (`ffmpeg 9.1`, `hyperframes` CLI, Node `v26.15.0`, Python `3.13.17` + `numpy`) and skills; authored `docs/ANIMATION_RD_PLAN.md` with 18 cultural concepts, vetting notes & `US-09`–`US-11` sprints. |
 | 2026-12-31 | `US-09` | Implemented 4 modular zero-quota rituals (`DiyaIgnition`, `JaaliShadowSweep`, `SarovarRipple`, `ToranPull`), wired flagship defaults in `registry.ts` & `/create`, and built local `hyperframes` + `ffmpeg` 9:16 Reel exporter (`scripts/render-reel.mjs`). |
+| 2026-12-31 | `US-10` | Rebuilt `ScrollStory.tsx` into 6 bespoke editorial inner layout archetypes under `src/components/invite/layouts/`, added verified Unicode verse library (`src/lib/verses/registry.ts`), wired Verse Picker in `/create` Step 2, and logged Phase 4 `US-16` Global Heritage themes. |

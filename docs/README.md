@@ -80,6 +80,7 @@ Zari/
 │   │   └── ui/LanguageSwitcher.tsx      # 6-language pill switcher
 │   ├── locales/                  # en, hi, ur (RTL), kn, ta, te JSON dictionaries
 │   ├── lib/
+│   │   ├── verses/registry.ts    # Verified opt-in Unicode sacred & poetic verse library
 │   │   ├── auth/verifyAdmin.ts   # Server-side Bearer token + admin custom-claim guard
 │   │   ├── payments/upi.ts       # Percent-encoded UPI deep links & multi-currency helpers
 │   │   ├── captions/templates.ts # Deterministic 6-language × 4-tone WhatsApp caption engine

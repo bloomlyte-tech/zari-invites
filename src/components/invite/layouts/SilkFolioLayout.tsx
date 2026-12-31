@@ -1,0 +1,225 @@
+'use client';
+
+import Image from 'next/image';
+import { CalendarPlus, Heart, Navigation } from 'lucide-react';
+import { SacredHeaderMark } from '../SacredHeaderMark';
+import { MonogramCrest } from '../MonogramCrest';
+import { DayNightSlider } from '../DayNightSlider';
+import { ScratchRevealCard } from '../ScratchRevealCard';
+import {
+  PersonalizedGreetingBanner,
+  OneTapBlessings,
+  DressCodeSwatches,
+  StoryTimeline,
+  TravelConciergeCard,
+  VoiceWelcomePill,
+} from '../GuestInteractions';
+import { GoldDiamondDivider, VerifiedVerseHeader } from './EditorialPrimitives';
+import { RsvpStationeryForm } from './RsvpStationeryForm';
+import type { InnerLayoutProps } from './types';
+
+/**
+ * ARCHETYPAL LAYOUT 2: Silk Folio
+ * Jewel-toned silk canvas flanked by delicate woven zari side border strips →
+ * oversized floating editorial italic serif countdown → horizontal swipeable silk
+ * chapter cards with fabric dress-code swatches → royal farman gold-bordered RSVP.
+ */
+export function SilkFolioLayout(props: InnerLayoutProps) {
+  const { invitation, theme, capabilities, guestToName, verse, isRtl, dict, countdown, blessings, isDemo, rsvp } = props;
+  const { palette } = theme;
+  const showGallery = !invitation.photoOptionalMode && invitation.galleryUrls.length > 0;
+  const headingLH = isRtl ? 'leading-[2.0]' : 'leading-[1.08]';
+
+  return (
+    <div className="relative z-10 flex flex-col">
+      {/* Vertical woven zari side filigree strips */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 start-2 w-[3px] border-x opacity-45" style={{ borderColor: palette.accent }} />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 end-2 w-[3px] border-x opacity-45" style={{ borderColor: palette.accent }} />
+
+      {/* 1. Silk Hero Folio */}
+      <section className="flex flex-col items-center gap-5 px-8 pb-12 pt-12 text-center">
+        <SacredHeaderMark header={invitation.sacredHeader} color={palette.accent} />
+        <VerifiedVerseHeader verse={verse} accent={palette.accent} inkMuted={palette.inkMuted} isRtl={isRtl} />
+
+        {capabilities.personalizedGreeting && guestToName && (
+          <PersonalizedGreetingBanner guestName={guestToName} locale={props.locale} palette={palette} />
+        )}
+        {capabilities.voiceWelcome && invitation.voiceWelcomeUrl && (
+          <VoiceWelcomePill url={invitation.voiceWelcomeUrl} palette={palette} />
+        )}
+
+        <GoldDiamondDivider color={palette.accent} className="my-1" />
+
+        <p className="font-sans text-[10px] font-medium uppercase tracking-[0.3em]" style={{ color: palette.accent }}>
+          {invitation.eventCategory}
+        </p>
+
+        {!invitation.photoOptionalMode && invitation.heroImageUrl ? (
+          <div className="relative h-56 w-44 overflow-hidden border p-1.5" style={{ borderColor: palette.accent }}>
+            <div className="relative h-full w-full overflow-hidden">
+              <Image src={invitation.heroImageUrl} alt={invitation.hostNames} fill sizes="176px" className="object-cover" />
+            </div>
+          </div>
+        ) : (
+          <MonogramCrest hostNames={invitation.hostNames} accent={palette.accent} surface={palette.surface} size={150} isRtl={isRtl} />
+        )}
+
+        <h1 className={`font-serif text-[44px] font-medium italic ${headingLH}`} style={{ color: palette.ink }}>
+          {invitation.hostNames}
+        </h1>
+        <p className="max-w-[290px] font-serif text-base leading-relaxed" style={{ color: palette.inkMuted }}>
+          {invitation.headline}
+        </p>
+        {invitation.greetingLine && (
+          <span className="font-sans text-[10px] uppercase tracking-[0.22em]" style={{ color: palette.accent }}>
+            {invitation.greetingLine}
+          </span>
+        )}
+      </section>
+
+      {/* 2. Oversized Floating Italic Serif Countdown */}
+      <section className="border-y px-6 py-10 text-center" style={{ borderColor: palette.accentSoft }}>
+        {countdown.started ? (
+          <p className="font-serif text-2xl italic" style={{ color: palette.accent }}>{dict.celebrationBegins}</p>
+        ) : (
+          <div className="grid grid-cols-4 gap-1">
+            {[
+              { label: dict.days, val: countdown.days },
+              { label: dict.hours, val: countdown.hours },
+              { label: dict.mins, val: countdown.mins },
+              { label: dict.secs, val: countdown.secs },
+            ].map((item) => (
+              <div key={item.label} className="flex flex-col items-center">
+                <span className="font-serif text-[42px] font-light italic leading-none tabular-nums" style={{ color: palette.accent }}>
+                  {String(item.val).padStart(2, '0')}
+                </span>
+                <span className="mt-2 font-sans text-[9px] uppercase tracking-[0.2em]" style={{ color: palette.inkMuted }}>
+                  {item.label}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+        <p className="mt-4 font-sans text-[9px] uppercase tracking-[0.2em]" style={{ color: palette.inkMuted, opacity: 0.72 }}>
+          {invitation.timezone}
+        </p>
+      </section>
+
+      {/* 3. Horizontal Swipeable Silk Chapter Cards */}
+      <section className="py-12">
+        <div className="mb-5 flex items-center justify-between px-7">
+          <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.26em]" style={{ color: palette.accent }}>
+            {dict.events}
+          </p>
+          <span className="font-sans text-[9px] uppercase tracking-[0.18em]" style={{ color: palette.inkMuted }}>
+            Swipe →
+          </span>
+        </div>
+
+        <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto px-7 pb-3">
+          {invitation.subEvents.map((ev, idx) => (
+            <div
+              key={ev.id}
+              className="flex w-[84%] shrink-0 snap-center flex-col justify-between gap-4 border p-6 text-start"
+              style={{ borderColor: palette.accent, backgroundColor: palette.surfaceAlt }}
+            >
+              <div className="flex flex-col gap-2">
+                <span className="font-sans text-[9px] uppercase tracking-[0.24em]" style={{ color: palette.accent }}>
+                  Chapter 0{idx + 1} · {ev.startTime}
+                </span>
+                <h3 className={`font-serif text-3xl font-medium italic ${headingLH}`}>{ev.title}</h3>
+                <p className="font-sans text-[11px]" style={{ color: palette.accent }}>
+                  {props.formatDate(ev.dateIso)}
+                </p>
+              </div>
+
+              <div className="border-t pt-3" style={{ borderColor: palette.accentSoft }}>
+                <p className="font-serif text-base">{ev.venueName}</p>
+                <p className="mt-0.5 font-sans text-[11px] leading-relaxed" style={{ color: palette.inkMuted }}>
+                  {ev.address}
+                </p>
+                {ev.dressCode && (
+                  <div className="mt-3">
+                    <p className="font-sans text-[10px] uppercase tracking-[0.16em]" style={{ color: palette.inkMuted }}>
+                      {ev.dressCode}
+                    </p>
+                    {capabilities.dressCodeSwatches && <DressCodeSwatches colors={ev.dressCodeColors} accentSoft={palette.accentSoft} />}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex gap-4 pt-1">
+                <a
+                  href={props.getDirectionsUrl(ev)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 font-sans text-[10px] font-semibold uppercase tracking-[0.16em] underline underline-offset-4"
+                  style={{ color: palette.accent }}
+                >
+                  <Navigation className="h-3 w-3" /> {dict.getDirections}
+                </a>
+                <button
+                  type="button"
+                  onClick={() => props.onDownloadIcs(ev)}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 font-sans text-[10px] font-medium uppercase tracking-[0.16em]"
+                  style={{ color: palette.inkMuted }}
+                >
+                  <CalendarPlus className="h-3 w-3" /> .ICS
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {capabilities.oneTapBlessings && <OneTapBlessings slug={invitation.slug} isDemo={isDemo} palette={palette} />}
+      {capabilities.storyTimeline && <StoryTimeline milestones={invitation.storyMilestones} palette={palette} />}
+
+      {((capabilities.dayNightSlider && invitation.interactiveExtras.dayNightSlider) ||
+        (capabilities.scratchCard && invitation.interactiveExtras.scratchCardText)) && (
+        <section className="flex flex-col gap-10 px-7 py-8">
+          {capabilities.dayNightSlider && invitation.interactiveExtras.dayNightSlider && (
+            <DayNightSlider accent={palette.accent} ink={palette.ink} dict={dict} />
+          )}
+          {capabilities.scratchCard && invitation.interactiveExtras.scratchCardText && (
+            <ScratchRevealCard revealText={invitation.interactiveExtras.scratchCardText} accent={palette.accent} surface={palette.surface} ink={palette.ink} dict={dict} />
+          )}
+        </section>
+      )}
+
+      {showGallery && (
+        <section className="px-7 py-8">
+          <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2">
+            {invitation.galleryUrls.map((url, idx) => (
+              <div key={url} className="relative aspect-[3/4] w-[72%] shrink-0 snap-center overflow-hidden border" style={{ borderColor: palette.accent }}>
+                <Image src={url} alt={`${invitation.hostNames} ${idx + 1}`} fill sizes="260px" loading="lazy" className="object-cover" />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {capabilities.blessingsWall && invitation.interactiveExtras.blessingsWallEnabled && blessings.length > 0 && (
+        <section className="px-8 py-10 text-center">
+          <p className="mb-6 flex items-center justify-center gap-2 font-sans text-[10px] uppercase tracking-[0.26em]" style={{ color: palette.accent }}>
+            <Heart className="h-3 w-3" /> {dict.blessingsWall}
+          </p>
+          {blessings.map((b) => (
+            <blockquote key={b.id} className="mb-6 last:mb-0">
+              <p className="font-serif text-lg italic leading-relaxed">“{b.message}”</p>
+              <footer className="mt-1 font-sans text-[9px] uppercase tracking-[0.22em]" style={{ color: palette.accent }}>— {b.guestName}</footer>
+            </blockquote>
+          ))}
+        </section>
+      )}
+
+      {invitation.interactiveExtras.rsvpEnabled && (
+        <section className="px-7 py-10">
+          <RsvpStationeryForm rsvp={rsvp} palette={palette} dict={dict} songRequestEnabled={capabilities.songRequest} variant="farman" />
+        </section>
+      )}
+
+      {capabilities.travelConcierge && <TravelConciergeCard concierge={invitation.travelConcierge} palette={palette} />}
+    </div>
+  );
+}

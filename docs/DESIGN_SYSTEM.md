@@ -121,6 +121,18 @@ Front-facing orthographic master plates optimized for 4G mobile (`<=900×1600` W
 All rituals use dead-center Tap-to-Open trigger, `~2.8s–3.2s` ease `[0.16, 1, 0.3, 1]`, GPU-only motion, zero CSS `repeating-linear-gradient` stripes, and `prefers-reduced-motion` bypass:
 1. `wax-envelope` (Free+) · 2. `toran-pull` (**Free+**, drag/tap marigold pull) · 3. `palm-fan` (Free+) · 4. `diya-ignition` (**Classic+**, brass lamp ignition) · 5. `jaali-shadow-sweep` (**Classic+**, translating geometric shadow + `doors.webp`) · 6. `bifold-doors` (Classic+) · 7. `velvet-curtains` (Classic+) · 8. `lotus-bloom` (Classic+) · 9. `sarovar-ripple` (**Royal**, 2D `<canvas>` rings, DPR<=2, auto-stops `rAF`) · 10. `royal-scroll` (Royal) · 11. `kolam-trace` (Royal) · 12. `veil-lift` (Royal) · 13. `celestial-eclipse` (Royal).
 
+### Six Editorial Inner Layout Archetypes (`src/components/invite/layouts/` — `US-10`)
+Every theme inside each culture maps to a **different** boutique stationery architecture (zero SaaS cards, hairline `1px` antique-gold rules, bespoke SVG dividers, underline letterpress RSVP forms):
+1. **`arch-sanctuary`:** Cusped palace/temple SVG arch hero → carved pill countdown → vertical gold-thread timeline → archway RSVP.
+2. **`silk-folio`:** Vertical woven zari side borders → oversized italic serif countdown → horizontal swipeable silk chapter cards (`snap-x`) → royal *farman* RSVP.
+3. **`courtyard-mosaic`:** Corner tile vignette → circular double-bordered medallion dials → postcard stack w/ postage-stamp map CTA → linen postcard RSVP.
+4. **`order-of-service`:** Tall lancet arch whitespace → wide-tracked whisper-quiet countdown bar → 2-column letterpress program → ivory pocket-card RSVP.
+5. **`editorial-gazette`:** Magazine masthead + oversized serif names → bold tabular ticker countdown → asymmetric 2-column grid → perforated tear-off ticket RSVP.
+6. **`celestial-nocturne`:** Art-Deco sunburst halo + micro-stars → luminous hairline ring countdown → alternating dotted constellation timeline → velvet/parchment RSVP.
+
+### Verified Opt-In Sacred & Poetic Verse Library (`src/lib/verses/registry.ts`)
+Rendered strictly via verified Unicode + Google Noto fonts (default `none`, filtered by tradition + Universal Poetic, never AI-drawn or rasterized). Includes verified Islamic, Hindu, Christian, Sikh, Jain, Buddhist, and Universal Poetic entries (Rumi, Italian, Kurdish).
+
 Flagship defaults (`US-09`): `marigold-courtyard` → `toran-pull`, `rajputana-jharokha` → `diya-ignition`, `mughal-jaali` → `jaali-shadow-sweep`, `darbar-marble-arch` → `sarovar-ripple`.
 
 ## 7. Scroll Storytelling Sequence (`/i/[slug]`)
