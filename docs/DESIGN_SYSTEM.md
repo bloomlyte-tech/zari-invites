@@ -1,0 +1,81 @@
+# Zari — Design System ("Tactile Digital Luxury")
+
+## 1. Brand Identity & Aesthetic
+
+Zari blends the warmth of handmade archival cotton paper, metallic zari embroidery, and editorial print typography with smooth, mobile-first web choreography.
+
+- **Canvas Frame:** Centered mobile-first invite card (`max-w-[430px]`) on a subtly tinted desktop backdrop featuring gentle ambient texture and optional watermark crest (`public/brand/zari-logo.png`).
+- **Tactile Cues:** Fine SVG paper-grain overlay (low opacity, `pointer-events-none`), hairline gold rules (`1px` translucent `#C8A24A`), subtle inner bevels, generous negative space.
+
+## 2. Core Color Palette
+
+| Token | Name | Hex | Usage |
+| :--- | :--- | :--- | :--- |
+| `--zari-ivory` | Warm Archival Ivory | `#FAF6F0` | Primary paper background, card surfaces |
+| `--zari-gold` | Burnished Zari Gold | `#C8A24A` | Foil borders, monogram crests, ornamental dividers, active accents |
+| `--zari-emerald` | Deep Emerald | `#0B3B2E` | Primary dark luxury theme base, CTA accents |
+| `--zari-burgundy` | Mulberry Burgundy | `#4A102A` | Ceremonial accent, wax seals, royal highlights |
+| `--zari-teal` | Deep Peacock-Teal | `#0F3D3E` | Contrast panels, coastal/modern royal accents |
+
+Ensure WCAG AA text contrast (`>=4.5:1`) for body copy and interactive controls across every theme variant.
+
+## 3. Typography & Multi-Script System
+
+| Role | Font Family | Styling |
+| :--- | :--- | :--- |
+| Editorial Headings / Couple Names | `Cormorant Garamond` / `Playfair Display` | High-contrast serif, tight leading, optical sizing |
+| Metadata / Labels / Buttons | `Montserrat` | Uppercase, tracked (`0.12em–0.2em`), `11px–13px` |
+| Body / Story Copy | `Cormorant Garamond` or clean sans pairing | Comfortable line-height (`1.6–1.75`) |
+
+### Multi-Script Support (Google Noto)
+Load scripts lazily per invitation `language` to keep bundles lean:
+
+| Script / Language | Google Font | Direction |
+| :--- | :--- | :--- |
+| Devanagari (Hindi / Marathi) | `Noto Serif Devanagari` / `Noto Sans Devanagari` | `LTR` |
+| Nastaliq / Arabic (Urdu / Arabic) | `Noto Nastaliq Urdu` / `Noto Naskh Arabic` | **`RTL`** |
+| Kannada | `Noto Serif Kannada` | `LTR` |
+| Tamil | `Noto Serif Tamil` | `LTR` |
+| Telugu | `Noto Serif Telugu` | `LTR` |
+| Gurmukhi (Punjabi) | `Noto Serif Gurmukhi` | `LTR` |
+| Gujarati | `Noto Serif Gujarati` | `LTR` |
+| Bengali | `Noto Serif Bengali` | `LTR` |
+
+**RTL Rule:** Set `dir={isRtl ? 'rtl' : 'ltr'}` on the invite root and use Tailwind logical utilities (`ms-*`, `me-*`, `ps-*`, `pe-*`, `text-start`, `text-end`) exclusively.
+
+## 4. Six Starter Multicultural Themes
+
+| `themeId` | Culture / Mood | Visual Motif & Palette Direction | RTL Ready |
+| :--- | :--- | :--- | :--- |
+| `rajputana-jharokha` | Hindu / Royal Rajasthani | Scalloped jharokha archways, warm ivory `#FAF6F0`, burgundy `#4A102A`, burnished gold `#C8A24A` | No |
+| `mughal-jaali` | Islamic / Nikah & Walima | Geometric jaali latticework, emerald `#0B3B2E`, ivory `#FAF6F0`, gold `#C8A24A` | **Yes** |
+| `cathedral-stained-glass` | Christian / Classic Cathedral | Pointed lancet arches, stained-glass jewel accents, deep teal `#0F3D3E`, ivory & gold | No |
+| `golden-phulkari` | Sikh / Anand Karaj | Embroidered diamond phulkari borders, deep saffron-gold `#C8A24A`, ivory `#FAF6F0`, emerald accent | No |
+| `dilwara-lotus` | Jain / Buddhist | Carved marble lotus petals, serene archival ivory `#FAF6F0`, muted gold `#C8A24A`, soft stone | No |
+| `minimal-editorial` | Pan-Indian / Global | Pure typographic print layout, hairline rules, zero religious motifs, customizable ink | **Yes** |
+
+## 5. Four Opening Rituals
+
+All rituals animate strictly with GPU-composited properties (`transform`, `opacity`, `clip-path`) and skip straight to revealed state when `prefers-reduced-motion: reduce`.
+
+| `openingStyle` | Motion Concept | Availability |
+| :--- | :--- | :--- |
+| `wax-envelope` | Sealed archival envelope with embossed gold/burgundy wax crest that flips open | All tiers (incl. Free) |
+| `bifold-doors` | Twin carved palace doors / jaali panels swinging outward via 3D `rotateY` | Classic, Royal, Concierge |
+| `velvet-curtains` | Layered theatrical drapes parting left/right with gold tassel shimmer | Classic, Royal, Concierge |
+| `lotus-bloom` | Concentric SVG petals unfolding smoothly to reveal monogram & date | Classic, Royal, Concierge |
+
+## 6. Scroll Storytelling Sequence (`/i/[slug]`)
+
+1. **Hero / Monogram:** Optional sacred header, host/couple names or intertwined crest monogram, primary date + city, subtle photo or pure typographic centerpiece.
+2. **Live Countdown:** Real-time countdown calculated against the event's UTC ISO timestamp & IANA `timezone` (with viewer-local fallback label when zones differ).
+3. **Multi-Function Tabs:** Horizontal tab bar switching across `subEvents[]` (e.g., Haldi, Mehndi, Nikah, Ceremony, Reception), each showing time in event timezone, dress code, Google Maps Embed iframe, directions link, and **Add to Calendar (`.ics`)** download.
+4. **Interactive Moments (Royal / Concierge):** Optional **Day-to-Night Slider** (venue ambience transition) and/or **Scratch-to-Reveal** (date, secret venue note, or couple hashtag).
+5. **Photo Gallery:** Responsive swipe/grid layout with lightbox; automatically hidden cleanly when `photoOptionalMode === true` and no photos are provided.
+6. **Blessings Wall + Envelope RSVP:** Curated guest blessings feed (opt-in) paired with a tactile envelope-styled RSVP card (`guestName`, `attending`, `guestCount`, `dietaryNotes`, `blessingMessage`) + subtle `canvas-confetti` celebration on submit.
+
+## 7. Cultural Flexibility Rules
+
+- **Toggleable Sacred Headers:** Never hardcode religious symbols into a theme shell. Provide selectable presets per tradition plus **`None / Minimal`**, rendered only when `sacredHeader !== 'none'`.
+- **Photo-Optional Monogram Mode:** Every theme must look complete, balanced, and luxurious when `photoOptionalMode === true` — replacing hero photography with an editorial serif monogram framed by the theme's ornamental SVG crest.
+- **Inclusive Copy:** Keep UI labels religion-neutral ("Host Names", "Celebration", "Sacred Header", "Ceremony Details", "Blessings") rather than wedding-only or single-community terms.

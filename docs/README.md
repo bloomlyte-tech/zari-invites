@@ -1,0 +1,63 @@
+# Zari — Engineering Hub & Single Source of Truth
+
+> **Parent Company:** Bloomlite Technologies  
+> **Domain:** `zari.bloomlite.com`  
+> **Social:** `@zari_invites` (Instagram)  
+> **Master Logo:** `public/brand/zari-logo.png` (Transparent Gold Crest)  
+> **Optional Loader:** `public/brand/zari-loader.gif`
+
+## Vision
+
+**Zari** is an all-religions Indian multicultural interactive web invitations portal architected for global expansion — delivering mobile-first, heirloom-quality digital invites with multi-currency pricing (`INR`, `USD`, `AED`, `GBP`), IANA timezone-aware schedules and `.ics` exports, and RTL/LTR multi-script typography.
+
+## Agent Boot Sequence
+
+1. Read this file first before modifying code or planning work.
+2. Check [`AGILE_TRACKER.md`](./AGILE_TRACKER.md) for the active `US-XX` / `CR-XX` / `BUG-XX` item and acceptance criteria.
+3. Load only the relevant domain doc(s) and `.agent/skills/*/SKILL.md` below.
+4. Keep changes scoped, single-pass, and verified without unnecessary E2E runs.
+
+## Documentation Index
+
+| Document | Purpose |
+| :--- | :--- |
+| [`ARCHITECTURE.md`](./ARCHITECTURE.md) | Tech stack, route map, Firestore schemas, security & Blaze cost guardrails |
+| [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) | Palette, multi-script typography, 6 themes, 4 opening rituals, scroll flow & cultural rules |
+| [`PRICING_AND_PAYMENTS.md`](./PRICING_AND_PAYMENTS.md) | 4-tier matrix (`config/app_settings`), UPI deep link + QR flow, UTR admin approval |
+| [`AGILE_TRACKER.md`](./AGILE_TRACKER.md) | Classification rules (`US-XX`, `CR-XX`, `BUG-XX`), active sprint backlog & status log |
+
+## In-Repo Antigravity Skills (`.agent/skills/`)
+
+| Skill | When to Load |
+| :--- | :--- |
+| [`zari-invite-craft`](../.agent/skills/zari-invite-craft/SKILL.md) | Building themes, opening rituals, invite canvas (`max-w-[430px]`), animations, RTL/LTR scripts |
+| [`zari-firebase-security`](../.agent/skills/zari-firebase-security/SKILL.md) | Firestore/Storage rules, secrets, `zod` validation, image compression, vetted deps & Gemini AI guardrails |
+| [`zari-og-and-social`](../.agent/skills/zari-og-and-social/SKILL.md) | `next/og` WhatsApp/Instagram previews, `wa.me` sharing, caption templates |
+| [`zari-payments-and-admin`](../.agent/skills/zari-payments-and-admin/SKILL.md) | UPI links/QR, UTR queue, server-side tier enforcement, `/admin` custom-claim auth & multi-currency |
+| [`zari-agile-workflow`](../.agent/skills/zari-agile-workflow/SKILL.md) | Story execution, verification gates, tracker/doc updates & commit conventions |
+
+## Core Brand Assets
+
+- `public/brand/zari-logo.png` — Primary Transparent Gold Crest (navbar, footer, subtle watermark).
+- `public/brand/zari-loader.gif` — Optional lightweight crest loader (respect `prefers-reduced-motion`).
+- See [`public/brand/README.txt`](../public/brand/README.txt) for drop-in requirements.
+
+## Repository Layout (Target)
+
+```text
+Zari/
+├── .agent/skills/          # 5 repo-local Antigravity skills
+├── docs/                   # Living architecture, design, pricing & Agile docs
+├── public/brand/           # Zari logo & optional loader assets
+├── src/                    # Next.js App Router codebase (scaffolded in US-01)
+├── firestore.rules         # Strict Firestore RLS (US-01)
+├── storage.rules           # Strict Storage RLS (US-01)
+└── apphosting.yaml         # Firebase App Hosting Blaze config (US-01)
+```
+
+## Non-Negotiable Principles
+
+- **Zero Client Trust:** Never accept `planTier`, `watermarkEnabled`, payment status, or `aiCreditsUsed` from client payloads.
+- **Cost-Disciplined Blaze:** `minInstances: 0`, `maxInstances: 3`, client-side WebP compression `<=250KB`, Firestore caching for AI outputs.
+- **Cultural Respect:** Every sacred header is toggleable (including `None / Minimal`); every layout supports photo-optional monogram mode.
+- **Global-Ready Core:** Store timestamps in UTC ISO + explicit IANA `timezone`; format prices from `config/app_settings` by `currency`.

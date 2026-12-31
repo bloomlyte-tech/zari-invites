@@ -1,0 +1,46 @@
+# Zari — Agile Backlog & Delivery Tracker
+
+## Classification Rules
+
+| Prefix | Meaning | Example |
+| :--- | :--- | :--- |
+| `US-XX` | **User Story** — planned feature or capability delivering user/business value | `US-02` |
+| `CR-XX` | **Change Request** — scope adjustment, refinement, or enhancement to an existing story | `CR-01` |
+| `BUG-XX` | **Bug** — defect, regression, security issue, or unexpected behavior | `BUG-01` |
+
+### Status Definitions
+- `Todo` — Defined and queued.
+- `In Progress` — Actively being implemented.
+- `Blocked` — Waiting on external input, credential, asset, or decision.
+- `Done` — Implemented, verified (`tsc`, `lint`, `build`, `audit`), docs updated, and committed.
+
+## Master Backlog
+
+| ID | Type | Title & Scope | Status | Verification / Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `US-00` | Story | Docs (`/docs/`), all 5 Antigravity Skills (`.agent/skills/`), brand asset drop README & Agile Tracker setup | **Done** | Initial commit `docs(US-00): ...` |
+| `US-01` | Story | Next.js (App Router, TS, Tailwind) + Firebase Blaze scaffold, `firestore.rules`, `storage.rules`, `apphosting.yaml` | Todo | Dependencies vetted per `zari-firebase-security` |
+| `US-02` | Story | Interactive Theme Engine, 6 Multicultural Themes, 4 Opening Rituals, `/demo/[themeId]` & `/i/[slug]` | Todo | GPU-only motion, RTL/LTR, photo-optional monogram |
+| `US-03` | Story | Self-Serve Creator Portal (`/create`), Google Places venue picker, WebP Storage upload, Concierge Intake & Host RSVP Dashboard (`/dashboard/[slug]`) | Todo | Client `<250KB` WebP compression, `.ics` export, CSV |
+| `US-04` | Story | Dynamic WhatsApp OG Previews (`next/og`), Deterministic + Optional Gemini AI Caption Studio & Share Hub (`/share/[slug]`) | Todo | 1200×630 `<300KB`, Satori Flexbox-only rules |
+| `US-05` | Story | Admin Console (`/admin`) — Feature Flags, AI Kill Switches, Multi-Currency Pricing, UPI Settings, Payment Approval Queue & Concierge Orders | Todo | Firebase Custom Claim `admin: true` required |
+| `US-06` | Story | Optional AI Enhancements — Paste-to-Fill Card Extractor & Venue Watercolor Stylizer (`@google/genai`, `gemini-2.5-flash`) | Todo | JSON schema output, credit caps, Firestore caching |
+| `US-07` | Story | Security Hardening, Blaze Cost Guardrails, Performance Audit & Firebase App Hosting Deployment (`docs/DEPLOYMENT.md`) | Todo | Billing alerts, referrer-restricted Maps key |
+
+## Change Requests (`CR-XX`)
+
+| ID | Related | Description | Status | Date |
+| :--- | :--- | :--- | :--- | :--- |
+| — | — | None logged yet | — | — |
+
+## Bugs (`BUG-XX`)
+
+| ID | Severity | Description | Status | Date |
+| :--- | :--- | :--- | :--- | :--- |
+| — | — | None logged yet | — | — |
+
+## Delivery Log
+
+| Date | Item | Summary |
+| :--- | :--- | :--- |
+| 2026-12-31 | `US-00` | Initialized `/docs/` (`README`, `ARCHITECTURE`, `DESIGN_SYSTEM`, `PRICING_AND_PAYMENTS`, `AGILE_TRACKER`), 5 repo-local skills under `.agent/skills/`, and `public/brand/README.txt`. |
