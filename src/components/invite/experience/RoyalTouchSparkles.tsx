@@ -22,11 +22,20 @@ interface Particle {
 
 function getSparklePreset(theme: ThemeConfig): { shape: SparkleShape; colors: string[] } {
   const id = theme.id;
-  if (id === 'mughal-jaali' || id === 'andalusian-courtyard-tile' || id === 'royal-dakhni-velvet') {
+  if (
+    id === 'mughal-jaali' ||
+    id === 'andalusian-courtyard-tile' ||
+    id === 'royal-dakhni-velvet' ||
+    id === 'noor-e-deccan-pavilion'
+  ) {
     return { shape: 'diamond', colors: ['#F2D88F', '#C8A24A', '#34D399', '#A7F3D0'] };
   }
-  if (id === 'obsidian-gold-soiree' || id === 'midnight-starlight') {
-    return { shape: 'starburst', colors: ['#FFF8DC', '#F2D88F', '#DFB962', '#FFFFFF'] };
+  if (
+    id === 'obsidian-gold-soiree' ||
+    id === 'midnight-starlight' ||
+    id === 'velvet-noir-soiree'
+  ) {
+    return { shape: 'starburst', colors: ['#FFF8DC', '#E2C379', '#8B2635', '#FFFFFF'] };
   }
   if (
     id === 'dilwara-lotus' ||

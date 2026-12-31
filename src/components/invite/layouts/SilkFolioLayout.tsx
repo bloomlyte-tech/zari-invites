@@ -15,6 +15,7 @@ import {
   VoiceWelcomePill,
 } from '../GuestInteractions';
 import { GoldDiamondDivider, VerifiedVerseHeader } from './EditorialPrimitives';
+import { EditorialDateCrest } from '@/components/invitation/EditorialDateCrest';
 import { RsvpStationeryForm } from './RsvpStationeryForm';
 import type { InnerLayoutProps } from './types';
 
@@ -27,17 +28,37 @@ import type { InnerLayoutProps } from './types';
 export function SilkFolioLayout(props: InnerLayoutProps) {
   const { invitation, theme, capabilities, guestToName, verse, isRtl, dict, countdown, blessings, isDemo, rsvp } = props;
   const { palette } = theme;
+  const isNoir = theme.id === 'velvet-noir-soiree';
   const showGallery = !invitation.photoOptionalMode && invitation.galleryUrls.length > 0;
   const headingLH = isRtl ? 'leading-[2.0]' : 'leading-[1.08]';
 
   return (
-    <div className="relative z-10 flex flex-col">
+    <div className="relative z-10 flex flex-col overflow-hidden">
+      {/* Art-Deco twin diagonal GPU CSS spotlight rays for Velvet Noir Soirée (CR-27) */}
+      {isNoir && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-10 left-0 z-0 h-[420px] w-full opacity-35"
+            style={{
+              background:
+                'linear-gradient(125deg, rgba(226,195,121,0.34) 0%, transparent 48%), linear-gradient(235deg, rgba(139,38,53,0.42) 0%, transparent 50%)',
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-4 top-4 z-0 h-[440px] rounded-t-[180px] border-x border-t opacity-45"
+            style={{ borderColor: palette.accent }}
+          />
+        </>
+      )}
+
       {/* Vertical woven zari side filigree strips */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 start-2 w-[3px] border-x opacity-45" style={{ borderColor: palette.accent }} />
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 end-2 w-[3px] border-x opacity-45" style={{ borderColor: palette.accent }} />
 
       {/* 1. Silk Hero Folio */}
-      <section className="flex flex-col items-center gap-5 px-8 pb-12 pt-12 text-center">
+      <section id="chapter-cover" className="relative z-10 flex flex-col items-center gap-5 px-8 pb-12 pt-12 text-center">
         <SacredHeaderMark header={invitation.sacredHeader} color={palette.accent} />
         <VerifiedVerseHeader verse={verse} accent={palette.accent} inkMuted={palette.inkMuted} isRtl={isRtl} />
 
@@ -75,6 +96,17 @@ export function SilkFolioLayout(props: InnerLayoutProps) {
             {invitation.greetingLine}
           </span>
         )}
+        {isNoir && invitation.subEvents[0] && (
+          <EditorialDateCrest
+            dateIso={invitation.subEvents[0].dateIso}
+            startTime={invitation.subEvents[0].startTime}
+            accent={palette.accent}
+            accentSoft={palette.accentSoft}
+            ink={palette.ink}
+            inkMuted={palette.inkMuted}
+            locale={props.locale}
+          />
+        )}
       </section>
 
       {/* 2. Oversized Floating Italic Serif Countdown */}
@@ -106,7 +138,7 @@ export function SilkFolioLayout(props: InnerLayoutProps) {
       </section>
 
       {/* 3. Horizontal Swipeable Silk Chapter Cards */}
-      <section className="py-12">
+      <section id="chapter-events" className="py-12">
         <div className="mb-5 flex items-center justify-between px-7">
           <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.26em]" style={{ color: palette.accent }}>
             {dict.events}

@@ -126,5 +126,8 @@
   "unsavedDraftFound": "సేవ్ చేయని డ్రాఫ్ట్ కనిపించింది",
   "restoreDraft": "పునరుద్ధరించండి",
   "discardDraft": "తొలగించండి",
-  "festiveCrackers": "పండుగ టపాసులు / చిచ్చుబుడ్డి"
+  "festiveCrackers": "పండుగ టపాసులు / చిచ్చుబుడ్డి",
+  "gestureBlowSwipe": "ఊదండి, స్వైప్ లేదా ట్యాప్",
+  "gestureLiftFlap": "పైకి ఎత్తండి లేదా ట్యాప్",
+  "enableBreath": "శ్వాస మోడ్ ఆన్"
 }

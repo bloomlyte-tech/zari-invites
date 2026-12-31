@@ -16,6 +16,7 @@ import {
   VoiceWelcomePill,
 } from '../GuestInteractions';
 import { BotanicalHairlineDivider, GoldDiamondDivider, VerifiedVerseHeader } from './EditorialPrimitives';
+import { EditorialDateCrest } from '@/components/invitation/EditorialDateCrest';
 import { RsvpStationeryForm } from './RsvpStationeryForm';
 import type { InnerLayoutProps } from './types';
 
@@ -42,6 +43,7 @@ export function CourtyardMosaicLayout(props: InnerLayoutProps) {
   } = props;
   const { palette } = theme;
   const isJaali = theme.id === 'mughal-jaali';
+  const isDeccan = theme.id === 'noor-e-deccan-pavilion';
   const [eveningGlow, setEveningGlow] = useState(false);
   const showGallery = !invitation.photoOptionalMode && invitation.galleryUrls.length > 0;
   const headingLH = isRtl ? 'leading-[2.0]' : 'leading-tight';
@@ -77,12 +79,34 @@ export function CourtyardMosaicLayout(props: InnerLayoutProps) {
         />
       )}
 
+      {/* Subtle non-figurative brass fanoos lantern glow & dusk horizon shimmer for Noor-e-Deccan Pavilion */}
+      {isDeccan && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 z-0 h-64 opacity-70"
+            style={{
+              background:
+                'radial-gradient(circle at 18% 12%, rgba(223,185,98,0.22) 0%, transparent 42%), radial-gradient(circle at 82% 12%, rgba(223,185,98,0.2) 0%, transparent 42%)',
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-6 top-36 z-0 h-px animate-pulse opacity-65"
+            style={{
+              background:
+                'linear-gradient(90deg, transparent 0%, rgba(200,162,74,0.65) 50%, transparent 100%)',
+            }}
+          />
+        </>
+      )}
+
       {/* 1. COVER — Courtyard Vignette Hero */}
       {showCover && (
         <section
           id="chapter-cover"
           className={`relative z-10 mx-5 mt-5 border px-6 py-10 text-center ${panelMinH} ${
-            isJaali ? 'rounded-t-[72px] rounded-b-lg' : ''
+            isJaali || isDeccan ? 'rounded-t-[72px] rounded-b-lg' : ''
           }`}
           style={{
             borderColor: palette.accentSoft,
@@ -147,6 +171,17 @@ export function CourtyardMosaicLayout(props: InnerLayoutProps) {
             <p className="max-w-[270px] font-serif text-base italic leading-relaxed" style={{ color: palette.inkMuted }}>
               {invitation.headline}
             </p>
+            {isDeccan && invitation.subEvents[0] && (
+              <EditorialDateCrest
+                dateIso={invitation.subEvents[0].dateIso}
+                startTime={invitation.subEvents[0].startTime}
+                accent={palette.accent}
+                accentSoft={palette.accentSoft}
+                ink={palette.ink}
+                inkMuted={palette.inkMuted}
+                locale={props.locale}
+              />
+            )}
           </div>
 
           {/* Circular Double-Bordered Medallion Countdown Dials */}

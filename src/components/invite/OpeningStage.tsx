@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion, AnimatePresence } from 'motion/react';
 import confetti from 'canvas-confetti';
-import { ArrowDown, MoveHorizontal, RotateCw, Volume2, VolumeX } from 'lucide-react';
+import { ArrowDown, ArrowUp, MoveHorizontal, RotateCw, Volume2, VolumeX, Wind } from 'lucide-react';
 import type { OpeningStyle, SacredHeader } from '@/types/invitation';
 import type { ThemeConfig } from '@/lib/themes/registry';
 import type { Dictionary } from '@/lib/i18n';
@@ -14,6 +14,8 @@ import { JaaliShadowSweep } from './rituals/JaaliShadowSweep';
 import { SarovarRipple } from './rituals/SarovarRipple';
 import { ToranPull } from './rituals/ToranPull';
 import { LatkanRibbonUntie } from './rituals/LatkanRibbonUntie';
+import { BlowToReveal } from '@/components/openings/BlowToReveal';
+import { OgeeFolioOpening } from '@/components/openings/OgeeFolioOpening';
 import { SkipOpeningPill } from './experience/GuestPocketDock';
 
 interface OpeningStageProps {
@@ -246,6 +248,12 @@ export function OpeningStage({
     }
     if (openingStyle === 'wax-envelope') {
       return { kind: 'hold' as const, label: dict.gestureHoldSeal };
+    }
+    if (openingStyle === 'ogee-folio') {
+      return { kind: 'lift' as const, label: dict.gestureLiftFlap };
+    }
+    if (openingStyle === 'blow-reveal') {
+      return { kind: 'blow' as const, label: dict.gestureBlowSwipe };
     }
     return { kind: 'rotate' as const, label: dict.gestureRotateRing };
   })();
@@ -1004,6 +1012,30 @@ export function OpeningStage({
               />
             )}
 
+            {/* ── RITUAL 15 (CR-27): Scalloped Ogee-Arch Pocket Folio ──────── */}
+            {openingStyle === 'ogee-folio' && (
+              <OgeeFolioOpening
+                theme={theme}
+                hostNames={hostNames}
+                greetingLine={greetingLine}
+                sacredHeader={sacredHeader}
+                animating={animating}
+                prefersReduced={Boolean(prefersReduced)}
+                onLiftOpen={triggerOpen}
+              />
+            )}
+
+            {/* ── RITUAL 16 (CR-27): Privacy-Safe Blow-to-Reveal Curtains ──── */}
+            {openingStyle === 'blow-reveal' && (
+              <BlowToReveal
+                theme={theme}
+                animating={animating}
+                prefersReduced={Boolean(prefersReduced)}
+                onRevealOpen={triggerOpen}
+                enableBreathLabel={dict.enableBreath}
+              />
+            )}
+
             {/* Ambient gold dust motes */}
             {!prefersReduced && !animating && (
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-30 overflow-hidden">
@@ -1022,7 +1054,9 @@ export function OpeningStage({
             {/* Dead-Center 3-Beat Tactile Wax Seal / Medallion with subtle 1px heirloom ripple (CR-24) */}
             {openingStyle !== 'diya-ignition' &&
               openingStyle !== 'toran-pull' &&
-              openingStyle !== 'latkan-ribbon-untie' && (
+              openingStyle !== 'latkan-ribbon-untie' &&
+              openingStyle !== 'ogee-folio' &&
+              openingStyle !== 'blow-reveal' && (
                 <div className="pointer-events-none absolute left-1/2 top-1/2 z-40 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
                   {rippleKey > 0 && animating && (
                     <motion.span
@@ -1161,6 +1195,8 @@ export function OpeningStage({
               {(gestureHint.kind === 'pull' || gestureHint.kind === 'unroll') && (
                 <ArrowDown className="h-3.5 w-3.5 shrink-0" />
               )}
+              {gestureHint.kind === 'lift' && <ArrowUp className="h-3.5 w-3.5 shrink-0" />}
+              {gestureHint.kind === 'blow' && <Wind className="h-3.5 w-3.5 shrink-0" />}
               {gestureHint.kind === 'rotate' && <RotateCw className="h-3.5 w-3.5 shrink-0" />}
               <span>{gestureHint.label}</span>
             </motion.span>

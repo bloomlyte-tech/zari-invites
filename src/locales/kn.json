@@ -126,5 +126,8 @@
   "unsavedDraftFound": "ಉಳಿಸದ ಡ್ರಾಫ್ಟ್ ಕಂಡುಬಂದಿದೆ",
   "restoreDraft": "ಮರುಸ್ಥಾಪಿಸಿ",
   "discardDraft": "ತ್ಯಜಿಸಿ",
-  "festiveCrackers": "ಹಬ್ಬದ ಪಟಾಕಿ / ಸಿಡಿಮದ್ದು"
+  "festiveCrackers": "ಹಬ್ಬದ ಪಟಾಕಿ / ಸಿಡಿಮದ್ದು",
+  "gestureBlowSwipe": "ಊದಿ, ಸ್ವೈಪ್ ಅಥವಾ ಟ್ಯಾಪ್ ಮಾಡಿ",
+  "gestureLiftFlap": "ಮೇಲೆ ಎತ್ತಿ ಅಥವಾ ಟ್ಯಾಪ್ ಮಾಡಿ",
+  "enableBreath": "ಉಸಿರು ಮೋಡ್ ಆನ್"
 }

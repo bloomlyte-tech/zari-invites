@@ -126,5 +126,8 @@
   "unsavedDraftFound": "असहेजा ड्राफ्ट मिला",
   "restoreDraft": "पुनर्स्थापित करें",
   "discardDraft": "हटाएँ",
-  "festiveCrackers": "उत्सव फुलझड़ी / पटाखे"
+  "festiveCrackers": "उत्सव फुलझड़ी / पटाखे",
+  "gestureBlowSwipe": "फूँकें, स्वाइप करें या टैप करें",
+  "gestureLiftFlap": "पर्दा उठाएँ या टैप करें",
+  "enableBreath": "साँस मोड चालू करें"
 }

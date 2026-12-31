@@ -126,5 +126,8 @@
   "unsavedDraftFound": "சேமிக்கப்படாத வரைவு உள்ளது",
   "restoreDraft": "மீட்டமை",
   "discardDraft": "நீக்கு",
-  "festiveCrackers": "திருவிழா மத்தாப்பு / பட்டாசு"
+  "festiveCrackers": "திருவிழா மத்தாப்பு / பட்டாசு",
+  "gestureBlowSwipe": "ஊதுங்கள், ஸ்வைப் அல்லது தட்ட",
+  "gestureLiftFlap": "மேலே தூக்கு அல்லது தட்ட",
+  "enableBreath": "மூச்சு முறை இயக்கு"
 }

@@ -126,5 +126,8 @@
   "unsavedDraftFound": "Unsaved draft found",
   "restoreDraft": "Restore",
   "discardDraft": "Discard",
-  "festiveCrackers": "Festive Sparklers / Crackers"
+  "festiveCrackers": "Festive Sparklers / Crackers",
+  "gestureBlowSwipe": "Blow, swipe, or tap",
+  "gestureLiftFlap": "Lift flap or tap",
+  "enableBreath": "Enable breath"
 }
