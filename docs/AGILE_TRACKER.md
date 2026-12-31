@@ -45,6 +45,7 @@
 | `CR-10` | `US-03` | Config-driven portal UI (`src/lib/config/uiConfig.ts` + `config/app_settings.ui`), Always-Obsidian logo plaque (`ZariBrandMark.tsx`), shimmering Obsidian CTAs (`ShimmerButton.tsx`), `PortalHeader.tsx`, animated `layoutId` filter tabs & `/admin` Portal UI Controls | **Done** | 2026-12-31 |
 | `CR-11` | `BUG-03` | Cached on-demand auto-translation (`/api/translate`, Firestore `translations.{lang}` + session memory cache, `useLocalizedInvite` hook) and pre-mapped 5-language sample translations on flagship `rajputana-jharokha` demo | **Done** | 2026-12-31 |
 | `CR-12` | `US-10` | Composable asset library (`public/assets/library/` + `catalog.ts`), per-theme opt-in `experience` manifest, 4 2.5D storybook modules (`LivingAtmosphere`, `ThumbGatefoldCard`, `DepthParallaxHero`, `GuestPocketDock` + `SkipOpeningPill`), `latkan-ribbon-untie` ritual & `docs/TEMPLATE_BLUEPRINT_35.md` | **Done** | 2026-12-31 |
+| `CR-13` | `CR-12` | Local dev-only Gemini + `ffmpeg` `<150KB` WebP asset generator CLI (`scripts/generate-asset.mjs`, `npm run asset:gen`) with strict path confinement, zero shell injection & cultural prompt guardrails | **Done** | 2026-12-31 |
 
 ## Bugs (`BUG-XX`)
 
@@ -80,3 +81,4 @@
 | 2026-12-31 | `CR-10` | Added config-driven `uiConfig.ts` (`config/app_settings.ui`), Always-Obsidian `ZariBrandMark`, GPU metallic gold `ShimmerButton`, shared `PortalHeader`, `layoutId` culture tabs, and live Portal UI Controls in `/admin`. |
 | 2026-12-31 | `BUG-03`, `CR-11` | Added global `LanguageProvider` (`lang`/`dir`/`data-script`), script-safe Indic/Urdu CSS, cached `POST /api/translate` (`gemini-2.5-flash`), `useLocalizedInvite` hook & flagship 5-language demo translations. |
 | 2026-12-31 | `CR-12` | Established composable asset library (`public/assets/library/` + `catalog.ts`), added per-theme opt-in `experience` manifest across all 18 themes, built 4 2.5D storybook modules + `LatkanRibbonUntie` ritual, authored `TEMPLATE_BLUEPRINT_35.md` & updated permanent rules. |
+| 2026-12-31 | `CR-13` | Added local dev-only `scripts/generate-asset.mjs` (`npm run asset:gen`) using `@google/genai` + `ffmpeg` `execFileSync` to output `<150KB` WebP assets into `public/assets/library/` with path confinement and cultural/non-figurative prompt guardrails. |

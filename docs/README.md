@@ -97,6 +97,7 @@ Zari/
 │   └── types/invitation.ts       # Strict Zod schemas & TypeScript contracts
 ├── scripts/
 │   ├── set-admin.mjs             # One-time Firebase custom-claim admin bootstrap script
+│   ├── generate-asset.mjs        # Dev-only Gemini + ffmpeg <150KB WebP asset CLI (CR-13)
 │   └── render-reel.mjs           # Dev-only hyperframes + ffmpeg 9:16 Reels MP4 exporter
 ├── reels/zari-showcase.html      # 1080×1920 HyperFrames promo storyboard (@zari_invites)
 ├── firestore.rules               # Strict Firestore RLS (US-01)
@@ -104,6 +105,18 @@ Zari/
 ├── apphosting.yaml               # Firebase App Hosting Blaze config (US-01)
 ├── next.config.ts                # Security headers & Storage remotePatterns
 └── .env.example                  # Required client & server-only env template
+```
+
+## Local Asset Generator (`CR-13`)
+
+Generate culturally guarded `<150KB` WebP artwork into `public/assets/library/<category>/<name>.webp` using your local `GEMINI_API_KEY` (env or `.env.local`) and `ffmpeg` — zero extra npm packages:
+
+```bash
+# Dry run (validates args, path confinement, ffmpeg & guarded prompt)
+npm run asset:gen -- --category florals --name marigold-test --prompt "watercolor marigold garland on warm ivory" --tradition hindu --dry-run
+
+# Generate & compress real asset, then paste printed snippet into src/lib/assets/catalog.ts
+npm run asset:gen -- --category scenes --name mussoorie-hills --prompt "misty Himalayan hills sunrise watercolor illustration" --tradition hindu --aspect 9:16 --max-width 900
 ```
 
 ## Admin Claim Bootstrap (`US-05`)
