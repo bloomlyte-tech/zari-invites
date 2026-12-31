@@ -16,6 +16,7 @@ import { ToranPull } from './rituals/ToranPull';
 import { LatkanRibbonUntie } from './rituals/LatkanRibbonUntie';
 import { BlowToReveal } from '@/components/openings/BlowToReveal';
 import { OgeeFolioOpening } from '@/components/openings/OgeeFolioOpening';
+import { SeamGlowEnvelopeOpening } from '@/components/openings/SeamGlowEnvelopeOpening';
 import { SkipOpeningPill } from './experience/GuestPocketDock';
 
 interface OpeningStageProps {
@@ -259,6 +260,9 @@ export function OpeningStage({
     if (openingStyle === 'blow-reveal') {
       return { kind: 'blow' as const, label: dict.gestureBlowSwipe };
     }
+    if (openingStyle === 'seam-glow-envelope') {
+      return { kind: 'hold' as const, label: dict.gestureHoldOrTapSeal };
+    }
     return { kind: 'rotate' as const, label: dict.gestureRotateRing };
   })();
 
@@ -306,11 +310,12 @@ export function OpeningStage({
       // Ignore canvas-confetti errors in restricted webviews.
     }
 
+    const openDelayMs = openingStyle === 'seam-glow-envelope' ? 920 : 2200;
     timerRef.current = window.setTimeout(() => {
       onOpen();
       setAnimating(false);
-    }, 2200);
-  }, [animating, isOpen, cancelHold, soundEnabled, prefersReduced, theme.confettiColors, onOpen]);
+    }, openDelayMs);
+  }, [animating, isOpen, cancelHold, openingStyle, soundEnabled, prefersReduced, theme.confettiColors, onOpen]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (animating || isOpen) return;
@@ -1040,6 +1045,18 @@ export function OpeningStage({
               />
             )}
 
+            {/* ── RITUAL 17 (CR-30): Luminous Seam-Glow Pocket Envelope ────── */}
+            {openingStyle === 'seam-glow-envelope' && (
+              <SeamGlowEnvelopeOpening
+                hostNames={hostNames}
+                customMonogram={customMonogram}
+                customMonogramUrl={customMonogramUrl}
+                animating={animating}
+                prefersReduced={Boolean(prefersReduced)}
+                onTriggerOpen={triggerOpen}
+              />
+            )}
+
             {/* Ambient gold dust motes */}
             {!prefersReduced && !animating && (
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-30 overflow-hidden">
@@ -1060,7 +1077,8 @@ export function OpeningStage({
               openingStyle !== 'toran-pull' &&
               openingStyle !== 'latkan-ribbon-untie' &&
               openingStyle !== 'ogee-folio' &&
-              openingStyle !== 'blow-reveal' && (
+              openingStyle !== 'blow-reveal' &&
+              openingStyle !== 'seam-glow-envelope' && (
                 <div className="pointer-events-none absolute left-1/2 top-1/2 z-40 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
                   {rippleKey > 0 && animating && (
                     <motion.span

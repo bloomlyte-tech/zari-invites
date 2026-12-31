@@ -68,6 +68,7 @@ export const OpeningStyleSchema = z.enum([
   'latkan-ribbon-untie',
   'ogee-folio',
   'blow-reveal',
+  'seam-glow-envelope',
 ]);
 export type OpeningStyle = z.infer<typeof OpeningStyleSchema>;
 

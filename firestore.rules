@@ -42,7 +42,8 @@ rules_version = '2';
 //       'velvet-curtains' | 'lotus-bloom' | 'royal-scroll' | 'kolam-trace' |
 //       'veil-lift' | 'celestial-eclipse' | 'palm-fan' | 'diya-ignition' |
 //       'jaali-shadow-sweep' | 'sarovar-ripple' | 'toran-pull' |
-//       'latkan-ribbon-untie' | 'ogee-folio' | 'blow-reveal'
+//       'latkan-ribbon-untie' | 'ogee-folio' | 'blow-reveal' |
+//       'seam-glow-envelope'
 //   - sacredHeader: string (optional, 0..120)
 //   - verseId: string (optional, 0..64)
 //   - customVerseText: string (optional, 0..280)
@@ -445,7 +446,8 @@ service cloud.firestore {
           'toran-pull',
           'latkan-ribbon-untie',
           'ogee-folio',
-          'blow-reveal'
+          'blow-reveal',
+          'seam-glow-envelope'
         ]) &&
         (!('sacredHeader' in data) || (data.sacredHeader is string && data.sacredHeader.size() <= 120)) &&
         (!('verseId' in data) || (data.verseId is string && data.verseId.size() <= 64)) &&

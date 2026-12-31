@@ -44,6 +44,7 @@ export function CourtyardMosaicLayout(props: InnerLayoutProps) {
   const { palette } = theme;
   const isJaali = theme.id === 'mughal-jaali';
   const isDeccan = theme.id === 'noor-e-deccan-pavilion';
+  const isGulbahar = theme.id === 'gulbahar-velvet-seal';
   const [eveningGlow, setEveningGlow] = useState(false);
   const showGallery = !invitation.photoOptionalMode && invitation.galleryUrls.length > 0;
   const headingLH = isRtl ? 'leading-[2.0]' : 'leading-tight';
@@ -101,18 +102,111 @@ export function CourtyardMosaicLayout(props: InnerLayoutProps) {
         </>
       )}
 
+      {/* Layered blush, champagne & warm ivory watercolor washes + dusk reflecting pool (CR-30) */}
+      {isGulbahar && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0"
+            style={{
+              background:
+                'radial-gradient(circle at 15% 18%, rgba(217,167,160,0.28) 0%, transparent 45%), radial-gradient(circle at 86% 42%, rgba(200,162,74,0.16) 0%, transparent 46%), radial-gradient(circle at 22% 78%, rgba(111,127,108,0.12) 0%, transparent 44%), linear-gradient(180deg, #FAF3E9 0%, #F7EAE2 52%, #FAF3E9 100%)',
+            }}
+          />
+          {/* Gently drifting Damascus rose petals (pure CSS circles/ovals, non-figurative) */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute start-6 top-20 z-0 h-3 w-2 animate-pulse rounded-full bg-[#D9A7A0]/55"
+            style={{ transform: 'rotate(28deg)', animationDuration: '4.2s' }}
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute end-9 top-44 z-0 h-2.5 w-2 animate-pulse rounded-full bg-[#D9A7A0]/45"
+            style={{ transform: 'rotate(-24deg)', animationDuration: '5.1s' }}
+          />
+        </>
+      )}
+
       {/* 1. COVER — Courtyard Vignette Hero */}
       {showCover && (
         <section
           id="chapter-cover"
           className={`relative z-10 mx-5 mt-5 border px-6 py-10 text-center ${panelMinH} ${
-            isJaali || isDeccan ? 'rounded-t-[72px] rounded-b-lg' : ''
+            isJaali || isDeccan
+              ? 'rounded-t-[72px] rounded-b-lg'
+              : isGulbahar
+                ? 'overflow-hidden rounded-t-[160px] rounded-b-xl pt-12'
+                : ''
           }`}
           style={{
-            borderColor: palette.accentSoft,
-            backgroundColor: isJaali && eveningGlow ? 'rgba(6, 36, 27, 0.55)' : undefined,
+            borderColor: isGulbahar ? 'rgba(200,162,74,0.58)' : palette.accentSoft,
+            backgroundColor:
+              isJaali && eveningGlow
+                ? 'rgba(6, 36, 27, 0.55)'
+                : isGulbahar
+                  ? 'rgba(250, 243, 233, 0.72)'
+                  : undefined,
           }}
         >
+          {/* Cusped Horseshoe Islamic Arch & Blush-Rose / Sage Botanical Corner Accents (CR-30) */}
+          {isGulbahar && (
+            <>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 360 440"
+                className="pointer-events-none absolute inset-x-2 top-2 h-[96%] w-[calc(100%-1rem)] opacity-75"
+                fill="none"
+                preserveAspectRatio="none"
+              >
+                <path
+                  d="M22 430 L22 184 C22 118 68 82 112 62 C142 48 164 26 180 12 C196 26 218 48 248 62 C292 82 338 118 338 184 L338 430"
+                  stroke="#C8A24A"
+                  strokeWidth="1.2"
+                />
+                <path
+                  d="M32 430 L32 190 C32 128 74 92 118 72 C148 58 166 38 180 26 C194 38 212 58 242 72 C286 92 328 128 328 190 L328 430"
+                  stroke="#D9A7A0"
+                  strokeWidth="0.7"
+                />
+                {/* Dusk reflecting-pool geometric water-ripple horizon */}
+                <line x1="68" y1="382" x2="292" y2="382" stroke="#C8A24A" strokeWidth="0.7" opacity="0.55" />
+                <line x1="104" y1="392" x2="256" y2="392" stroke="#D9A7A0" strokeWidth="0.6" opacity="0.55" />
+                <line x1="138" y1="402" x2="222" y2="402" stroke="#6F7F6C" strokeWidth="0.6" opacity="0.45" />
+              </svg>
+              {/* Subtle blush-rose & muted sage botanical corner sprigs */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 80 80"
+                className="pointer-events-none absolute start-2 top-6 h-16 w-16 opacity-70"
+                fill="none"
+              >
+                <path d="M8 70 C18 44 38 22 66 12" stroke="#6F7F6C" strokeWidth="1.1" />
+                <circle cx="28" cy="40" r="6" fill="#D9A7A0" opacity="0.65" />
+                <circle cx="44" cy="24" r="4.5" fill="#D9A7A0" opacity="0.5" />
+                <path d="M22 50 C14 48 12 40 20 38" stroke="#6F7F6C" strokeWidth="0.9" />
+              </svg>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 80 80"
+                className="pointer-events-none absolute end-2 top-6 h-16 w-16 -scale-x-100 opacity-70"
+                fill="none"
+              >
+                <path d="M8 70 C18 44 38 22 66 12" stroke="#6F7F6C" strokeWidth="1.1" />
+                <circle cx="28" cy="40" r="6" fill="#D9A7A0" opacity="0.65" />
+                <circle cx="44" cy="24" r="4.5" fill="#D9A7A0" opacity="0.5" />
+                <path d="M22 50 C14 48 12 40 20 38" stroke="#6F7F6C" strokeWidth="0.9" />
+              </svg>
+              {/* Subtle animated dusk pool shimmer bar */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-16 bottom-12 h-2 animate-pulse rounded-full opacity-45"
+                style={{
+                  background:
+                    'linear-gradient(90deg, transparent 0%, rgba(200,162,74,0.45) 35%, rgba(217,167,160,0.48) 65%, transparent 100%)',
+                }}
+              />
+            </>
+          )}
           {/* 4 Geometric corner tile brackets / antique-gold diamonds */}
           {['start-0 top-0', 'end-0 top-0', 'start-0 bottom-0', 'end-0 bottom-0'].map((pos, i) => (
             <svg
@@ -179,7 +273,7 @@ export function CourtyardMosaicLayout(props: InnerLayoutProps) {
             <p className="max-w-[270px] font-serif text-base italic leading-relaxed" style={{ color: palette.inkMuted }}>
               {invitation.headline}
             </p>
-            {isDeccan && invitation.subEvents[0] && (
+            {(isDeccan || isGulbahar) && invitation.subEvents[0] && (
               <EditorialDateCrest
                 dateIso={invitation.subEvents[0].dateIso}
                 startTime={invitation.subEvents[0].startTime}

@@ -136,5 +136,6 @@
   "conciergeStatusBriefReceived": "Brief Received",
   "conciergeStatusInStyling": "In Styling",
   "conciergeStatusReviewSent": "Review Sent",
-  "conciergeStatusApprovedLive": "Approved Live"
+  "conciergeStatusApprovedLive": "Approved Live",
+  "gestureHoldOrTapSeal": "Hold or tap seal"
 }

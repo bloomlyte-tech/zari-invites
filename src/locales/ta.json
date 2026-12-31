@@ -136,5 +136,6 @@
   "conciergeStatusBriefReceived": "விவரம் பெறப்பட்டது",
   "conciergeStatusInStyling": "வடிவமைப்பில் உள்ளது",
   "conciergeStatusReviewSent": "பார்வைக்கு அனுப்பப்பட்டது",
-  "conciergeStatusApprovedLive": "அங்கீகரிக்கப்பட்டு நேரலை"
+  "conciergeStatusApprovedLive": "அங்கீகரிக்கப்பட்டு நேரலை",
+  "gestureHoldOrTapSeal": "முத்திரையை அழுத்தவும் அல்லது தட்டவும்"
 }

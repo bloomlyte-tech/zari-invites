@@ -136,5 +136,6 @@
   "conciergeStatusBriefReceived": "వివరాలు అందాయి",
   "conciergeStatusInStyling": "స్టైలింగ్‌లో ఉంది",
   "conciergeStatusReviewSent": "సమీక్ష కోసం పంపబడింది",
-  "conciergeStatusApprovedLive": "ఆమోదించబడి లైవ్‌లో"
+  "conciergeStatusApprovedLive": "ఆమోదించబడి లైవ్‌లో",
+  "gestureHoldOrTapSeal": "ముద్రను నొక్కి ఉంచండి లేదా ట్యాప్"
 }

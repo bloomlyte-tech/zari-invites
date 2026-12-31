@@ -22,6 +22,9 @@ interface Particle {
 
 function getSparklePreset(theme: ThemeConfig): { shape: SparkleShape; colors: string[] } {
   const id = theme.id;
+  if (id === 'gulbahar-velvet-seal') {
+    return { shape: 'spark', colors: ['#D9A7A0', '#E8C97A', '#C8A24A', '#FAF3E9'] };
+  }
   if (
     id === 'mughal-jaali' ||
     id === 'andalusian-courtyard-tile' ||
