@@ -49,11 +49,16 @@ rules_version = '2';
 //   - greetingLine: string (optional, 0..240)
 //   - heroImageUrl: string (optional, '' or https://)
 //   - galleryUrls: list (optional, max 30 items) - https:// URLs
-//   - subEvents: list (optional, max 25 items) - SubEvent maps
+//   - subEvents: list (optional, max 25 items) - SubEvent maps (incl. optional dressCodeColors: up to 8 hex/color strings)
 //   - images: list (optional, max 30 items) - { url, caption?, role? } maps
 //   - interactiveExtras: map (optional) - dayToNightEnabled, scratchRevealText,
 //       blessingsWallEnabled, musicUrl, dayNightSlider, scratchCardText,
 //       confettiPreset, rsvpEnabled, musicTrack
+//   - storyMilestones: list (optional, max 20 items) - { title, date?, note } maps
+//       (zod enforces max 10)
+//   - travelConcierge: map (optional) - nearestTransit, stayNote,
+//       hostContactName, hostPhone, hostWhatsapp
+//   - voiceWelcomeUrl: string (optional, '' or https://)
 //   - status: string (optional) - 'draft' | 'published' | 'blocked' | 'archived' | 'expired'
 //   - expiresAt: timestamp | ISO string (optional, immutable for clients)
 //   - createdAt: timestamp | ISO string (optional, immutable after create)
@@ -69,6 +74,7 @@ rules_version = '2';
 //   - attending: bool (optional)
 //   - dietaryNotes: string (optional, 0..300)
 //   - blessingMessage: string (optional, 0..500)
+//   - songRequest: string (optional, 0..120)
 //   - honeypot: string (optional, strictly == '')
 //   - createdAt: timestamp | ISO string (optional)
 //
@@ -106,8 +112,8 @@ rules_version = '2';
 //   - createdAt: timestamp | ISO string (optional)
 //
 // Note: Cloud Firestore rules cannot iterate over arbitrary-length lists;
-// deep element validation for subEvents/images/referenceImages is also
-// enforced by zod schemas in Next.js API routes.
+// deep element validation for subEvents/storyMilestones/images/referenceImages
+// is also enforced by zod schemas in Next.js API routes.
 //
 // ===============================================================
 
@@ -245,12 +251,31 @@ service cloud.firestore {
         (!('updatedBy' in data) || (data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128));
     }
 
+    function isValidColorString(c) {
+      return c is string &&
+        c.size() >= 3 &&
+        c.size() <= 24 &&
+        c.matches('^(#[0-9A-Fa-f]{3,8}|[A-Za-z][A-Za-z0-9-]{1,23})$');
+    }
+
+    function isValidDressCodeColors(colors) {
+      return isValidList(colors, 8) &&
+        (colors.size() < 1 || isValidColorString(colors[0])) &&
+        (colors.size() < 2 || isValidColorString(colors[1])) &&
+        (colors.size() < 3 || isValidColorString(colors[2])) &&
+        (colors.size() < 4 || isValidColorString(colors[3])) &&
+        (colors.size() < 5 || isValidColorString(colors[4])) &&
+        (colors.size() < 6 || isValidColorString(colors[5])) &&
+        (colors.size() < 7 || isValidColorString(colors[6])) &&
+        (colors.size() < 8 || isValidColorString(colors[7]));
+    }
+
     function isValidSubEventSample(item) {
       return item is map &&
         item.keys().hasOnly([
           'id', 'title', 'dateTimeIso', 'dateIso', 'startTime', 'endTime',
           'venueName', 'address', 'placeId', 'mapsUrl', 'mapUrl', 'lat', 'lng',
-          'dressCode'
+          'dressCode', 'dressCodeColors'
         ]) &&
         (!('id' in item) || (item.id is string && item.id.size() >= 1 && item.id.size() <= 64)) &&
         (!('title' in item) || (item.title is string && item.title.size() >= 1 && item.title.size() <= 120)) &&
@@ -265,7 +290,32 @@ service cloud.firestore {
         (!('mapUrl' in item) || item.mapUrl == '' || isValidHttpsUrl(item.mapUrl)) &&
         (!('lat' in item) || (item.lat is number && item.lat >= -90 && item.lat <= 90)) &&
         (!('lng' in item) || (item.lng is number && item.lng >= -180 && item.lng <= 180)) &&
-        (!('dressCode' in item) || (item.dressCode is string && item.dressCode.size() <= 120));
+        (!('dressCode' in item) || (item.dressCode is string && item.dressCode.size() <= 120)) &&
+        (!('dressCodeColors' in item) || isValidDressCodeColors(item.dressCodeColors));
+    }
+
+    function isValidStoryMilestoneSample(item) {
+      return item is map &&
+        item.keys().hasOnly(['title', 'date', 'note']) &&
+        item.title is string && item.title.size() >= 1 && item.title.size() <= 80 &&
+        (!('date' in item) || (item.date is string && item.date.size() <= 40)) &&
+        item.note is string && item.note.size() >= 1 && item.note.size() <= 280;
+    }
+
+    function isValidTravelConcierge(tc) {
+      return tc is map &&
+        tc.keys().hasOnly([
+          'nearestTransit',
+          'stayNote',
+          'hostContactName',
+          'hostPhone',
+          'hostWhatsapp'
+        ]) &&
+        (!('nearestTransit' in tc) || (tc.nearestTransit is string && tc.nearestTransit.size() <= 180)) &&
+        (!('stayNote' in tc) || (tc.stayNote is string && tc.stayNote.size() <= 240)) &&
+        (!('hostContactName' in tc) || (tc.hostContactName is string && tc.hostContactName.size() <= 100)) &&
+        (!('hostPhone' in tc) || (tc.hostPhone is string && tc.hostPhone.size() <= 24)) &&
+        (!('hostWhatsapp' in tc) || (tc.hostWhatsapp is string && tc.hostWhatsapp.size() <= 24));
     }
 
     function isValidImageItemSample(item) {
@@ -326,6 +376,9 @@ service cloud.firestore {
           'interactiveExtras',
           'aiCreditsUsed',
           'aiCache',
+          'storyMilestones',
+          'travelConcierge',
+          'voiceWelcomeUrl',
           'status',
           'expiresAt',
           'createdAt',
@@ -364,6 +417,12 @@ service cloud.firestore {
         (!('interactiveExtras' in data) || isValidInteractiveExtras(data.interactiveExtras)) &&
         (!('aiCreditsUsed' in data) || (data.aiCreditsUsed is int && data.aiCreditsUsed >= 0 && data.aiCreditsUsed <= 1000)) &&
         (!('aiCache' in data) || (data.aiCache is map && data.aiCache.keys().size() <= 50)) &&
+        (!('storyMilestones' in data) || (
+          isValidList(data.storyMilestones, 20) &&
+          (data.storyMilestones.size() == 0 || isValidStoryMilestoneSample(data.storyMilestones[0]))
+        )) &&
+        (!('travelConcierge' in data) || isValidTravelConcierge(data.travelConcierge)) &&
+        (!('voiceWelcomeUrl' in data) || data.voiceWelcomeUrl == '' || isValidHttpsUrl(data.voiceWelcomeUrl)) &&
         (!('status' in data) || data.status in ['draft', 'published', 'blocked', 'archived', 'expired']) &&
         (!('expiresAt' in data) || isTimestampOrIsoString(data.expiresAt)) &&
         (!('createdAt' in data) || isTimestampOrIsoString(data.createdAt)) &&
@@ -377,6 +436,7 @@ service cloud.firestore {
           'attending',
           'dietaryNotes',
           'blessingMessage',
+          'songRequest',
           'honeypot',
           'createdAt'
         ]) &&
@@ -389,6 +449,7 @@ service cloud.firestore {
         (!('attending' in data) || data.attending is bool) &&
         (!('dietaryNotes' in data) || (data.dietaryNotes is string && data.dietaryNotes.size() <= 300)) &&
         (!('blessingMessage' in data) || (data.blessingMessage is string && data.blessingMessage.size() <= 500)) &&
+        (!('songRequest' in data) || (data.songRequest is string && data.songRequest.size() <= 120)) &&
         (!('honeypot' in data) || data.honeypot == '') &&
         (!('createdAt' in data) || isRecentTimestampOrIsoString(data.createdAt));
     }
