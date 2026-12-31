@@ -122,9 +122,20 @@ Front-facing orthographic master plates optimized for 4G mobile (`<=900×1600` W
 | Jain / Buddhist | `serene-stupa-envelope` (`palm-fan`) | `sandalwood-sanctuary` (`bifold-doors`) | `dilwara-lotus` (`kolam-trace`) |
 | Milestones / Global | `minimal-editorial` (`wax-envelope`) | `botanical-garden-bloom` (`lotus-bloom`) | `midnight-starlight` (`celestial-eclipse`) |
 
-### Thirteen Ceremonial Opening Rituals (`OpeningStage.tsx` + `src/components/invite/rituals/`)
+### Composable Asset Library (`public/assets/library/` + `src/lib/assets/catalog.ts` — `CR-12`)
+Organized into `papers/`, `seals/`, `florals/`, `frames/`, `scenes/`, and `tiles-borders/`. Shared assets (`cotton-paper.webp`, `wax-seal.png`) live in `public/assets/library/`; existing theme plates remain indexed in `ASSET_CATALOG` with `traditionSafe` tags. Always inspect `catalog.ts` before generating new images.
+
+### Opt-In 2.5D Storybook Modules (`src/components/invite/experience/` — `CR-12`)
+**Rule:** Never apply the same visual effects globally. Every theme declares a unique `experience` manifest in `src/lib/themes/registry.ts`:
+- `atmosphere`: `'none' | 'marigold-sparks' | 'lantern-embers' | 'rose-petals' | 'dawn-mist' | 'starlight-glint'` (`LivingAtmosphere.tsx`, `<=22` canvas particles, DPR `<=2`, pauses on `document.hidden`, honors `prefers-reduced-motion`).
+- `heroMode`: `'framed' | 'fullbleed-parallax'` (`DepthParallaxHero.tsx`, 3-plane `0.2x / 1.0x / 1.15x` scroll depth).
+- `innerGatefold`: `boolean` (`ThumbGatefoldCard.tsx`, scroll-scrubbed `rotateY(0 → -132deg)` left-hinged 3D card + 1-tap Open/Close toggle).
+- `pocketDockStyle`: `'none' | 'obsidian-pill' | 'ivory-minimal'` (`GuestPocketDock.tsx`, auto-dimming `45%` on scroll floating Music • Language • Quick-Jump dock).
+- `showSkipOpening`: `boolean` (`SkipOpeningPill` in `OpeningStage.tsx`).
+
+### Fourteen Ceremonial Opening Rituals (`OpeningStage.tsx` + `src/components/invite/rituals/`)
 All rituals use dead-center Tap-to-Open trigger, `~2.8s–3.2s` ease `[0.16, 1, 0.3, 1]`, GPU-only motion, zero CSS `repeating-linear-gradient` stripes, and `prefers-reduced-motion` bypass:
-1. `wax-envelope` (Free+) · 2. `toran-pull` (**Free+**, drag/tap marigold pull) · 3. `palm-fan` (Free+) · 4. `diya-ignition` (**Classic+**, brass lamp ignition) · 5. `jaali-shadow-sweep` (**Classic+**, translating geometric shadow + `doors.webp`) · 6. `bifold-doors` (Classic+) · 7. `velvet-curtains` (Classic+) · 8. `lotus-bloom` (Classic+) · 9. `sarovar-ripple` (**Royal**, 2D `<canvas>` rings, DPR<=2, auto-stops `rAF`) · 10. `royal-scroll` (Royal) · 11. `kolam-trace` (Royal) · 12. `veil-lift` (Royal) · 13. `celestial-eclipse` (Royal).
+1. `wax-envelope` (Free+) · 2. `toran-pull` (**Free+**, drag/tap marigold pull) · 3. `palm-fan` (Free+) · 4. `diya-ignition` (**Classic+**, brass lamp ignition) · 5. `jaali-shadow-sweep` (**Classic+**, translating geometric shadow + `doors.webp`) · 6. `bifold-doors` (Classic+) · 7. `velvet-curtains` (Classic+) · 8. `lotus-bloom` (Classic+) · 9. `sarovar-ripple` (**Royal**, 2D `<canvas>` rings, DPR<=2, auto-stops `rAF`) · 10. `royal-scroll` (Royal) · 11. `kolam-trace` (Royal) · 12. `veil-lift` (Royal) · 13. `celestial-eclipse` (Royal) · 14. **`latkan-ribbon-untie` (`CR-12`, drag/tap gold beaded silk *latkan* untying draped ribbons)**.
 
 ### Six Editorial Inner Layout Archetypes (`src/components/invite/layouts/` — `US-10`)
 Every theme inside each culture maps to a **different** boutique stationery architecture (zero SaaS cards, hairline `1px` antique-gold rules, bespoke SVG dividers, underline letterpress RSVP forms):

@@ -44,6 +44,7 @@
 | `CR-09` | `US-09` | Upgrade `reels/zari-showcase.html` from static text slides into a live obsidian iPhone-mockup Reel showing tap-ripples opening real painted `doors.webp` art + couple names/countdown/RSVP; eliminate 0–2s static dead air; embed actual `public/brand/zari-logo-black.svg` crest; replace unlaunched `zari.bloomlite.com` CTA with `@ZARI_INVITES · DM "DEMO"` | **On Hold** — Deferred until Inner Card Redesign completes | 2026-12-31 |
 | `CR-10` | `US-03` | Config-driven portal UI (`src/lib/config/uiConfig.ts` + `config/app_settings.ui`), Always-Obsidian logo plaque (`ZariBrandMark.tsx`), shimmering Obsidian CTAs (`ShimmerButton.tsx`), `PortalHeader.tsx`, animated `layoutId` filter tabs & `/admin` Portal UI Controls | **Done** | 2026-12-31 |
 | `CR-11` | `BUG-03` | Cached on-demand auto-translation (`/api/translate`, Firestore `translations.{lang}` + session memory cache, `useLocalizedInvite` hook) and pre-mapped 5-language sample translations on flagship `rajputana-jharokha` demo | **Done** | 2026-12-31 |
+| `CR-12` | `US-10` | Composable asset library (`public/assets/library/` + `catalog.ts`), per-theme opt-in `experience` manifest, 4 2.5D storybook modules (`LivingAtmosphere`, `ThumbGatefoldCard`, `DepthParallaxHero`, `GuestPocketDock` + `SkipOpeningPill`), `latkan-ribbon-untie` ritual & `docs/TEMPLATE_BLUEPRINT_35.md` | **Done** | 2026-12-31 |
 
 ## Bugs (`BUG-XX`)
 
@@ -78,3 +79,4 @@
 | 2026-12-31 | `BUG-02` | Synced 75 identical keys across `en/hi/ur/kn/ta/te`, added typed `t()` with English fallback, wired hardcoded guest/portal labels across `GuestInteractions`, `HomeShell` & all 6 layouts, and added `scripts/check-i18n.mjs` (`npm run check:i18n`). |
 | 2026-12-31 | `CR-10` | Added config-driven `uiConfig.ts` (`config/app_settings.ui`), Always-Obsidian `ZariBrandMark`, GPU metallic gold `ShimmerButton`, shared `PortalHeader`, `layoutId` culture tabs, and live Portal UI Controls in `/admin`. |
 | 2026-12-31 | `BUG-03`, `CR-11` | Added global `LanguageProvider` (`lang`/`dir`/`data-script`), script-safe Indic/Urdu CSS, cached `POST /api/translate` (`gemini-2.5-flash`), `useLocalizedInvite` hook & flagship 5-language demo translations. |
+| 2026-12-31 | `CR-12` | Established composable asset library (`public/assets/library/` + `catalog.ts`), added per-theme opt-in `experience` manifest across all 18 themes, built 4 2.5D storybook modules + `LatkanRibbonUntie` ritual, authored `TEMPLATE_BLUEPRINT_35.md` & updated permanent rules. |

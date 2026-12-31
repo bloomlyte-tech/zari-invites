@@ -31,6 +31,25 @@ export interface ThemeArtAssets {
   waxSealImage?: string;
 }
 
+export type AtmosphereMode =
+  | 'none'
+  | 'marigold-sparks'
+  | 'lantern-embers'
+  | 'rose-petals'
+  | 'dawn-mist'
+  | 'starlight-glint';
+
+export type HeroMode = 'framed' | 'fullbleed-parallax';
+export type PocketDockStyle = 'none' | 'obsidian-pill' | 'ivory-minimal';
+
+export interface ThemeExperience {
+  atmosphere: AtmosphereMode;
+  heroMode: HeroMode;
+  innerGatefold: boolean;
+  pocketDockStyle: PocketDockStyle;
+  showSkipOpening: boolean;
+}
+
 export interface ThemeConfig {
   id: string;
   name: string;
@@ -48,6 +67,7 @@ export interface ThemeConfig {
   dayNightSupported: boolean;
   ornamentStyle: 'jharokha' | 'jaali' | 'cathedral' | 'phulkari' | 'lotus' | 'editorial';
   artAssets: ThemeArtAssets;
+  experience: ThemeExperience;
 }
 
 /**
@@ -75,6 +95,13 @@ export const THEME_REGISTRY: ThemeConfig[] = [
       backdropImage: '/themes/marigold-courtyard/liner.webp',
       paperTexture: '/themes/shared/cotton-paper.webp',
       waxSealImage: '/themes/shared/wax-seal.png',
+    },
+    experience: {
+      atmosphere: 'marigold-sparks',
+      heroMode: 'framed',
+      innerGatefold: false,
+      pocketDockStyle: 'none',
+      showSkipOpening: true,
     },
     palette: {
       backdrop: '#2D2414',
@@ -110,6 +137,13 @@ export const THEME_REGISTRY: ThemeConfig[] = [
       paperTexture: '/themes/shared/cotton-paper.webp',
       waxSealImage: '/themes/shared/wax-seal.png',
     },
+    experience: {
+      atmosphere: 'marigold-sparks',
+      heroMode: 'fullbleed-parallax',
+      innerGatefold: true,
+      pocketDockStyle: 'obsidian-pill',
+      showSkipOpening: true,
+    },
     palette: {
       backdrop: '#2A0B14',
       surface: '#FAF4E8',
@@ -142,6 +176,13 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     artAssets: {
       paperTexture: '/themes/shared/cotton-paper.webp',
       waxSealImage: '/themes/shared/wax-seal.png',
+    },
+    experience: {
+      atmosphere: 'lantern-embers',
+      heroMode: 'framed',
+      innerGatefold: true,
+      pocketDockStyle: 'obsidian-pill',
+      showSkipOpening: true,
     },
     palette: {
       backdrop: '#26070B',
@@ -178,6 +219,13 @@ export const THEME_REGISTRY: ThemeConfig[] = [
       paperTexture: '/themes/shared/cotton-paper.webp',
       waxSealImage: '/themes/shared/wax-seal.png',
     },
+    experience: {
+      atmosphere: 'none',
+      heroMode: 'framed',
+      innerGatefold: false,
+      pocketDockStyle: 'ivory-minimal',
+      showSkipOpening: false,
+    },
     palette: {
       backdrop: '#2A251D',
       surface: '#FAF7F2',
@@ -212,6 +260,13 @@ export const THEME_REGISTRY: ThemeConfig[] = [
       paperTexture: '/themes/shared/cotton-paper.webp',
       waxSealImage: '/themes/shared/wax-seal.png',
     },
+    experience: {
+      atmosphere: 'lantern-embers',
+      heroMode: 'fullbleed-parallax',
+      innerGatefold: false,
+      pocketDockStyle: 'obsidian-pill',
+      showSkipOpening: true,
+    },
     palette: {
       backdrop: '#061F18',
       surface: '#0B3B2E',
@@ -244,6 +299,13 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     artAssets: {
       paperTexture: '/themes/shared/cotton-paper.webp',
       waxSealImage: '/themes/shared/wax-seal.png',
+    },
+    experience: {
+      atmosphere: 'starlight-glint',
+      heroMode: 'fullbleed-parallax',
+      innerGatefold: true,
+      pocketDockStyle: 'obsidian-pill',
+      showSkipOpening: true,
     },
     palette: {
       backdrop: '#1B050A',
@@ -280,6 +342,13 @@ export const THEME_REGISTRY: ThemeConfig[] = [
       paperTexture: '/themes/shared/cotton-paper.webp',
       waxSealImage: '/themes/shared/wax-seal.png',
     },
+    experience: {
+      atmosphere: 'none',
+      heroMode: 'framed',
+      innerGatefold: false,
+      pocketDockStyle: 'ivory-minimal',
+      showSkipOpening: false,
+    },
     palette: {
       backdrop: '#122436',
       surface: '#FAF6EE',
@@ -314,6 +383,13 @@ export const THEME_REGISTRY: ThemeConfig[] = [
       paperTexture: '/themes/shared/cotton-paper.webp',
       waxSealImage: '/themes/shared/wax-seal.png',
     },
+    experience: {
+      atmosphere: 'dawn-mist',
+      heroMode: 'fullbleed-parallax',
+      innerGatefold: false,
+      pocketDockStyle: 'ivory-minimal',
+      showSkipOpening: true,
+    },
     palette: {
       backdrop: '#0D2A2B',
       surface: '#FBF7F2',
@@ -346,6 +422,13 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     artAssets: {
       paperTexture: '/themes/shared/cotton-paper.webp',
       waxSealImage: '/themes/shared/wax-seal.png',
+    },
+    experience: {
+      atmosphere: 'rose-petals',
+      heroMode: 'framed',
+      innerGatefold: true,
+      pocketDockStyle: 'ivory-minimal',
+      showSkipOpening: true,
     },
     palette: {
       backdrop: '#362629',
@@ -382,6 +465,13 @@ export const THEME_REGISTRY: ThemeConfig[] = [
       paperTexture: '/themes/shared/cotton-paper.webp',
       waxSealImage: '/themes/shared/wax-seal.png',
     },
+    experience: {
+      atmosphere: 'marigold-sparks',
+      heroMode: 'framed',
+      innerGatefold: false,
+      pocketDockStyle: 'none',
+      showSkipOpening: false,
+    },
     palette: {
       backdrop: '#2F210D',
       surface: '#FDF7EC',
@@ -416,6 +506,13 @@ export const THEME_REGISTRY: ThemeConfig[] = [
       paperTexture: '/themes/shared/cotton-paper.webp',
       waxSealImage: '/themes/shared/wax-seal.png',
     },
+    experience: {
+      atmosphere: 'lantern-embers',
+      heroMode: 'framed',
+      innerGatefold: true,
+      pocketDockStyle: 'obsidian-pill',
+      showSkipOpening: true,
+    },
     palette: {
       backdrop: '#0C162C',
       surface: '#FAF5E9',
@@ -448,6 +545,13 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     artAssets: {
       paperTexture: '/themes/shared/cotton-paper.webp',
       waxSealImage: '/themes/shared/wax-seal.png',
+    },
+    experience: {
+      atmosphere: 'dawn-mist',
+      heroMode: 'fullbleed-parallax',
+      innerGatefold: false,
+      pocketDockStyle: 'ivory-minimal',
+      showSkipOpening: true,
     },
     palette: {
       backdrop: '#231D15',
@@ -484,6 +588,13 @@ export const THEME_REGISTRY: ThemeConfig[] = [
       paperTexture: '/themes/shared/cotton-paper.webp',
       waxSealImage: '/themes/shared/wax-seal.png',
     },
+    experience: {
+      atmosphere: 'none',
+      heroMode: 'framed',
+      innerGatefold: false,
+      pocketDockStyle: 'none',
+      showSkipOpening: false,
+    },
     palette: {
       backdrop: '#27241D',
       surface: '#FBF8F1',
@@ -516,6 +627,13 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     artAssets: {
       paperTexture: '/themes/shared/cotton-paper.webp',
       waxSealImage: '/themes/shared/wax-seal.png',
+    },
+    experience: {
+      atmosphere: 'dawn-mist',
+      heroMode: 'framed',
+      innerGatefold: true,
+      pocketDockStyle: 'ivory-minimal',
+      showSkipOpening: true,
     },
     palette: {
       backdrop: '#2C2117',
@@ -550,6 +668,13 @@ export const THEME_REGISTRY: ThemeConfig[] = [
       backdropImage: '/themes/dilwara-lotus/backdrop.webp',
       paperTexture: '/themes/shared/cotton-paper.webp',
       waxSealImage: '/themes/shared/wax-seal.png',
+    },
+    experience: {
+      atmosphere: 'none',
+      heroMode: 'framed',
+      innerGatefold: false,
+      pocketDockStyle: 'ivory-minimal',
+      showSkipOpening: true,
     },
     palette: {
       backdrop: '#362D24',
@@ -587,6 +712,13 @@ export const THEME_REGISTRY: ThemeConfig[] = [
       paperTexture: '/themes/shared/cotton-paper.webp',
       waxSealImage: '/themes/shared/wax-seal.png',
     },
+    experience: {
+      atmosphere: 'none',
+      heroMode: 'framed',
+      innerGatefold: false,
+      pocketDockStyle: 'none',
+      showSkipOpening: false,
+    },
     palette: {
       backdrop: '#1A1815',
       surface: '#FAF6F0',
@@ -620,6 +752,13 @@ export const THEME_REGISTRY: ThemeConfig[] = [
       paperTexture: '/themes/shared/cotton-paper.webp',
       waxSealImage: '/themes/shared/wax-seal.png',
     },
+    experience: {
+      atmosphere: 'rose-petals',
+      heroMode: 'fullbleed-parallax',
+      innerGatefold: false,
+      pocketDockStyle: 'ivory-minimal',
+      showSkipOpening: true,
+    },
     palette: {
       backdrop: '#253129',
       surface: '#FCF8F5',
@@ -652,6 +791,13 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     artAssets: {
       paperTexture: '/themes/shared/cotton-paper.webp',
       waxSealImage: '/themes/shared/wax-seal.png',
+    },
+    experience: {
+      atmosphere: 'starlight-glint',
+      heroMode: 'fullbleed-parallax',
+      innerGatefold: true,
+      pocketDockStyle: 'obsidian-pill',
+      showSkipOpening: true,
     },
     palette: {
       backdrop: '#050506',

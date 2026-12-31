@@ -24,7 +24,8 @@
 | Document | Purpose |
 | :--- | :--- |
 | [`ARCHITECTURE.md`](./ARCHITECTURE.md) | Tech stack, route map, Firestore schemas, security & Blaze cost guardrails |
-| [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) | Palette, multi-script typography, 18 themes, 9 opening rituals, scroll flow & cultural rules |
+| [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) | Palette, multi-script typography, 18 themes, 14 opening rituals, opt-in 2.5D storybook modules & cultural rules |
+| [`TEMPLATE_BLUEPRINT_35.md`](./TEMPLATE_BLUEPRINT_35.md) | Master 35-template catalog blueprint (5/culture + 10 global) with distinct `experience` recipes |
 | [`ANIMATION_RD_PLAN.md`](./ANIMATION_RD_PLAN.md) | Audited creative toolchain matrix, 18 next-gen cultural concepts & `US-09`–`US-11` R&D sprints |
 | [`PRICING_AND_PAYMENTS.md`](./PRICING_AND_PAYMENTS.md) | 4-tier matrix (`config/app_settings`), UPI deep link + QR flow, UTR admin approval |
 | [`DEPLOYMENT.md`](./DEPLOYMENT.md) | Firebase App Hosting launch runbook, secrets, billing alerts, Maps key restrictions & domain cutover |
@@ -58,7 +59,9 @@
 Zari/
 ├── .agent/skills/                # 5 repo-local Antigravity skills
 ├── docs/                         # Living architecture, design, pricing & Agile docs
-├── public/brand/                 # Zari logo suite, favicons, loaders & preview.html
+├── public/
+│   ├── brand/                    # Zari logo suite, favicons, loaders & preview.html
+│   └── assets/library/           # Composable visual asset library (papers, seals, florals, frames, scenes, tiles-borders)
 ├── src/
 │   ├── app/
 │   │   ├── page.tsx              # Matte Black / Ivory filterable landing gallery

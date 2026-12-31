@@ -49,6 +49,10 @@ Use when building or editing invitation pages (`/i/[slug]`, `/demo/[themeId]`), 
 - **Photo-optional monogram mode:** When `photoOptionalMode === true` (or `images[]` is empty), render a balanced editorial monogram crest instead of empty placeholders or broken image boxes.
 - Keep component labels inclusive and ceremony-agnostic ("Host Names", "Celebration", "Events", "Blessings").
 
+## Permanent Architecture Rules (`CR-12`)
+- **Never Enforce Uniform UI or Effects Across Templates:** Every theme MUST define its own distinct `experience` manifest in `src/lib/themes/registry.ts` (`atmosphere`, `heroMode`, `innerGatefold`, `pocketDockStyle`, `showSkipOpening`). Quiet minimalist themes (`minimal-editorial`, `dilwara-lotus`) must stay serene (`atmosphere: 'none'`, `innerGatefold: false`), while festive themes opt into sparks, embers, parallax heroes, gatefolds, or pocket docks intentionally.
+- **Always Check the Asset Library Before Generating Images:** Inspect `src/lib/assets/catalog.ts` (`public/assets/library/{papers,seals,florals,frames,scenes,tiles-borders}/`) and reuse culture-safe (`traditionSafe`) papers, seals, florals, frames, and scenes before invoking image generation for any new template.
+
 ## Verification Checklist
 - Works cleanly at `375px`, `390px`, `430px`, and desktop framed view.
 - Every theme supports both photo and monogram-only modes.

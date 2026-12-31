@@ -13,6 +13,8 @@ import { DiyaIgnition } from './rituals/DiyaIgnition';
 import { JaaliShadowSweep } from './rituals/JaaliShadowSweep';
 import { SarovarRipple } from './rituals/SarovarRipple';
 import { ToranPull } from './rituals/ToranPull';
+import { LatkanRibbonUntie } from './rituals/LatkanRibbonUntie';
+import { SkipOpeningPill } from './experience/GuestPocketDock';
 
 interface OpeningStageProps {
   openingStyle: OpeningStyle;
@@ -853,6 +855,16 @@ export function OpeningStage({
               />
             )}
 
+            {/* ── RITUAL 14 (CR-12): Silk Ribbon & Latkan Untie ────────────── */}
+            {openingStyle === 'latkan-ribbon-untie' && (
+              <LatkanRibbonUntie
+                theme={theme}
+                animating={animating}
+                prefersReduced={Boolean(prefersReduced)}
+                onUntieOpen={triggerOpen}
+              />
+            )}
+
             {/* Ambient gold dust motes */}
             {!prefersReduced && !animating && (
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-30 overflow-hidden">
@@ -945,6 +957,16 @@ export function OpeningStage({
                 </div>
               </motion.button>
             </div>
+            {/* Opt-in Skip Opening Pill */}
+            {theme.experience.showSkipOpening && (
+              <SkipOpeningPill
+                onSkip={() => {
+                  if (timerRef.current) window.clearTimeout(timerRef.current);
+                  setAnimating(false);
+                  onOpen();
+                }}
+              />
+            )}
           </div>
         </motion.div>
       )}

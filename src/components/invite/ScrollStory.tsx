@@ -13,6 +13,10 @@ import { getDictionary, getDirection, getLocaleMeta, type LocaleCode } from '@/l
 import { resolveVerseDisplay } from '@/lib/verses/registry';
 import { useLocalizedInvite } from '@/lib/useLocalizedInvite';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
+import { LivingAtmosphere } from './experience/LivingAtmosphere';
+import { ThumbGatefoldCard } from './experience/ThumbGatefoldCard';
+import { DepthParallaxHero } from './experience/DepthParallaxHero';
+import { GuestPocketDock } from './experience/GuestPocketDock';
 import { ArchSanctuaryLayout } from './layouts/ArchSanctuaryLayout';
 import { SilkFolioLayout } from './layouts/SilkFolioLayout';
 import { CourtyardMosaicLayout } from './layouts/CourtyardMosaicLayout';
@@ -361,6 +365,14 @@ export function ScrollStory({
           />
         </header>
 
+        {/* Opt-in Feather-Light Canvas Atmosphere */}
+        {theme.experience.atmosphere !== 'none' && (
+          <LivingAtmosphere
+            atmosphere={theme.experience.atmosphere}
+            prefersReduced={prefersReduced}
+          />
+        )}
+
         {/* Subtle non-blocking shimmer indicator while auto-translating */}
         {translating && (
           <div
@@ -372,6 +384,31 @@ export function ScrollStory({
           </div>
         )}
 
+        {/* Opt-in 2.5D Full-Bleed Depth Parallax Hero */}
+        {theme.experience.heroMode === 'fullbleed-parallax' && (
+          <DepthParallaxHero
+            invitation={displayInvite}
+            theme={theme}
+            verse={verse}
+            primaryDateLabel={primaryEvent ? formatEventDate(primaryEvent.dateIso, locale) : undefined}
+            isRtl={isRtl}
+            prefersReduced={prefersReduced}
+          />
+        )}
+
+        {/* Opt-in Scroll-Scrubbed 3D Gatefold Card */}
+        {theme.experience.innerGatefold && (
+          <ThumbGatefoldCard
+            hostNames={displayInvite.hostNames}
+            headline={displayInvite.headline}
+            greetingLine={displayInvite.greetingLine}
+            primaryDateLabel={primaryEvent ? formatEventDate(primaryEvent.dateIso, locale) : undefined}
+            theme={theme}
+            isRtl={isRtl}
+            prefersReduced={prefersReduced}
+          />
+        )}
+
         {/* Dispatched Inner Layout Archetype (6 distinct editorial architectures) */}
         {theme.innerLayout === 'arch-sanctuary' && <ArchSanctuaryLayout {...layoutProps} />}
         {theme.innerLayout === 'silk-folio' && <SilkFolioLayout {...layoutProps} />}
@@ -379,6 +416,18 @@ export function ScrollStory({
         {theme.innerLayout === 'order-of-service' && <OrderOfServiceLayout {...layoutProps} />}
         {theme.innerLayout === 'editorial-gazette' && <EditorialGazetteLayout {...layoutProps} />}
         {theme.innerLayout === 'celestial-nocturne' && <CelestialNocturneLayout {...layoutProps} />}
+
+        {/* Opt-in Auto-Dimming Guest Pocket Dock */}
+        {theme.experience.pocketDockStyle !== 'none' && (
+          <GuestPocketDock
+            styleVariant={theme.experience.pocketDockStyle}
+            soundEnabled={soundEnabled}
+            onToggleSound={onToggleSound}
+            locale={locale}
+            onLocaleChange={onLocaleChange}
+            dict={dict}
+          />
+        )}
 
         {/* Free-Tier Watermark Ribbon */}
         {(isDemo ? capabilities.watermarkEnabled : invitation.watermarkEnabled) && (
