@@ -70,7 +70,7 @@ Zari/
 │   │   ├── i/[slug]/
 │   │   │   ├── page.tsx          # SSR published invitation renderer + OG metadata
 │   │   │   └── opengraph-image.tsx # Dynamic 1200×630 next/og (Satori) preview card
-│   │   └── api/                  # /api/rsvp, /api/reactions, /api/captions/generate & /api/admin/*
+│   │   └── api/                  # /api/rsvp, /api/reactions, /api/captions/generate, /api/ai/* & /api/admin/*
 │   ├── components/
 │   │   ├── invite/               # OpeningStage, ScrollStory, MonogramCrest, SacredHeaderMark, ScratchRevealCard, DayNightSlider
 │   │   ├── providers/ThemeProvider.tsx  # Portal dark/light shell toggle

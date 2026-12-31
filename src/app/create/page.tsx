@@ -36,7 +36,13 @@ import { getFirebaseAuth, getFirebaseDb, getFirebaseStorage } from '@/lib/fireba
 import { THEME_REGISTRY, getThemeConfig } from '@/lib/themes/registry';
 import { SUPPORTED_LOCALES, type LocaleCode } from '@/lib/i18n';
 import { compressImageToWebP } from '@/lib/media/compressImage';
+import { getAppSettings } from '@/lib/config/defaultSettings';
 import { VenuePicker } from '@/components/create/VenuePicker';
+import {
+  PasteToFillDrawer,
+  VenueStylizerButton,
+  type ExtractedInviteData,
+} from '@/components/create/AiAssistPanel';
 import { PortalThemeToggle } from '@/components/providers/ThemeProvider';
 import { SacredHeaderMark } from '@/components/invite/SacredHeaderMark';
 import { MonogramCrest } from '@/components/invite/MonogramCrest';
@@ -146,6 +152,8 @@ function CreatorWizardInner() {
 
   // Step 3
   const [galleryUrls, setGalleryUrls] = useState<string[]>([]);
+  const [previousGalleryUrls, setPreviousGalleryUrls] = useState<string[] | null>(null);
+  const [aiFlags, setAiFlags] = useState({ aiEnabled: false, aiStylizerEnabled: false });
   const [uploading, setUploading] = useState(false);
   const [uploadMsg, setUploadMsg] = useState('');
   const [dayNightSlider, setDayNightSlider] = useState(false);
@@ -165,6 +173,23 @@ function CreatorWizardInner() {
     () => RELIGION_OPTIONS.find((r) => r.id === religion)?.headers ?? ['none', 'botanical'],
     [religion]
   );
+
+  // Load admin-controlled AI feature flags (safe false defaults if offline)
+  useEffect(() => {
+    let active = true;
+    getAppSettings()
+      .then((s) => {
+        if (!active) return;
+        setAiFlags({
+          aiEnabled: s.aiEnabled,
+          aiStylizerEnabled: s.aiStylizerEnabled,
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Auto Firebase Anonymous Auth
   useEffect(() => {
@@ -223,6 +248,51 @@ function CreatorWizardInner() {
         dressCodeColors: ['#C8A24A'],
       },
     ]);
+  };
+
+  const applyExtractedInvite = (data: ExtractedInviteData) => {
+    if (data.hostNames) setHostNames(data.hostNames);
+    if (data.headline) setHeadline(data.headline);
+    if (data.greetingLine !== undefined) setGreetingLine(data.greetingLine);
+    if (data.religion) setReligion(data.religion);
+    if (data.eventCategory) setEventCategory(data.eventCategory);
+    if (data.language) setLanguage(data.language);
+    if (Array.isArray(data.subEvents) && data.subEvents.length > 0) {
+      setSubEvents(
+        data.subEvents.map((ev, idx) => ({
+          id: `extracted-${idx}-${Date.now()}`,
+          title: ev.title?.trim() || `Celebration ${idx + 1}`,
+          dateIso: ev.dateIso?.trim() || '2027-02-14',
+          startTime: ev.startTime?.trim() || '18:00',
+          venueName: ev.venueName?.trim() || '',
+          address: ev.address?.trim() || '',
+          dressCode: ev.dressCode?.trim() || '',
+          dressCodeColors: ['#C8A24A'],
+        }))
+      );
+    }
+  };
+
+  const handleStylizedVenue = async (dataUrl: string) => {
+    setPreviousGalleryUrls(galleryUrls);
+    const storage = getFirebaseStorage();
+    if (storage && user) {
+      try {
+        const rawBlob = await (await fetch(dataUrl)).blob();
+        const file = new File([rawBlob], 'watercolor.png', { type: rawBlob.type || 'image/png' });
+        const webpBlob = await compressImageToWebP(file);
+        const storageRef = ref(storage, `invites/${user.uid}/watercolor-${crypto.randomUUID()}.webp`);
+        await uploadBytes(storageRef, webpBlob, { contentType: 'image/webp' });
+        const uploadedUrl = await getDownloadURL(storageRef);
+        setGalleryUrls((prev) => [uploadedUrl, ...prev.slice(1)]);
+        setPhotoOptionalMode(false);
+        return;
+      } catch {
+        // fallback to local preview dataUrl if storage upload fails
+      }
+    }
+    setGalleryUrls((prev) => [dataUrl, ...prev.slice(1)]);
+    setPhotoOptionalMode(false);
   };
 
   const handlePhotoUpload = async (file: File | undefined) => {
@@ -575,6 +645,8 @@ function CreatorWizardInner() {
               <div className="flex flex-col gap-5">
                 <h1 className="font-serif text-3xl font-medium">Details &amp; Multi-Function Itinerary</h1>
 
+                {aiFlags.aiEnabled && <PasteToFillDrawer onApply={applyExtractedInvite} />}
+
                 <label className="flex flex-col gap-1.5">
                   <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
                     Host / Couple Names *
@@ -780,6 +852,18 @@ function CreatorWizardInner() {
                         </div>
                       ))}
                     </div>
+                  )}
+
+                  {aiFlags.aiStylizerEnabled && (
+                    <VenueStylizerButton
+                      getIdToken={async () => (user ? user.getIdToken() : null)}
+                      onStylized={handleStylizedVenue}
+                      hasUndo={previousGalleryUrls !== null}
+                      onUndo={() => {
+                        if (previousGalleryUrls) setGalleryUrls(previousGalleryUrls);
+                        setPreviousGalleryUrls(null);
+                      }}
+                    />
                   )}
                 </div>
 
