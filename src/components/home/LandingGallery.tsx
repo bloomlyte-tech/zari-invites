@@ -67,7 +67,10 @@ export function LandingGallery({
 }: LandingGalleryProps) {
   const activeTabs = galleryConfig.cultureTabs.filter((t) => t.enabled);
   const [filter, setFilter] = useState<FilterId>(activeTabs[0]?.id ?? 'all');
-  const filtered = THEME_REGISTRY.filter((t) => matchesFilter(t, filter));
+  const [tierFilter, setTierFilter] = useState<'all' | TemplateTier>('all');
+  const filtered = THEME_REGISTRY.filter(
+    (t) => matchesFilter(t, filter) && (tierFilter === 'all' || t.requiredTier === tierFilter)
+  );
 
   const aspectClass =
     galleryConfig.cardAspect === '9/16'
@@ -94,7 +97,7 @@ export function LandingGallery({
       <div
         role="tablist"
         aria-label="Filter themes by culture"
-        className="mb-8 flex gap-2 overflow-x-auto pb-2 sm:justify-center"
+        className="mb-4 flex gap-2 overflow-x-auto pb-2 sm:justify-center"
       >
         {activeTabs.map((f) => {
           const active = filter === f.id;
@@ -125,6 +128,31 @@ export function LandingGallery({
             </button>
           );
         })}
+      </div>
+
+      {/* Tier filter pills + live count */}
+      <div className="mb-8 flex flex-wrap items-center justify-center gap-2">
+        {(['all', 'free', 'classic', 'royal'] as const).map((tier) => {
+          const active = tierFilter === tier;
+          return (
+            <button
+              key={tier}
+              type="button"
+              onClick={() => setTierFilter(tier)}
+              className="min-h-[44px] touch-manipulation rounded-full border px-4 text-[10px] font-medium uppercase tracking-[0.14em] transition-colors"
+              style={{
+                borderColor: active ? '#C8A24A' : 'var(--portal-border)',
+                backgroundColor: active ? '#C8A24A' : 'transparent',
+                color: active ? '#0B0B0C' : 'var(--portal-ink-muted)',
+              }}
+            >
+              {tier === 'all' ? `All Tiers (${THEME_REGISTRY.length})` : tier}
+            </button>
+          );
+        })}
+        <span className="ms-2 text-[11px] tabular-nums" style={{ color: 'var(--portal-ink-muted)' }}>
+          Showing {filtered.length}
+        </span>
       </div>
 
       {/* Elevated 9:16 illustrated theme cards */}

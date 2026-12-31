@@ -24,7 +24,7 @@
 | Document | Purpose |
 | :--- | :--- |
 | [`ARCHITECTURE.md`](./ARCHITECTURE.md) | Tech stack, route map, Firestore schemas, security & Blaze cost guardrails |
-| [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) | Palette, multi-script typography, 18 themes, 14 opening rituals, opt-in 2.5D storybook modules & cultural rules |
+| [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) | Palette, multi-script typography, 35 themes, 14 opening rituals, opt-in 2.5D storybook modules & cultural rules |
 | [`TEMPLATE_BLUEPRINT_35.md`](./TEMPLATE_BLUEPRINT_35.md) | Master 35-template catalog blueprint (5/culture + 10 global) with distinct `experience` recipes |
 | [`ANIMATION_RD_PLAN.md`](./ANIMATION_RD_PLAN.md) | Audited creative toolchain matrix, 18 next-gen cultural concepts & `US-09`–`US-11` R&D sprints |
 | [`PRICING_AND_PAYMENTS.md`](./PRICING_AND_PAYMENTS.md) | 4-tier matrix (`config/app_settings`), UPI deep link + QR flow, UTR admin approval |
@@ -72,7 +72,8 @@ Zari/
 │   │   ├── upgrade/[slug]/page.tsx # Business UPI deep-link, dynamic QR & UTR checkout
 │   │   ├── admin/page.tsx        # Custom-claim Admin Console (orders, settings, concierge, moderation)
 │   │   ├── dashboard/[slug]/page.tsx # Owner RSVP, blessings & CSV dashboard
-│   │   ├── demo/                 # 18-theme interactive showcase (/demo, /demo/[themeId])
+│   │   ├── demo/                 # 35-theme interactive showcase (/demo, /demo/[themeId])
+│   │   ├── templates/page.tsx    # Filterable 35-template catalog page (tradition & tier filters)
 │   │   ├── i/[slug]/
 │   │   │   ├── page.tsx          # SSR published invitation renderer + OG metadata
 │   │   │   └── opengraph-image.tsx # Dynamic 1200×630 next/og (Satori) preview card
@@ -92,7 +93,7 @@ Zari/
 │   │   │   ├── defaultSettings.ts  # Multi-currency defaults + getAppSettings()
 │   │   │   └── uiConfig.ts         # Config-driven portal UI schema & resolveUiConfig()
 │   │   ├── firebase/             # client.ts (browser singleton) & admin.ts (server-only)
-│   │   ├── themes/               # registry.ts (18 themes, 3/culture) & demoData.ts
+│   │   ├── themes/               # registry.ts + extraThemes.ts (35 unique templates) & demoData.ts
 │   │   └── i18n.ts               # Locale & RTL direction helper
 │   └── types/invitation.ts       # Strict Zod schemas & TypeScript contracts
 ├── scripts/

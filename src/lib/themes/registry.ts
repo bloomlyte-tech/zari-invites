@@ -1,4 +1,5 @@
 import type { OpeningStyle, ReligionCategory, SacredHeader } from '@/types/invitation';
+import { EXTRA_THEMES } from './extraThemes';
 
 export type TemplateTier = 'free' | 'classic' | 'royal';
 export type InnerLayoutType =
@@ -42,12 +43,30 @@ export type AtmosphereMode =
 export type HeroMode = 'framed' | 'fullbleed-parallax';
 export type PocketDockStyle = 'none' | 'obsidian-pill' | 'ivory-minimal';
 
+export interface ComposableLayer {
+  assetId: string;
+  role: 'paper' | 'frame' | 'floral' | 'ribbon' | 'seal' | 'border' | 'scene';
+  position:
+    | 'full'
+    | 'top-start'
+    | 'top-end'
+    | 'bottom-start'
+    | 'bottom-end'
+    | 'center'
+    | 'top-edge'
+    | 'bottom-edge';
+  opacity: number;
+  blendMode?: 'normal' | 'multiply' | 'soft-light' | 'screen';
+  parallax?: number;
+}
+
 export interface ThemeExperience {
   atmosphere: AtmosphereMode;
   heroMode: HeroMode;
   innerGatefold: boolean;
   pocketDockStyle: PocketDockStyle;
   showSkipOpening: boolean;
+  layers?: ComposableLayer[];
 }
 
 export interface ThemeConfig {
@@ -84,7 +103,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     requiredTier: 'free',
     innerLayout: 'courtyard-mosaic',
     defaultOpening: 'toran-pull',
-    defaultSacredHeader: 'lotus',
+    defaultSacredHeader: 'botanical',
     rtlReady: false,
     confettiPreset: 'gold-ivory',
     confettiColors: ['#F4B41A', '#E67E22', '#C88A1E', '#6B8E6B', '#FFFBF0'],
@@ -125,7 +144,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     requiredTier: 'classic',
     innerLayout: 'arch-sanctuary',
     defaultOpening: 'diya-ignition',
-    defaultSacredHeader: 'ganesha',
+    defaultSacredHeader: 'none',
     rtlReady: false,
     confettiPreset: 'royal-burgundy',
     confettiColors: ['#C8A24A', '#D97706', '#7F1D1D', '#F2D88F', '#FAF6F0'],
@@ -166,7 +185,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     requiredTier: 'royal',
     innerLayout: 'silk-folio',
     defaultOpening: 'royal-scroll',
-    defaultSacredHeader: 'ganesha',
+    defaultSacredHeader: 'none',
     rtlReady: false,
     confettiPreset: 'gold-ivory',
     confettiColors: ['#D4AF37', '#F2D88F', '#4E1118', '#FAF6F0'],
@@ -208,7 +227,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     requiredTier: 'free',
     innerLayout: 'order-of-service',
     defaultOpening: 'wax-envelope',
-    defaultSacredHeader: 'bismillah',
+    defaultSacredHeader: 'none',
     rtlReady: true,
     confettiPreset: 'gold-ivory',
     confettiColors: ['#C8A24A', '#EAE2D3', '#FAF7F2', '#9E7B2F'],
@@ -248,7 +267,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     requiredTier: 'classic',
     innerLayout: 'courtyard-mosaic',
     defaultOpening: 'jaali-shadow-sweep',
-    defaultSacredHeader: 'bismillah',
+    defaultSacredHeader: 'none',
     rtlReady: true,
     confettiPreset: 'emerald-gold',
     confettiColors: ['#C8A24A', '#F2D88F', '#0B3B2E', '#1F6B54', '#FAF6F0'],
@@ -289,7 +308,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     requiredTier: 'royal',
     innerLayout: 'silk-folio',
     defaultOpening: 'celestial-eclipse',
-    defaultSacredHeader: 'bismillah',
+    defaultSacredHeader: 'none',
     rtlReady: true,
     confettiPreset: 'royal-burgundy',
     confettiColors: ['#D8B36A', '#F2D88F', '#3B0D18', '#FAF6F0'],
@@ -331,7 +350,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     requiredTier: 'free',
     innerLayout: 'courtyard-mosaic',
     defaultOpening: 'wax-envelope',
-    defaultSacredHeader: 'cross',
+    defaultSacredHeader: 'none',
     rtlReady: false,
     confettiPreset: 'gold-ivory',
     confettiColors: ['#2B547E', '#C97B63', '#D96B8C', '#7C8F6E', '#FAF6EE'],
@@ -371,7 +390,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     requiredTier: 'classic',
     innerLayout: 'order-of-service',
     defaultOpening: 'bifold-doors',
-    defaultSacredHeader: 'cross',
+    defaultSacredHeader: 'none',
     rtlReady: false,
     confettiPreset: 'gold-ivory',
     confettiColors: ['#C8A24A', '#A8C1B5', '#D6A8A8', '#FAF6F0', '#0F3D3E'],
@@ -454,7 +473,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     requiredTier: 'free',
     innerLayout: 'editorial-gazette',
     defaultOpening: 'wax-envelope',
-    defaultSacredHeader: 'ik-onkar',
+    defaultSacredHeader: 'none',
     rtlReady: false,
     confettiPreset: 'gold-ivory',
     confettiColors: ['#E6A02E', '#F2D88F', '#FAF5E9', '#C48A22'],
@@ -494,7 +513,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     requiredTier: 'classic',
     innerLayout: 'silk-folio',
     defaultOpening: 'velvet-curtains',
-    defaultSacredHeader: 'ik-onkar',
+    defaultSacredHeader: 'none',
     rtlReady: false,
     confettiPreset: 'gold-ivory',
     confettiColors: ['#E6A02E', '#F2D88F', '#142447', '#C8A24A', '#FAF6F0'],
@@ -535,7 +554,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     requiredTier: 'royal',
     innerLayout: 'arch-sanctuary',
     defaultOpening: 'sarovar-ripple',
-    defaultSacredHeader: 'ik-onkar',
+    defaultSacredHeader: 'none',
     rtlReady: false,
     confettiPreset: 'gold-ivory',
     confettiColors: ['#D4AF37', '#F2D88F', '#FFFDF8', '#C8A24A'],
@@ -577,7 +596,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     requiredTier: 'free',
     innerLayout: 'celestial-nocturne',
     defaultOpening: 'palm-fan',
-    defaultSacredHeader: 'lotus',
+    defaultSacredHeader: 'botanical',
     rtlReady: false,
     confettiPreset: 'minimal',
     confettiColors: ['#C8A24A', '#EAE0CE', '#6D7F68', '#FAF6F0'],
@@ -617,7 +636,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     requiredTier: 'classic',
     innerLayout: 'arch-sanctuary',
     defaultOpening: 'bifold-doors',
-    defaultSacredHeader: 'lotus',
+    defaultSacredHeader: 'botanical',
     rtlReady: false,
     confettiPreset: 'minimal',
     confettiColors: ['#C8A986', '#B59247', '#FCF9F3', '#E5CFA0'],
@@ -657,7 +676,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     requiredTier: 'royal',
     innerLayout: 'order-of-service',
     defaultOpening: 'kolam-trace',
-    defaultSacredHeader: 'lotus',
+    defaultSacredHeader: 'botanical',
     rtlReady: false,
     confettiPreset: 'minimal',
     confettiColors: ['#E5CFA0', '#FAF6F0', '#C8A24A', '#C8A986'],
@@ -813,6 +832,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
       isDarkCard: true,
     },
   },
+  ...EXTRA_THEMES,
 ];
 
 export const THEME_MAP: Record<string, ThemeConfig> = Object.fromEntries(

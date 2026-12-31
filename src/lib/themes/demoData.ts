@@ -1301,3 +1301,266 @@ export const DEMO_INVITATIONS: Record<string, DemoInvitationBundle> = {
     ],
   },
 };
+
+function makeExtraDemo(opts: {
+  slug: string;
+  themeId: string;
+  religion: Invitation['religion'];
+  openingStyle: Invitation['openingStyle'];
+  planTier: Invitation['planTier'];
+  hostNames: string;
+  headline: string;
+  greetingLine: string;
+  language?: string;
+  isRtl?: boolean;
+  eventCategory?: string;
+  venueName: string;
+  address: string;
+  dateIso: string;
+  startTime: string;
+  eventTitle: string;
+  dressCode: string;
+  colors: string[];
+  confettiPreset: Invitation['interactiveExtras']['confettiPreset'];
+  blessingFrom: string;
+  blessingMsg: string;
+  sacredHeader?: Invitation['sacredHeader'];
+}): DemoInvitationBundle {
+  return {
+    isDemo: true,
+    invitation: {
+      slug: `demo-${opts.slug}`,
+      ownerUid: 'demo',
+      planTier: opts.planTier,
+      watermarkEnabled: opts.planTier === 'free',
+      currency: 'INR',
+      timezone: 'Asia/Kolkata',
+      religion: opts.religion,
+      eventCategory: opts.eventCategory ?? 'Wedding Celebration',
+      themeId: opts.themeId,
+      openingStyle: opts.openingStyle,
+      sacredHeader: opts.sacredHeader ?? 'none',
+      photoOptionalMode: true,
+      language: opts.language ?? 'en',
+      isRtl: opts.isRtl ?? false,
+      hostNames: opts.hostNames,
+      headline: opts.headline,
+      greetingLine: opts.greetingLine,
+      galleryUrls: [],
+      subEvents: [
+        {
+          id: 'main',
+          title: opts.eventTitle,
+          dateIso: opts.dateIso,
+          startTime: opts.startTime,
+          venueName: opts.venueName,
+          address: opts.address,
+          dressCode: opts.dressCode,
+          dressCodeColors: opts.colors,
+        },
+        {
+          id: 'reception',
+          title: 'Evening Reception',
+          dateIso: opts.dateIso,
+          startTime: '19:30',
+          venueName: opts.venueName,
+          address: opts.address,
+          dressCode: opts.dressCode,
+          dressCodeColors: opts.colors,
+        },
+      ],
+      interactiveExtras: {
+        dayNightSlider: opts.planTier === 'royal',
+        scratchCardText: opts.planTier === 'royal' ? `Celebration Details · ${opts.venueName}` : undefined,
+        confettiPreset: opts.confettiPreset,
+        blessingsWallEnabled: true,
+        rsvpEnabled: true,
+      },
+      aiCreditsUsed: 0,
+      status: 'published',
+      createdAt: NOW_ISO,
+      expiresAt: EXP_ISO,
+    },
+    blessings: [{ id: 'b1', guestName: opts.blessingFrom, message: opts.blessingMsg }],
+  };
+}
+
+Object.assign(DEMO_INVITATIONS, {
+  'banarasi-brocade-lotus': makeExtraDemo({
+    slug: 'banarasi-brocade', themeId: 'banarasi-brocade-lotus', religion: 'hindu',
+    openingStyle: 'lotus-bloom', planTier: 'classic', hostNames: 'Meera & Aditya',
+    headline: 'Together with our families, we joyfully invite you to celebrate our marriage',
+    greetingLine: 'Shubh Vivah · Varanasi', venueName: 'Nadesar Courtyard',
+    address: 'Mint House Road, Varanasi, Uttar Pradesh', dateIso: '2027-02-21', startTime: '18:00',
+    eventTitle: 'Varmala & Ceremony', dressCode: 'Banarasi Silk & Antique Gold',
+    colors: ['#7A1C26', '#C8A24A', '#FCF6EC', '#D4AF37'], confettiPreset: 'royal-burgundy',
+    blessingFrom: 'Sharma Family', blessingMsg: 'Wishing you a lifetime of warmth, grace, and prosperity!',
+    sacredHeader: 'botanical',
+  }),
+  'sandalwood-minimal-vows': makeExtraDemo({
+    slug: 'sandalwood-vows', themeId: 'sandalwood-minimal-vows', religion: 'hindu',
+    openingStyle: 'latkan-ribbon-untie', planTier: 'free', hostNames: 'Kavya & Pranav',
+    headline: 'An intimate celebration of love, family, and timeless vows',
+    greetingLine: 'Warmly Inviting You · Mysuru', venueName: 'Heritage Sandal Pavilion',
+    address: 'Lalitha Mahal Road, Mysuru, Karnataka', dateIso: '2027-03-08', startTime: '10:30',
+    eventTitle: 'Morning Vows', dressCode: 'Ivory & Warm Gold',
+    colors: ['#FBF7F0', '#9A7228', '#D8C7AE', '#31251A'], confettiPreset: 'gold-ivory',
+    blessingFrom: 'Desai Family', blessingMsg: 'So happy to share this serene morning with you both.',
+  }),
+  'andalusian-courtyard-tile': makeExtraDemo({
+    slug: 'andalusian-tile', themeId: 'andalusian-courtyard-tile', religion: 'islamic',
+    openingStyle: 'bifold-doors', planTier: 'classic', hostNames: 'Zara & Tariq',
+    headline: 'With gratitude and joy, our families invite you to our Nikah celebration',
+    greetingLine: 'Nikah & Walima · Bengaluru', isRtl: false, venueName: 'Emerald Courtyard Hall',
+    address: 'Richmond Road, Bengaluru, Karnataka', dateIso: '2027-03-14', startTime: '17:30',
+    eventTitle: 'Nikah Ceremony', dressCode: 'Emerald, Ivory & Gold',
+    colors: ['#0B3B2E', '#C8A24A', '#FBF8F1', '#1F6B54'], confettiPreset: 'emerald-gold',
+    blessingFrom: 'Siddiqui Family', blessingMsg: 'May your home always be filled with peace, mercy, and joy.',
+  }),
+  'botanical-minimal-nikah': makeExtraDemo({
+    slug: 'botanical-nikah', themeId: 'botanical-minimal-nikah', religion: 'islamic',
+    openingStyle: 'veil-lift', planTier: 'free', hostNames: 'Amina & Yusuf',
+    headline: 'Join us in prayer and gratitude as we begin our new chapter together',
+    greetingLine: 'With Warm Blessings · Mumbai', venueName: 'Alabaster Garden Conservatory',
+    address: 'Bandra West, Mumbai, Maharashtra', dateIso: '2027-04-03', startTime: '16:30',
+    eventTitle: 'Intimate Nikah', dressCode: 'Soft Ivory & Champagne',
+    colors: ['#FCF9F3', '#8D6E26', '#DCD2C0', '#63594A'], confettiPreset: 'minimal',
+    blessingFrom: 'Mirza Family', blessingMsg: 'Sending heartfelt prayers and warm wishes for your union.',
+    sacredHeader: 'botanical',
+  }),
+  'candlelight-linen-editorial': makeExtraDemo({
+    slug: 'candlelight-linen', themeId: 'candlelight-linen-editorial', religion: 'christian',
+    openingStyle: 'diya-ignition', planTier: 'classic', hostNames: 'Clara & Daniel',
+    headline: 'Request the honor of your presence at an evening celebration of vows',
+    greetingLine: 'Evening Ceremony · Kochi', venueName: 'Fort Linen Manor',
+    address: 'Princess Street, Fort Kochi, Kerala', dateIso: '2027-01-24', startTime: '17:00',
+    eventTitle: 'Candlelight Vows', dressCode: 'Warm Ivory & Olive',
+    colors: ['#FCF8F0', '#8BA38F', '#9A742E', '#2A2218'], confettiPreset: 'gold-ivory',
+    blessingFrom: 'Thomas Family', blessingMsg: 'May love, laughter, and light guide every season ahead.',
+    sacredHeader: 'botanical',
+  }),
+  'coastal-pearl-vows': makeExtraDemo({
+    slug: 'coastal-pearl', themeId: 'coastal-pearl-vows', religion: 'christian',
+    openingStyle: 'palm-fan', planTier: 'royal', hostNames: 'Elena & Marcus',
+    headline: 'By the sea and under quiet stars, we invite you to witness our vows',
+    greetingLine: 'Seaside Celebration · Goa', venueName: 'Assagao Pearl Terrace',
+    address: 'Assagao, North Goa 403507', dateIso: '2027-05-02', startTime: '17:30',
+    eventTitle: 'Seaside Vows', dressCode: 'Slate, Pearl & Champagne',
+    colors: ['#162531', '#D8BD8A', '#F7F3EC', '#6E8596'], confettiPreset: 'minimal',
+    blessingFrom: 'Fernandes Family', blessingMsg: 'Cannot wait to celebrate beneath the coastal sky!',
+  }),
+  'patiala-saffron-paisley': makeExtraDemo({
+    slug: 'patiala-paisley', themeId: 'patiala-saffron-paisley', religion: 'sikh',
+    openingStyle: 'latkan-ribbon-untie', planTier: 'classic', hostNames: 'Simran & Kabir',
+    headline: 'With warm hearts and elders’ blessings, join us for our Anand Karaj',
+    greetingLine: 'Anand Karaj · Patiala', venueName: 'Qila Garden Pavilion',
+    address: 'Baradari Gardens, Patiala, Punjab', dateIso: '2027-02-28', startTime: '09:30',
+    eventTitle: 'Anand Karaj', dressCode: 'Saffron, Navy & Gold',
+    colors: ['#E6A02E', '#162447', '#C8A24A', '#FCF6E8'], confettiPreset: 'gold-ivory',
+    blessingFrom: 'Gill Family', blessingMsg: 'Warmest congratulations and endless blessings to both families!',
+  }),
+  'modern-kora-silk': makeExtraDemo({
+    slug: 'modern-kora', themeId: 'modern-kora-silk', religion: 'sikh',
+    openingStyle: 'palm-fan', planTier: 'free', hostNames: 'Harleen & Arjun',
+    headline: 'Celebrating love, simplicity, and togetherness with our closest people',
+    greetingLine: 'Intimate Gathering · Chandigarh', venueName: 'Kora Terrace Courtyard',
+    address: 'Sector 9, Chandigarh 160009', dateIso: '2027-03-21', startTime: '10:00',
+    eventTitle: 'Morning Ceremony', dressCode: 'Kora Ivory & Muted Gold',
+    colors: ['#FAF6EE', '#9A7830', '#D8CAB2', '#2A2319'], confettiPreset: 'minimal',
+    blessingFrom: 'Kaur Family', blessingMsg: 'So graceful and timeless — excited to join you!',
+    sacredHeader: 'botanical',
+  }),
+  'shwetambar-ivory-filigree': makeExtraDemo({
+    slug: 'shwetambar-ivory', themeId: 'shwetambar-ivory-filigree', religion: 'jain',
+    openingStyle: 'wax-envelope', planTier: 'free', hostNames: 'Diya & Siddharth',
+    headline: 'With peace and family blessings, we invite you to celebrate our Hastmilap',
+    greetingLine: 'Hastmilap · Ahmedabad', venueName: 'Porcelain Marble Hall',
+    address: 'SG Highway, Ahmedabad, Gujarat', dateIso: '2027-04-11', startTime: '10:00',
+    eventTitle: 'Hastmilap Ceremony', dressCode: 'Pure Ivory & Gold',
+    colors: ['#FFFDF8', '#8D7747', '#DBD5C8', '#2E2A23'], confettiPreset: 'minimal',
+    blessingFrom: 'Shah Family', blessingMsg: 'Wishing you harmony, compassion, and lifelong joy.',
+  }),
+  'zen-paper-gold': makeExtraDemo({
+    slug: 'zen-paper-gold', themeId: 'zen-paper-gold', religion: 'buddhist',
+    openingStyle: 'sarovar-ripple', planTier: 'royal', hostNames: 'Maya & Rohan',
+    headline: 'In quiet gratitude, we welcome you to share our union and blessings',
+    greetingLine: 'Peace & Union · Dharamshala', venueName: 'Lotus Stone Sanctuary',
+    address: 'McLeod Ganj Road, Dharamshala, HP', dateIso: '2027-05-16', startTime: '11:00',
+    eventTitle: 'Blessing Ceremony', dressCode: 'Sandstone, Ivory & Sage',
+    colors: ['#FCF9F3', '#9A7D43', '#6D7F68', '#2F291F'], confettiPreset: 'minimal',
+    blessingFrom: 'Tsering Family', blessingMsg: 'May peace and warm light surround your journey together.',
+    sacredHeader: 'botanical',
+  }),
+  'obsidian-gold-soiree': makeExtraDemo({
+    slug: 'obsidian-soiree', themeId: 'obsidian-gold-soiree', religion: 'secular',
+    openingStyle: 'velvet-curtains', planTier: 'royal', hostNames: 'Nisha & Vikram',
+    headline: 'An evening of champagne, music, and golden celebration',
+    greetingLine: 'Black-Tie Soirée · Mumbai', eventCategory: 'Gala Celebration',
+    venueName: 'The Obsidian Atelier', address: 'Colaba, Mumbai, Maharashtra',
+    dateIso: '2027-06-12', startTime: '20:00', eventTitle: 'Cocktail Soirée',
+    dressCode: 'Black Tie & Antique Gold', colors: ['#0E0E10', '#DFB962', '#FAF6F0', '#8F6B24'],
+    confettiPreset: 'gold-ivory', blessingFrom: 'Kapoor Family', blessingMsg: 'Already picking out our black-tie outfits — cheers!',
+  }),
+  'art-deco-gatsby-brass': makeExtraDemo({
+    slug: 'art-deco-brass', themeId: 'art-deco-gatsby-brass', religion: 'secular',
+    openingStyle: 'bifold-doors', planTier: 'classic', hostNames: 'Tara & Dev',
+    headline: 'Step behind the brass doors for a dazzling night of jazz and vows',
+    greetingLine: 'Art Deco Celebration · New Delhi', venueName: 'Brass Conservatory',
+    address: 'Mehrauli, New Delhi 110030', dateIso: '2027-07-04', startTime: '19:30',
+    eventTitle: 'Gala Reception', dressCode: 'Metallic Brass & Formal',
+    colors: ['#14161A', '#D4AC54', '#F8F4EA', '#8F6B24'], confettiPreset: 'gold-ivory',
+    blessingFrom: 'Malhotra Family', blessingMsg: 'Cannot wait to toast under the Art Deco arches!',
+  }),
+  'amalfi-botanical-watercolor': makeExtraDemo({
+    slug: 'amalfi-watercolor', themeId: 'amalfi-botanical-watercolor', religion: 'secular',
+    openingStyle: 'veil-lift', planTier: 'classic', hostNames: 'Sofia & Luca',
+    headline: 'Sunlight, olive groves, and a weekend to celebrate by the coast',
+    greetingLine: 'Destination Weekend · Amalfi', venueName: 'Villa Limone Terrace',
+    address: 'Via Ravello, Amalfi, Italy', dateIso: '2027-07-24', startTime: '17:00',
+    eventTitle: 'Terrace Ceremony', dressCode: 'Linen, Olive & Azulejo Blue',
+    colors: ['#FCF9F2', '#2B547E', '#7C8F6E', '#E6B84C'], confettiPreset: 'gold-ivory',
+    blessingFrom: 'Rossi Family', blessingMsg: 'Counting down to lemon groves and sunset toasts!',
+    sacredHeader: 'botanical',
+  }),
+  'kyoto-washi-ink': makeExtraDemo({
+    slug: 'kyoto-washi', themeId: 'kyoto-washi-ink', religion: 'secular',
+    openingStyle: 'kolam-trace', planTier: 'royal', hostNames: 'Hana & Kenji',
+    headline: 'Quiet craftsmanship, handmade washi, and golden seams of togetherness',
+    greetingLine: 'Autumn Gathering · Kyoto', venueName: 'Kintsugi Tea Pavilion',
+    address: 'Higashiyama Ward, Kyoto, Japan', dateIso: '2027-10-16', startTime: '15:00',
+    eventTitle: 'Tea & Vows', dressCode: 'Charcoal, Ivory & Gold',
+    colors: ['#F7F3EA', '#1E1C19', '#9C782B', '#EBE5D8'], confettiPreset: 'minimal',
+    blessingFrom: 'Sato Family', blessingMsg: 'Such timeless serenity — honored to attend.',
+  }),
+  'desert-terracotta-arch': makeExtraDemo({
+    slug: 'desert-terracotta', themeId: 'desert-terracotta-arch', religion: 'secular',
+    openingStyle: 'toran-pull', planTier: 'free', hostNames: 'Riya & Omar',
+    headline: 'Under warm desert skies, join us for a weekend of stories and starlight',
+    greetingLine: 'Destination Retreat · Jaipur', venueName: 'Terracotta Ridge Courtyard',
+    address: 'Amber Road, Jaipur, Rajasthan', dateIso: '2027-11-06', startTime: '16:30',
+    eventTitle: 'Sunset Exchange', dressCode: 'Terracotta, Sand & Cream',
+    colors: ['#FAF2EA', '#9E5536', '#D9A78C', '#DFB962'], confettiPreset: 'gold-ivory',
+    blessingFrom: 'Joshi Family', blessingMsg: 'Warmest wishes for an unforgettable desert celebration!',
+  }),
+  'parisian-monogram-letterpress': makeExtraDemo({
+    slug: 'parisian-monogram', themeId: 'parisian-monogram-letterpress', religion: 'secular',
+    openingStyle: 'palm-fan', planTier: 'classic', hostNames: 'Camille & Arjun',
+    headline: 'Please join us for an afternoon of fine stationery, conversation, and vows',
+    greetingLine: 'Atelier Celebration · Paris', venueName: 'Salon Saint-Germain',
+    address: 'Rue du Bac, Paris 75007, France', dateIso: '2027-09-18', startTime: '16:00',
+    eventTitle: 'Salon Ceremony', dressCode: 'Porcelain Ivory & Classic Tailoring',
+    colors: ['#FFFDF9', '#826C48', '#211E1A', '#DDD4C6'], confettiPreset: 'minimal',
+    blessingFrom: 'Laurent Family', blessingMsg: 'Pure elegance — so thrilled to celebrate with you both!',
+  }),
+  'champagne-silk-ribbon': makeExtraDemo({
+    slug: 'champagne-ribbon', themeId: 'champagne-silk-ribbon', religion: 'secular',
+    openingStyle: 'latkan-ribbon-untie', planTier: 'royal', hostNames: 'Aisha & Kabir',
+    headline: 'Untie the ribbon and step into our weekend of music, warmth, and toast',
+    greetingLine: 'Champagne Weekend · Udaipur', venueName: 'Silk Pavilion Gardens',
+    address: 'Fateh Sagar Road, Udaipur, Rajasthan', dateIso: '2027-12-04', startTime: '18:00',
+    eventTitle: 'Garden Toast', dressCode: 'Champagne, Pearl & Gold',
+    colors: ['#FCF8F0', '#9E7B34', '#E8D8BA', '#2D2315'], confettiPreset: 'gold-ivory',
+    blessingFrom: 'Bhatia Family', blessingMsg: 'Absolutely enchanting — see you on the dance floor!',
+    sacredHeader: 'botanical',
+  }),
+});

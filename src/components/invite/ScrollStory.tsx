@@ -17,6 +17,7 @@ import { LivingAtmosphere } from './experience/LivingAtmosphere';
 import { ThumbGatefoldCard } from './experience/ThumbGatefoldCard';
 import { DepthParallaxHero } from './experience/DepthParallaxHero';
 import { GuestPocketDock } from './experience/GuestPocketDock';
+import { ComposableLayers } from './experience/ComposableLayers';
 import { ArchSanctuaryLayout } from './layouts/ArchSanctuaryLayout';
 import { SilkFolioLayout } from './layouts/SilkFolioLayout';
 import { CourtyardMosaicLayout } from './layouts/CourtyardMosaicLayout';
@@ -364,6 +365,9 @@ export function ScrollStory({
             tone={palette.isDarkCard ? 'dark' : 'light'}
           />
         </header>
+
+        {/* Opt-in Composable Asset Library Layers (CR-15 / US-11) */}
+        <ComposableLayers layers={theme.experience.layers} />
 
         {/* Opt-in Feather-Light Canvas Atmosphere */}
         {theme.experience.atmosphere !== 'none' && (
