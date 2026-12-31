@@ -61,6 +61,7 @@ export function InvitationExperience({
   };
 
   const [isOpen, setIsOpen] = useState(false);
+  const [crackersTrigger, setCrackersTrigger] = useState(0);
   const [soundEnabled, setSoundEnabled] = useState(false);
 
   const guestToName = useSyncExternalStore(subscribeSearch, getGuestToSnapshot, () => '');
@@ -84,7 +85,12 @@ export function InvitationExperience({
         isRtl={effectiveRtl}
         dict={dict}
         isOpen={isOpen}
-        onOpen={() => setIsOpen(true)}
+        onOpen={() => {
+          setIsOpen(true);
+          if (invitation.interactiveExtras.festiveCrackersEnabled) {
+            setCrackersTrigger((n) => n + 1);
+          }
+        }}
         soundEnabled={soundEnabled}
         onToggleSound={() => setSoundEnabled((prev) => !prev)}
       />
@@ -102,6 +108,7 @@ export function InvitationExperience({
           onToggleSound={() => setSoundEnabled((prev) => !prev)}
           initialBlessings={initialBlessings}
           isDemo={isDemo}
+          crackersTrigger={crackersTrigger}
         />
       </div>
 

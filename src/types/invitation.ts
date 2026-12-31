@@ -194,6 +194,7 @@ export const InteractiveExtrasSchema = z.object({
   confettiPreset: z.enum(['gold-ivory', 'royal-burgundy', 'emerald-gold', 'minimal']).default('gold-ivory'),
   blessingsWallEnabled: z.boolean().default(true),
   rsvpEnabled: z.boolean().default(true),
+  festiveCrackersEnabled: z.boolean().default(false).optional(),
   musicTrack: httpsUrlSchema.optional(),
 });
 export type InteractiveExtras = z.infer<typeof InteractiveExtrasSchema>;

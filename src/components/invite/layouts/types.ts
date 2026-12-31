@@ -45,6 +45,8 @@ export interface RsvpController {
   onSubmit: (e: FormEvent) => void;
 }
 
+export type ChapterId = 'cover' | 'events' | 'extras' | 'rsvp' | 'all';
+
 export interface InnerLayoutProps {
   invitation: Invitation;
   theme: ThemeConfig;
@@ -65,4 +67,5 @@ export interface InnerLayoutProps {
   blessings: BlessingItem[];
   isDemo: boolean;
   rsvp: RsvpController;
+  activeChapter?: ChapterId;
 }

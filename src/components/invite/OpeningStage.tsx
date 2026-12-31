@@ -218,6 +218,15 @@ export function OpeningStage({
   const [sealErr, setSealErr] = useState(false);
   const timerRef = useRef<number | null>(null);
   const dragStartRef = useRef<{ x: number; y: number } | null>(null);
+  const holdRafRef = useRef<number | null>(null);
+  const holdStartRef = useRef<number>(0);
+
+  // Live finger-tracking gesture state (CR-26)
+  const [doorDrag, setDoorDrag] = useState(0); // 0..1 -> 0deg..75deg
+  const [dialAngle, setDialAngle] = useState(0); // 0..90deg
+  const [pullPx, setPullPx] = useState(0); // 0..90px
+  const [holdProgress, setHoldProgress] = useState(0); // 0..1 (450ms press-and-hold)
+  const didDragRef = useRef(false);
 
   const gestureHint = (() => {
     if (
@@ -225,7 +234,9 @@ export function OpeningStage({
       openingStyle === 'velvet-curtains' ||
       openingStyle === 'jaali-shadow-sweep'
     ) {
-      return { kind: 'swipe' as const, label: dict.gestureSwipeOpen };
+      return openingStyle === 'jaali-shadow-sweep'
+        ? { kind: 'rotate' as const, label: dict.gestureRotateRing }
+        : { kind: 'swipe' as const, label: dict.gestureSwipeOpen };
     }
     if (openingStyle === 'toran-pull' || openingStyle === 'latkan-ribbon-untie') {
       return { kind: 'pull' as const, label: dict.gesturePullDown };
@@ -234,19 +245,32 @@ export function OpeningStage({
       return { kind: 'unroll' as const, label: dict.gestureUnroll };
     }
     if (openingStyle === 'wax-envelope') {
-      return { kind: 'tap' as const, label: dict.gestureTapSeal };
+      return { kind: 'hold' as const, label: dict.gestureHoldSeal };
     }
     return { kind: 'rotate' as const, label: dict.gestureRotateRing };
   })();
 
+  const cancelHold = useCallback(() => {
+    if (holdRafRef.current) {
+      window.cancelAnimationFrame(holdRafRef.current);
+      holdRafRef.current = null;
+    }
+    setHoldProgress(0);
+  }, []);
+
   useEffect(() => {
     return () => {
       if (timerRef.current) window.clearTimeout(timerRef.current);
+      if (holdRafRef.current) window.cancelAnimationFrame(holdRafRef.current);
     };
   }, []);
 
   const triggerOpen = useCallback(() => {
     if (animating || isOpen) return;
+    cancelHold();
+    setDoorDrag(0);
+    setDialAngle(0);
+    setPullPx(0);
     if (soundEnabled) playGentleChime();
 
     if (prefersReduced) {
@@ -274,11 +298,28 @@ export function OpeningStage({
       onOpen();
       setAnimating(false);
     }, 2200);
-  }, [animating, isOpen, soundEnabled, prefersReduced, theme.confettiColors, onOpen]);
+  }, [animating, isOpen, cancelHold, soundEnabled, prefersReduced, theme.confettiColors, onOpen]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (animating || isOpen) return;
     dragStartRef.current = { x: e.clientX, y: e.clientY };
+    didDragRef.current = false;
+
+    // Wax-Seal press-and-hold (~450ms) with live circular gold fill ring
+    if (gestureHint.kind === 'hold' && !prefersReduced) {
+      holdStartRef.current = performance.now();
+      const stepHold = (now: number) => {
+        const p = Math.min(1, (now - holdStartRef.current) / 450);
+        setHoldProgress(p);
+        if (p >= 1) {
+          didDragRef.current = true;
+          triggerOpen();
+          return;
+        }
+        holdRafRef.current = window.requestAnimationFrame(stepHold);
+      };
+      holdRafRef.current = window.requestAnimationFrame(stepHold);
+    }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -287,19 +328,48 @@ export function OpeningStage({
     const dy = e.clientY - dragStartRef.current.y;
     const dist = Math.hypot(dx, dy);
 
-    const matched =
-      (gestureHint.kind === 'swipe' && dx >= 36) ||
-      ((gestureHint.kind === 'pull' || gestureHint.kind === 'unroll') && dy >= 36) ||
-      (gestureHint.kind === 'rotate' && dist >= 36);
+    if (gestureHint.kind === 'swipe') {
+      const progress = Math.min(1, dx / 140);
+      if (progress > 0.04) didDragRef.current = true;
+      setDoorDrag(progress);
+      if (progress >= 0.35) {
+        dragStartRef.current = null;
+        triggerOpen();
+      }
+      return;
+    }
 
-    if (matched) {
-      dragStartRef.current = null;
-      triggerOpen();
+    if (gestureHint.kind === 'rotate') {
+      const deg = Math.min(90, dist * 1.15);
+      if (deg > 6) didDragRef.current = true;
+      setDialAngle(deg);
+      if (deg >= 65) {
+        dragStartRef.current = null;
+        triggerOpen();
+      }
+      return;
+    }
+
+    if (gestureHint.kind === 'pull' || gestureHint.kind === 'unroll') {
+      const px = Math.max(0, Math.min(90, dy));
+      if (px > 6) didDragRef.current = true;
+      setPullPx(px);
+      if (px >= 50) {
+        dragStartRef.current = null;
+        triggerOpen();
+      }
     }
   };
 
   const handlePointerEnd = () => {
     dragStartRef.current = null;
+    cancelHold();
+    // Spring smoothly back if released before threshold
+    if (!animating) {
+      setDoorDrag(0);
+      setDialAngle(0);
+      setPullPx(0);
+    }
   };
 
   const { palette, artAssets } = theme;
@@ -340,7 +410,10 @@ export function OpeningStage({
             role="button"
             tabIndex={0}
             aria-label="Open invitation"
-            onClick={triggerOpen}
+            onClick={() => {
+              if (!didDragRef.current) triggerOpen();
+              didDragRef.current = false;
+            }}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerEnd}
@@ -492,8 +565,16 @@ export function OpeningStage({
                   aria-hidden="true"
                   className="absolute inset-y-0 start-0 z-20 w-1/2 origin-left overflow-hidden shadow-2xl"
                   style={{ transformStyle: 'preserve-3d', backfaceVisibility: 'hidden' }}
-                  animate={animating ? { rotateY: -108, opacity: 0.96 } : { rotateY: 0, opacity: 1 }}
-                  transition={{ duration: 2.2, ease: [0.16, 1, 0.3, 1], delay: 0.32 }}
+                  animate={
+                    animating
+                      ? { rotateY: -108, opacity: 0.96 }
+                      : { rotateY: -(doorDrag * 75), opacity: 1 }
+                  }
+                  transition={
+                    animating
+                      ? { duration: 2.2, ease: [0.16, 1, 0.3, 1], delay: 0.15 }
+                      : { type: 'spring', stiffness: 260, damping: 28 }
+                  }
                 >
                   {hasDoorsImg ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -512,8 +593,16 @@ export function OpeningStage({
                   aria-hidden="true"
                   className="absolute inset-y-0 end-0 z-20 w-1/2 origin-right overflow-hidden shadow-2xl"
                   style={{ transformStyle: 'preserve-3d', backfaceVisibility: 'hidden' }}
-                  animate={animating ? { rotateY: 108, opacity: 0.96 } : { rotateY: 0, opacity: 1 }}
-                  transition={{ duration: 2.2, ease: [0.16, 1, 0.3, 1], delay: 0.32 }}
+                  animate={
+                    animating
+                      ? { rotateY: 108, opacity: 0.96 }
+                      : { rotateY: doorDrag * 75, opacity: 1 }
+                  }
+                  transition={
+                    animating
+                      ? { duration: 2.2, ease: [0.16, 1, 0.3, 1], delay: 0.15 }
+                      : { type: 'spring', stiffness: 260, damping: 28 }
+                  }
                 >
                   {hasDoorsImg ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -967,10 +1056,54 @@ export function OpeningStage({
 
                   <motion.div
                     whileTap={{ scale: 0.92 }}
-                    animate={animating ? { scale: [1, 1.06, 0.72], opacity: [1, 1, 0] } : { scale: 1, opacity: 1 }}
-                    transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+                    animate={
+                      animating
+                        ? { scale: [1, 1.06, 0.72], opacity: [1, 1, 0] }
+                        : {
+                            scale: 1,
+                            opacity: 1,
+                            rotate: gestureHint.kind === 'rotate' ? dialAngle : 0,
+                            y: gestureHint.kind === 'pull' || gestureHint.kind === 'unroll' ? pullPx : 0,
+                          }
+                    }
+                    transition={
+                      animating
+                        ? { duration: 0.42, ease: [0.16, 1, 0.3, 1] }
+                        : { type: 'spring', stiffness: 280, damping: 26 }
+                    }
                     className="relative flex min-h-[64px] min-w-[64px] flex-col items-center"
+                    style={{ touchAction: 'none' }}
                   >
+                    {/* Live circular gold progress arc for Brass Ring rotate OR Wax-Seal 450ms hold */}
+                    {(dialAngle > 0 || holdProgress > 0) && !animating && (
+                      <svg
+                        viewBox="0 0 180 180"
+                        className="pointer-events-none absolute -inset-3 h-[180px] w-[180px] -rotate-90"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <circle
+                          cx="90"
+                          cy="90"
+                          r="84"
+                          stroke="rgba(242,216,143,0.22)"
+                          strokeWidth="2.5"
+                        />
+                        <circle
+                          cx="90"
+                          cy="90"
+                          r="84"
+                          stroke="#F2D88F"
+                          strokeWidth="3"
+                          strokeLinecap="round"
+                          strokeDasharray={527.8}
+                          strokeDashoffset={
+                            527.8 *
+                            (1 - Math.max(holdProgress, Math.min(1, dialAngle / 65)))
+                          }
+                        />
+                      </svg>
+                    )}
                     {hasSealImg ? (
                       <div className="relative flex h-[156px] w-[156px] items-center justify-center overflow-hidden rounded-full drop-shadow-[0_14px_28px_rgba(0,0,0,0.48)]">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -997,6 +1130,22 @@ export function OpeningStage({
                     )}
                   </motion.div>
                 </div>
+              )}
+
+            {/* Live tactile pull handle indicator for cord/latkan/scroll rituals (CR-26) */}
+            {(openingStyle === 'toran-pull' ||
+              openingStyle === 'latkan-ribbon-untie' ||
+              openingStyle === 'royal-scroll') &&
+              !animating && (
+                <motion.div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-24 left-1/2 z-40 flex -translate-x-1/2 flex-col items-center gap-1"
+                  animate={{ y: pullPx }}
+                  transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+                >
+                  <span className="h-8 w-px bg-gradient-to-b from-transparent to-[#F2D88F]" />
+                  <span className="h-3.5 w-3.5 rounded-full border border-[#F2D88F] bg-[#C8A24A]/65 shadow-[0_0_12px_rgba(242,216,143,0.45)]" />
+                </motion.div>
               )}
 
             {/* Frameless Bottom-Center Gesture Whisper Hint (CR-24 + CR-25) */}

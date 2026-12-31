@@ -115,5 +115,16 @@
   "gesturePullDown": "కిందికి లాగండి · లేదా ట్యాప్",
   "gestureSwipeOpen": "స్వైప్ చేయండి · లేదా ట్యాప్",
   "gestureUnroll": "విప్పండి · లేదా ట్యాప్",
-  "gestureTapSeal": "ముద్రను ట్యాప్ చేయండి"
+  "gestureTapSeal": "ముద్రను ట్యాప్ చేయండి",
+  "gestureHoldSeal": "ముద్ర నొక్కి ఉంచండి · లేదా ట్యాప్",
+  "chapterCover": "ముఖచిత్రం",
+  "chapterEvents": "కార్యక్రమాలు",
+  "chapterExtras": "ప్రత్యేకం",
+  "chapterRsvp": "హాజరు",
+  "scrollAll": "అన్నీ చూడండి",
+  "savedLocally": "స్థానికంగా సేవ్ చేయబడింది",
+  "unsavedDraftFound": "సేవ్ చేయని డ్రాఫ్ట్ కనిపించింది",
+  "restoreDraft": "పునరుద్ధరించండి",
+  "discardDraft": "తొలగించండి",
+  "festiveCrackers": "పండుగ టపాసులు / చిచ్చుబుడ్డి"
 }

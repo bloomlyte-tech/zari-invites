@@ -18,13 +18,14 @@ import { ThumbGatefoldCard } from './experience/ThumbGatefoldCard';
 import { DepthParallaxHero } from './experience/DepthParallaxHero';
 import { GuestPocketDock } from './experience/GuestPocketDock';
 import { ComposableLayers } from './experience/ComposableLayers';
+import { FestiveCrackersCanvas } from './experience/FestiveCrackersCanvas';
 import { ArchSanctuaryLayout } from './layouts/ArchSanctuaryLayout';
 import { SilkFolioLayout } from './layouts/SilkFolioLayout';
 import { CourtyardMosaicLayout } from './layouts/CourtyardMosaicLayout';
 import { OrderOfServiceLayout } from './layouts/OrderOfServiceLayout';
 import { EditorialGazetteLayout } from './layouts/EditorialGazetteLayout';
 import { CelestialNocturneLayout } from './layouts/CelestialNocturneLayout';
-import type { BlessingItem, InnerLayoutProps } from './layouts/types';
+import type { BlessingItem, ChapterId, InnerLayoutProps } from './layouts/types';
 
 interface ScrollStoryProps {
   invitation: Invitation;
@@ -38,6 +39,7 @@ interface ScrollStoryProps {
   onToggleSound: () => void;
   initialBlessings?: BlessingItem[];
   isDemo?: boolean;
+  crackersTrigger?: number;
 }
 
 function getTargetTimestamp(ev: SubEvent, timeZone: string): number {
@@ -133,6 +135,7 @@ export function ScrollStory({
   onToggleSound,
   initialBlessings = [],
   isDemo = false,
+  crackersTrigger = 0,
 }: ScrollStoryProps) {
   const { palette } = theme;
   const dict = getDictionary(locale);
@@ -144,6 +147,15 @@ export function ScrollStory({
   const [activeTab, setActiveTab] = useState(0);
   const [countdown, setCountdown] = useState({ days: 0, hours: 0, mins: 0, secs: 0, started: false });
   const [blessings, setBlessings] = useState<BlessingItem[]>(initialBlessings);
+  const [localCrackers, setLocalCrackers] = useState(0);
+  const supportsChapters =
+    theme.experience.navigationMode === 'chapters' ||
+    theme.requiredTier === 'royal' ||
+    invitation.planTier === 'royal' ||
+    invitation.planTier === 'concierge';
+  const [activeChapter, setActiveChapter] = useState<ChapterId>(
+    theme.experience.navigationMode === 'chapters' ? 'cover' : 'all'
+  );
 
   // RSVP form state
   const [guestName, setGuestName] = useState('');
@@ -229,6 +241,9 @@ export function ScrollStory({
         setFeedback({ ok: false, msg: json.error ?? dict.rsvpError });
       } else {
         setFeedback({ ok: true, msg: json.demo ? dict.demoRsvpNote : dict.rsvpSuccess });
+        if (invitation.interactiveExtras.festiveCrackersEnabled) {
+          setLocalCrackers((n) => n + 1);
+        }
         if (blessingMessage.trim()) {
           setBlessings((prev) => [
             { id: String(Date.now()), guestName: guestName.trim(), message: blessingMessage.trim() },
@@ -289,6 +304,7 @@ export function ScrollStory({
     formatDate: (dateIso) => formatEventDate(dateIso, locale),
     blessings,
     isDemo,
+    activeChapter,
     rsvp: {
       guestName,
       setGuestName,
@@ -426,6 +442,53 @@ export function ScrollStory({
             />
           )}
         </div>
+
+        {/* Opt-in Festive Phuljhadi / Crackers Burst (CR-26) */}
+        <FestiveCrackersCanvas
+          triggerKey={crackersTrigger + localCrackers}
+          enabled={Boolean(invitation.interactiveExtras.festiveCrackersEnabled)}
+        />
+
+        {/* Compact Chapter Dock for flagship Royal/Concierge cards (CR-26) */}
+        {supportsChapters && (
+          <nav
+            dir="ltr"
+            aria-label="Invitation chapters"
+            className="sticky top-2 z-30 mx-4 mt-2 flex items-center justify-between gap-1 overflow-x-auto rounded-full border border-[#C8A24A]/45 bg-[#0B0B0C]/85 p-1 text-[9px] font-medium uppercase tracking-[0.14em] text-[#FAF6F0]/75 backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {(
+              [
+                { id: 'cover', label: dict.chapterCover },
+                { id: 'events', label: dict.chapterEvents },
+                { id: 'extras', label: dict.chapterExtras },
+                { id: 'rsvp', label: dict.chapterRsvp },
+                { id: 'all', label: dict.scrollAll },
+              ] as Array<{ id: ChapterId; label: string }>
+            ).map((ch) => {
+              const active = activeChapter === ch.id;
+              return (
+                <button
+                  key={ch.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveChapter(ch.id);
+                    if (ch.id !== 'all') {
+                      window.setTimeout(() => {
+                        const target = document.getElementById(`chapter-${ch.id}`);
+                        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }, 40);
+                    }
+                  }}
+                  className={`min-h-[34px] shrink-0 touch-manipulation rounded-full px-3 transition-colors ${
+                    active ? 'bg-[#C8A24A] font-semibold text-[#0B0B0C]' : 'hover:text-[#F2D88F]'
+                  }`}
+                >
+                  {ch.label}
+                </button>
+              );
+            })}
+          </nav>
+        )}
 
         {/* Opt-in Auto-Dimming Guest Pocket Dock (hidden on demo routes where unified bottom bar renders) */}
         {!isDemo && theme.experience.pocketDockStyle !== 'none' && (

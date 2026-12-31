@@ -115,5 +115,16 @@
   "gesturePullDown": "ಕೆಳಗೆ ಎಳೆಯಿರಿ · ಅಥವಾ ಟ್ಯಾಪ್",
   "gestureSwipeOpen": "ಸ್ವೈಪ್ ಮಾಡಿ · ಅಥವಾ ಟ್ಯಾಪ್",
   "gestureUnroll": "ಸುರುಳಿ ಬಿಚ್ಚಿ · ಅಥವಾ ಟ್ಯಾಪ್",
-  "gestureTapSeal": "ಮುದ್ರೆ ಟ್ಯಾಪ್ ಮಾಡಿ"
+  "gestureTapSeal": "ಮುದ್ರೆ ಟ್ಯಾಪ್ ಮಾಡಿ",
+  "gestureHoldSeal": "ಮುದ್ರೆ ಹಿಡಿಯಿರಿ · ಅಥವಾ ಟ್ಯಾಪ್",
+  "chapterCover": "ಮುಖಪುಟ",
+  "chapterEvents": "ಕಾರ್ಯಕ್ರಮಗಳು",
+  "chapterExtras": "ವಿಶೇಷ",
+  "chapterRsvp": "ಹಾಜರಾತಿ",
+  "scrollAll": "ಎಲ್ಲಾ ನೋಡಿ",
+  "savedLocally": "ಸ್ಥಳೀಯವಾಗಿ ಉಳಿಸಲಾಗಿದೆ",
+  "unsavedDraftFound": "ಉಳಿಸದ ಡ್ರಾಫ್ಟ್ ಕಂಡುಬಂದಿದೆ",
+  "restoreDraft": "ಮರುಸ್ಥಾಪಿಸಿ",
+  "discardDraft": "ತ್ಯಜಿಸಿ",
+  "festiveCrackers": "ಹಬ್ಬದ ಪಟಾಕಿ / ಸಿಡಿಮದ್ದು"
 }

@@ -86,6 +86,37 @@ const EVENT_TYPES = [
 
 const NON_WEDDING_EVENTS = new Set(['Housewarming', 'Naming Ceremony', 'Birthday']);
 
+const AUTOSAVE_KEY = 'zari_create_autosave_v1';
+
+interface AutoSaveSnapshot {
+  savedAt: string;
+  step: number;
+  themeId: string;
+  openingStyle: OpeningStyle;
+  religion: ReligionCategory;
+  eventCategory: string;
+  language: LocaleCode;
+  sacredHeader: SacredHeader;
+  photoOptionalMode: boolean;
+  brideName: string;
+  groomName: string;
+  groomFirst: boolean;
+  headline: string;
+  greetingLine: string;
+  verseId: string;
+  customVerseText: string;
+  customVerseTranslation: string;
+  timezoneOverride: string | null;
+  subEvents: SubEvent[];
+  dayNightSlider: boolean;
+  scratchCardText: string;
+  blessingsWallEnabled: boolean;
+  rsvpEnabled: boolean;
+  festiveCrackersEnabled: boolean;
+  slug: string;
+  slugTouched: boolean;
+}
+
 const COMMON_TIMEZONES = [
   'Asia/Kolkata',
   'Asia/Dubai',
@@ -244,6 +275,17 @@ function CreatorWizardInner() {
   const [scratchCardText, setScratchCardText] = useState('');
   const [blessingsWallEnabled, setBlessingsWallEnabled] = useState(true);
   const [rsvpEnabled, setRsvpEnabled] = useState(true);
+  const [festiveCrackersEnabled, setFestiveCrackersEnabled] = useState(false);
+
+  // Local auto-save draft recovery (CR-26)
+  const [pendingRestore, setPendingRestore] = useState<AutoSaveSnapshot | null>(null);
+  const [savedLocallyAt, setSavedLocallyAt] = useState(false);
+
+  const showCrackersOption =
+    religion === 'hindu' ||
+    religion === 'sikh' ||
+    themeId === 'marigold-courtyard' ||
+    themeId === 'rajputana-jharokha';
 
   // Step 4
   const [slug, setSlug] = useState('');
@@ -526,6 +568,140 @@ function CreatorWizardInner() {
     router.push(href);
   };
 
+  const clearAutoSave = () => {
+    try {
+      window.localStorage.removeItem(AUTOSAVE_KEY);
+    } catch {
+      // ignore storage errors
+    }
+    setSavedLocallyAt(false);
+    setPendingRestore(null);
+  };
+
+  const restoreAutoSave = () => {
+    if (!pendingRestore) return;
+    const s = pendingRestore;
+    setStep(Math.min(4, Math.max(1, s.step || 1)));
+    setThemeId(s.themeId);
+    setOpeningStyle(s.openingStyle);
+    setReligion(s.religion);
+    setEventCategory(s.eventCategory);
+    setLanguage(s.language);
+    setSacredHeader(s.sacredHeader);
+    setPhotoOptionalMode(s.photoOptionalMode);
+    setBrideName(s.brideName);
+    setGroomName(s.groomName);
+    setGroomFirst(s.groomFirst);
+    setHeadline(s.headline);
+    setGreetingLine(s.greetingLine);
+    setVerseId(s.verseId);
+    setCustomVerseText(s.customVerseText);
+    setCustomVerseTranslation(s.customVerseTranslation);
+    setTimezoneOverride(s.timezoneOverride);
+    if (Array.isArray(s.subEvents) && s.subEvents.length > 0) setSubEvents(s.subEvents);
+    setDayNightSlider(Boolean(s.dayNightSlider));
+    setScratchCardText(s.scratchCardText ?? '');
+    setBlessingsWallEnabled(Boolean(s.blessingsWallEnabled));
+    setRsvpEnabled(Boolean(s.rsvpEnabled));
+    setFestiveCrackersEnabled(Boolean(s.festiveCrackersEnabled));
+    setSlug(s.slug ?? '');
+    setSlugTouched(Boolean(s.slugTouched));
+    setPendingRestore(null);
+    setSavedLocallyAt(true);
+  };
+
+  // Check for existing auto-save on mount (skip when explicit ?draft= ID is provided)
+  useEffect(() => {
+    if (searchParams.get('draft')) return;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      try {
+        const raw = window.localStorage.getItem(AUTOSAVE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw) as AutoSaveSnapshot;
+        if (parsed && (parsed.brideName?.trim() || parsed.groomName?.trim() || parsed.greetingLine?.trim())) {
+          setPendingRestore(parsed);
+        }
+      } catch {
+        // ignore malformed snapshots
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [searchParams]);
+
+  // Debounce-save form progress locally (~500ms after edits, never raw File bytes)
+  useEffect(() => {
+    if (!isDirty || pendingRestore) return;
+    const id = window.setTimeout(() => {
+      try {
+        const snap: AutoSaveSnapshot = {
+          savedAt: new Date().toISOString(),
+          step,
+          themeId,
+          openingStyle,
+          religion,
+          eventCategory,
+          language,
+          sacredHeader,
+          photoOptionalMode,
+          brideName,
+          groomName,
+          groomFirst,
+          headline,
+          greetingLine,
+          verseId,
+          customVerseText,
+          customVerseTranslation,
+          timezoneOverride,
+          subEvents,
+          dayNightSlider,
+          scratchCardText,
+          blessingsWallEnabled,
+          rsvpEnabled,
+          festiveCrackersEnabled,
+          slug,
+          slugTouched,
+        };
+        window.localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(snap));
+        setSavedLocallyAt(true);
+      } catch {
+        // ignore quota errors
+      }
+    }, 500);
+    return () => window.clearTimeout(id);
+  }, [
+    isDirty,
+    pendingRestore,
+    step,
+    themeId,
+    openingStyle,
+    religion,
+    eventCategory,
+    language,
+    sacredHeader,
+    photoOptionalMode,
+    brideName,
+    groomName,
+    groomFirst,
+    headline,
+    greetingLine,
+    verseId,
+    customVerseText,
+    customVerseTranslation,
+    timezoneOverride,
+    subEvents,
+    dayNightSlider,
+    scratchCardText,
+    blessingsWallEnabled,
+    rsvpEnabled,
+    festiveCrackersEnabled,
+    slug,
+    slugTouched,
+  ]);
+
   const buildPayload = (
     status: Invitation['status'],
     opts?: { allowFallbackDefaults?: boolean; paymentStatus?: Invitation['paymentStatus'] }
@@ -571,6 +747,7 @@ function CreatorWizardInner() {
         confettiPreset: activeTheme.confettiPreset,
         blessingsWallEnabled,
         rsvpEnabled,
+        festiveCrackersEnabled: showCrackersOption ? festiveCrackersEnabled : false,
       },
       aiCreditsUsed: 0,
       status,
@@ -601,6 +778,7 @@ function CreatorWizardInner() {
     try {
       const cleanData = stripUndefined(parsed.data);
       await setDoc(doc(db, 'invitations', parsed.data.slug), cleanData);
+      clearAutoSave();
       setDraftNotice('Draft saved — find it in My Designs.');
       if (exitHref) {
         setPendingExitHref(null);
@@ -646,6 +824,7 @@ function CreatorWizardInner() {
     try {
       const cleanData = stripUndefined(parsed.data);
       await setDoc(doc(db, 'invitations', parsed.data.slug), cleanData);
+      clearAutoSave();
       if (isPaidTheme) {
         router.push(`/upgrade/${parsed.data.slug}?tier=${activeTheme.requiredTier}`);
       } else {
@@ -704,6 +883,7 @@ function CreatorWizardInner() {
         confettiPreset: activeTheme.confettiPreset,
         blessingsWallEnabled,
         rsvpEnabled,
+        festiveCrackersEnabled: showCrackersOption ? festiveCrackersEnabled : false,
       },
       aiCreditsUsed: 0,
       status: 'draft',
@@ -735,6 +915,8 @@ function CreatorWizardInner() {
     scratchCardText,
     blessingsWallEnabled,
     rsvpEnabled,
+    festiveCrackersEnabled,
+    showCrackersOption,
   ]);
 
   const PreviewCard = (
@@ -810,6 +992,11 @@ function CreatorWizardInner() {
           </button>
 
           <div className="flex items-center gap-2">
+            {savedLocallyAt && (
+              <span className="hidden rounded-full border border-[#C8A24A]/35 px-2.5 py-1 text-[9px] uppercase tracking-[0.14em] text-[#F2D88F]/80 sm:inline-block">
+                Saved locally
+              </span>
+            )}
             {user?.isAnonymous !== false && (
               <button
                 type="button"
@@ -822,6 +1009,38 @@ function CreatorWizardInner() {
             <PortalThemeToggle />
           </div>
         </header>
+
+        {/* Unsaved Auto-Save Draft Recovery Banner (CR-26) */}
+        {pendingRestore && (
+          <div
+            role="status"
+            dir="ltr"
+            className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#C8A24A]/60 bg-[#141311] px-4 py-3 text-xs text-[#FAF6F0]"
+          >
+            <span>
+              <strong className="text-[#F2D88F]">Unsaved draft found</strong>
+              {pendingRestore.brideName || pendingRestore.groomName
+                ? ` · ${[pendingRestore.brideName, pendingRestore.groomName].filter(Boolean).join(' & ')}`
+                : ''}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={restoreAutoSave}
+                className="min-h-[36px] rounded-full bg-[#C8A24A] px-3.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0B0B0C]"
+              >
+                Restore
+              </button>
+              <button
+                type="button"
+                onClick={clearAutoSave}
+                className="min-h-[36px] rounded-full border border-white/20 px-3.5 text-[10px] font-medium uppercase tracking-[0.14em] text-stone-300"
+              >
+                Discard
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Compact Pinned Selected Design Chip (CR-22) */}
         <div
@@ -1546,6 +1765,23 @@ function CreatorWizardInner() {
                     <span>Envelope RSVP Form</span>
                     <input type="checkbox" checked={rsvpEnabled} onChange={(e) => setRsvpEnabled(e.target.checked)} className="h-4 w-4 accent-[#C8A24A]" />
                   </label>
+
+                  {showCrackersOption && (
+                    <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border px-4 py-3 text-sm" style={{ borderColor: 'rgba(200,162,74,0.45)' }}>
+                      <span>
+                        Festive Sparklers / Crackers{' '}
+                        <span className="ms-1 rounded-full border border-[#C8A24A]/50 px-2 py-0.5 text-[9px] uppercase tracking-[0.12em] text-[#F2D88F]">
+                          Opt-in
+                        </span>
+                      </span>
+                      <input
+                        type="checkbox"
+                        checked={festiveCrackersEnabled}
+                        onChange={(e) => setFestiveCrackersEnabled(e.target.checked)}
+                        className="h-4 w-4 accent-[#C8A24A]"
+                      />
+                    </label>
+                  )}
                 </div>
               </div>
             )}

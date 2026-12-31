@@ -115,5 +115,16 @@
   "gesturePullDown": "கீழே இழுக்க · அல்லது தட்ட",
   "gestureSwipeOpen": "ஸ்வைப் செய்ய · அல்லது தட்ட",
   "gestureUnroll": "விரிக்க · அல்லது தட்ட",
-  "gestureTapSeal": "முத்திரையைத் தட்டவும்"
+  "gestureTapSeal": "முத்திரையைத் தட்டவும்",
+  "gestureHoldSeal": "முத்திரையை அழுத்த · அல்லது தட்ட",
+  "chapterCover": "முகப்பு",
+  "chapterEvents": "நிகழ்வுகள்",
+  "chapterExtras": "சிறப்பு",
+  "chapterRsvp": "வருகை",
+  "scrollAll": "அனைத்தும்",
+  "savedLocally": "உள்ளூரில் சேமிக்கப்பட்டது",
+  "unsavedDraftFound": "சேமிக்கப்படாத வரைவு உள்ளது",
+  "restoreDraft": "மீட்டமை",
+  "discardDraft": "நீக்கு",
+  "festiveCrackers": "திருவிழா மத்தாப்பு / பட்டாசு"
 }

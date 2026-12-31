@@ -115,5 +115,16 @@
   "gesturePullDown": "نیچے کھینچیں · یا ٹیپ کریں",
   "gestureSwipeOpen": "سوائپ کریں · یا ٹیپ کریں",
   "gestureUnroll": "کھولیں · یا ٹیپ کریں",
-  "gestureTapSeal": "مہر پر ٹیپ کریں"
+  "gestureTapSeal": "مہر پر ٹیپ کریں",
+  "gestureHoldSeal": "مہر دبائے رکھیں · یا ٹیپ",
+  "chapterCover": "سرورق",
+  "chapterEvents": "تقریبات",
+  "chapterExtras": "خصوصی",
+  "chapterRsvp": "تصدیق",
+  "scrollAll": "سب دیکھیں",
+  "savedLocally": "مقامی طور پر محفوظ",
+  "unsavedDraftFound": "غیر محفوظ ڈرافٹ ملا",
+  "restoreDraft": "بحال کریں",
+  "discardDraft": "خارج کریں",
+  "festiveCrackers": "تہوار کی روشنی / پٹاخے"
 }

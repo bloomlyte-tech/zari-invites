@@ -115,5 +115,16 @@
   "gesturePullDown": "Pull down · or tap",
   "gestureSwipeOpen": "Swipe open · or tap",
   "gestureUnroll": "Unroll · or tap",
-  "gestureTapSeal": "Tap seal to open"
+  "gestureTapSeal": "Tap seal to open",
+  "gestureHoldSeal": "Hold seal · or tap",
+  "chapterCover": "Cover",
+  "chapterEvents": "Events",
+  "chapterExtras": "Extras",
+  "chapterRsvp": "RSVP",
+  "scrollAll": "Scroll All",
+  "savedLocally": "Saved locally",
+  "unsavedDraftFound": "Unsaved draft found",
+  "restoreDraft": "Restore",
+  "discardDraft": "Discard",
+  "festiveCrackers": "Festive Sparklers / Crackers"
 }

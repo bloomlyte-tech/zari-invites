@@ -22,7 +22,8 @@ interface SkipOpeningPillProps {
 }
 
 /**
- * Clean Skip Opening pill shown during the ~3s opening ritual (opt-in per theme).
+ * Quiet, dim, frameless Skip Opening link tucked bottom-right so it never
+ * competes with the opening artwork (CR-26).
  */
 export function SkipOpeningPill({ onSkip, label = 'Skip opening' }: SkipOpeningPillProps) {
   return (
@@ -32,7 +33,7 @@ export function SkipOpeningPill({ onSkip, label = 'Skip opening' }: SkipOpeningP
         e.stopPropagation();
         onSkip();
       }}
-      className="fixed bottom-6 right-4 z-50 inline-flex min-h-[40px] touch-manipulation items-center rounded-full border border-[#F2D88F]/45 bg-[#0B0B0C]/68 px-4 font-sans text-[10px] font-medium uppercase tracking-[0.16em] text-[#F2D88F] backdrop-blur-md transition-opacity hover:opacity-100"
+      className="fixed bottom-5 right-4 z-50 inline-flex min-h-[36px] touch-manipulation items-center border-0 bg-transparent px-2 font-sans text-[10px] font-medium uppercase tracking-[0.22em] text-amber-100 opacity-45 shadow-none transition-opacity [text-shadow:0_1px_8px_rgba(0,0,0,0.9)] hover:opacity-80"
     >
       {label}
     </button>

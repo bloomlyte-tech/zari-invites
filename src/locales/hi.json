@@ -115,5 +115,16 @@
   "gesturePullDown": "नीचे खींचें · या टैप करें",
   "gestureSwipeOpen": "स्वाइप करें · या टैप करें",
   "gestureUnroll": "खोलें · या टैप करें",
-  "gestureTapSeal": "मुहर टैप कर खोलें"
+  "gestureTapSeal": "मुहर टैप कर खोलें",
+  "gestureHoldSeal": "मुहर दबाएँ · या टैप करें",
+  "chapterCover": "मुखपृष्ठ",
+  "chapterEvents": "कार्यक्रम",
+  "chapterExtras": "विशेष",
+  "chapterRsvp": "उपस्थिति",
+  "scrollAll": "सभी देखें",
+  "savedLocally": "स्थानीय रूप से सहेजा गया",
+  "unsavedDraftFound": "असहेजा ड्राफ्ट मिला",
+  "restoreDraft": "पुनर्स्थापित करें",
+  "discardDraft": "हटाएँ",
+  "festiveCrackers": "उत्सव फुलझड़ी / पटाखे"
 }

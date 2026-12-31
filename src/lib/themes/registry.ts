@@ -42,6 +42,7 @@ export type AtmosphereMode =
 
 export type HeroMode = 'framed' | 'fullbleed-parallax';
 export type PocketDockStyle = 'none' | 'obsidian-pill' | 'ivory-minimal';
+export type NavigationMode = 'scroll' | 'chapters';
 
 export interface ComposableLayer {
   assetId: string;
@@ -66,6 +67,7 @@ export interface ThemeExperience {
   innerGatefold: boolean;
   pocketDockStyle: PocketDockStyle;
   showSkipOpening: boolean;
+  navigationMode?: NavigationMode;
   layers?: ComposableLayer[];
 }
 
@@ -285,6 +287,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
       innerGatefold: false,
       pocketDockStyle: 'obsidian-pill',
       showSkipOpening: true,
+      navigationMode: 'chapters',
     },
     palette: {
       backdrop: '#061F18',
