@@ -59,8 +59,14 @@ export function ZariLoader({
           />
         </svg>
 
-        {/* Always-Obsidian crest center medallion */}
-        <div className="flex h-[74%] w-[74%] items-center justify-center rounded-full border border-[#C8A24A]/45 bg-[#0B0B0C] shadow-md">
+        {/* Matte Deep Burgundy crest center medallion */}
+        <div
+          className="flex h-[74%] w-[74%] items-center justify-center rounded-full border border-[#C8A24A]/45 shadow-md"
+          style={{
+            backgroundColor: '#3B0D19',
+            backgroundImage: 'radial-gradient(circle at 50% 42%, #471120 0%, #3B0D19 60%, #290710 100%)',
+          }}
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/brand/zari-crest.svg"

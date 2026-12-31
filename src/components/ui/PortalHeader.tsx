@@ -39,7 +39,7 @@ export function PortalHeader({
         <Link href="/" className="inline-flex min-h-[44px] shrink-0 items-center gap-2">
           <ZariBrandMark brand={brand} variant="compact" />
           <span
-            className="font-serif text-base font-medium tracking-[0.22em] sm:text-lg"
+            className="font-serif text-lg font-medium tracking-[0.24em]"
             style={{ color: 'var(--portal-accent-strong)' }}
           >
             {brand.name.toUpperCase()}

@@ -9,6 +9,7 @@ import { ZariBrandMark } from '@/components/ui/ZariBrandMark';
 import { ShimmerButton } from '@/components/ui/ShimmerButton';
 import { LandingGallery } from '@/components/home/LandingGallery';
 import { SHOWCASE_DEMOS } from '@/lib/demos/showcase-demos';
+import { THEME_REGISTRY } from '@/lib/themes/registry';
 
 interface HomeShellProps {
   uiConfig?: PortalUiConfig;
@@ -48,7 +49,7 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
           </h1>
 
           <p dir={dir} className="max-w-xl text-sm leading-relaxed text-[#FAF6F0]/72">
-            {t('heroSubtitle')}
+            {t('heroSubtitle').replace(/\b\d+\b/, String(THEME_REGISTRY.length))}
           </p>
 
           <nav

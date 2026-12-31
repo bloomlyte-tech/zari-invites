@@ -101,7 +101,7 @@ export const DEFAULT_PORTAL_UI_CONFIG: PortalUiConfig = {
     logoSrc: '/brand/zari-logo-black.svg',
     crestSrc: '/brand/zari-crest.svg',
     alwaysObsidianPlaque: true,
-    plaqueBgHex: '#0B0B0C',
+    plaqueBgHex: '#3B0D19',
     plaqueBorderHex: '#C8A24A',
   },
   cta: {
@@ -124,7 +124,7 @@ export const DEFAULT_PORTAL_UI_CONFIG: PortalUiConfig = {
   hero: {
     eyebrow: 'Bloomlite Technologies · Digital Heirloom',
     headlineKey: 'heroTagline',
-    subtitle: '35 handcrafted interactive editions with tactile opening rituals, RTL multi-script & instant WhatsApp sharing.',
+    subtitle: '38 handcrafted interactive editions with tactile opening rituals, RTL multi-script & instant WhatsApp sharing.',
     actions: [
       { id: 'explore', labelKey: 'exploreThemes', href: '#themes', variant: 'outline' },
       { id: 'plans', labelKey: 'viewPlans', href: '/plans', variant: 'outline' },

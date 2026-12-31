@@ -3,6 +3,11 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import { motion } from 'motion/react';
+import {
+  ZariCrestInnerRingSvg,
+  ZariCrestMonogramSvg,
+  ZariCrestOuterRingSvg,
+} from '@/components/ui/ZariCrestLayers';
 
 const SPLASH_KEY = 'zari_splash_seen';
 const GUEST_PREFIXES = ['/i/', '/invite/', '/demo'];
@@ -21,10 +26,8 @@ function getShouldSkipSplash(): boolean {
 }
 
 /**
- * Branded Matte Obsidian & Gold App Launch Splash Animation (CR-18).
- * - Plays once per browser session (~1.2s) and releases pointer-events on fade start.
- * - Never blocks guest invitation routes (/i/, /invite/, /demo/).
- * - Skips immediately when prefers-reduced-motion: reduce is active.
+ * Branded Matte Deep Burgundy (#3B0D19) & Antique Gold App Launch Splash (CR-31).
+ * Seamless visual continuation from the burgundy OS launch icon into the hero plaque.
  */
 export function AppLaunchSplash() {
   const pathname = usePathname() ?? '/';
@@ -57,31 +60,39 @@ export function AppLaunchSplash() {
       initial={{ opacity: 1 }}
       animate={{ opacity: phase === 'fading' ? 0 : 1 }}
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      className={`fixed inset-0 z-[9999] flex h-[100dvh] flex-col items-center justify-center gap-5 bg-[#0B0B0C] px-6 ${
+      style={{
+        backgroundColor: '#3B0D19',
+        backgroundImage:
+          'radial-gradient(circle at 50% 42%, #471120 0%, #3B0D19 54%, #290710 100%)',
+      }}
+      className={`fixed inset-0 z-[9999] flex h-[100dvh] flex-col items-center justify-center gap-3 px-6 ${
         phase === 'fading' ? 'pointer-events-none' : 'cursor-pointer'
       }`}
     >
-      <div className="relative h-32 w-32 overflow-hidden rounded-full border border-[#C8A24A]/45 bg-[#0B0B0C] shadow-[0_0_52px_rgba(200,162,74,0.2)]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/brand/zari-logo-black.svg"
-          alt="Zari"
-          className="h-full w-full object-contain p-1"
-        />
-        <motion.span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 -start-full w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-[#FFF6D6]/45 to-transparent"
-          initial={{ x: '0%' }}
-          animate={{ x: '460%' }}
-          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-        />
+      {/* Pure-SVG subtle matte velvet micro-grain */}
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.07] mix-blend-soft-light"
+      >
+        <filter id="zariSplashGrain">
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
+          <feColorMatrix type="saturate" values="0" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#zariSplashGrain)" />
+      </svg>
+
+      {/* Counter-rotating outer lotus & inner filigree crest around stationary Z */}
+      <div className="relative z-10 flex h-36 w-36 items-center justify-center sm:h-40 sm:w-40">
+        <ZariCrestOuterRingSvg className="absolute inset-0 h-full w-full motion-safe:animate-[spin_28s_linear_infinite]" />
+        <ZariCrestInnerRingSvg className="absolute inset-0 h-full w-full motion-safe:animate-[spin_18s_linear_infinite_reverse]" />
+        <ZariCrestMonogramSvg className="relative z-10 h-full w-full" />
       </div>
 
-      <span className="font-serif text-2xl font-medium tracking-[0.38em] text-[#F2D88F]">
+      <span className="zari-wordmark-glow relative z-10 select-none font-serif text-[32px] font-medium leading-none tracking-[0.26em]">
         ZARI
       </span>
 
-      <div className="h-[1.5px] w-32 overflow-hidden rounded-full bg-[#C8A24A]/20">
+      <div className="relative z-10 mt-2 h-[1.5px] w-32 overflow-hidden rounded-full bg-[#C8A24A]/22">
         <motion.div
           className="h-full w-full origin-left bg-gradient-to-r from-[#8F6B24] via-[#F2D88F] to-[#C8A24A]"
           initial={{ scaleX: 0 }}
