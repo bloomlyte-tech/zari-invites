@@ -76,9 +76,9 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'Zari — Interactive Digital Invitations',
+  title: 'Zari — Every Celebration, Woven in Gold.',
   description:
-    'Interactive multicultural digital invitations crafted by Bloomlite Technologies for every tradition, timezone, and celebration.',
+    'Every Celebration, Woven in Gold. Interactive multicultural digital invitations crafted by Bloomlite Technologies for every tradition, timezone, and celebration.',
   metadataBase: new URL(getSiteUrl()),
   appleWebApp: {
     capable: true,

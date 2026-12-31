@@ -1,5 +1,6 @@
 'use client';
 
+import { useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { type TranslationKey } from '@/lib/i18n';
 import { useLanguage } from '@/components/providers/LanguageProvider';
@@ -15,9 +16,45 @@ interface HomeShellProps {
   uiConfig?: PortalUiConfig;
 }
 
+const TAGLINE_KEYS: readonly TranslationKey[] = [
+  'tagline1',
+  'tagline2',
+  'tagline3',
+  'tagline4',
+  'tagline5',
+  'tagline6',
+  'tagline7',
+  'tagline8',
+  'tagline9',
+  'tagline10',
+];
+
+const TAGLINE_STORAGE_KEY = 'zari_tagline_idx';
+let cachedVisitTaglineIdx: number | null = null;
+
+function subscribeNoop() {
+  return () => {};
+}
+
+function getVisitTaglineIndex(): number {
+  if (cachedVisitTaglineIdx !== null) return cachedVisitTaglineIdx;
+  try {
+    const raw = window.localStorage.getItem(TAGLINE_STORAGE_KEY);
+    const prev = raw !== null ? Number.parseInt(raw, 10) : -1;
+    const next = Number.isFinite(prev) && prev >= 0 ? (prev + 1) % TAGLINE_KEYS.length : 0;
+    window.localStorage.setItem(TAGLINE_STORAGE_KEY, String(next));
+    cachedVisitTaglineIdx = next;
+    return next;
+  } catch {
+    cachedVisitTaglineIdx = 0;
+    return 0;
+  }
+}
+
 export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProps) {
   const { dict, dir, t } = useLanguage();
   const { brand, cta, hero, gallery } = uiConfig;
+  const taglineIdx = useSyncExternalStore(subscribeNoop, getVisitTaglineIndex, () => 0);
 
   const lookupLabel = (key: string): string => {
     const k = key as TranslationKey;
@@ -31,21 +68,16 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
     >
       <PortalHeader uiConfig={uiConfig} />
 
-      {/* Above-the-fold Luxury Hero */}
+      {/* Above-the-fold Luxury Hero — burgundy plaque flows directly into rotating tagline */}
       <section className="relative flex flex-col items-center justify-center px-5 pb-10 pt-10 text-center sm:pt-14">
-        <div className="flex w-full max-w-2xl flex-col items-center gap-5">
+        <div className="flex w-full max-w-2xl flex-col items-center gap-4">
           <ZariBrandMark brand={brand} variant="hero" />
 
-          <p
+          <h1
             dir={dir}
-            className="text-[11px] font-medium uppercase tracking-[0.26em]"
-            style={{ color: 'var(--portal-accent)' }}
+            className="flex min-h-[3.2em] items-center justify-center font-serif text-3xl font-medium leading-[1.15] tracking-wide text-[#FAF6F0] transition-opacity duration-500 sm:min-h-[2.4em] sm:text-5xl"
           >
-            {t('heroEyebrow')}
-          </p>
-
-          <h1 dir={dir} className="font-serif text-3xl font-medium tracking-wide text-[#FAF6F0] sm:text-5xl">
-            {lookupLabel(hero.headlineKey)}
+            {t(TAGLINE_KEYS[taglineIdx])}
           </h1>
 
           <p dir={dir} className="max-w-xl text-sm leading-relaxed text-[#FAF6F0]/72">

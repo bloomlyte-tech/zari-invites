@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Zari — Interactive Cultural Invitations',
     short_name: 'Zari',
-    description: 'Luxury multicultural interactive web invitations by Bloomlite Technologies',
+    description: 'Every Celebration, Woven in Gold. Luxury multicultural interactive web invitations by Bloomlite Technologies.',
     start_url: '/?source=pwa',
     scope: '/',
     display: 'standalone',
