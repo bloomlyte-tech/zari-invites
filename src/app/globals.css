@@ -27,21 +27,21 @@
   --portal-cta-sec-text: #F2D88F;
 }
 
-/* Crisp high-contrast Archival Porcelain Ivory Light Mode (WCAG AA/AAA) */
+/* Dark-Only Matte Obsidian Lock (BUG-04): individual invite cards keep their own palettes. */
 html[data-portal-theme='light'],
 [data-theme='light'] {
-  --portal-bg: #FFFDF8;
-  --portal-surface: #FFFFFF;
-  --portal-ink: #1A1512;
-  --portal-ink-muted: #4D4135;
-  --portal-border: #E5D8C0;
-  --portal-accent: #855E14;
-  --portal-accent-strong: #5E400C;
-  --portal-cta-bg: #0B0B0C;
-  --portal-cta-text: #FFFDF8;
-  --portal-cta-hover: #2A221B;
-  --portal-cta-sec-border: #855E14;
-  --portal-cta-sec-text: #1A1512;
+  --portal-bg: #0B0B0C;
+  --portal-surface: #141311;
+  --portal-ink: #FAF6F0;
+  --portal-ink-muted: rgba(250, 246, 240, 0.72);
+  --portal-border: rgba(200, 162, 74, 0.30);
+  --portal-accent: #C8A24A;
+  --portal-accent-strong: #F2D88F;
+  --portal-cta-bg: #C8A24A;
+  --portal-cta-text: #0B0B0C;
+  --portal-cta-hover: #DFBF6F;
+  --portal-cta-sec-border: rgba(200, 162, 74, 0.65);
+  --portal-cta-sec-text: #F2D88F;
 }
 
 @theme inline {

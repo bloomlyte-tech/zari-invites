@@ -8,6 +8,7 @@ import { ConciergeOrderSchema } from '@/types/invitation';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase/client';
 import { THEME_REGISTRY } from '@/lib/themes/registry';
 import { PortalThemeToggle } from '@/components/providers/ThemeProvider';
+import { ZariSelect } from '@/components/ui/ZariSelect';
 
 export default function ConciergePage() {
   const [clientName, setClientName] = useState('');
@@ -179,19 +180,19 @@ export default function ConciergePage() {
                 />
               </label>
 
-              <label className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-1.5">
                 <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>Preferred Theme</span>
-                <select
+                <ZariSelect
                   value={assignedTheme}
-                  onChange={(e) => setAssignedTheme(e.target.value)}
-                  className="min-h-[44px] rounded-lg border px-3 text-sm"
-                  style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
-                >
-                  {THEME_REGISTRY.map((t) => (
-                    <option key={t.id} value={t.id}>{t.name}</option>
-                  ))}
-                </select>
-              </label>
+                  onChange={setAssignedTheme}
+                  ariaLabel="Preferred Theme"
+                  options={THEME_REGISTRY.map((t) => ({
+                    value: t.id,
+                    label: t.name,
+                    sublabel: t.motifLabel,
+                  }))}
+                />
+              </div>
             </div>
 
             <label className="flex flex-col gap-1.5">

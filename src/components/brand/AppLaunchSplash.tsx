@@ -57,7 +57,7 @@ export function AppLaunchSplash() {
       initial={{ opacity: 1 }}
       animate={{ opacity: phase === 'fading' ? 0 : 1 }}
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      className={`fixed inset-0 z-[90] flex h-[100dvh] flex-col items-center justify-center gap-5 bg-[#0B0B0C] px-6 ${
+      className={`fixed inset-0 z-[9999] flex h-[100dvh] flex-col items-center justify-center gap-5 bg-[#0B0B0C] px-6 ${
         phase === 'fading' ? 'pointer-events-none' : 'cursor-pointer'
       }`}
     >

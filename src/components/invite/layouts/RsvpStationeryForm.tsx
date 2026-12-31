@@ -1,6 +1,7 @@
 'use client';
 
 import { CheckCircle2 } from 'lucide-react';
+import { ZariSelect } from '@/components/ui/ZariSelect';
 import type { ThemePalette } from '@/lib/themes/registry';
 import type { Dictionary } from '@/lib/i18n';
 import type { RsvpController } from './types';
@@ -143,23 +144,21 @@ export function RsvpStationeryForm({
           </div>
 
           {rsvp.attending && (
-            <label className="flex flex-col gap-1 text-start">
+            <div className="flex flex-col gap-1 text-start">
               <span className="text-[10px] uppercase tracking-[0.2em]" style={{ color: palette.inkMuted }}>
                 {dict.guestCount}
               </span>
-              <select
-                value={rsvp.guestCount}
-                onChange={(e) => rsvp.setGuestCount(Number(e.target.value))}
-                className="min-h-[44px] border-0 border-b bg-transparent px-0 text-sm focus:outline-none"
-                style={{ ...inputStyle, backgroundColor: 'transparent' }}
-              >
-                {[1, 2, 3, 4, 5, 6, 8, 10].map((n) => (
-                  <option key={n} value={n} style={{ color: '#1A1512', backgroundColor: '#FFFDF8' }}>
-                    {n}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <ZariSelect
+                value={String(rsvp.guestCount)}
+                onChange={(v) => rsvp.setGuestCount(Number(v))}
+                tone={palette.isDarkCard ? 'dark' : 'light'}
+                ariaLabel={dict.guestCount}
+                options={[1, 2, 3, 4, 5, 6, 8, 10].map((n) => ({
+                  value: String(n),
+                  label: String(n),
+                }))}
+              />
+            </div>
           )}
 
           <label className="flex flex-col gap-1 text-start">

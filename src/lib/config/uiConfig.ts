@@ -48,7 +48,15 @@ export const PortalUiHeroSchema = z.object({
 });
 
 export const PortalUiCultureTabSchema = z.object({
-  id: z.enum(['all', 'hindu', 'islamic', 'christian', 'sikh', 'jain-buddhist', 'milestones']),
+  id: z.enum([
+    'all',
+    'heritage-arch',
+    'botanical-floral',
+    'silk-velvet',
+    'minimal-modern',
+    'coastal-garden',
+    'festive-royal',
+  ]),
   label: z.string().min(1).max(40),
   enabled: z.boolean(),
 });
@@ -106,9 +114,9 @@ export const DEFAULT_PORTAL_UI_CONFIG: PortalUiConfig = {
   header: {
     sticky: true,
     showLanguageSwitcher: true,
-    showThemeToggle: true,
+    showThemeToggle: false,
     navItems: [
-      { id: 'themes', label: 'Themes', href: '/demo' },
+      { id: 'themes', label: 'Themes', href: '/templates' },
       { id: 'plans', label: 'Plans', href: '/plans' },
       { id: 'create', label: 'Create', href: '/create' },
     ],
@@ -116,7 +124,7 @@ export const DEFAULT_PORTAL_UI_CONFIG: PortalUiConfig = {
   hero: {
     eyebrow: 'Bloomlite Technologies · Digital Heirloom',
     headlineKey: 'heroTagline',
-    subtitle: '18 illustrated multicultural editions with tactile opening rituals, RTL multi-script & instant WhatsApp sharing.',
+    subtitle: '35 handcrafted interactive editions with tactile opening rituals, RTL multi-script & instant WhatsApp sharing.',
     actions: [
       { id: 'explore', labelKey: 'exploreThemes', href: '#themes', variant: 'outline' },
       { id: 'plans', labelKey: 'viewPlans', href: '/plans', variant: 'outline' },
@@ -129,12 +137,12 @@ export const DEFAULT_PORTAL_UI_CONFIG: PortalUiConfig = {
     featuredThemeIds: ['rajputana-jharokha', 'mughal-jaali', 'darbar-marble-arch'],
     cultureTabs: [
       { id: 'all', label: 'All', enabled: true },
-      { id: 'hindu', label: 'Hindu', enabled: true },
-      { id: 'islamic', label: 'Islamic', enabled: true },
-      { id: 'christian', label: 'Christian', enabled: true },
-      { id: 'sikh', label: 'Sikh', enabled: true },
-      { id: 'jain-buddhist', label: 'Jain & Buddhist', enabled: true },
-      { id: 'milestones', label: 'Milestones', enabled: true },
+      { id: 'heritage-arch', label: 'Heritage & Arch', enabled: true },
+      { id: 'botanical-floral', label: 'Botanical & Floral', enabled: true },
+      { id: 'silk-velvet', label: 'Silk & Velvet', enabled: true },
+      { id: 'minimal-modern', label: 'Minimal & Modern', enabled: true },
+      { id: 'coastal-garden', label: 'Coastal & Garden', enabled: true },
+      { id: 'festive-royal', label: 'Festive & Royal', enabled: true },
     ],
   },
   plans: {

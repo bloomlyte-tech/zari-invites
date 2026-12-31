@@ -25,6 +25,7 @@ import { getFirebaseAuth } from '@/lib/firebase/client';
 import { PortalThemeToggle } from '@/components/providers/ThemeProvider';
 import { ZariBrandMark } from '@/components/ui/ZariBrandMark';
 import { ShimmerButton } from '@/components/ui/ShimmerButton';
+import { ZariSelect } from '@/components/ui/ZariSelect';
 
 type AdminTab = 'orders' | 'settings' | 'concierge' | 'moderation';
 
@@ -522,28 +523,25 @@ export default function AdminConsolePage() {
                     </label>
                   ))}
 
-                  <label
-                    className="flex min-h-[44px] items-center justify-between rounded-xl border px-3.5 py-2 text-xs"
+                  <div
+                    className="flex min-h-[44px] items-center justify-between gap-3 rounded-xl border px-3.5 py-2 text-xs"
                     style={{ borderColor: 'var(--portal-border)' }}
                   >
                     <span>Payment Mode</span>
-                    <select
+                    <ZariSelect
+                      compact
                       value={settings.paymentMode}
-                      onChange={(e) =>
-                        setSettings({ ...settings, paymentMode: e.target.value as PaymentMode })
+                      onChange={(v) =>
+                        setSettings({ ...settings, paymentMode: v as PaymentMode })
                       }
-                      className="rounded border px-2 py-1 text-xs"
-                      style={{
-                        borderColor: 'var(--portal-border)',
-                        backgroundColor: 'var(--portal-bg)',
-                        color: 'var(--portal-ink)',
-                      }}
-                    >
-                      <option value="upi_direct">UPI Direct</option>
-                      <option value="razorpay">Razorpay</option>
-                      <option value="stripe">Stripe</option>
-                    </select>
-                  </label>
+                      ariaLabel="Payment Mode"
+                      options={[
+                        { value: 'upi_direct', label: 'UPI Direct' },
+                        { value: 'razorpay', label: 'Razorpay' },
+                        { value: 'stripe', label: 'Stripe' },
+                      ]}
+                    />
+                  </div>
                 </div>
 
                 {/* Feature Flags */}
@@ -731,32 +729,29 @@ export default function AdminConsolePage() {
                             />
                           </label>
 
-                          <label
-                            className="flex min-h-[44px] items-center justify-between rounded-xl border px-3 text-xs"
+                          <div
+                            className="flex min-h-[44px] items-center justify-between gap-3 rounded-xl border px-3 text-xs"
                             style={{ borderColor: 'var(--portal-border)' }}
                           >
                             <span>Highlighted Plan</span>
-                            <select
+                            <ZariSelect
+                              compact
                               value={ui.plans.highlightedTier}
-                              onChange={(e) =>
+                              onChange={(v) =>
                                 patchUi({
                                   ...ui,
-                                  plans: { ...ui.plans, highlightedTier: e.target.value as PlanTier },
+                                  plans: { ...ui.plans, highlightedTier: v as PlanTier },
                                 })
                               }
-                              className="rounded border px-2 py-1 text-xs"
-                              style={{
-                                borderColor: 'var(--portal-border)',
-                                backgroundColor: 'var(--portal-bg)',
-                                color: 'var(--portal-ink)',
-                              }}
-                            >
-                              <option value="free">Free</option>
-                              <option value="classic">Classic</option>
-                              <option value="royal">Royal</option>
-                              <option value="concierge">Concierge</option>
-                            </select>
-                          </label>
+                              ariaLabel="Highlighted Plan"
+                              options={[
+                                { value: 'free', label: 'Free' },
+                                { value: 'classic', label: 'Classic' },
+                                { value: 'royal', label: 'Royal' },
+                                { value: 'concierge', label: 'Concierge' },
+                              ]}
+                            />
+                          </div>
                         </div>
 
                         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -834,25 +829,19 @@ export default function AdminConsolePage() {
                           >
                             <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
                           </a>
-                          <select
+                          <ZariSelect
+                            compact
                             value={row.status}
                             disabled={busyId === row.id}
-                            onChange={(e) =>
-                              handleConciergeStatus(row.id, e.target.value as ConciergeStatus)
+                            onChange={(v) =>
+                              handleConciergeStatus(row.id, v as ConciergeStatus)
                             }
-                            className="min-h-[40px] rounded-full border px-3 text-[11px]"
-                            style={{
-                              borderColor: 'var(--portal-border)',
-                              backgroundColor: 'var(--portal-bg)',
-                              color: 'var(--portal-ink)',
-                            }}
-                          >
-                            {CONCIERGE_STATUSES.map((s) => (
-                              <option key={s} value={s}>
-                                {s}
-                              </option>
-                            ))}
-                          </select>
+                            ariaLabel="Concierge Status"
+                            options={CONCIERGE_STATUSES.map((s) => ({
+                              value: s,
+                              label: s,
+                            }))}
+                          />
                         </div>
                       </div>
                     );

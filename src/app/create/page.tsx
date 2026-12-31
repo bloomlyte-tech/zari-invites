@@ -47,6 +47,7 @@ import {
 import { PortalThemeToggle } from '@/components/providers/ThemeProvider';
 import { ShimmerButton } from '@/components/ui/ShimmerButton';
 import { ZariBrandMark } from '@/components/ui/ZariBrandMark';
+import { ZariSelect } from '@/components/ui/ZariSelect';
 import { SacredHeaderMark } from '@/components/invite/SacredHeaderMark';
 import { MonogramCrest } from '@/components/invite/MonogramCrest';
 
@@ -540,37 +541,29 @@ function CreatorWizardInner() {
                 <h1 className="font-serif text-3xl font-medium">Culture, Theme &amp; Style</h1>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <label className="flex flex-col gap-1.5">
+                  <div className="flex flex-col gap-1.5">
                     <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
                       Religion / Culture
                     </span>
-                    <select
+                    <ZariSelect
                       value={religion}
-                      onChange={(e) => handleReligionChange(e.target.value as ReligionCategory)}
-                      className="min-h-[44px] rounded-lg border px-3 text-sm"
-                      style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
-                    >
-                      {RELIGION_OPTIONS.map((r) => (
-                        <option key={r.id} value={r.id}>{r.label}</option>
-                      ))}
-                    </select>
-                  </label>
+                      onChange={(v) => handleReligionChange(v as ReligionCategory)}
+                      ariaLabel="Religion or Culture"
+                      options={RELIGION_OPTIONS.map((r) => ({ value: r.id, label: r.label }))}
+                    />
+                  </div>
 
-                  <label className="flex flex-col gap-1.5">
+                  <div className="flex flex-col gap-1.5">
                     <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
                       Event Type
                     </span>
-                    <select
+                    <ZariSelect
                       value={eventCategory}
-                      onChange={(e) => setEventCategory(e.target.value)}
-                      className="min-h-[44px] rounded-lg border px-3 text-sm"
-                      style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
-                    >
-                      {EVENT_TYPES.map((ev) => (
-                        <option key={ev} value={ev}>{ev}</option>
-                      ))}
-                    </select>
-                  </label>
+                      onChange={setEventCategory}
+                      ariaLabel="Event Type"
+                      options={EVENT_TYPES.map((ev) => ({ value: ev, label: ev }))}
+                    />
+                  </div>
                 </div>
 
                 <div className="flex flex-col gap-2">
@@ -613,58 +606,52 @@ function CreatorWizardInner() {
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <label className="flex flex-col gap-1.5">
+                  <div className="flex flex-col gap-1.5">
                     <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
                       Opening Ritual
                     </span>
-                    <select
+                    <ZariSelect
                       value={openingStyle}
-                      onChange={(e) => setOpeningStyle(e.target.value as OpeningStyle)}
-                      className="min-h-[44px] rounded-lg border px-3 text-sm"
-                      style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
-                    >
-                      {OPENINGS.map((op) => (
-                        <option key={op.id} value={op.id}>
-                          {op.label} {op.badge ? `(${op.badge})` : ''}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                      onChange={(v) => setOpeningStyle(v as OpeningStyle)}
+                      ariaLabel="Opening Ritual"
+                      options={OPENINGS.map((op) => ({
+                        value: op.id,
+                        label: op.label,
+                        sublabel: op.badge,
+                      }))}
+                    />
+                  </div>
 
-                  <label className="flex flex-col gap-1.5">
+                  <div className="flex flex-col gap-1.5">
                     <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
                       Language
                     </span>
-                    <select
+                    <ZariSelect
                       value={language}
-                      onChange={(e) => setLanguage(e.target.value as LocaleCode)}
-                      className="min-h-[44px] rounded-lg border px-3 text-sm"
-                      style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
-                    >
-                      {SUPPORTED_LOCALES.map((loc) => (
-                        <option key={loc.code} value={loc.code}>
-                          {loc.nativeName} ({loc.dir.toUpperCase()})
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                      onChange={(v) => setLanguage(v as LocaleCode)}
+                      ariaLabel="Language"
+                      options={SUPPORTED_LOCALES.map((loc) => ({
+                        value: loc.code,
+                        label: `${loc.nativeName} (${loc.dir.toUpperCase()})`,
+                      }))}
+                    />
+                  </div>
                 </div>
 
-                <label className="flex flex-col gap-1.5">
+                <div className="flex flex-col gap-1.5">
                   <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
                     Opt-In Sacred Header (strictly tradition-isolated)
                   </span>
-                  <select
+                  <ZariSelect
                     value={sacredHeader}
-                    onChange={(e) => setSacredHeader(e.target.value as SacredHeader)}
-                    className="min-h-[44px] rounded-lg border px-3 text-sm"
-                    style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
-                  >
-                    {allowedSacredHeaders.map((sh) => (
-                      <option key={sh} value={sh}>{SACRED_LABELS[sh]}</option>
-                    ))}
-                  </select>
-                </label>
+                    onChange={(v) => setSacredHeader(v as SacredHeader)}
+                    ariaLabel="Opt-In Sacred Header"
+                    options={allowedSacredHeaders.map((sh) => ({
+                      value: sh,
+                      label: SACRED_LABELS[sh],
+                    }))}
+                  />
+                </div>
 
                 <label className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm" style={{ borderColor: 'var(--portal-border)' }}>
                   <input
@@ -689,24 +676,24 @@ function CreatorWizardInner() {
                   className="flex flex-col gap-2.5 rounded-xl border p-4"
                   style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)' }}
                 >
-                  <label className="flex flex-col gap-1.5">
+                  <div className="flex flex-col gap-1.5">
                     <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-accent)' }}>
                       Opt-In Sacred / Poetic Verse (Verified Unicode · Default None)
                     </span>
-                    <select
+                    <ZariSelect
                       value={verseId}
-                      onChange={(e) => setVerseId(e.target.value)}
-                      className="min-h-[44px] rounded-lg border px-3 text-sm"
-                      style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
-                    >
-                      <option value="none">None / Minimal</option>
-                      {getVersesForReligion(religion).map((v) => (
-                        <option key={v.id} value={v.id}>
-                          {v.label} {v.tradition === 'universal' ? '(Universal Poetic)' : ''}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                      onChange={setVerseId}
+                      ariaLabel="Opt-In Sacred or Poetic Verse"
+                      options={[
+                        { value: 'none', label: 'None / Minimal' },
+                        ...getVersesForReligion(religion).map((v) => ({
+                          value: v.id,
+                          label: v.label,
+                          sublabel: v.tradition === 'universal' ? 'Universal Poetic' : undefined,
+                        })),
+                      ]}
+                    />
+                  </div>
 
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <input

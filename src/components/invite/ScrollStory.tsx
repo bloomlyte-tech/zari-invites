@@ -315,7 +315,7 @@ export function ScrollStory({
       style={{ backgroundColor: palette.backdrop }}
     >
       <article
-        className="relative mx-auto min-h-[100dvh] w-full max-w-[430px] overflow-x-clip shadow-2xl"
+        className="relative mx-auto min-h-[100dvh] w-full max-w-[430px] overflow-x-clip pb-28 shadow-2xl"
         style={{
           backgroundColor: palette.surface,
           color: palette.ink,
@@ -421,8 +421,8 @@ export function ScrollStory({
         {theme.innerLayout === 'editorial-gazette' && <EditorialGazetteLayout {...layoutProps} />}
         {theme.innerLayout === 'celestial-nocturne' && <CelestialNocturneLayout {...layoutProps} />}
 
-        {/* Opt-in Auto-Dimming Guest Pocket Dock */}
-        {theme.experience.pocketDockStyle !== 'none' && (
+        {/* Opt-in Auto-Dimming Guest Pocket Dock (hidden on demo routes where unified bottom bar renders) */}
+        {!isDemo && theme.experience.pocketDockStyle !== 'none' && (
           <GuestPocketDock
             styleVariant={theme.experience.pocketDockStyle}
             soundEnabled={soundEnabled}

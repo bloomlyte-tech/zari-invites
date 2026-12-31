@@ -1,0 +1,177 @@
+'use client';
+
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { Check, ChevronDown } from 'lucide-react';
+
+export interface ZariSelectOption {
+  value: string;
+  label: string;
+  sublabel?: string;
+}
+
+interface ZariSelectProps {
+  value: string;
+  onChange: (next: string) => void;
+  options: ZariSelectOption[];
+  placeholder?: string;
+  disabled?: boolean;
+  ariaLabel?: string;
+  className?: string;
+  compact?: boolean;
+  tone?: 'dark' | 'light';
+}
+
+/**
+ * Custom accessible Matte Obsidian & Antique Gold dropdown (BUG-04).
+ * Replaces native OS `<select>` radio popups on Android/iOS with >=44px rows,
+ * gold active checkmark, keyboard navigation (ArrowUp/Down/Enter/Esc), and RTL safety.
+ */
+export function ZariSelect({
+  value,
+  onChange,
+  options,
+  placeholder = 'Select...',
+  disabled = false,
+  ariaLabel,
+  className = '',
+  compact = false,
+  tone = 'dark',
+}: ZariSelectProps) {
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const selectedIndex = options.findIndex((opt) => opt.value === value);
+  const selected = selectedIndex >= 0 ? options[selectedIndex] : undefined;
+
+  useEffect(() => {
+    if (!open) return;
+    const onOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onOutside);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  const toggleOpen = () => {
+    if (disabled) return;
+    if (!open) {
+      setActiveIndex(selectedIndex >= 0 ? selectedIndex : 0);
+    }
+    setOpen((prev) => !prev);
+  };
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (disabled) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (!open) {
+        setActiveIndex(selectedIndex >= 0 ? selectedIndex : 0);
+        setOpen(true);
+      } else {
+        setActiveIndex((prev) => (prev + 1) % Math.max(1, options.length));
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!open) {
+        setActiveIndex(selectedIndex >= 0 ? selectedIndex : Math.max(0, options.length - 1));
+        setOpen(true);
+      } else {
+        setActiveIndex((prev) => (prev - 1 + Math.max(1, options.length)) % Math.max(1, options.length));
+      }
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      if (open && options[activeIndex]) {
+        e.preventDefault();
+        onChange(options[activeIndex].value);
+        setOpen(false);
+      }
+    } else if (e.key === 'Escape') {
+      setOpen(false);
+    }
+  };
+
+  const triggerTone =
+    tone === 'light'
+      ? 'border-[#C8A24A]/50 bg-[#FFFDF8] text-[#1A1512] hover:border-[#855E14]'
+      : 'border-[#C8A24A]/45 bg-[#0B0B0C] text-[#FAF6F0] hover:border-[#F2D88F]';
+
+  const menuTone =
+    tone === 'light'
+      ? 'border-[#C8A24A]/55 bg-[#FFFDF8] text-[#1A1512]'
+      : 'border-[#C8A24A]/55 bg-[#121110] text-[#FAF6F0]';
+
+  return (
+    <div ref={containerRef} className={`relative ${compact ? 'inline-block min-w-[140px]' : 'w-full'} ${className}`}>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={toggleOpen}
+        onKeyDown={handleKeyDown}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={ariaLabel}
+        className={`flex w-full touch-manipulation items-center justify-between gap-2 rounded-xl border text-start transition-colors focus:outline-none focus:ring-1 focus:ring-[#C8A24A] disabled:opacity-50 ${
+          compact ? 'min-h-[42px] px-3 text-xs' : 'min-h-[44px] px-3.5 text-sm'
+        } ${triggerTone}`}
+      >
+        <span className={`truncate ${selected ? '' : 'opacity-60'}`}>
+          {selected ? selected.label : placeholder}
+        </span>
+        <ChevronDown
+          className={`h-4 w-4 shrink-0 text-[#C8A24A] transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+          aria-hidden="true"
+        />
+      </button>
+
+      {open && (
+        <ul
+          role="listbox"
+          className={`absolute inset-x-0 top-[calc(100%+6px)] z-50 max-h-64 min-w-[180px] overflow-y-auto rounded-xl border p-1 shadow-2xl ${menuTone}`}
+        >
+          {options.map((opt, idx) => {
+            const isSelected = opt.value === value;
+            const isFocused = idx === activeIndex;
+            return (
+              <li key={opt.value}>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  onMouseEnter={() => setActiveIndex(idx)}
+                  onClick={() => {
+                    onChange(opt.value);
+                    setOpen(false);
+                  }}
+                  className={`flex min-h-[44px] w-full touch-manipulation items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-sm transition-colors ${
+                    isSelected
+                      ? 'bg-[#C8A24A]/20 font-medium text-[#F2D88F]'
+                      : isFocused
+                        ? 'bg-[#C8A24A]/12'
+                        : 'hover:bg-[#C8A24A]/10'
+                  } ${tone === 'light' && isSelected ? '!text-[#855E14]' : ''}`}
+                >
+                  <div className="min-w-0 flex-1">
+                    <span className="block truncate">{opt.label}</span>
+                    {opt.sublabel && (
+                      <span className="block truncate text-[10px] opacity-65">{opt.sublabel}</span>
+                    )}
+                  </div>
+                  {isSelected && <Check className="h-4 w-4 shrink-0 text-[#C8A24A]" aria-hidden="true" />}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}

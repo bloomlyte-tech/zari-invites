@@ -2,51 +2,96 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, LayoutGrid, X } from 'lucide-react';
-import { useLanguage } from '@/components/providers/LanguageProvider';
+import { ArrowLeft, Globe, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { SUPPORTED_LOCALES, type LocaleCode } from '@/lib/i18n';
 
 interface DemoConversionPillProps {
   templateId: string;
+  soundEnabled: boolean;
+  onToggleSound: () => void;
+  locale: LocaleCode;
+  onLocaleChange: (next: LocaleCode) => void;
 }
 
 /**
- * Dismissible floating Matte Obsidian & Gold conversion pill shown on live demo pages.
- * Keeps >=44px mobile tap targets and directs visitors to customize or browse all 35 templates.
+ * Clean, single-row, non-overlapping bottom bar for `/demo/[slug]` (BUG-04):
+ * [← Themes] [Sound] [Lang] [Use Design] with safe-area-inset-bottom.
  */
-export function DemoConversionPill({ templateId }: DemoConversionPillProps) {
-  const { t } = useLanguage();
-  const [dismissed, setDismissed] = useState(false);
-
-  if (dismissed) return null;
+export function DemoConversionPill({
+  templateId,
+  soundEnabled,
+  onToggleSound,
+  locale,
+  onLocaleChange,
+}: DemoConversionPillProps) {
+  const [langOpen, setLangOpen] = useState(false);
 
   return (
     <div
-      className="fixed bottom-4 left-1/2 z-40 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-1.5 rounded-full border border-[#C8A24A]/65 bg-[#0B0B0C]/92 p-1.5 text-[#FAF6F0] shadow-2xl backdrop-blur-md"
+      className="fixed inset-x-0 bottom-0 z-40 px-2.5 pt-2"
+      style={{ paddingBottom: 'max(0.65rem, env(safe-area-inset-bottom))' }}
     >
-      <Link
-        href={`/create?template=${templateId}&theme=${templateId}`}
-        className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-[#C8A24A] px-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0B0B0C] transition-opacity hover:opacity-95"
-      >
-        <span>{t('customizeThisDesign')}</span>
-        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-      </Link>
+      <div className="relative mx-auto flex max-w-[430px] items-center justify-between gap-1.5 rounded-2xl border border-[#C8A24A]/55 bg-[#0B0B0C]/94 p-1.5 text-[#FAF6F0] shadow-2xl backdrop-blur-md">
+        {langOpen && (
+          <div className="absolute bottom-[calc(100%+8px)] start-1/2 grid w-56 -translate-x-1/2 grid-cols-2 gap-1 rounded-2xl border border-[#C8A24A]/55 bg-[#121110]/96 p-2 shadow-2xl backdrop-blur-md">
+            {SUPPORTED_LOCALES.map((loc) => (
+              <button
+                key={loc.code}
+                type="button"
+                dir={loc.dir}
+                onClick={() => {
+                  onLocaleChange(loc.code);
+                  setLangOpen(false);
+                }}
+                className={`min-h-[40px] rounded-xl px-2 text-xs font-medium transition-colors ${
+                  locale === loc.code
+                    ? 'bg-[#C8A24A] text-[#0B0B0C]'
+                    : 'text-[#FAF6F0] hover:bg-[#C8A24A]/18'
+                }`}
+              >
+                {loc.nativeName}
+              </button>
+            ))}
+          </div>
+        )}
 
-      <Link
-        href="/templates"
-        className="hidden min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-[#C8A24A]/40 px-3.5 text-[10px] font-medium uppercase tracking-[0.14em] text-[#F2D88F] sm:inline-flex"
-      >
-        <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>{t('allTemplates')}</span>
-      </Link>
+        <Link
+          href="/templates"
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl px-2.5 text-[10px] font-medium uppercase tracking-[0.1em] text-[#F2D88F] hover:bg-[#C8A24A]/15"
+        >
+          <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>Themes</span>
+        </Link>
 
-      <button
-        type="button"
-        onClick={() => setDismissed(true)}
-        aria-label="Dismiss demo bar"
-        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#CFC6B4] hover:text-[#F2D88F]"
-      >
-        <X className="h-4 w-4" aria-hidden="true" />
-      </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={onToggleSound}
+            aria-label={soundEnabled ? 'Mute chime' : 'Enable chime'}
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[#F2D88F] hover:bg-[#C8A24A]/15"
+          >
+            {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setLangOpen((p) => !p)}
+            aria-label="Change language"
+            className="inline-flex h-11 shrink-0 items-center gap-1 rounded-xl px-2.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#F2D88F] hover:bg-[#C8A24A]/15"
+          >
+            <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{locale.toUpperCase()}</span>
+          </button>
+        </div>
+
+        <Link
+          href={`/create?template=${templateId}&theme=${templateId}`}
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl bg-[#C8A24A] px-3.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#0B0B0C] transition-opacity hover:opacity-95"
+        >
+          <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>Use Design</span>
+        </Link>
+      </div>
     </div>
   );
 }

@@ -36,10 +36,11 @@ import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase/client';
 import { getThemeConfig } from '@/lib/themes/registry';
 import { SUPPORTED_LOCALES, resolveLocale, type LocaleCode } from '@/lib/i18n';
 import { useLanguage } from '@/components/providers/LanguageProvider';
-import { usePortalTheme, type PortalTheme } from '@/components/providers/ThemeProvider';
+import { usePortalTheme } from '@/components/providers/ThemeProvider';
 import { PortalHeader } from '@/components/ui/PortalHeader';
 import { ShimmerButton } from '@/components/ui/ShimmerButton';
 import { ZariLoader } from '@/components/brand/ZariLoader';
+import { ZariSelect } from '@/components/ui/ZariSelect';
 
 type AccountTab = 'account' | 'designs' | 'settings';
 type DesignFilter = 'all' | 'draft' | 'published';
@@ -79,7 +80,7 @@ function AccountHubInner() {
   const activeTab = normalizeTab(searchParams.get('tab'));
 
   const { lang, setLang, dir, t } = useLanguage();
-  const { theme: portalTheme, setTheme: setPortalTheme } = usePortalTheme();
+  const { theme: portalTheme } = usePortalTheme();
 
   const authAvailable = useSyncExternalStore(
     () => () => {},
@@ -163,9 +164,6 @@ function AccountHubInner() {
           if (typeof p.preferredLanguage === 'string') {
             setLang(resolveLocale(p.preferredLanguage));
           }
-          if (p.themePreference === 'dark' || p.themePreference === 'light') {
-            setPortalTheme(p.themePreference);
-          }
         }
       })
       .catch(() => {
@@ -179,7 +177,7 @@ function AccountHubInner() {
     return () => {
       active = false;
     };
-  }, [user, setLang, setPortalTheme]);
+  }, [user, setLang]);
 
   const counts = useMemo(() => {
     const drafts = designs.filter((d) => d.status === 'draft').length;
@@ -536,49 +534,20 @@ function AccountHubInner() {
                 className="flex flex-col gap-5 rounded-2xl border p-6"
                 style={{ backgroundColor: 'var(--portal-surface)', borderColor: 'var(--portal-border)' }}
               >
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <label className="flex flex-col gap-1.5 text-xs">
+                <div className="grid grid-cols-1 gap-4">
+                  <div className="flex flex-col gap-1.5 text-xs">
                     <span className="text-[10px] font-medium uppercase tracking-[0.14em]" style={{ color: 'var(--portal-ink-muted)' }}>
                       {t('preferredLanguage')}
                     </span>
-                    <select
+                    <ZariSelect
                       value={lang}
-                      onChange={(e) => setLang(e.target.value as LocaleCode)}
-                      className="min-h-[44px] rounded-xl border px-3 text-xs"
-                      style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
-                    >
-                      {SUPPORTED_LOCALES.map((loc) => (
-                        <option key={loc.code} value={loc.code}>
-                          {loc.nativeName} ({loc.dir.toUpperCase()})
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <div className="flex flex-col gap-1.5 text-xs">
-                    <span className="text-[10px] font-medium uppercase tracking-[0.14em]" style={{ color: 'var(--portal-ink-muted)' }}>
-                      {t('themePreference')}
-                    </span>
-                    <div className="grid grid-cols-2 gap-2">
-                      {(['dark', 'light'] as PortalTheme[]).map((mode) => {
-                        const active = portalTheme === mode;
-                        return (
-                          <button
-                            key={mode}
-                            type="button"
-                            onClick={() => setPortalTheme(mode)}
-                            className="min-h-[44px] rounded-xl border px-3 text-xs font-medium"
-                            style={{
-                              borderColor: active ? '#C8A24A' : 'var(--portal-border)',
-                              backgroundColor: active ? '#0B0B0C' : 'transparent',
-                              color: active ? '#F2D88F' : 'var(--portal-ink)',
-                            }}
-                          >
-                            {mode === 'dark' ? t('darkMode') : t('lightMode')}
-                          </button>
-                        );
-                      })}
-                    </div>
+                      onChange={(v) => setLang(v as LocaleCode)}
+                      ariaLabel={t('preferredLanguage')}
+                      options={SUPPORTED_LOCALES.map((loc) => ({
+                        value: loc.code,
+                        label: `${loc.nativeName} (${loc.dir.toUpperCase()})`,
+                      }))}
+                    />
                   </div>
                 </div>
 

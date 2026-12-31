@@ -109,8 +109,17 @@ export default function RootLayout({
   ].join(' ');
 
   return (
-    <html lang="en" dir="ltr" data-script="latin" data-portal-theme="dark" className={fontVars} suppressHydrationWarning>
-      <body className="min-h-[100dvh] font-sans antialiased">
+    <html
+      lang="en"
+      dir="ltr"
+      data-script="latin"
+      data-portal-theme="dark"
+      data-theme="dark"
+      className={`dark ${fontVars}`}
+      style={{ backgroundColor: '#0B0B0C' }}
+      suppressHydrationWarning
+    >
+      <body className="min-h-[100dvh] bg-[#0B0B0C] font-sans text-[#FAF6F0] antialiased">
         <ThemeProvider>
           <LanguageProvider>
             <PwaRegister />

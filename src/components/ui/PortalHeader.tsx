@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { DEFAULT_PORTAL_UI_CONFIG, type PortalUiConfig } from '@/lib/config/uiConfig';
 import type { LocaleCode } from '@/lib/i18n';
-import { PortalThemeToggle } from '@/components/providers/ThemeProvider';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { ZariBrandMark } from '@/components/ui/ZariBrandMark';
 import { AccountMenu } from '@/components/auth/AccountMenu';
@@ -16,8 +15,8 @@ interface PortalHeaderProps {
 }
 
 /**
- * Config-driven sticky glassmorphic portal header featuring the Always-Obsidian
- * Zari medallion, hairline antique-gold bottom rule, language pill & theme toggle.
+ * Single-row dark obsidian sticky header (BUG-04):
+ * Left: [Logo + ZARI] · Right: [EN] + [Sign In / Avatar] (no light-mode toggle).
  */
 export function PortalHeader({
   uiConfig = DEFAULT_PORTAL_UI_CONFIG,
@@ -29,17 +28,17 @@ export function PortalHeader({
 
   return (
     <header
-      className={`${header.sticky ? 'sticky top-0 z-30' : 'relative z-20'} border-b px-4 py-3 backdrop-blur-md sm:px-8`}
+      className={`${header.sticky ? 'sticky top-0 z-30' : 'relative z-20'} border-b px-3.5 py-2.5 backdrop-blur-md sm:px-8`}
       style={{
         borderColor: 'var(--portal-border)',
-        backgroundColor: 'color-mix(in srgb, var(--portal-bg) 86%, transparent)',
+        backgroundColor: 'rgba(11, 11, 12, 0.88)',
       }}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
-        <Link href="/" className="inline-flex min-h-[44px] items-center gap-2.5">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2">
+        <Link href="/" className="inline-flex min-h-[44px] shrink-0 items-center gap-2">
           <ZariBrandMark brand={brand} variant="compact" />
           <span
-            className="font-serif text-lg font-medium tracking-[0.22em]"
+            className="font-serif text-base font-medium tracking-[0.22em] sm:text-lg"
             style={{ color: 'var(--portal-accent-strong)' }}
           >
             {brand.name.toUpperCase()}
@@ -52,8 +51,7 @@ export function PortalHeader({
               <Link
                 key={item.id}
                 href={item.href}
-                className="text-[11px] font-medium uppercase tracking-[0.18em] transition-opacity hover:opacity-100"
-                style={{ color: 'var(--portal-ink-muted)' }}
+                className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#FAF6F0]/75 transition-colors hover:text-[#F2D88F]"
               >
                 {item.label}
               </Link>
@@ -61,7 +59,7 @@ export function PortalHeader({
           </nav>
         )}
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {header.showLanguageSwitcher && (
             <LanguageSwitcher
               value={locale}
@@ -69,7 +67,6 @@ export function PortalHeader({
               tone="dark"
             />
           )}
-          {header.showThemeToggle && <PortalThemeToggle />}
           <AccountMenu />
         </div>
       </div>

@@ -2,7 +2,6 @@ import { notFound } from 'next/navigation';
 import { THEME_REGISTRY } from '@/lib/themes/registry';
 import { SHOWCASE_DEMOS, resolveDemoEntry } from '@/lib/demos/showcase-demos';
 import { InvitationExperience } from '@/components/invite/InvitationExperience';
-import { DemoConversionPill } from '@/components/invite/DemoConversionPill';
 
 export function generateStaticParams() {
   const themeParams = THEME_REGISTRY.map((t) => ({ themeId: t.id }));
@@ -64,7 +63,6 @@ export default async function DemoThemePage({
         initialBlessings={resolved.bundle.blessings}
         isDemo
       />
-      <DemoConversionPill templateId={resolved.templateId} />
     </div>
   );
 }
