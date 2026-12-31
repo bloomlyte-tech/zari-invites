@@ -39,6 +39,7 @@
 | `CR-05` | `CR-04` | Generate 8 bespoke illustrated orthographic raster plates under `public/themes/` (WebP `<180KB`, `wax-seal.png` `<60KB`) & wire 50/50 3D hinged doors/curtains/envelope/lotus + cotton paper overlay | **Done** | 2026-12-31 |
 | `CR-06` | `US-02` | Center Tap-to-Open trigger & slow all 4 opening rituals to ~3s ceremonial cadence; add `planFeatures.ts` tier gating, `?to=` personalized greeting, one-tap blessings (`/api/reactions`), dress code swatches, song request, story timeline, travel concierge, voice welcome & `/demo/[themeId]` tier preview pill | **Done** | 2026-12-31 |
 | `CR-08` | `US-08B` | Audit local CLIs (`ffmpeg 9.1`, `hyperframes`, Node 26, Python 3.13) & installed creative skills; author `/docs/ANIMATION_RD_PLAN.md` with 18 distinct cultural design & animation concepts + `US-09`–`US-11` roadmap | **Done** | 2026-12-31 |
+| `CR-09` | `US-09` | Upgrade `reels/zari-showcase.html` from static text slides into a live obsidian iPhone-mockup Reel showing tap-ripples opening real painted `doors.webp` art + couple names/countdown/RSVP; eliminate 0–2s static dead air; embed actual `public/brand/zari-logo-black.svg` crest; replace unlaunched `zari.bloomlite.com` CTA with `@ZARI_INVITES · DM "DEMO"` | **On Hold** — Deferred until Inner Card Redesign completes | 2026-12-31 |
 
 ## Bugs (`BUG-XX`)
 
