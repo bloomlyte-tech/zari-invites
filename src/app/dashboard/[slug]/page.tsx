@@ -1,0 +1,269 @@
+'use client';
+
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import {
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  signInWithPopup,
+  type User,
+} from 'firebase/auth';
+import { collection, getDocs, orderBy, query } from 'firebase/firestore';
+import { ArrowLeft, Download, ExternalLink, Lock } from 'lucide-react';
+import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase/client';
+import { PortalThemeToggle } from '@/components/providers/ThemeProvider';
+
+interface DashboardRsvp {
+  id: string;
+  guestName: string;
+  attending: boolean;
+  guestCount: number;
+  dietaryNotes?: string;
+  songRequest?: string;
+  blessingMessage?: string;
+  createdAt?: string;
+}
+
+function escapeCsvCell(val: unknown): string {
+  const s = String(val ?? '');
+  return `"${s.replace(/"/g, '""')}"`;
+}
+
+export default function DashboardPage() {
+  const params = useParams<{ slug: string }>();
+  const slug = String(params?.slug ?? '');
+  const authAvailable = useSyncExternalStore(
+    () => () => {},
+    () => Boolean(getFirebaseAuth()),
+    () => false
+  );
+  const [user, setUser] = useState<User | null>(null);
+  const [authResolved, setAuthResolved] = useState(false);
+  const loading = authAvailable && !authResolved;
+  const [rsvps, setRsvps] = useState<DashboardRsvp[]>([]);
+  const [errorMsg, setErrorMsg] = useState('');
+
+  useEffect(() => {
+    const auth = getFirebaseAuth();
+    if (!auth) return;
+    const unsub = onAuthStateChanged(auth, async (u) => {
+      setUser(u);
+      if (!u) {
+        setAuthResolved(true);
+        return;
+      }
+      const db = getFirebaseDb();
+      if (!db) {
+        setAuthResolved(true);
+        return;
+      }
+      try {
+        const q = query(
+          collection(db, 'invitations', slug, 'rsvps'),
+          orderBy('createdAt', 'desc')
+        );
+        const snap = await getDocs(q);
+        const rows: DashboardRsvp[] = [];
+        snap.forEach((docSnap) => {
+          const d = docSnap.data();
+          rows.push({
+            id: docSnap.id,
+            guestName: String(d.guestName ?? ''),
+            attending: Boolean(d.attending),
+            guestCount: Number(d.guestCount ?? 1),
+            dietaryNotes: d.dietaryNotes ? String(d.dietaryNotes) : undefined,
+            songRequest: d.songRequest ? String(d.songRequest) : undefined,
+            blessingMessage: d.blessingMessage ? String(d.blessingMessage) : undefined,
+            createdAt: d.createdAt ? String(d.createdAt) : undefined,
+          });
+        });
+        setRsvps(rows);
+      } catch {
+        setErrorMsg('You do not have permission to view RSVPs for this invitation, or none exist yet.');
+      } finally {
+        setAuthResolved(true);
+      }
+    });
+    return () => unsub();
+  }, [slug]);
+
+  const attendingRows = rsvps.filter((r) => r.attending);
+  const declinedRows = rsvps.filter((r) => !r.attending);
+  const totalGuests = attendingRows.reduce((sum, r) => sum + r.guestCount, 0);
+
+  function exportCsv() {
+    const header = ['Guest Name', 'Attending', 'Guests', 'Dietary Notes', 'Song Request', 'Blessing', 'Submitted At'];
+    const lines = [
+      header.map(escapeCsvCell).join(','),
+      ...rsvps.map((r) =>
+        [
+          r.guestName,
+          r.attending ? 'Yes' : 'No',
+          r.guestCount,
+          r.dietaryNotes ?? '',
+          r.songRequest ?? '',
+          r.blessingMessage ?? '',
+          r.createdAt ?? '',
+        ]
+          .map(escapeCsvCell)
+          .join(',')
+      ),
+    ];
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${slug}-rsvps.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function signInGoogle() {
+    const auth = getFirebaseAuth();
+    if (!auth) return;
+    try {
+      await signInWithPopup(auth, new GoogleAuthProvider());
+    } catch {
+      // ignore cancelled popup
+    }
+  }
+
+  return (
+    <main
+      className="min-h-[100dvh] px-5 py-8 sm:px-8"
+      style={{ backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
+    >
+      <div className="mx-auto max-w-5xl">
+        <header className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b pb-4" style={{ borderColor: 'var(--portal-border)' }}>
+          <Link
+            href="/"
+            className="inline-flex min-h-[44px] items-center gap-2 text-xs font-medium uppercase tracking-[0.16em]"
+            style={{ color: 'var(--portal-accent-strong)' }}
+          >
+            <ArrowLeft className="h-4 w-4" /> Home
+          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              href={`/i/${slug}`}
+              className="zari-btn-secondary inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 text-[10px] font-medium uppercase tracking-[0.14em]"
+            >
+              <ExternalLink className="h-3.5 w-3.5" /> Live Invite
+            </Link>
+            <PortalThemeToggle />
+          </div>
+        </header>
+
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-[0.22em]" style={{ color: 'var(--portal-accent)' }}>
+              Host Dashboard
+            </p>
+            <h1 className="font-serif text-3xl font-medium sm:text-4xl">/i/{slug}</h1>
+          </div>
+
+          {rsvps.length > 0 && (
+            <button
+              type="button"
+              onClick={exportCsv}
+              className="zari-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-full border px-5 text-xs font-medium uppercase tracking-[0.14em]"
+            >
+              <Download className="h-4 w-4" /> Export CSV
+            </button>
+          )}
+        </div>
+
+        {!loading && !user && (
+          <div
+            className="flex flex-col items-center gap-4 rounded-2xl border p-10 text-center"
+            style={{ backgroundColor: 'var(--portal-surface)', borderColor: 'var(--portal-border)' }}
+          >
+            <Lock className="h-8 w-8" style={{ color: 'var(--portal-accent)' }} />
+            <p className="text-sm" style={{ color: 'var(--portal-ink-muted)' }}>
+              Sign in as the invitation owner to view RSVPs, dietary notes, and blessings.
+            </p>
+            <button
+              type="button"
+              onClick={signInGoogle}
+              className="zari-btn-primary min-h-[44px] rounded-full border px-6 text-xs font-medium uppercase tracking-[0.16em]"
+            >
+              Sign in with Google
+            </button>
+          </div>
+        )}
+
+        {user && (
+          <>
+            {/* KPI Summary Cards */}
+            <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {[
+                { label: 'Total Responses', val: rsvps.length },
+                { label: 'Attending', val: attendingRows.length },
+                { label: 'Declined', val: declinedRows.length },
+                { label: 'Total Guests', val: totalGuests },
+              ].map((kpi) => (
+                <div
+                  key={kpi.label}
+                  className="rounded-2xl border p-4 text-center"
+                  style={{ backgroundColor: 'var(--portal-surface)', borderColor: 'var(--portal-border)' }}
+                >
+                  <p className="font-serif text-3xl font-medium" style={{ color: 'var(--portal-accent-strong)' }}>
+                    {kpi.val}
+                  </p>
+                  <p className="mt-1 text-[10px] uppercase tracking-[0.14em]" style={{ color: 'var(--portal-ink-muted)' }}>
+                    {kpi.label}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {errorMsg && (
+              <div className="mb-4 rounded-xl border p-4 text-xs text-red-500" style={{ borderColor: 'var(--portal-border)' }}>
+                {errorMsg}
+              </div>
+            )}
+
+            {/* Guest Table */}
+            <div
+              className="overflow-x-auto rounded-2xl border"
+              style={{ backgroundColor: 'var(--portal-surface)', borderColor: 'var(--portal-border)' }}
+            >
+              <table className="w-full min-w-[680px] text-start text-xs">
+                <thead className="border-b text-[10px] uppercase tracking-[0.16em]" style={{ borderColor: 'var(--portal-border)', color: 'var(--portal-accent)' }}>
+                  <tr>
+                    <th className="px-4 py-3 text-start">Guest</th>
+                    <th className="px-4 py-3 text-start">Status</th>
+                    <th className="px-4 py-3 text-start">Count</th>
+                    <th className="px-4 py-3 text-start">Dietary</th>
+                    <th className="px-4 py-3 text-start">Song Request</th>
+                    <th className="px-4 py-3 text-start">Blessing</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rsvps.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-4 py-10 text-center" style={{ color: 'var(--portal-ink-muted)' }}>
+                        No RSVPs recorded yet. Share your link to start receiving responses.
+                      </td>
+                    </tr>
+                  ) : (
+                    rsvps.map((r) => (
+                      <tr key={r.id} className="border-t" style={{ borderColor: 'var(--portal-border)' }}>
+                        <td className="px-4 py-3 font-medium">{r.guestName}</td>
+                        <td className="px-4 py-3">{r.attending ? 'Attending' : 'Declined'}</td>
+                        <td className="px-4 py-3 tabular-nums">{r.guestCount}</td>
+                        <td className="px-4 py-3">{r.dietaryNotes ?? '—'}</td>
+                        <td className="px-4 py-3">{r.songRequest ?? '—'}</td>
+                        <td className="px-4 py-3">{r.blessingMessage ?? '—'}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </div>
+    </main>
+  );
+}

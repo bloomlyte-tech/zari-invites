@@ -28,8 +28,14 @@ function getGuestToSnapshot(): string {
     return '';
   }
 }
-function getServerGuestToSnapshot(): string {
-  return '';
+function getPlanSnapshot(fallback: PlanTier): PlanTier {
+  try {
+    const p = new URLSearchParams(window.location.search).get('plan');
+    if (p === 'free' || p === 'classic' || p === 'royal' || p === 'concierge') return p;
+  } catch {
+    // ignore
+  }
+  return fallback;
 }
 
 export function InvitationExperience({
@@ -43,15 +49,22 @@ export function InvitationExperience({
   const [soundEnabled, setSoundEnabled] = useState(false);
 
   // Demo-only live tier preview state
-  const [demoTier, setDemoTier] = useState<PlanTier>(invitation.planTier);
   const [demoPanelOpen, setDemoPanelOpen] = useState(false);
   const [demoGuestToggle, setDemoGuestToggle] = useState(false);
 
   const queryGuestName = useSyncExternalStore(
     subscribeSearch,
     getGuestToSnapshot,
-    getServerGuestToSnapshot
+    () => ''
   );
+  const queryPlan = useSyncExternalStore(
+    subscribeSearch,
+    () => getPlanSnapshot(invitation.planTier),
+    () => invitation.planTier
+  );
+
+  const [demoTierOverride, setDemoTierOverride] = useState<PlanTier | null>(null);
+  const demoTier = demoTierOverride ?? queryPlan;
 
   const activeTier: PlanTier = isDemo ? demoTier : invitation.planTier;
   const capabilities = getPlanCapabilities(activeTier);
@@ -118,7 +131,7 @@ export function InvitationExperience({
                     <button
                       key={tier}
                       type="button"
-                      onClick={() => setDemoTier(tier)}
+                      onClick={() => setDemoTierOverride(tier)}
                       className={`min-h-[40px] rounded-lg border text-[11px] font-medium uppercase tracking-[0.12em] transition-colors ${
                         active
                           ? 'border-[#C8A24A] bg-[#C8A24A] text-[#0B0B0C]'

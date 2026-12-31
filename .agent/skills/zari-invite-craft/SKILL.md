@@ -37,6 +37,12 @@ Use when building or editing invitation pages (`/i/[slug]`, `/demo/[themeId]`), 
 - Use Tailwind logical spacing/alignment exclusively (`ms-*`, `me-*`, `ps-*`, `pe-*`, `text-start`, `text-end`, `start-*`, `end-*`). Never hardcode `left`/`right` utilities in reusable invite components.
 - Load Google Noto fonts conditionally for the invitation's script (Devanagari, Nastaliq/Arabic RTL, Kannada, Tamil, Telugu, Gurmukhi, Gujarati, Bengali). Give Nastaliq extra vertical line-height (`>=2.0`) to prevent glyph clipping.
 
+## Cultural & Religious Accuracy Guardrails
+- **Zero AI-Drawn Sacred Text:** Never render sacred calligraphy, mantras, or religious verses inside AI-generated raster images. Render all sacred headers strictly via verified Unicode + Google Noto fonts or clean architectural/botanical vector geometry.
+- **Strict Tradition Isolation:** Never mix cross-faith motifs inside the same theme or card. Use zero figurative or human icons on Islamic Nikah themes.
+- **Opt-In Sacred Headers:** Default new invitations to `none` or `botanical`; sacred headers (`ganesha`, `om`, `bismillah`, `cross`, `ik-onkar`, `lotus`) are explicitly opt-in by the host and filtered strictly to the chosen tradition.
+- **Mainstream & Host-Editable Copy:** Suggest respectful, non-sectarian mainstream greetings only; keep every name, greeting, ritual label, date, and venue 100% editable with mandatory host review confirmation before publishing.
+
 ## Cultural Flexibility Rules
 - **Sacred headers must be toggleable**, including `none` ("None / Minimal"). Never bake religious icons directly into theme background frames.
 - **Photo-optional monogram mode:** When `photoOptionalMode === true` (or `images[]` is empty), render a balanced editorial monogram crest instead of empty placeholders or broken image boxes.

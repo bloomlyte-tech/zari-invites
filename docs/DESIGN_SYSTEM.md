@@ -115,8 +115,10 @@ Front-facing orthographic master plates optimized for 4G mobile (`<=900×1600` W
 5. **Photo Gallery:** Responsive swipe/grid layout with lightbox; automatically hidden cleanly when `photoOptionalMode === true` and no photos are provided.
 6. **Blessings Wall + Envelope RSVP:** Curated guest blessings feed (opt-in) paired with a tactile envelope-styled RSVP card (`guestName`, `attending`, `guestCount`, `dietaryNotes`, `blessingMessage`) + subtle `canvas-confetti` celebration on submit.
 
-## 7. Cultural Flexibility Rules
+## 8. Cultural Flexibility & Accuracy Guardrails
 
-- **Toggleable Sacred Headers:** Never hardcode religious symbols into a theme shell. Provide selectable presets per tradition plus **`None / Minimal`**, rendered only when `sacredHeader !== 'none'`.
+- **Zero AI-Drawn Sacred Text:** Never embed sacred calligraphy/verses in generated raster images; render sacred headers strictly via verified Unicode + Google Noto fonts or minimal SVG geometry.
+- **Strict Tradition Isolation:** Never mix cross-faith motifs; zero figurative/human icons on Islamic Nikah themes.
+- **Opt-In Sacred Headers:** New invitations default to `none` or `botanical` and filter presets strictly to the selected tradition.
 - **Photo-Optional Monogram Mode:** Every theme must look complete, balanced, and luxurious when `photoOptionalMode === true` — replacing hero photography with an editorial serif monogram framed by the theme's ornamental SVG crest.
 - **Inclusive Copy:** Keep UI labels religion-neutral ("Host Names", "Celebration", "Sacred Header", "Ceremony Details", "Blessings") rather than wedding-only or single-community terms.

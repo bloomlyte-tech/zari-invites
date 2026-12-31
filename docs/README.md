@@ -58,10 +58,15 @@ Zari/
 ├── public/brand/                 # Zari logo suite, favicons, loaders & preview.html
 ├── src/
 │   ├── app/
-│   │   ├── page.tsx              # Matte Black / Ivory portal landing shell
+│   │   ├── page.tsx              # Matte Black / Ivory filterable landing gallery
+│   │   ├── plans/page.tsx        # Multi-currency pricing & live tier previews
+│   │   ├── create/page.tsx       # 4-step self-serve creator wizard
+│   │   ├── concierge/page.tsx    # Done-for-you bundle intake form
+│   │   ├── share/[slug]/page.tsx # Post-publish share link placeholder (expanded in US-04)
+│   │   ├── dashboard/[slug]/page.tsx # Owner RSVP, blessings & CSV dashboard
 │   │   ├── demo/                 # 6-theme interactive showcase (/demo, /demo/[themeId])
 │   │   ├── i/[slug]/page.tsx     # SSR published invitation renderer
-│   │   └── api/rsvp/route.ts     # Zod-validated server RSVP endpoint
+│   │   └── api/                  # /api/rsvp & /api/reactions server endpoints
 │   ├── components/
 │   │   ├── invite/               # OpeningStage, ScrollStory, MonogramCrest, SacredHeaderMark, ScratchRevealCard, DayNightSlider
 │   │   ├── providers/ThemeProvider.tsx  # Portal dark/light shell toggle
