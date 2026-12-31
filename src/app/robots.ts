@@ -1,17 +1,15 @@
 import type { MetadataRoute } from 'next';
+import { getSiteUrl } from '@/lib/siteUrl';
 
 export default function robots(): MetadataRoute.Robots {
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://zari.bloomlite.com').replace(
-    /\/+$/,
-    ''
-  );
+  const siteUrl = getSiteUrl();
 
   return {
     rules: [
       {
         userAgent: '*',
-        allow: ['/', '/plans', '/demo', '/concierge', '/i/'],
-        disallow: ['/admin', '/dashboard', '/api'],
+        allow: ['/', '/templates', '/plans', '/concierge', '/demo/'],
+        disallow: ['/admin', '/account', '/dashboard', '/api/'],
       },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,

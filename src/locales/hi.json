@@ -92,5 +92,9 @@
   "defaultHostName": "डिफ़ॉल्ट मेज़बान नाम",
   "defaultWhatsapp": "डिफ़ॉल्ट व्हाट्सऐप संपर्क",
   "saveSettings": "सेटिंग्स सहेजें",
-  "settingsSavedToast": "सेटिंग्स सहेजी गईं।"
+  "settingsSavedToast": "सेटिंग्स सहेजी गईं।",
+  "liveDemo": "लाइव डेमो",
+  "customizeThisDesign": "यह डिज़ाइन कस्टमाइज़ करें",
+  "tryLiveDemo": "लाइव डेमो देखें",
+  "allTemplates": "सभी 35 टेम्पलेट्स"
 }

@@ -113,7 +113,7 @@ function slugifyHostNames(names: string): string {
 function CreatorWizardInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const initialThemeParam = searchParams.get('theme');
+  const initialThemeParam = searchParams.get('template') ?? searchParams.get('theme');
   const initialTheme = THEME_REGISTRY.some((t) => t.id === initialThemeParam)
     ? String(initialThemeParam)
     : 'minimal-editorial';

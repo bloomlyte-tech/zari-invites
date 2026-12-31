@@ -92,5 +92,9 @@
   "defaultHostName": "پہلے سے طے شدہ میزبان نام",
   "defaultWhatsapp": "واٹس ایپ رابطہ نمبر",
   "saveSettings": "ترتیبات محفوظ کریں",
-  "settingsSavedToast": "ترتیبات محفوظ ہو گئیں۔"
+  "settingsSavedToast": "ترتیبات محفوظ ہو گئیں۔",
+  "liveDemo": "لائیو ڈیمو",
+  "customizeThisDesign": "یہ ڈیزائن حسبِ منشا بنائیں",
+  "tryLiveDemo": "لائیو ڈیمو دیکھیں",
+  "allTemplates": "تمام 35 ٹیمپلیٹس"
 }

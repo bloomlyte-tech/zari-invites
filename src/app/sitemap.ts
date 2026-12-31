@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { THEME_REGISTRY } from '@/lib/themes/registry';
+import { SHOWCASE_DEMOS } from '@/lib/demos/showcase-demos';
 import { getSiteUrl } from '@/lib/siteUrl';
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -8,17 +8,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${siteUrl}/`, lastModified: now, changeFrequency: 'weekly', priority: 1 },
+    { url: `${siteUrl}/templates`, lastModified: now, changeFrequency: 'weekly', priority: 0.95 },
     { url: `${siteUrl}/plans`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
-    { url: `${siteUrl}/demo`, lastModified: now, changeFrequency: 'weekly', priority: 0.85 },
     { url: `${siteUrl}/concierge`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${siteUrl}/demo`, lastModified: now, changeFrequency: 'weekly', priority: 0.85 },
   ];
 
-  const demoRoutes: MetadataRoute.Sitemap = THEME_REGISTRY.map((theme) => ({
-    url: `${siteUrl}/demo/${theme.id}`,
+  const showcaseRoutes: MetadataRoute.Sitemap = SHOWCASE_DEMOS.map((demo) => ({
+    url: `${siteUrl}/demo/${demo.slug}`,
     lastModified: now,
-    changeFrequency: 'monthly',
-    priority: 0.75,
+    changeFrequency: 'weekly',
+    priority: 0.9,
   }));
 
-  return [...staticRoutes, ...demoRoutes];
+  return [...staticRoutes, ...showcaseRoutes];
 }

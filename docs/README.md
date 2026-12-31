@@ -121,6 +121,12 @@ npm run asset:gen -- --category florals --name marigold-test --prompt "watercolo
 npm run asset:gen -- --category scenes --name mussoorie-hills --prompt "misty Himalayan hills sunrise watercolor illustration" --tradition hindu --aspect 9:16 --max-width 900
 ```
 
+## Live Showcase Demos & Launch SEO (`US-12`)
+
+- **7 Zero-Firestore Showcase Demos (`/demo/[slug]`):** Static edge-rendered invitations spanning all traditions (`arjun-meera-udaipur`, `zoya-farhan-hyderabad`, `clara-daniel-goa`, `harpreet-simran-amritsar`, `aanya-rohan-mount-abu`, `tara-kabir-obsidian-soiree`, `maya-dev-botanical-garden`), plus all 35 theme IDs (`42` SSG pages).
+- **WhatsApp OG Cards:** `src/app/demo/[themeId]/opengraph-image.tsx` renders `1200×630` Satori previews styled per demo palette.
+- **SEO:** `src/app/robots.ts` and `src/app/sitemap.ts` use `getSiteUrl()` (`CR-17`) and expose `/`, `/templates`, `/plans`, `/concierge`, and all 7 showcase demos while disallowing `/admin`, `/account`, `/dashboard`, and `/api/`.
+
 ## User Account Hub & Drafts (`US-13`)
 
 - **Header Dropdown (`AccountMenu.tsx`):** Shows **Sign In** when signed out; avatar/initials menu with **Account & Profile**, **My Drafts & Designs**, **Settings**, claim-gated **Admin Console**, and **Sign Out** when signed in (never shown on guest invite routes).

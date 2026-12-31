@@ -7,6 +7,7 @@ import { Crown, Eye, Sparkles } from 'lucide-react';
 import { THEME_REGISTRY, type TemplateTier, type ThemeConfig } from '@/lib/themes/registry';
 import { DEFAULT_PORTAL_UI_CONFIG, type PortalUiConfig } from '@/lib/config/uiConfig';
 import { ShimmerButton } from '@/components/ui/ShimmerButton';
+import { SHOWCASE_DEMO_BY_THEME_ID } from '@/lib/demos/showcase-demos';
 
 type FilterId =
   | 'all'
@@ -159,6 +160,7 @@ export function LandingGallery({
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((theme) => {
           const preview = getPreviewImage(theme);
+          const demoSlug = SHOWCASE_DEMO_BY_THEME_ID[theme.id]?.slug ?? theme.id;
           return (
             <article
               key={theme.id}
@@ -169,7 +171,7 @@ export function LandingGallery({
               }}
             >
               <Link
-                href={`/demo/${theme.id}`}
+                href={`/demo/${demoSlug}`}
                 className={`relative block ${aspectClass} w-full overflow-hidden`}
                 style={{ backgroundColor: theme.palette.doorPrimary }}
               >
@@ -212,7 +214,7 @@ export function LandingGallery({
 
                 <div className="grid grid-cols-2 gap-2">
                   <Link
-                    href={`/demo/${theme.id}`}
+                    href={`/demo/${demoSlug}`}
                     className="zari-btn-secondary inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border px-3 text-[10px] font-medium uppercase tracking-[0.14em]"
                   >
                     <Eye className="h-3.5 w-3.5" aria-hidden="true" />

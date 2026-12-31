@@ -7,6 +7,8 @@ import { PortalHeader } from '@/components/ui/PortalHeader';
 import { ZariBrandMark } from '@/components/ui/ZariBrandMark';
 import { ShimmerButton } from '@/components/ui/ShimmerButton';
 import { LandingGallery } from '@/components/home/LandingGallery';
+import { SHOWCASE_DEMOS } from '@/lib/demos/showcase-demos';
+import Link from 'next/link';
 
 interface HomeShellProps {
   uiConfig?: PortalUiConfig;
@@ -77,6 +79,32 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
               )
             )}
           </nav>
+        </div>
+      </section>
+
+      {/* Compact "Try a Live Demo" Strip (US-12, zero Firestore reads) */}
+      <section aria-label="Try a live demo" className="mx-auto w-full max-w-6xl px-5 pb-6 sm:px-8">
+        <div className="mb-3 flex items-center justify-center gap-2 text-center">
+          <span
+            className="text-[10px] font-semibold uppercase tracking-[0.24em]"
+            style={{ color: 'var(--portal-accent)' }}
+          >
+            {lookupLabel('tryLiveDemo')}
+          </span>
+        </div>
+        <div className="flex gap-2 overflow-x-auto pb-2 sm:flex-wrap sm:justify-center">
+          {SHOWCASE_DEMOS.map((demo) => (
+            <Link
+              key={demo.slug}
+              href={`/demo/${demo.slug}`}
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border border-[#C8A24A]/45 px-4 text-[11px] font-medium transition-colors hover:border-[#F2D88F]"
+              style={{ backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
+            >
+              <span className="text-[#C8A24A]">{demo.traditionLabel}</span>
+              <span className="opacity-40">·</span>
+              <span>{demo.label}</span>
+            </Link>
+          ))}
         </div>
       </section>
 

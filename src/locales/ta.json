@@ -92,5 +92,9 @@
   "defaultHostName": "இயல்புநிலை விருந்தோம்பல் பெயர்",
   "defaultWhatsapp": "வாட்ஸ்அப் தொடர்பு எண்",
   "saveSettings": "அமைப்புகளைச் சேமிக்கவும்",
-  "settingsSavedToast": "அமைப்புகள் சேமிக்கப்பட்டன."
+  "settingsSavedToast": "அமைப்புகள் சேமிக்கப்பட்டன.",
+  "liveDemo": "நேரடி டெமோ",
+  "customizeThisDesign": "இந்த வடிவமைப்பைத் தனிப்பயனாக்கவும்",
+  "tryLiveDemo": "நேரடி டெமோவைப் பார்க்கவும்",
+  "allTemplates": "அனைத்து 35 டெம்ப்ளேட்கள்"
 }

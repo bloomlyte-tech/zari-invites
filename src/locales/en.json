@@ -92,5 +92,9 @@
   "defaultHostName": "Default Host Name",
   "defaultWhatsapp": "Default WhatsApp Contact",
   "saveSettings": "Save Settings",
-  "settingsSavedToast": "Settings saved."
+  "settingsSavedToast": "Settings saved.",
+  "liveDemo": "Live Demo",
+  "customizeThisDesign": "Customize This Design",
+  "tryLiveDemo": "Try a Live Demo",
+  "allTemplates": "All 35 Templates"
 }

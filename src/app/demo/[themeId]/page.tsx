@@ -1,12 +1,13 @@
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
-import { THEME_REGISTRY, getThemeConfig } from '@/lib/themes/registry';
-import { DEMO_INVITATIONS } from '@/lib/themes/demoData';
+import { THEME_REGISTRY } from '@/lib/themes/registry';
+import { SHOWCASE_DEMOS, resolveDemoEntry } from '@/lib/demos/showcase-demos';
 import { InvitationExperience } from '@/components/invite/InvitationExperience';
+import { DemoConversionPill } from '@/components/invite/DemoConversionPill';
 
 export function generateStaticParams() {
-  return THEME_REGISTRY.map((t) => ({ themeId: t.id }));
+  const themeParams = THEME_REGISTRY.map((t) => ({ themeId: t.id }));
+  const showcaseParams = SHOWCASE_DEMOS.map((d) => ({ themeId: d.slug }));
+  return [...themeParams, ...showcaseParams];
 }
 
 export async function generateMetadata({
@@ -15,11 +16,35 @@ export async function generateMetadata({
   params: Promise<{ themeId: string }>;
 }) {
   const { themeId } = await params;
-  const bundle = DEMO_INVITATIONS[themeId];
-  if (!bundle) return { title: 'Demo Not Found — Zari' };
+  const resolved = resolveDemoEntry(themeId);
+  if (!resolved) return { title: 'Demo Not Found — Zari' };
+
+  const { invitation } = resolved.bundle;
+  const title = `${invitation.hostNames}${resolved.city ? ` · ${resolved.city}` : ''} — Zari Live Demo`;
+  const description = invitation.headline;
+
   return {
-    title: `${bundle.invitation.hostNames} · ${themeId} Demo — Zari`,
-    description: bundle.invitation.headline,
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: 'website',
+      images: [
+        {
+          url: `/demo/${themeId}/opengraph-image`,
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [`/demo/${themeId}/opengraph-image`],
+    },
   };
 }
 
@@ -29,31 +54,17 @@ export default async function DemoThemePage({
   params: Promise<{ themeId: string }>;
 }) {
   const { themeId } = await params;
-  const bundle = DEMO_INVITATIONS[themeId];
-  if (!bundle) notFound();
-  const theme = getThemeConfig(themeId);
-  const demoInvite = {
-    ...bundle.invitation,
-    planTier: theme.requiredTier,
-    openingStyle: theme.defaultOpening,
-  };
+  const resolved = resolveDemoEntry(themeId);
+  if (!resolved) notFound();
 
   return (
     <div className="relative">
-      <Link
-        href="/demo"
-        aria-label="Back to all themes"
-        className="fixed bottom-4 start-4 z-40 inline-flex min-h-[44px] touch-manipulation items-center gap-1.5 rounded-full border border-[#C8A24A]/50 bg-[#0B0B0C]/80 px-4 text-[10px] font-medium uppercase tracking-[0.16em] text-[#F2D88F] backdrop-blur-md transition-opacity hover:opacity-100"
-      >
-        <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>All Themes</span>
-      </Link>
-
       <InvitationExperience
-        invitation={demoInvite}
-        initialBlessings={bundle.blessings}
+        invitation={resolved.bundle.invitation}
+        initialBlessings={resolved.bundle.blessings}
         isDemo
       />
+      <DemoConversionPill templateId={resolved.templateId} />
     </div>
   );
 }

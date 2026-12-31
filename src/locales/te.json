@@ -92,5 +92,9 @@
   "defaultHostName": "డిఫాల్ట్ హోస్ట్ పేరు",
   "defaultWhatsapp": "వాట్సాప్ సంప్రదింపు సంఖ్య",
   "saveSettings": "సెట్టింగ్‌లను సేవ్ చేయండి",
-  "settingsSavedToast": "సెట్టింగ్‌లు సేవ్ అయ్యాయి."
+  "settingsSavedToast": "సెట్టింగ్‌లు సేవ్ అయ్యాయి.",
+  "liveDemo": "లైవ్ డెమో",
+  "customizeThisDesign": "ఈ డిజైన్‌ను అనుకూలీకరించండి",
+  "tryLiveDemo": "లైవ్ డెమో ప్రయత్నించండి",
+  "allTemplates": "అన్ని 35 టెంప్లేట్‌లు"
 }

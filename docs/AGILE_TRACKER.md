@@ -50,6 +50,7 @@
 | `CR-15` | `CR-14` | Added `'ribbons'` category to `catalog.ts` & `generate-asset.mjs`, registered `silk-latkan-gold.webp`, and batch-generated 14 culturally distinct `<150KB` WebP assets (24 total catalog entries) | **Done** | 2026-12-31 |
 | `US-11` | `US-10` | Complete 35-template multicultural catalog (5 Hindu, 5 Islamic, 5 Christian, 5 Sikh, 5 Jain/Buddhist, 10 Modern/Secular) with bespoke `experience` manifests, `ComposableLayers`, opt-in sacred header defaults & `/templates` route | **Done** | 2026-12-31 |
 | `US-13` | `US-03` | Signed-in header `AccountMenu`, dedicated `/account` hub (Profile, Drafts & Designs, Settings, Sign Out), `users/{uid}` Firestore rules & 6-locale parity | **Done** | 2026-12-31 |
+| `US-12` | `US-11` | 7 curated zero-Firestore live showcase demos (`/demo/[slug]` via `[themeId]`), `1200×630` WhatsApp OG cards, floating conversion pill, `robots.ts` & `sitemap.ts` | **Done** | 2026-12-31 |
 | `CR-17` | `US-07` | Migrate Next.js hosting from Firebase App Hosting (`apphosting.yaml` removed) to **Vercel (`bom1`)** keeping Firebase backend (`asia-south1`), hardened lazy Admin SDK credentials, `src/lib/siteUrl.ts`, updated `.env.example` & `DEPLOYMENT.md` | **Done** | 2026-12-31 |
 | `CR-18` | `CR-17` | Installable mobile PWA (`manifest.ts`, `public/icons/*`, `public/sw.js`, `PwaRegister`, `InstallAppBanner`), once-per-session `AppLaunchSplash`, and global `ZariLoader` (`loading.tsx`) | **Done** | 2026-12-31 |
 
@@ -94,3 +95,4 @@
 | 2026-12-31 | `CR-17` | Migrated hosting layer to Vercel (`vercel.json` pinned to `bom1`, 30s API `maxDuration`), hardened `src/lib/firebase/admin.ts` with Base64/JSON/split/ADC fallback order, added `src/lib/siteUrl.ts`, expanded `next.config.ts` for `*.firebasestorage.app`, removed `apphosting.yaml`, and rewrote `docs/DEPLOYMENT.md`. |
 | 2026-12-31 | `CR-18` | Generated 4 PWA icons via `ffmpeg`, added `src/app/manifest.ts`, safe network-first `public/sw.js`, `InstallAppBanner` (Chrome + iOS hint, 14-day dismiss), `AppLaunchSplash`, and global `ZariLoader` / `loading.tsx`. |
 | 2026-12-31 | `US-13` | Added header `AccountMenu`, `/account` hub (Account, Drafts & Designs, Settings), owner-scoped `users/{uid}` & draft-only delete rules via `firestore-rules-author`, and 6-locale keys. |
+| 2026-12-31 | `US-12` | Added 7 static showcase demos (`src/lib/demos/showcase-demos.ts`), `DemoConversionPill`, `demo/[themeId]/opengraph-image.tsx`, landing **"Try a Live Demo"** strip, and updated `robots.ts` / `sitemap.ts` + 6 locales. |
