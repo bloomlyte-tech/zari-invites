@@ -27,3 +27,7 @@ yarn-error.log*
 Thumbs.db
 next-env.d.ts
 *.tsbuildinfo
+
+# rendered reels video output
+reels/output/*.mp4
+.hyperframes/

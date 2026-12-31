@@ -61,6 +61,10 @@ export const OpeningStyleSchema = z.enum([
   'veil-lift',
   'celestial-eclipse',
   'palm-fan',
+  'diya-ignition',
+  'jaali-shadow-sweep',
+  'sarovar-ripple',
+  'toran-pull',
 ]);
 export type OpeningStyle = z.infer<typeof OpeningStyleSchema>;
 

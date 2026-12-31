@@ -117,9 +117,11 @@ Front-facing orthographic master plates optimized for 4G mobile (`<=900×1600` W
 | Jain / Buddhist | `serene-stupa-envelope` (`palm-fan`) | `sandalwood-sanctuary` (`bifold-doors`) | `dilwara-lotus` (`kolam-trace`) |
 | Milestones / Global | `minimal-editorial` (`wax-envelope`) | `botanical-garden-bloom` (`lotus-bloom`) | `midnight-starlight` (`celestial-eclipse`) |
 
-### Nine Ceremonial Opening Rituals (`OpeningStage.tsx`)
-All 9 rituals use dead-center Tap-to-Open trigger, `~2.8s–3.2s` ease `[0.16, 1, 0.3, 1]`, GPU-only motion, zero CSS `repeating-linear-gradient` stripes, and `prefers-reduced-motion` bypass:
-1. `wax-envelope` (Free+) · 2. `palm-fan` (Free+) · 3. `bifold-doors` (Classic+) · 4. `velvet-curtains` (Classic+) · 5. `lotus-bloom` (Classic+) · 6. `royal-scroll` (Royal) · 7. `kolam-trace` (Royal) · 8. `veil-lift` (Royal) · 9. `celestial-eclipse` (Royal).
+### Thirteen Ceremonial Opening Rituals (`OpeningStage.tsx` + `src/components/invite/rituals/`)
+All rituals use dead-center Tap-to-Open trigger, `~2.8s–3.2s` ease `[0.16, 1, 0.3, 1]`, GPU-only motion, zero CSS `repeating-linear-gradient` stripes, and `prefers-reduced-motion` bypass:
+1. `wax-envelope` (Free+) · 2. `toran-pull` (**Free+**, drag/tap marigold pull) · 3. `palm-fan` (Free+) · 4. `diya-ignition` (**Classic+**, brass lamp ignition) · 5. `jaali-shadow-sweep` (**Classic+**, translating geometric shadow + `doors.webp`) · 6. `bifold-doors` (Classic+) · 7. `velvet-curtains` (Classic+) · 8. `lotus-bloom` (Classic+) · 9. `sarovar-ripple` (**Royal**, 2D `<canvas>` rings, DPR<=2, auto-stops `rAF`) · 10. `royal-scroll` (Royal) · 11. `kolam-trace` (Royal) · 12. `veil-lift` (Royal) · 13. `celestial-eclipse` (Royal).
+
+Flagship defaults (`US-09`): `marigold-courtyard` → `toran-pull`, `rajputana-jharokha` → `diya-ignition`, `mughal-jaali` → `jaali-shadow-sweep`, `darbar-marble-arch` → `sarovar-ripple`.
 
 ## 7. Scroll Storytelling Sequence (`/i/[slug]`)
 

@@ -9,6 +9,10 @@ import type { ThemeConfig } from '@/lib/themes/registry';
 import type { Dictionary } from '@/lib/i18n';
 import { MonogramCrest } from './MonogramCrest';
 import { SacredHeaderMark } from './SacredHeaderMark';
+import { DiyaIgnition } from './rituals/DiyaIgnition';
+import { JaaliShadowSweep } from './rituals/JaaliShadowSweep';
+import { SarovarRipple } from './rituals/SarovarRipple';
+import { ToranPull } from './rituals/ToranPull';
 
 interface OpeningStageProps {
   openingStyle: OpeningStyle;
@@ -822,6 +826,31 @@ export function OpeningStage({
                   </motion.div>
                 ))}
               </div>
+            )}
+
+            {/* ── RITUAL 10 (US-09): Diya Wick Ignition (Hindu Classic) ────── */}
+            {openingStyle === 'diya-ignition' && (
+              <DiyaIgnition theme={theme} animating={animating} prefersReduced={Boolean(prefersReduced)} />
+            )}
+
+            {/* ── RITUAL 11 (US-09): Backlit Jaali Shadow Sweep (Islamic) ──── */}
+            {openingStyle === 'jaali-shadow-sweep' && (
+              <JaaliShadowSweep theme={theme} animating={animating} prefersReduced={Boolean(prefersReduced)} />
+            )}
+
+            {/* ── RITUAL 12 (US-09): Sarovar Dawn Ripple (Sikh Royal) ──────── */}
+            {openingStyle === 'sarovar-ripple' && (
+              <SarovarRipple theme={theme} animating={animating} prefersReduced={Boolean(prefersReduced)} />
+            )}
+
+            {/* ── RITUAL 13 (US-09): Marigold Toran Pull (Hindu Free) ──────── */}
+            {openingStyle === 'toran-pull' && (
+              <ToranPull
+                theme={theme}
+                animating={animating}
+                prefersReduced={Boolean(prefersReduced)}
+                onPullOpen={triggerOpen}
+              />
             )}
 
             {/* Ambient gold dust motes */}

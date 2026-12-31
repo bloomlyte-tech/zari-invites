@@ -89,7 +89,10 @@ Zari/
 │   │   ├── themes/               # registry.ts (18 themes, 3/culture) & demoData.ts
 │   │   └── i18n.ts               # Locale & RTL direction helper
 │   └── types/invitation.ts       # Strict Zod schemas & TypeScript contracts
-├── scripts/set-admin.mjs         # One-time Firebase custom-claim admin bootstrap script
+├── scripts/
+│   ├── set-admin.mjs             # One-time Firebase custom-claim admin bootstrap script
+│   └── render-reel.mjs           # Dev-only hyperframes + ffmpeg 9:16 Reels MP4 exporter
+├── reels/zari-showcase.html      # 1080×1920 HyperFrames promo storyboard (@zari_invites)
 ├── firestore.rules               # Strict Firestore RLS (US-01)
 ├── storage.rules                 # Strict Storage RLS (US-01)
 ├── apphosting.yaml               # Firebase App Hosting Blaze config (US-01)

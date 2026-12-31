@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1" />
+  <title>Zari — Launch Showcase Reel (9:16)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #0B0B0C;
+      color: #FAF6F0;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    .stage {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #1A1612 0%, #0B0B0C 72%);
+    }
+    .frame-border {
+      position: absolute;
+      inset: 42px;
+      border: 2px solid rgba(200, 162, 74, 0.55);
+      border-radius: 28px;
+      pointer-events: none;
+      z-index: 40;
+    }
+    .frame-border-inner {
+      position: absolute;
+      inset: 58px;
+      border: 1px solid rgba(242, 216, 143, 0.25);
+      border-radius: 20px;
+      pointer-events: none;
+      z-index: 40;
+    }
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 96px;
+      opacity: 0;
+    }
+    .kicker {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 8px;
+      text-transform: uppercase;
+      color: #DFB962;
+      margin-bottom: 28px;
+    }
+    h1 {
+      font-size: 78px;
+      line-height: 1.12;
+      font-weight: 500;
+      color: #FFFDF8;
+      max-width: 860px;
+    }
+    h2 {
+      font-size: 68px;
+      line-height: 1.14;
+      font-weight: 500;
+      color: #FFFDF8;
+      margin-bottom: 22px;
+    }
+    .sub {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 30px;
+      line-height: 1.45;
+      color: #D6CEBE;
+      max-width: 780px;
+      margin-top: 26px;
+    }
+    .cta-pill {
+      margin-top: 52px;
+      padding: 26px 56px;
+      border-radius: 999px;
+      border: 2px solid #F2D88F;
+      background: #C8A24A;
+      color: #0B0B0C;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+    }
+
+    /* Scene 1: Hook (0s - 3s) */
+    .s1 { animation: s1 15s linear infinite; }
+    @keyframes s1 {
+      0% { opacity: 0; transform: scale(0.95); }
+      4% { opacity: 1; transform: scale(1); }
+      18% { opacity: 1; transform: scale(1.02); }
+      21%, 100% { opacity: 0; transform: scale(1.05); }
+    }
+
+    /* Scene 2: Diya Ignition (3s - 6s) */
+    .s2 {
+      background: radial-gradient(circle at 50% 56%, #45200C 0%, #190906 58%, #090404 100%);
+      animation: s2 15s linear infinite;
+    }
+    @keyframes s2 {
+      0%, 19% { opacity: 0; }
+      22%, 38% { opacity: 1; }
+      41%, 100% { opacity: 0; }
+    }
+    .diya-glow {
+      position: absolute;
+      width: 680px;
+      height: 680px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,228,132,0.82) 0%, rgba(230,126,34,0.28) 42%, transparent 72%);
+      animation: bloom 15s ease-out infinite;
+    }
+    @keyframes bloom {
+      0%, 20% { transform: scale(0.35); opacity: 0.2; }
+      32% { transform: scale(1.35); opacity: 0.95; }
+      42%, 100% { transform: scale(1.6); opacity: 0; }
+    }
+
+    /* Scene 3: Backlit Jaali (6s - 9s) */
+    .s3 {
+      background: radial-gradient(circle at 50% 45%, #115240 0%, #0B3B2E 52%, #051F17 100%);
+      animation: s3 15s linear infinite;
+    }
+    @keyframes s3 {
+      0%, 39% { opacity: 0; }
+      42%, 58% { opacity: 1; }
+      61%, 100% { opacity: 0; }
+    }
+    .jaali-sweep {
+      position: absolute;
+      inset: -120px -300px;
+      background: linear-gradient(100deg, transparent 32%, rgba(255,224,132,0.42) 50%, transparent 68%);
+      animation: sweep 15s ease-in-out infinite;
+    }
+    @keyframes sweep {
+      0%, 39% { transform: translateX(-45%); }
+      59%, 100% { transform: translateX(45%); }
+    }
+
+    /* Scene 4: Sarovar Ripple (9s - 12s) */
+    .s4 {
+      background: radial-gradient(circle at 50% 48%, #FAF4E6 0%, #DDD1BC 52%, #8A7D66 100%);
+      color: #292218;
+      animation: s4 15s linear infinite;
+    }
+    .s4 h2 { color: #292218; }
+    .s4 .kicker { color: #7A5612; }
+    .s4 .sub { color: #544632; }
+    @keyframes s4 {
+      0%, 59% { opacity: 0; }
+      62%, 78% { opacity: 1; }
+      81%, 100% { opacity: 0; }
+    }
+    .ripple-ring {
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      border: 4px solid rgba(200, 162, 74, 0.78);
+      animation: ripple 15s ease-out infinite;
+    }
+    .ripple-ring.r2 { animation-delay: 0.45s; border-color: rgba(242, 216, 143, 0.75); }
+    @keyframes ripple {
+      0%, 58% { transform: scale(0.35); opacity: 0; }
+      63% { transform: scale(0.95); opacity: 0.88; }
+      78%, 100% { transform: scale(3.4); opacity: 0; }
+    }
+
+    /* Scene 5: Closing CTA (12s - 15s) */
+    .s5 {
+      background: radial-gradient(circle at 50% 42%, #1C1712 0%, #0B0B0C 72%);
+      animation: s5 15s linear infinite;
+    }
+    @keyframes s5 {
+      0%, 79% { opacity: 0; transform: scale(0.96); }
+      83%, 100% { opacity: 1; transform: scale(1); }
+    }
+    .crest {
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      border: 3px solid #DFB962;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 132px;
+      color: #F2D88F;
+      margin-bottom: 42px;
+      background: radial-gradient(circle, rgba(200,162,74,0.22) 0%, transparent 70%);
+    }
+  </style>
+</head>
+<body>
+  <div
+    id="zari-reel"
+    class="stage"
+    data-composition-id="zari-reel"
+    data-width="1080"
+    data-height="1920"
+    data-duration="15"
+    data-fps="30"
+  >
+    <div class="frame-border"></div>
+    <div class="frame-border-inner"></div>
+
+    <!-- Scene 1: Viral Hook -->
+    <section class="scene s1" id="scene-hook">
+      <div class="kicker">Zari · Digital Heirloom</div>
+      <h1>Stop sending boring PDF wedding cards on WhatsApp</h1>
+      <p class="sub">Interactive, tactile invitations crafted for every culture.</p>
+    </section>
+
+    <!-- Scene 2: Diya Ignition -->
+    <section class="scene s2" id="scene-diya">
+      <div class="diya-glow"></div>
+      <div class="kicker" style="position:relative;z-index:2;">Hindu Classic</div>
+      <h2 style="position:relative;z-index:2;">Diya Wick Ignition</h2>
+      <svg width="260" height="190" viewBox="0 0 220 160" style="position:relative;z-index:2;margin:20px 0;">
+        <path d="M110 8 C84 48 82 78 110 100 C138 78 136 48 110 8 Z" fill="#F4B41A" />
+        <path d="M110 34 C96 58 96 78 110 92 C124 78 124 58 110 34 Z" fill="#FFF8DC" />
+        <ellipse cx="110" cy="96" rx="76" ry="15" fill="#4A270E" stroke="#DFB962" stroke-width="4" />
+        <path d="M34 96 C40 140 74 146 110 146 C146 146 180 140 186 96 Z" fill="#C8A24A" />
+      </svg>
+      <p class="sub" style="position:relative;z-index:2;">Tap to light the brass lamp &amp; reveal your celebration.</p>
+    </section>
+
+    <!-- Scene 3: Backlit Jaali -->
+    <section class="scene s3" id="scene-jaali">
+      <div class="jaali-sweep"></div>
+      <div class="kicker" style="position:relative;z-index:2;">Islamic Classic · RTL Ready</div>
+      <h2 style="position:relative;z-index:2;">Backlit Jaali Shadow Sweep</h2>
+      <svg width="300" height="300" viewBox="0 0 200 200" style="position:relative;z-index:2;margin:18px 0;">
+        <rect x="44" y="44" width="112" height="112" fill="none" stroke="#DFB962" stroke-width="4" />
+        <rect x="44" y="44" width="112" height="112" transform="rotate(45 100 100)" fill="none" stroke="#F2D88F" stroke-width="4" />
+        <circle cx="100" cy="100" r="34" fill="rgba(223,185,98,0.22)" stroke="#DFB962" stroke-width="2" />
+      </svg>
+      <p class="sub" style="position:relative;z-index:2;">Warm amber lantern glow sweeping emerald geometry.</p>
+    </section>
+
+    <!-- Scene 4: Sarovar Ripple -->
+    <section class="scene s4" id="scene-sarovar">
+      <div class="ripple-ring"></div>
+      <div class="ripple-ring r2"></div>
+      <div class="kicker" style="position:relative;z-index:2;">Sikh Royal</div>
+      <h2 style="position:relative;z-index:2;">Sarovar Dawn Ripple</h2>
+      <p class="sub" style="position:relative;z-index:2;">Golden concentric water ripples lifting morning marble mist.</p>
+    </section>
+
+    <!-- Scene 5: CTA -->
+    <section class="scene s5" id="scene-cta">
+      <div class="crest">Z</div>
+      <div class="kicker">Crafted by Bloomlite</div>
+      <h1>18 Multicultural Editions</h1>
+      <p class="sub">Start free in minutes · Upgrade anytime</p>
+      <div class="cta-pill">@zari_invites · zari.bloomlite.com</div>
+    </section>
+  </div>
+</body>
+</html>

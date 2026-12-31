@@ -72,10 +72,14 @@ const EVENT_TYPES = [
 
 const OPENINGS: Array<{ id: OpeningStyle; label: string; badge?: string }> = [
   { id: 'wax-envelope', label: 'Wax-Seal Envelope' },
+  { id: 'toran-pull', label: 'Marigold Toran Pull' },
   { id: 'palm-fan', label: 'Palm Fan Folio' },
+  { id: 'diya-ignition', label: 'Diya Wick Ignition', badge: 'Classic+' },
+  { id: 'jaali-shadow-sweep', label: 'Backlit Jaali Shadow Sweep', badge: 'Classic+' },
   { id: 'bifold-doors', label: 'Carved Bi-Fold Doors', badge: 'Classic+' },
   { id: 'velvet-curtains', label: 'Velvet Curtains', badge: 'Classic+' },
   { id: 'lotus-bloom', label: 'Lotus Bloom', badge: 'Classic+' },
+  { id: 'sarovar-ripple', label: 'Sarovar Dawn Ripple', badge: 'Royal' },
   { id: 'royal-scroll', label: 'Royal Scroll', badge: 'Royal' },
   { id: 'kolam-trace', label: 'Kolam Trace Mandala', badge: 'Royal' },
   { id: 'veil-lift', label: 'Sheer Veil Lift', badge: 'Royal' },
