@@ -476,6 +476,7 @@ export const EXTRA_THEMES: ThemeConfig[] = [
     ornamentStyle: 'editorial',
     dayNightSupported: true,
     artAssets: {
+      curtainsImage: '/assets/library/frames/obsidian-gold-soiree-curtains.webp',
       paperTexture: '/assets/library/papers/obsidian-embossed-linen.webp',
       waxSealImage: '/assets/library/seals/wax-seal.png',
     },
@@ -779,6 +780,7 @@ export const EXTRA_THEMES: ThemeConfig[] = [
     ornamentStyle: 'jaali',
     dayNightSupported: true,
     artAssets: {
+      backdropImage: '/assets/library/scenes/noor-e-deccan-pavilion-arch.webp',
       paperTexture: '/assets/library/papers/obsidian-embossed-linen.webp',
       waxSealImage: '/assets/library/seals/wax-seal.png',
     },
@@ -820,6 +822,7 @@ export const EXTRA_THEMES: ThemeConfig[] = [
     ornamentStyle: 'editorial',
     dayNightSupported: true,
     artAssets: {
+      backdropImage: '/assets/library/scenes/velvet-noir-soiree-stage.webp',
       paperTexture: '/assets/library/papers/obsidian-embossed-linen.webp',
       waxSealImage: '/assets/library/seals/wax-seal.png',
     },

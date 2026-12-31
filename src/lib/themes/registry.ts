@@ -195,6 +195,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     ornamentStyle: 'phulkari',
     dayNightSupported: true,
     artAssets: {
+      curtainsImage: '/assets/library/frames/kanjeevaram-temple-silk-curtains.webp',
       paperTexture: '/themes/shared/cotton-paper.webp',
       waxSealImage: '/themes/shared/wax-seal.png',
     },
@@ -319,6 +320,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     ornamentStyle: 'jaali',
     dayNightSupported: true,
     artAssets: {
+      curtainsImage: '/assets/library/frames/royal-dakhni-velvet-curtains.webp',
       paperTexture: '/themes/shared/cotton-paper.webp',
       waxSealImage: '/themes/shared/wax-seal.png',
     },
@@ -442,6 +444,7 @@ export const THEME_REGISTRY: ThemeConfig[] = [
     ornamentStyle: 'cathedral',
     dayNightSupported: false,
     artAssets: {
+      backdropImage: '/assets/library/florals/ivory-lace-pearl-backdrop.webp',
       paperTexture: '/themes/shared/cotton-paper.webp',
       waxSealImage: '/themes/shared/wax-seal.png',
     },
