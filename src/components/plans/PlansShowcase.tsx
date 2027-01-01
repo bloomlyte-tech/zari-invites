@@ -22,7 +22,6 @@ const PLAN_DETAILS = PRICING_PLANS.map((p) => ({
 
 const TIER_LABEL_KEY: Record<PlanTier, TranslationKey> = {
   free: 'tierFree',
-  classic: 'tierClassic',
   royal: 'tierRoyal',
   concierge: 'tierConcierge',
 };
@@ -137,7 +136,7 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
         <div
           ref={scrollRef}
           onScroll={handleCarouselScroll}
-          className="-mx-4 my-1 flex min-h-0 flex-1 snap-x snap-mandatory items-stretch gap-4 overflow-x-auto overflow-y-hidden px-4 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:my-8 lg:flex-none lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:px-0 lg:py-0"
+          className="-mx-4 my-1 flex min-h-0 flex-1 snap-x snap-mandatory items-stretch gap-4 overflow-x-auto overflow-y-hidden px-4 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:my-8 lg:flex-none lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-0 lg:py-0"
         >
           {PLAN_DETAILS.map((plan, idx) => {
             const amount = priceMap[plan.tier];
@@ -149,9 +148,7 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
                 ? 'zari-trail-outer-concierge'
                 : plan.tier === 'royal'
                   ? 'zari-trail-outer-royal'
-                  : plan.tier === 'classic'
-                    ? 'zari-trail-outer-classic'
-                    : 'zari-trail-outer-free';
+                  : 'zari-trail-outer-free';
 
             return (
               <div

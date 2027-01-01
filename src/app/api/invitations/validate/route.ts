@@ -8,7 +8,7 @@ import { getThemeConfig } from '@/lib/themes/registry';
 const ValidatePublishSchema = z.object({
   timezone: z.string().trim().min(1).max(64).default('Asia/Kolkata'),
   themeId: z.string().trim().max(64).optional(),
-  planTier: z.enum(['free', 'classic', 'royal', 'concierge']).optional(),
+  planTier: z.enum(['free', 'royal', 'concierge']).optional(),
   subEvents: z
     .array(
       z.object({

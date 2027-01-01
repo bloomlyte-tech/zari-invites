@@ -1134,7 +1134,7 @@ export const DEMO_INVITATIONS: Record<string, DemoInvitationBundle> = {
     invitation: {
       slug: 'demo-sandalwood',
       ownerUid: 'demo',
-      planTier: 'classic',
+      planTier: 'royal',
       watermarkEnabled: true,
       currency: 'INR',
       timezone: 'Asia/Kolkata',
@@ -1194,7 +1194,7 @@ export const DEMO_INVITATIONS: Record<string, DemoInvitationBundle> = {
     invitation: {
       slug: 'demo-garden',
       ownerUid: 'demo',
-      planTier: 'classic',
+      planTier: 'royal',
       watermarkEnabled: true,
       currency: 'USD',
       timezone: 'America/New_York',
@@ -1388,7 +1388,7 @@ function makeExtraDemo(opts: {
 Object.assign(DEMO_INVITATIONS, {
   'banarasi-brocade-lotus': makeExtraDemo({
     slug: 'banarasi-brocade', themeId: 'banarasi-brocade-lotus', religion: 'hindu',
-    openingStyle: 'lotus-bloom', planTier: 'classic', hostNames: 'Meera & Aditya',
+    openingStyle: 'lotus-bloom', planTier: 'royal', hostNames: 'Meera & Aditya',
     headline: 'Together with our families, we joyfully invite you to celebrate our marriage',
     greetingLine: 'Shubh Vivah · Varanasi', venueName: 'Nadesar Courtyard',
     address: 'Mint House Road, Varanasi, Uttar Pradesh', dateIso: '2027-02-21', startTime: '18:00',
@@ -1409,7 +1409,7 @@ Object.assign(DEMO_INVITATIONS, {
   }),
   'andalusian-courtyard-tile': makeExtraDemo({
     slug: 'andalusian-tile', themeId: 'andalusian-courtyard-tile', religion: 'islamic',
-    openingStyle: 'bifold-doors', planTier: 'classic', hostNames: 'Zara & Tariq',
+    openingStyle: 'bifold-doors', planTier: 'royal', hostNames: 'Zara & Tariq',
     headline: 'With gratitude and joy, our families invite you to our Nikah celebration',
     greetingLine: 'Nikah & Walima · Bengaluru', isRtl: false, venueName: 'Emerald Courtyard Hall',
     address: 'Richmond Road, Bengaluru, Karnataka', dateIso: '2027-03-14', startTime: '17:30',
@@ -1430,7 +1430,7 @@ Object.assign(DEMO_INVITATIONS, {
   }),
   'candlelight-linen-editorial': makeExtraDemo({
     slug: 'candlelight-linen', themeId: 'candlelight-linen-editorial', religion: 'christian',
-    openingStyle: 'diya-ignition', planTier: 'classic', hostNames: 'Clara & Daniel',
+    openingStyle: 'diya-ignition', planTier: 'royal', hostNames: 'Clara & Daniel',
     headline: 'Request the honor of your presence at an evening celebration of vows',
     greetingLine: 'Evening Ceremony · Kochi', venueName: 'Fort Linen Manor',
     address: 'Princess Street, Fort Kochi, Kerala', dateIso: '2027-01-24', startTime: '17:00',
@@ -1451,7 +1451,7 @@ Object.assign(DEMO_INVITATIONS, {
   }),
   'patiala-saffron-paisley': makeExtraDemo({
     slug: 'patiala-paisley', themeId: 'patiala-saffron-paisley', religion: 'sikh',
-    openingStyle: 'latkan-ribbon-untie', planTier: 'classic', hostNames: 'Simran & Kabir',
+    openingStyle: 'latkan-ribbon-untie', planTier: 'royal', hostNames: 'Simran & Kabir',
     headline: 'With warm hearts and elders’ blessings, join us for our Anand Karaj',
     greetingLine: 'Anand Karaj · Patiala', venueName: 'Qila Garden Pavilion',
     address: 'Baradari Gardens, Patiala, Punjab', dateIso: '2027-02-28', startTime: '09:30',
@@ -1503,7 +1503,7 @@ Object.assign(DEMO_INVITATIONS, {
   }),
   'art-deco-gatsby-brass': makeExtraDemo({
     slug: 'art-deco-brass', themeId: 'art-deco-gatsby-brass', religion: 'secular',
-    openingStyle: 'bifold-doors', planTier: 'classic', hostNames: 'Tara & Dev',
+    openingStyle: 'bifold-doors', planTier: 'royal', hostNames: 'Tara & Dev',
     headline: 'Step behind the brass doors for a dazzling night of jazz and vows',
     greetingLine: 'Art Deco Celebration · New Delhi', venueName: 'Brass Conservatory',
     address: 'Mehrauli, New Delhi 110030', dateIso: '2027-07-04', startTime: '19:30',
@@ -1513,7 +1513,7 @@ Object.assign(DEMO_INVITATIONS, {
   }),
   'amalfi-botanical-watercolor': makeExtraDemo({
     slug: 'amalfi-watercolor', themeId: 'amalfi-botanical-watercolor', religion: 'secular',
-    openingStyle: 'veil-lift', planTier: 'classic', hostNames: 'Sofia & Luca',
+    openingStyle: 'veil-lift', planTier: 'royal', hostNames: 'Sofia & Luca',
     headline: 'Sunlight, olive groves, and a weekend to celebrate by the coast',
     greetingLine: 'Destination Weekend · Amalfi', venueName: 'Villa Limone Terrace',
     address: 'Via Ravello, Amalfi, Italy', dateIso: '2027-07-24', startTime: '17:00',
@@ -1544,7 +1544,7 @@ Object.assign(DEMO_INVITATIONS, {
   }),
   'parisian-monogram-letterpress': makeExtraDemo({
     slug: 'parisian-monogram', themeId: 'parisian-monogram-letterpress', religion: 'secular',
-    openingStyle: 'palm-fan', planTier: 'classic', hostNames: 'Camille & Arjun',
+    openingStyle: 'palm-fan', planTier: 'royal', hostNames: 'Camille & Arjun',
     headline: 'Please join us for an afternoon of fine stationery, conversation, and vows',
     greetingLine: 'Atelier Celebration · Paris', venueName: 'Salon Saint-Germain',
     address: 'Rue du Bac, Paris 75007, France', dateIso: '2027-09-18', startTime: '16:00',

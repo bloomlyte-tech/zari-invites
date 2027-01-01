@@ -79,8 +79,8 @@ function getVisitTaglineIndex(): number {
 }
 
 function getTierDotColor(tier: TemplateTier): string {
+  if (tier === 'concierge') return '#F2D88F';
   if (tier === 'royal') return '#C8A24A';
-  if (tier === 'classic') return '#F2D88F';
   return '#FAF6F0';
 }
 
@@ -93,7 +93,7 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
   const totalCount = THEME_REGISTRY.length;
 
   const tierLabel = (tier: TemplateTier): string =>
-    tier === 'free' ? t('tierFree') : tier === 'classic' ? t('tierClassic') : t('tierRoyal');
+    tier === 'free' ? t('tierFree') : tier === 'concierge' ? t('tierConcierge') : t('tierRoyal');
 
   return (
     <div
@@ -282,7 +282,7 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
               {t('browseAllThemes').replace(/\b\d+\b/, String(totalCount))}
             </p>
             <span className="text-[10px] uppercase tracking-[0.16em] text-[#FAF6F0]/75">
-              {t('tierFree')} · {t('tierClassic')} · {t('tierRoyal')}
+              {t('tierFree')} · {t('tierRoyal')} · {t('tierConcierge')}
             </span>
           </Link>
         </div>

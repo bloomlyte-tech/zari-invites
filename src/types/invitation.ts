@@ -48,7 +48,7 @@ export const IanaTimezoneSchema = z
 export const CurrencyCodeSchema = z.enum(['INR', 'USD', 'AED', 'GBP']);
 export type CurrencyCode = z.infer<typeof CurrencyCodeSchema>;
 
-export const PlanTierSchema = z.enum(['free', 'classic', 'royal', 'concierge']);
+export const PlanTierSchema = z.enum(['free', 'royal', 'concierge']);
 export type PlanTier = z.infer<typeof PlanTierSchema>;
 
 export const OpeningStyleSchema = z.enum([
@@ -102,7 +102,6 @@ export type PaymentMode = z.infer<typeof PaymentModeSchema>;
 export const TierPricingSchema = z.object({
   symbol: z.string().min(1).max(8),
   free: z.number().nonnegative(),
-  classic: z.number().nonnegative(),
   royal: z.number().nonnegative(),
   concierge: z.number().nonnegative(),
 });
@@ -141,7 +140,6 @@ export const AppSettingsSchema = z.object({
   }),
   limits: z.object({
     free: TierLimitsSchema,
-    classic: TierLimitsSchema,
     royal: TierLimitsSchema,
     concierge: TierLimitsSchema,
   }),
@@ -346,7 +344,7 @@ export type OrderStatus = z.infer<typeof OrderStatusSchema>;
 export const OrderSchema = z.object({
   slug: SlugSchema,
   ownerUid: z.string().trim().min(1).max(128),
-  planTier: z.enum(['classic', 'royal', 'concierge']),
+  planTier: z.enum(['royal', 'concierge']),
   amount: z.number().nonnegative(),
   currency: CurrencyCodeSchema,
   paymentMethod: PaymentModeSchema,

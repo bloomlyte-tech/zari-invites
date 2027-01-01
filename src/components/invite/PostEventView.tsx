@@ -63,7 +63,7 @@ export function PostEventView({
   const localeMeta = getLocaleMeta(locale);
 
   const tierRank = TIER_RANK[invitation.planTier] ?? 0;
-  const isClassicPlus = tierRank >= TIER_RANK.classic;
+  const isPaidPlus = tierRank >= TIER_RANK.royal;
   const isRoyalPlus = tierRank >= TIER_RANK.royal;
   const isConcierge = tierRank >= TIER_RANK.concierge;
 
@@ -85,12 +85,12 @@ export function PostEventView({
   const [feedback, setFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
 
   const displayTitle =
-    isClassicPlus && postEvent?.title?.trim()
+    isPaidPlus && postEvent?.title?.trim()
       ? postEvent.title.trim()
       : dict.postEventDefaultTitle;
 
   const displayNote =
-    isClassicPlus && postEvent?.note?.trim()
+    isPaidPlus && postEvent?.note?.trim()
       ? postEvent.note.trim()
       : dict.postEventDefaultNote;
 
@@ -283,8 +283,8 @@ export function PostEventView({
               </section>
             )}
 
-          {/* Classic+ Readable Blessings Wall */}
-          {isClassicPlus && blessings.length > 0 && (
+          {/* Royal+ Readable Blessings Wall */}
+          {isPaidPlus && blessings.length > 0 && (
             <section className="flex flex-col gap-3 text-start">
               <div className="flex items-center justify-center gap-1.5 font-sans text-[10px] font-semibold uppercase tracking-[0.2em]" style={{ color: palette.accent }}>
                 <Heart className="h-3.5 w-3.5" aria-hidden="true" />

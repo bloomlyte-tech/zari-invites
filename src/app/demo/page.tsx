@@ -25,7 +25,7 @@ export default function DemoGalleryPage() {
             Eighteen Multicultural Editions
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed" style={{ color: 'var(--portal-ink-muted)' }}>
-            Tap any card to preview its Free, Classic, or Royal edition live — featuring 9 ceremonial opening rituals, 6 languages (including RTL Urdu), and stationery RSVP.
+            Tap any card to preview its Free, Royal, or Concierge edition live — featuring ceremonial opening rituals, 6 languages (including RTL Urdu), and stationery RSVP.
           </p>
         </section>
 
@@ -54,14 +54,15 @@ export default function DemoGalleryPage() {
                   style={{ borderColor: theme.palette.accentSoft }}
                 />
                 <div className="absolute end-4 top-4">
-                  {theme.requiredTier === 'royal' ? (
+                  {theme.requiredTier === 'concierge' ? (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#C8A24A] bg-[#3B0D19] px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#F2D88F]">
+                      <Crown className="h-2.5 w-2.5" aria-hidden="true" />
+                      Concierge
+                    </span>
+                  ) : theme.requiredTier === 'royal' ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-[#C8A24A] px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#0B0B0C]">
                       <Crown className="h-2.5 w-2.5" aria-hidden="true" />
                       Royal
-                    </span>
-                  ) : theme.requiredTier === 'classic' ? (
-                    <span className="inline-flex items-center rounded-full border border-[#C8A24A] px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em]" style={{ color: theme.palette.accent }}>
-                      Classic
                     </span>
                   ) : (
                     <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em]" style={{ borderColor: theme.palette.accentSoft, color: theme.palette.inkMuted }}>

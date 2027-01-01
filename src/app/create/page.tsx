@@ -168,11 +168,11 @@ const OPENINGS: Array<{ id: OpeningStyle; label: string; badge?: string }> = [
   { id: 'wax-envelope', label: 'Wax-Seal Envelope' },
   { id: 'toran-pull', label: 'Marigold Toran Pull' },
   { id: 'palm-fan', label: 'Palm Fan Folio' },
-  { id: 'diya-ignition', label: 'Diya Wick Ignition', badge: 'Classic+' },
-  { id: 'jaali-shadow-sweep', label: 'Backlit Jaali Shadow Sweep', badge: 'Classic+' },
-  { id: 'bifold-doors', label: 'Carved Bi-Fold Doors', badge: 'Classic+' },
-  { id: 'velvet-curtains', label: 'Velvet Curtains', badge: 'Classic+' },
-  { id: 'lotus-bloom', label: 'Lotus Bloom', badge: 'Classic+' },
+  { id: 'diya-ignition', label: 'Diya Wick Ignition', badge: 'Royal' },
+  { id: 'jaali-shadow-sweep', label: 'Backlit Jaali Shadow Sweep', badge: 'Royal' },
+  { id: 'bifold-doors', label: 'Carved Bi-Fold Doors', badge: 'Royal' },
+  { id: 'velvet-curtains', label: 'Velvet Curtains', badge: 'Royal' },
+  { id: 'lotus-bloom', label: 'Lotus Bloom', badge: 'Royal' },
   { id: 'sarovar-ripple', label: 'Sarovar Dawn Ripple', badge: 'Royal' },
   { id: 'royal-scroll', label: 'Royal Scroll', badge: 'Royal' },
   { id: 'kolam-trace', label: 'Kolam Trace Mandala', badge: 'Royal' },
@@ -267,7 +267,7 @@ function CreatorWizardInner() {
   const [brideName, setBrideName] = useState('');
   const [groomName, setGroomName] = useState('');
   const [groomFirst, setGroomFirst] = useState(false);
-  const [lockedPrefillNotice, setLockedPrefillNotice] = useState<'classic' | 'royal' | null>(null);
+  const [lockedPrefillNotice, setLockedPrefillNotice] = useState<'royal' | null>(null);
   const isNonWedding = NON_WEDDING_EVENTS.has(eventCategory);
   const hostNames = useMemo(() => {
     const a = brideName.trim();
@@ -350,7 +350,7 @@ function CreatorWizardInner() {
   }, [editingMeta?.planTier, activeTheme.requiredTier]);
   // Authoritative owned tier for Auto-Fill unlocks (BUG-22 #1 — never caches a prior paid session)
   const ownedPrefillTier: PlanTier = editingMeta?.planTier ?? 'free';
-  const canPasteJson = isAdminUser || TIER_RANK[ownedPrefillTier] >= TIER_RANK.classic;
+  const canPasteJson = isAdminUser || TIER_RANK[ownedPrefillTier] >= TIER_RANK.royal;
   const canScanCard = isAdminUser || TIER_RANK[ownedPrefillTier] >= TIER_RANK.royal;
   const tierLimits = limitsConfig[effectiveTier] ?? DEFAULT_APP_SETTINGS.limits.free;
   const tierCaps = useMemo(() => getPlanCapabilities(effectiveTier), [effectiveTier]);
@@ -1805,10 +1805,10 @@ function CreatorWizardInner() {
                 </p>
                 <span
                   className={`shrink-0 rounded-full px-2 py-0.5 text-[8px] font-semibold uppercase tracking-[0.12em] ${
-                    activeTheme.requiredTier === 'royal'
-                      ? 'bg-[#C8A24A] text-[#0B0B0C]'
-                      : activeTheme.requiredTier === 'classic'
-                        ? 'border border-[#9A7622]/60 bg-[#FAF7F2] text-[#7D5E16] dark:border-[#F2D88F]/70 dark:bg-[#0B0B0C] dark:text-[#F2D88F]'
+                    activeTheme.requiredTier === 'concierge'
+                      ? 'border border-[#C8A24A]/70 bg-[#3B0D19] text-[#F2D88F]'
+                      : activeTheme.requiredTier === 'royal'
+                        ? 'bg-[#C8A24A] text-[#0B0B0C]'
                         : 'border border-slate-400/50 bg-slate-200/70 text-slate-800 dark:border-white/25 dark:bg-black/50 dark:text-[#FAF6F0]'
                   }`}
                 >
@@ -2117,7 +2117,7 @@ function CreatorWizardInner() {
                         {(
                           [
                             { id: 'scan', label: t('autoFillScanCard'), unlocked: canScanCard, reqTier: 'royal' as const },
-                            { id: 'json', label: t('autoFillPasteJson'), unlocked: canPasteJson, reqTier: 'classic' as const },
+                            { id: 'json', label: t('autoFillPasteJson'), unlocked: canPasteJson, reqTier: 'royal' as const },
                             { id: 'manual', label: t('autoFillManual'), unlocked: true, reqTier: 'free' as const },
                           ] as const
                         ).map((opt) => {
@@ -2128,7 +2128,7 @@ function CreatorWizardInner() {
                               type="button"
                               onClick={() => {
                                 if (!opt.unlocked) {
-                                  setLockedPrefillNotice(opt.reqTier === 'royal' ? 'royal' : 'classic');
+                                  setLockedPrefillNotice('royal');
                                   return;
                                 }
                                 setLockedPrefillNotice(null);
@@ -2162,11 +2162,9 @@ function CreatorWizardInner() {
                           color: 'var(--text-primary)',
                         }}
                       >
-                        <span>
-                          {lockedPrefillNotice === 'royal'
-                            ? 'AI Card Scanner is unlocked on Royal and Concierge plans.'
-                            : 'Paste JSON (Any AI App) is unlocked on Classic, Royal, and Concierge plans.'}
-                        </span>
+                          <span>
+                            AI Card Scanner and Paste JSON (Any AI App) are unlocked on Royal (₹499) and Concierge (₹999) plans.
+                          </span>
                         <a
                           href={
                             editingMeta?.slug
@@ -2749,7 +2747,7 @@ function CreatorWizardInner() {
                       Activates automatically 6 hours after your final event. RSVPs close cleanly while guests see your keepsake page.
                     </p>
 
-                    {TIER_RANK[effectiveTier] >= TIER_RANK.classic && (
+                    {TIER_RANK[effectiveTier] >= TIER_RANK.royal && (
                       <div className="flex flex-col gap-2.5">
                         <input
                           type="text"

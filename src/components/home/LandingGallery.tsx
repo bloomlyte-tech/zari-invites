@@ -63,17 +63,18 @@ function getAestheticTags(theme: ThemeConfig): AestheticFilterId[] {
 }
 
 function TierBadge({ tier, label }: { tier: TemplateTier; label: string }) {
-  if (tier === 'royal') {
+  if (tier === 'concierge') {
     return (
-      <span className="inline-flex items-center gap-0.5 rounded-full bg-[#C8A24A] px-2 py-0.5 text-[8px] font-semibold uppercase tracking-[0.12em] text-[#0B0B0C] shadow">
+      <span className="inline-flex items-center gap-0.5 rounded-full border border-[#C8A24A] bg-[#3B0D19] px-2 py-0.5 text-[8px] font-semibold uppercase tracking-[0.12em] text-[#F2D88F] shadow">
         <Crown className="h-2.5 w-2.5" aria-hidden="true" />
         {label}
       </span>
     );
   }
-  if (tier === 'classic') {
+  if (tier === 'royal') {
     return (
-      <span className="inline-flex items-center rounded-full border border-[#F2D88F]/70 bg-[#0B0B0C]/85 px-2 py-0.5 text-[8px] font-semibold uppercase tracking-[0.12em] text-[#F2D88F] backdrop-blur-sm">
+      <span className="inline-flex items-center gap-0.5 rounded-full bg-[#C8A24A] px-2 py-0.5 text-[8px] font-semibold uppercase tracking-[0.12em] text-[#0B0B0C] shadow">
+        <Crown className="h-2.5 w-2.5" aria-hidden="true" />
         {label}
       </span>
     );
@@ -113,7 +114,7 @@ export function LandingGallery({
   const hasMore = filtered.length > visibleCount;
 
   const tierLabel = (tier: TemplateTier): string =>
-    tier === 'free' ? t('tierFree') : tier === 'classic' ? t('tierClassic') : t('tierRoyal');
+    tier === 'free' ? t('tierFree') : tier === 'concierge' ? t('tierConcierge') : t('tierRoyal');
 
   return (
     <section id="themes" className="mx-auto w-full max-w-6xl px-3.5 pb-16 pt-4 sm:px-8">
@@ -163,7 +164,7 @@ export function LandingGallery({
 
       {/* Consistent Capitalized Tier Filter Pills */}
       <div className="mb-6 flex items-center justify-center gap-1.5">
-        {(['all', 'free', 'classic', 'royal'] as const).map((tier) => {
+        {(['all', 'free', 'royal', 'concierge'] as const).map((tier) => {
           const active = tierFilter === tier;
           const label = tier === 'all' ? t('filterAll') : tierLabel(tier);
           return (
@@ -192,10 +193,10 @@ export function LandingGallery({
         {shown.map((theme) => {
           const demoSlug = SHOWCASE_DEMO_BY_THEME_ID[theme.id]?.slug ?? theme.id;
           const glowClass =
-            theme.requiredTier === 'royal'
-              ? 'zari-glow-royal'
-              : theme.requiredTier === 'classic'
-                ? 'zari-glow-classic'
+            theme.requiredTier === 'concierge'
+              ? 'zari-glow-concierge'
+              : theme.requiredTier === 'royal'
+                ? 'zari-glow-royal'
                 : 'zari-glow-free';
 
           return (

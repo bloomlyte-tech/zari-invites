@@ -88,11 +88,11 @@ export async function PATCH(req: NextRequest) {
 
       // Approve & atomically unlock invitation tier + remove watermark
       const slug = String(order.slug ?? '');
-      const planTier = (['classic', 'royal', 'concierge'].includes(String(order.planTier))
+      const planTier = (['royal', 'concierge'].includes(String(order.planTier))
         ? String(order.planTier)
-        : 'classic') as 'classic' | 'royal' | 'concierge';
+        : 'royal') as 'royal' | 'concierge';
 
-      const validityDays = settings.limits[planTier]?.validityDays ?? 180;
+      const validityDays = settings.limits[planTier]?.validityDays ?? 365;
       const expiresAt = new Date(Date.now() + validityDays * 86400 * 1000).toISOString();
 
       const inviteRef = slug ? adminDb.collection('invitations').doc(slug) : null;

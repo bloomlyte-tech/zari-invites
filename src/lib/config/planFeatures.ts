@@ -20,9 +20,8 @@ export interface PlanCapabilities {
 
 const TIER_RANK: Record<PlanTier, number> = {
   free: 0,
-  classic: 1,
-  royal: 2,
-  concierge: 3,
+  royal: 1,
+  concierge: 2,
 };
 
 /**
@@ -41,9 +40,9 @@ export function getPlanCapabilities(
     planTier,
     watermarkEnabled: tierLimits.watermarkEnabled,
     allOpenings: tierLimits.allOpenings,
-    personalizedGreeting: rank >= TIER_RANK.classic,
-    oneTapBlessings: rank >= TIER_RANK.classic,
-    dressCodeSwatches: rank >= TIER_RANK.classic,
+    personalizedGreeting: rank >= TIER_RANK.royal,
+    oneTapBlessings: rank >= TIER_RANK.royal,
+    dressCodeSwatches: rank >= TIER_RANK.royal,
     dayNightSlider: rank >= TIER_RANK.royal && flags.dayToNightEnabled,
     scratchCard: rank >= TIER_RANK.royal && flags.scratchRevealEnabled,
     blessingsWall: rank >= TIER_RANK.royal && flags.blessingsWallEnabled,

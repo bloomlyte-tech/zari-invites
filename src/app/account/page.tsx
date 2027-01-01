@@ -652,7 +652,7 @@ function AccountHubInner() {
                       const canDelete =
                         derived === 'DRAFT' || derived === 'PENDING_PAYMENT' || isPublishedCard;
                       const upgradeTier =
-                        theme.requiredTier !== 'free' ? theme.requiredTier : 'classic';
+                        theme.requiredTier !== 'free' ? theme.requiredTier : 'royal';
                       const statusLabel =
                         derived === 'UNDER_VERIFICATION'
                           ? t('underVerification')

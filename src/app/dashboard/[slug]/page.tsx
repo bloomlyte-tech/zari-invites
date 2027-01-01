@@ -71,7 +71,7 @@ export default function DashboardPage() {
           const invData = invSnap.data();
           const tier = String(invData.planTier ?? 'free');
           setInviteMeta({
-            planTier: (['free', 'classic', 'royal', 'concierge'].includes(tier)
+            planTier: (['free', 'royal', 'concierge'].includes(tier)
               ? tier
               : 'free') as PlanTier,
             hostNames: String(invData.hostNames ?? ''),

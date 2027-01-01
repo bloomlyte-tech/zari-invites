@@ -30,7 +30,7 @@ rules_version = '2';
 //   - slug: string (optional, must match document ID)
 //   - ownerUid: string (required, immutable, 1..128) - owner Firebase Auth UID
 //   - planTier: string (required, immutable for clients) - 'free' on create;
-//       'free' | 'classic' | 'royal' | 'concierge'
+//       'free' | 'royal' | 'concierge'
 //   - watermarkEnabled: bool (required, immutable for clients) - true on create
 //   - aiCreditsUsed: int (optional, 0..1000, immutable for clients) - 0 on create
 //   - aiCache: map (optional, max 50 keys, immutable for clients)
@@ -109,7 +109,7 @@ rules_version = '2';
 //   - status: string (required) - 'pending_verification' on create;
 //       'pending_verification' | 'approved' | 'rejected'
 //   - slug: string (optional, immutable, valid slug owned by caller)
-//   - planTier: string (optional) - 'classic' | 'royal' | 'concierge'
+//   - planTier: string (optional) - 'royal' | 'concierge'
 //   - amount: number (optional, > 0 and <= 1000000)
 //   - currency: string (optional) - 'INR' | 'USD' | 'AED' | 'GBP'
 //   - paymentMethod: string (optional) - 'upi_direct' | 'razorpay' | 'stripe'
@@ -429,7 +429,7 @@ service cloud.firestore {
           'createdAt', 'updatedAt'
         ]) &&
         data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
-        data.planTier in ['free', 'classic', 'royal', 'concierge'] &&
+        data.planTier in ['free', 'royal', 'concierge'] &&
         data.watermarkEnabled is bool &&
         data.get('currency', 'INR') in ['INR', 'USD', 'AED', 'GBP'] &&
         data.get('status', 'draft') in ['draft', 'pending_payment', 'published', 'blocked', 'archived', 'expired'] &&
@@ -557,7 +557,7 @@ service cloud.firestore {
         data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
         data.status in ['pending_verification', 'approved', 'rejected'] &&
         (!('slug' in data) || isValidSlug(data.slug)) &&
-        (!('planTier' in data) || data.planTier in ['classic', 'royal', 'concierge']) &&
+        (!('planTier' in data) || data.planTier in ['royal', 'concierge']) &&
         (!('amount' in data) || (data.amount is number && data.amount > 0 && data.amount <= 1000000)) &&
         (!('currency' in data) || data.currency in ['INR', 'USD', 'AED', 'GBP']) &&
         (!('paymentMethod' in data) || data.paymentMethod in ['upi_direct', 'razorpay', 'stripe']) &&

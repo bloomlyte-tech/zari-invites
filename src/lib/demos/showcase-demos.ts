@@ -910,7 +910,7 @@ export const SHOWCASE_DEMOS: readonly ShowcaseDemoEntry[] = [
     invitation: {
       slug: 'atelier-vows',
       ownerUid: 'demo',
-      planTier: 'classic',
+      planTier: 'royal',
       watermarkEnabled: false,
       currency: 'INR',
       timezone: 'Asia/Kolkata',
@@ -963,7 +963,7 @@ export const SHOWCASE_DEMOS: readonly ShowcaseDemoEntry[] = [
     invitation: {
       slug: 'brass-heirloom',
       ownerUid: 'demo',
-      planTier: 'classic',
+      planTier: 'royal',
       watermarkEnabled: false,
       currency: 'INR',
       timezone: 'Asia/Kolkata',

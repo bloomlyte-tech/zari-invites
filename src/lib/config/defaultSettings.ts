@@ -15,10 +15,10 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   aiCardScannerEnabled: true,
   placesAutocompleteEnabled: true,
   pricing: {
-    INR: { symbol: '₹', free: 0, classic: 399, royal: 599, concierge: 999 },
-    USD: { symbol: '$', free: 0, classic: 9, royal: 19, concierge: 49 },
-    AED: { symbol: 'د.إ', free: 0, classic: 35, royal: 69, concierge: 179 },
-    GBP: { symbol: '£', free: 0, classic: 7, royal: 15, concierge: 39 },
+    INR: { symbol: '₹', free: 0, royal: 499, concierge: 999 },
+    USD: { symbol: '$', free: 0, royal: 19, concierge: 49 },
+    AED: { symbol: 'د.إ', free: 0, royal: 69, concierge: 179 },
+    GBP: { symbol: '£', free: 0, royal: 15, concierge: 39 },
   },
   limits: {
     free: {
@@ -33,19 +33,6 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
       interactiveExtras: false,
       aiStylizer: false,
       csvExport: false,
-    },
-    classic: {
-      maxSubEvents: 5,
-      maxPhotos: 10,
-      maxRsvps: 999999,
-      aiCredits: 3,
-      validityDays: 180,
-      watermarkEnabled: false,
-      allThemes: true,
-      allOpenings: true,
-      interactiveExtras: false,
-      aiStylizer: false,
-      csvExport: true,
     },
     royal: {
       maxSubEvents: 999,

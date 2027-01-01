@@ -57,7 +57,7 @@ export function UpgradeCheckoutClient({
   slug,
   hostNames,
   currentTier,
-  initialTier = 'classic',
+  initialTier = 'royal',
   initialCurrency,
   settings,
 }: UpgradeCheckoutClientProps) {
@@ -446,9 +446,7 @@ export function UpgradeCheckoutClient({
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex flex-wrap items-center gap-1.5">
-                          {tier.id !== 'classic' && (
-                            <Crown className="h-3.5 w-3.5" style={{ color: 'var(--portal-accent)' }} />
-                          )}
+                          <Crown className="h-3.5 w-3.5" style={{ color: 'var(--portal-accent)' }} />
                           <span className="font-serif text-xl font-medium">{tier.name}</span>
                           {isCurrent && (
                             <span

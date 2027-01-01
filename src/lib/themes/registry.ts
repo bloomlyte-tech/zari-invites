@@ -3,7 +3,7 @@ import { EXTRA_THEMES } from './extraThemes';
 import { getTemplateSearchTags } from './searchTags';
 import { getOpeningInteraction, type OpeningInteraction } from './openingInteraction';
 
-export type TemplateTier = 'free' | 'classic' | 'royal' | 'concierge';
+export type TemplateTier = 'free' | 'royal' | 'concierge';
 export type InnerLayoutType =
   | 'arch-sanctuary'
   | 'silk-folio'
@@ -110,7 +110,7 @@ const BASE_THEME_REGISTRY: RawThemeConfig[] = [
     name: 'Marigold Courtyard',
     subtitle: 'Pullable marigold toran, mango leaves & warm ivory cotton',
     tradition: 'hindu',
-    requiredTier: 'classic',
+    requiredTier: 'royal',
     innerLayout: 'courtyard-mosaic',
     defaultOpening: 'toran-pull',
     defaultSacredHeader: 'botanical',
@@ -441,7 +441,7 @@ const BASE_THEME_REGISTRY: RawThemeConfig[] = [
     name: 'Ivory Lace & Pearl',
     subtitle: 'Sheer Chantilly veil lift, pearl strands & dusty-rose florals',
     tradition: 'christian',
-    requiredTier: 'classic',
+    requiredTier: 'royal',
     innerLayout: 'editorial-gazette',
     defaultOpening: 'veil-lift',
     defaultSacredHeader: 'botanical',
@@ -565,7 +565,7 @@ const BASE_THEME_REGISTRY: RawThemeConfig[] = [
     name: 'Darbar Marble Arch',
     subtitle: 'Sarovar dawn water ripple & white marble gold glow',
     tradition: 'sikh',
-    requiredTier: 'classic',
+    requiredTier: 'royal',
     innerLayout: 'arch-sanctuary',
     defaultOpening: 'sarovar-ripple',
     defaultSacredHeader: 'none',
@@ -647,7 +647,7 @@ const BASE_THEME_REGISTRY: RawThemeConfig[] = [
     name: 'Sandalwood Sanctuary',
     subtitle: 'Carved sandalwood & ivory double doors with lotus lattice',
     tradition: 'jain',
-    requiredTier: 'classic',
+    requiredTier: 'royal',
     innerLayout: 'arch-sanctuary',
     defaultOpening: 'bifold-doors',
     defaultSacredHeader: 'botanical',
@@ -771,7 +771,7 @@ const BASE_THEME_REGISTRY: RawThemeConfig[] = [
     name: 'Botanical Garden Bloom',
     subtitle: 'Blush peonies, sage eucalyptus & champagne lotus bloom',
     tradition: 'secular',
-    requiredTier: 'classic',
+    requiredTier: 'royal',
     innerLayout: 'courtyard-mosaic',
     defaultOpening: 'lotus-bloom',
     defaultSacredHeader: 'botanical',

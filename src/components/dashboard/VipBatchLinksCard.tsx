@@ -48,7 +48,7 @@ export function VipBatchLinksCard({
   language = 'en',
 }: VipBatchLinksCardProps) {
   const dict = getDictionary(language);
-  const isUnlocked = planTier === 'classic' || planTier === 'royal' || planTier === 'concierge';
+  const isUnlocked = planTier === 'royal' || planTier === 'concierge';
 
   const [rawInput, setRawInput] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -111,7 +111,7 @@ export function VipBatchLinksCard({
           className="rounded-full border px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em]"
           style={{ borderColor: 'var(--portal-accent)', color: 'var(--portal-accent-strong)' }}
         >
-          {isUnlocked ? `${planTier.toUpperCase()} UNLOCKED` : 'Classic+'}
+          {isUnlocked ? `${planTier.toUpperCase()} UNLOCKED` : 'Royal+'}
         </span>
       </div>
 
@@ -122,10 +122,10 @@ export function VipBatchLinksCard({
         >
           <Lock className="h-6 w-6" style={{ color: 'var(--portal-accent)' }} aria-hidden="true" />
           <p className="max-w-md text-xs leading-relaxed" style={{ color: 'var(--portal-ink-muted)' }}>
-            Personalized guest greeting links (<code>?to=Sharma+Family</code>) and batch WhatsApp sharing are unlocked on Classic, Royal, and Concierge tiers.
+            Personalized guest greeting links (<code>?to=Sharma+Family</code>) and batch WhatsApp sharing are unlocked on Royal and Concierge tiers.
           </p>
           <Link
-            href={`/upgrade/${encodeURIComponent(slug)}?tier=classic`}
+            href={`/upgrade/${encodeURIComponent(slug)}?tier=royal`}
             className="zari-btn-primary inline-flex min-h-[42px] items-center rounded-full border px-5 text-[11px] font-semibold uppercase tracking-[0.14em]"
           >
             Upgrade to Unlock

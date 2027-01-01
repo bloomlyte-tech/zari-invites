@@ -132,9 +132,9 @@ export async function POST(req: NextRequest) {
   }
 
   const data = snap.data() ?? {};
-  const planTier = (['free', 'classic', 'royal', 'concierge'].includes(String(data.planTier))
+  const planTier = (['free', 'royal', 'concierge'].includes(String(data.planTier))
     ? String(data.planTier)
-    : 'free') as 'free' | 'classic' | 'royal' | 'concierge';
+    : 'free') as 'free' | 'royal' | 'concierge';
   const tierLimit = settings.limits[planTier]?.aiCredits ?? 0;
   const usedCredits = Number(data.aiCreditsUsed ?? 0);
 

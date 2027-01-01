@@ -72,7 +72,7 @@ export function ShareHubClient({
   const [creditsUsed, setCreditsUsed] = useState(aiCreditsUsed);
   const [copiedTarget, setCopiedTarget] = useState<'url' | 'caption' | null>(null);
 
-  const isClassicPlus = planTier !== 'free';
+  const isPaidPlan = planTier !== 'free';
   const creditsRemaining = Math.max(0, aiCreditsLimit - creditsUsed);
 
   const inviteUrl = useMemo(
@@ -288,7 +288,7 @@ export function ShareHubClient({
               <UserPlus className="h-4 w-4" style={{ color: 'var(--portal-accent)' }} />
               <h2 className="font-serif text-xl font-medium">Personalized Guest Link</h2>
             </div>
-            {!isClassicPlus && (
+            {!isPaidPlan && (
               <span
                 className="rounded-full border px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em]"
                 style={{
@@ -296,7 +296,7 @@ export function ShareHubClient({
                   color: 'var(--portal-accent-strong)',
                 }}
               >
-                Classic+
+                Royal+
               </span>
             )}
           </div>
@@ -346,11 +346,11 @@ export function ShareHubClient({
             {copiedTarget === 'url' ? 'Link Copied' : 'Copy Personalized Link'}
           </button>
 
-          {!isClassicPlus && (
+          {!isPaidPlan && (
             <p className="text-[11px] leading-relaxed" style={{ color: 'var(--portal-ink-muted)' }}>
               Previewing live here — greeting banners for <code className="text-[10px]">?to=</code> guests unlock on{' '}
               <Link href="/plans" className="underline" style={{ color: 'var(--portal-accent-strong)' }}>
-                Classic &amp; above
+                Royal &amp; above
               </Link>
               .
             </p>
@@ -459,7 +459,7 @@ export function ShareHubClient({
                   : 'AI Credits Used'}
             </button>
           ) : (
-            !isClassicPlus && (
+            !isPaidPlan && (
               <Link
                 href="/plans"
                 className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border border-dashed px-3 text-[11px]"
