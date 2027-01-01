@@ -887,13 +887,30 @@ function CreatorWizardInner() {
     try {
       const cleanData = stripUndefined(parsed.data);
       const docRef = doc(db, 'invitations', parsed.data.slug);
+      const debugShape = {
+        path: targetPath,
+        uid: activeUser.uid,
+        keys: Object.keys(cleanData).sort(),
+        planTier: cleanData.planTier,
+        watermarkEnabled: cleanData.watermarkEnabled,
+        status: cleanData.status,
+        paymentStatus: cleanData.paymentStatus ?? null,
+        openingStyle: cleanData.openingStyle,
+        religion: cleanData.religion,
+        language: cleanData.language,
+        subEvent0Keys: cleanData.subEvents[0] ? Object.keys(cleanData.subEvents[0]).sort() : [],
+        subEvent0Colors: cleanData.subEvents[0]?.dressCodeColors ?? [],
+        extrasKeys: Object.keys(cleanData.interactiveExtras).sort(),
+        aiCreditsUsed: cleanData.aiCreditsUsed,
+        createdAt: cleanData.createdAt,
+        expiresAt: cleanData.expiresAt,
+      };
       try {
         await setDoc(docRef, cleanData);
       } catch (firstErr) {
         const code = (firstErr as { code?: string })?.code ?? '';
         console.error('[Create] Draft write failed (attempt 1):', {
-          path: targetPath,
-          uid: activeUser.uid,
+          ...debugShape,
           code,
           message: firstErr instanceof Error ? firstErr.message : String(firstErr),
         });
