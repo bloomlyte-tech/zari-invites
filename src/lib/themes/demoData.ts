@@ -974,7 +974,7 @@ export const DEMO_INVITATIONS: Record<string, DemoInvitationBundle> = {
     invitation: {
       slug: 'demo-kesari',
       ownerUid: 'demo',
-      planTier: 'free',
+      planTier: 'royal',
       watermarkEnabled: true,
       currency: 'INR',
       timezone: 'Asia/Kolkata',
@@ -1084,7 +1084,7 @@ export const DEMO_INVITATIONS: Record<string, DemoInvitationBundle> = {
     invitation: {
       slug: 'demo-stupa',
       ownerUid: 'demo',
-      planTier: 'free',
+      planTier: 'royal',
       watermarkEnabled: true,
       currency: 'INR',
       timezone: 'Asia/Kolkata',
@@ -1332,7 +1332,7 @@ function makeExtraDemo(opts: {
       slug: `demo-${opts.slug}`,
       ownerUid: 'demo',
       planTier: opts.planTier,
-      watermarkEnabled: opts.planTier === 'free',
+      watermarkEnabled: false,
       currency: 'INR',
       timezone: 'Asia/Kolkata',
       religion: opts.religion,
@@ -1399,7 +1399,7 @@ Object.assign(DEMO_INVITATIONS, {
   }),
   'sandalwood-minimal-vows': makeExtraDemo({
     slug: 'sandalwood-vows', themeId: 'sandalwood-minimal-vows', religion: 'hindu',
-    openingStyle: 'latkan-ribbon-untie', planTier: 'free', hostNames: 'Kavya & Pranav',
+    openingStyle: 'latkan-ribbon-untie', planTier: 'royal', hostNames: 'Kavya & Pranav',
     headline: 'An intimate celebration of love, family, and timeless vows',
     greetingLine: 'Warmly Inviting You · Mysuru', venueName: 'Heritage Sandal Pavilion',
     address: 'Lalitha Mahal Road, Mysuru, Karnataka', dateIso: '2027-03-08', startTime: '10:30',
@@ -1419,7 +1419,7 @@ Object.assign(DEMO_INVITATIONS, {
   }),
   'botanical-minimal-nikah': makeExtraDemo({
     slug: 'botanical-nikah', themeId: 'botanical-minimal-nikah', religion: 'islamic',
-    openingStyle: 'veil-lift', planTier: 'free', hostNames: 'Amina & Yusuf',
+    openingStyle: 'veil-lift', planTier: 'royal', hostNames: 'Amina & Yusuf',
     headline: 'Join us in prayer and gratitude as we begin our new chapter together',
     greetingLine: 'With Warm Blessings · Mumbai', venueName: 'Alabaster Garden Conservatory',
     address: 'Bandra West, Mumbai, Maharashtra', dateIso: '2027-04-03', startTime: '16:30',
@@ -1461,7 +1461,7 @@ Object.assign(DEMO_INVITATIONS, {
   }),
   'modern-kora-silk': makeExtraDemo({
     slug: 'modern-kora', themeId: 'modern-kora-silk', religion: 'sikh',
-    openingStyle: 'palm-fan', planTier: 'free', hostNames: 'Harleen & Arjun',
+    openingStyle: 'palm-fan', planTier: 'royal', hostNames: 'Harleen & Arjun',
     headline: 'Celebrating love, simplicity, and togetherness with our closest people',
     greetingLine: 'Intimate Gathering · Chandigarh', venueName: 'Kora Terrace Courtyard',
     address: 'Sector 9, Chandigarh 160009', dateIso: '2027-03-21', startTime: '10:00',
@@ -1472,7 +1472,7 @@ Object.assign(DEMO_INVITATIONS, {
   }),
   'shwetambar-ivory-filigree': makeExtraDemo({
     slug: 'shwetambar-ivory', themeId: 'shwetambar-ivory-filigree', religion: 'jain',
-    openingStyle: 'wax-envelope', planTier: 'free', hostNames: 'Diya & Siddharth',
+    openingStyle: 'wax-envelope', planTier: 'royal', hostNames: 'Diya & Siddharth',
     headline: 'With peace and family blessings, we invite you to celebrate our Hastmilap',
     greetingLine: 'Hastmilap · Ahmedabad', venueName: 'Porcelain Marble Hall',
     address: 'SG Highway, Ahmedabad, Gujarat', dateIso: '2027-04-11', startTime: '10:00',
@@ -1534,7 +1534,7 @@ Object.assign(DEMO_INVITATIONS, {
   }),
   'desert-terracotta-arch': makeExtraDemo({
     slug: 'desert-terracotta', themeId: 'desert-terracotta-arch', religion: 'secular',
-    openingStyle: 'toran-pull', planTier: 'free', hostNames: 'Riya & Omar',
+    openingStyle: 'toran-pull', planTier: 'royal', hostNames: 'Riya & Omar',
     headline: 'Under warm desert skies, join us for a weekend of stories and starlight',
     greetingLine: 'Destination Retreat · Jaipur', venueName: 'Terracotta Ridge Courtyard',
     address: 'Amber Road, Jaipur, Rajasthan', dateIso: '2027-11-06', startTime: '16:30',

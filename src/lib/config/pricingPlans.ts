@@ -3,10 +3,14 @@ import { THEME_REGISTRY } from '@/lib/themes/registry';
 
 export const TOTAL_THEMES = THEME_REGISTRY.length;
 
+/**
+ * Per-invitation tier rank (CR-47).
+ * Unpublished drafts have `planTier: null` and build/preview free;
+ * live published invitations hold `'royal'` or `'concierge'`.
+ */
 export const TIER_RANK: Record<PlanTier, number> = {
-  free: 0,
-  royal: 1,
-  concierge: 2,
+  royal: 0,
+  concierge: 1,
 };
 
 export interface PricingPlanDefinition {
@@ -20,40 +24,25 @@ export interface PricingPlanDefinition {
 }
 
 /**
- * Single source of truth for plan pricing copy across `/`, `/plans`, and `/upgrade/[slug]` (BUG-21 #8).
+ * Single source of truth for plan pricing copy across `/`, `/plans`, and `/upgrade/[slug]` (CR-47).
  */
 export const PRICING_PLANS: PricingPlanDefinition[] = [
   {
-    id: 'free',
-    name: 'Free',
-    tagline: 'Starter edition to begin creating',
-    upgradeTagline: 'Starter edition with Zari mark',
-    demoSlug: 'pearl-crescent-envelope',
-    features: [
-      '11 starter themes & MANUAL prefill',
-      'Wax, toran & palm-fan openings',
-      'Up to 2 events, 3 photos & 50 RSVPs',
-      '30-day post-event Thank You card',
-      'Subtle "Crafted with Zari" mark',
-    ],
-    upgradeHighlights: [],
-  },
-  {
     id: 'royal',
     name: 'Royal',
-    tagline: 'Top self-serve tier · 44 base themes',
-    upgradeTagline: 'Watermark-free · 44 base themes & AI tools',
+    tagline: 'Self-serve · 44 base themes · publish live',
+    upgradeTagline: '44 base themes, AI tools & 1-yr live link',
     demoSlug: 'rajputana-jharokha',
     features: [
-      '44 base themes (33 Royal + 11 Free) · watermark-free',
-      'SCAN CARD + PASTE JSON + MANUAL prefill',
+      '44 base themes · publish live for 1 year',
+      'All 3 prefill modes (Scan Card, Paste JSON, Manual)',
       'Day-to-Night slider, Scratch card & touch sparkles',
       '?to= guest greeting, Blessings Wall & Song Request',
-      'Unlimited events, 20 photos, 10 AI credits & 1-yr Keepsake',
+      'Unlimited events, 20 photos, 10 AI credits & Keepsake mode',
     ],
     upgradeHighlights: [
-      'Watermark-free · 44 base themes (33 Royal + 11 Free)',
-      'SCAN CARD + PASTE JSON + MANUAL prefill',
+      'All 44 base themes · live shareable link',
+      'Scan Card, Paste JSON & Manual prefill',
       'Day-to-Night slider, Scratch card & Blessings Wall',
       'Unlimited events · 20 photos · 10 AI credits',
       '1-year validity & Post-Event Keepsake mode',
@@ -82,29 +71,32 @@ export const PRICING_PLANS: PricingPlanDefinition[] = [
   },
 ];
 
-export const UPGRADE_PLAN_DEFINITIONS = PRICING_PLANS.filter(
-  (p): p is PricingPlanDefinition & { id: Exclude<PlanTier, 'free'> } => p.id !== 'free'
-);
+export const UPGRADE_PLAN_DEFINITIONS: PricingPlanDefinition[] = PRICING_PLANS;
 
 export function getPlanDefinition(tier: PlanTier): PricingPlanDefinition {
   return PRICING_PLANS.find((p) => p.id === tier) ?? PRICING_PLANS[0];
 }
 
-export function isTierHigher(target: PlanTier, current: PlanTier): boolean {
+export function isTierHigher(target: PlanTier, current: PlanTier | null): boolean {
+  if (current === null) return true;
   return TIER_RANK[target] > TIER_RANK[current];
 }
 
 /**
- * Computes differential upgrade pricing (`targetPrice - currentPrice`),
- * clamped to >= 0 across INR, USD, AED, and GBP (BUG-21 #2).
+ * Computes payable amount for publishing or upgrading an invitation (CR-47):
+ * - Unpublished draft (`currentTier === null`): full tier price (`₹499` Royal / `₹999` Concierge)
+ * - Published upgrade (`royal -> concierge`): differential (`₹500`)
  */
 export function getUpgradeDifferentialAmount(
-  currentTier: PlanTier,
-  targetTier: Exclude<PlanTier, 'free'>,
+  currentTier: PlanTier | null,
+  targetTier: PlanTier,
   pricingMap: AppSettings['pricing'][CurrencyCode]
 ): number {
-  const currentPrice = pricingMap[currentTier] ?? 0;
   const targetPrice = pricingMap[targetTier] ?? 0;
+  if (currentTier === null) {
+    return Math.max(0, Number(targetPrice.toFixed(2)));
+  }
   if (TIER_RANK[targetTier] <= TIER_RANK[currentTier]) return 0;
+  const currentPrice = pricingMap[currentTier] ?? 0;
   return Math.max(0, Number((targetPrice - currentPrice).toFixed(2)));
 }

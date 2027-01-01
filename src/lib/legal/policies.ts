@@ -53,7 +53,7 @@ export const LEGAL_POLICIES: Record<LegalPolicySlug, LegalPolicyDoc> = {
       {
         heading: '4. Plans, Digital Delivery & Validity',
         body: [
-          'Free starter invitations include Zari attribution. Paid editions (Royal, Concierge) are verified via UPI/payment review before publishing live with tier benefits unlocked for the configured validity period.',
+          'Build, customize, and preview your invitation free as a draft. Paid editions (Royal, Concierge) are verified via UPI/payment review — or published instantly with a 100% off promo code — unlocking your live shareable link for the configured validity period.',
         ],
       },
       {
@@ -109,7 +109,7 @@ export const LEGAL_POLICIES: Record<LegalPolicySlug, LegalPolicyDoc> = {
       {
         heading: '1. Self-Serve Digital Edition (Royal)',
         body: [
-          'Because Royal digital invitations unlock premium templates, personalized links, and watermark removal immediately upon payment verification, orders are generally non-refundable once unlocked and published.',
+          'Because Royal digital invitations unlock premium templates, personalized links, and your live shareable URL immediately upon payment verification or coupon redemption, orders are generally non-refundable once unlocked and published.',
           'Duplicate payments or failed unlocks caused by a technical error will be refunded in full within 5–7 business days after UTR verification.',
         ],
       },

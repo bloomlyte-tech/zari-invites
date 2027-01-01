@@ -94,12 +94,7 @@ function deriveDisplayStatus(d: OwnedInviteRow): DerivedStatus {
   ) {
     return 'UNDER_VERIFICATION';
   }
-  const theme = getThemeConfig(d.themeId);
-  if (
-    d.status === 'pending_payment' ||
-    d.paymentStatus === 'unpaid' ||
-    theme.requiredTier !== 'free'
-  ) {
+  if (d.status === 'pending_payment') {
     return 'PENDING_PAYMENT';
   }
   return 'DRAFT';
@@ -651,8 +646,7 @@ function AccountHubInner() {
                       const showRenewalNotice = daysLeft !== null && daysLeft <= 30;
                       const canDelete =
                         derived === 'DRAFT' || derived === 'PENDING_PAYMENT' || isPublishedCard;
-                      const upgradeTier =
-                        theme.requiredTier !== 'free' ? theme.requiredTier : 'royal';
+                      const upgradeTier = theme.requiredTier;
                       const statusLabel =
                         derived === 'UNDER_VERIFICATION'
                           ? t('underVerification')

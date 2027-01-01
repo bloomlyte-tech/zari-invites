@@ -1,11 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { GoogleGenAI } from '@google/genai';
 import { z } from 'zod';
-import { getAdminAuth, getAdminDb } from '@/lib/firebase/admin';
+import { getAdminAuth } from '@/lib/firebase/admin';
 import { getAppSettings } from '@/lib/config/defaultSettings';
-import { TIER_RANK } from '@/lib/config/pricingPlans';
 import { sanitizeAiJsonInput } from '@/lib/utils/sanitizeAiJson';
-import type { PlanTier } from '@/types/invitation';
 
 export const maxDuration = 30;
 
@@ -52,9 +50,9 @@ export const ParsedCardSchema = z.object({
 
 export type ParsedCardResult = z.infer<typeof ParsedCardSchema>;
 
-// Lightweight per-UID rate limit (12 scans/hour)
-const RATE_MAX = 12;
-const RATE_WINDOW_MS = 60 * 60 * 1000;
+// Lightweight per-UID daily safety cap (10 scans/day) during free drafting (CR-47)
+const RATE_MAX = 10;
+const RATE_WINDOW_MS = 24 * 60 * 60 * 1000;
 const uidHits = new Map<string, { count: number; resetAt: number }>();
 
 function allowUid(uid: string): boolean {
@@ -118,6 +116,7 @@ export async function POST(req: NextRequest) {
   }
 
   // 3. Parse multipart upload (up to 3 files, 5MB each)
+  // CR-47: All signed-in users can scan cards during free drafting (10 scans/day cap).
   let formData: FormData;
   try {
     formData = await req.formData();
@@ -128,61 +127,9 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // Authoritative server-side tier verification (BUG-22 #1 — NEVER trust client-supplied plan/tier!)
-  if (!isAdminUser) {
-    const adminDb = getAdminDb();
-    if (!adminDb) {
-      return NextResponse.json(
-        { error: 'Database service unavailable for tier verification.' },
-        { status: 503 }
-      );
-    }
-    const rawSlug = String(formData.get('slug') ?? '').trim().toLowerCase();
-    let authoritativeTier: PlanTier = 'free';
-
-    if (rawSlug && /^[a-z0-9-]{3,48}$/.test(rawSlug)) {
-      const invSnap = await adminDb.collection('invitations').doc(rawSlug).get();
-      if (invSnap.exists) {
-        const inv = invSnap.data() ?? {};
-        if (inv.ownerUid === uid && typeof inv.planTier === 'string' && inv.planTier in TIER_RANK) {
-          authoritativeTier = inv.planTier as PlanTier;
-        }
-      }
-    }
-
-    if (TIER_RANK[authoritativeTier] < TIER_RANK.royal) {
-      const ordersSnap = await adminDb
-        .collection('orders')
-        .where('ownerUid', '==', uid)
-        .where('status', '==', 'approved')
-        .limit(20)
-        .get();
-      ordersSnap.forEach((docSnap) => {
-        const o = docSnap.data();
-        const oSlug = typeof o.slug === 'string' ? o.slug : '';
-        if (rawSlug && oSlug && oSlug !== rawSlug) return;
-        const pt = typeof o.planTier === 'string' ? o.planTier : '';
-        if (pt in TIER_RANK && TIER_RANK[pt as PlanTier] > TIER_RANK[authoritativeTier]) {
-          authoritativeTier = pt as PlanTier;
-        }
-      });
-    }
-
-    if (TIER_RANK[authoritativeTier] < TIER_RANK.royal) {
-      return NextResponse.json(
-        {
-          ok: false,
-          code: 'TIER_REQUIRED',
-          error: 'AI Card Scanner is unlocked on Royal and Concierge plans. Upgrade to scan printed cards automatically.',
-        },
-        { status: 403 }
-      );
-    }
-  }
-
-  if (!allowUid(uid)) {
+  if (!isAdminUser && !allowUid(uid)) {
     return NextResponse.json(
-      { error: 'Rate limit reached (12 scans/hour). Use Import JSON or try again shortly.' },
+      { error: 'Daily scan limit reached (10 scans/day). Use Import JSON or try again tomorrow.' },
       { status: 429 }
     );
   }

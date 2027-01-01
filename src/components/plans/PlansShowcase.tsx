@@ -21,7 +21,6 @@ const PLAN_DETAILS = PRICING_PLANS.map((p) => ({
 }));
 
 const TIER_LABEL_KEY: Record<PlanTier, TranslationKey> = {
-  free: 'tierFree',
   royal: 'tierRoyal',
   concierge: 'tierConcierge',
 };
@@ -100,10 +99,16 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
             Plans &amp; Live Previews
           </h1>
           <p
-            className="mx-auto mt-1 hidden max-w-xl text-sm leading-relaxed sm:block"
+            className="mx-auto mt-1.5 max-w-2xl rounded-full border border-[#C8A24A]/35 bg-[#C8A24A]/10 px-4 py-1.5 text-xs font-medium leading-snug sm:text-sm"
+            style={{ color: 'var(--portal-accent-strong)' }}
+          >
+            {t('buildPreviewFreeBanner')}
+          </p>
+          <p
+            className="mx-auto mt-1.5 hidden max-w-xl text-xs leading-relaxed sm:block"
             style={{ color: 'var(--portal-ink-muted)' }}
           >
-            Preview every guest interaction live across all {TOTAL_THEMES} designs before choosing a plan.
+            Preview every guest interaction live across all {TOTAL_THEMES} designs before you publish.
           </p>
 
           {uiConfig.plans.showCurrencySwitcher && (
@@ -136,7 +141,7 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
         <div
           ref={scrollRef}
           onScroll={handleCarouselScroll}
-          className="-mx-4 my-1 flex min-h-0 flex-1 snap-x snap-mandatory items-stretch gap-4 overflow-x-auto overflow-y-hidden px-4 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:my-8 lg:flex-none lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-0 lg:py-0"
+          className="-mx-4 my-1 flex min-h-0 flex-1 snap-x snap-mandatory items-stretch gap-4 overflow-x-auto overflow-y-hidden px-4 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-auto lg:my-8 lg:w-full lg:max-w-4xl lg:flex-none lg:grid lg:grid-cols-2 lg:gap-6 lg:overflow-visible lg:px-0 lg:py-0"
         >
           {PLAN_DETAILS.map((plan, idx) => {
             const amount = priceMap[plan.tier];
@@ -146,9 +151,7 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
             const outerTrailClass =
               plan.tier === 'concierge'
                 ? 'zari-trail-outer-concierge'
-                : plan.tier === 'royal'
-                  ? 'zari-trail-outer-royal'
-                  : 'zari-trail-outer-free';
+                : 'zari-trail-outer-royal';
 
             return (
               <div

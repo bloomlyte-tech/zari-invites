@@ -58,8 +58,8 @@ interface AppliedCouponState {
 interface UpgradeCheckoutClientProps {
   slug: string;
   hostNames: string;
-  currentTier: PlanTier;
-  initialTier?: Exclude<PlanTier, 'free'>;
+  currentTier: PlanTier | null;
+  initialTier?: PlanTier;
   initialCurrency: CurrencyCode;
   settings: AppSettings;
 }
@@ -77,7 +77,7 @@ export function UpgradeCheckoutClient({
   const { t } = useLanguage();
   const [user, setUser] = useState<User | null>(null);
   const [currency, setCurrency] = useState<CurrencyCode>(initialCurrency);
-  const [selectedTier, setSelectedTier] = useState<Exclude<PlanTier, 'free'>>(initialTier);
+  const [selectedTier, setSelectedTier] = useState<PlanTier>(initialTier);
   const [utrNumber, setUtrNumber] = useState('');
   const [submittedUtr, setSubmittedUtr] = useState('');
   const [receiptUrl, setReceiptUrl] = useState('');
@@ -112,21 +112,21 @@ export function UpgradeCheckoutClient({
   }, []);
 
   const pricing = settings.pricing[currency];
-  const currentRank = TIER_RANK[currentTier] ?? 0;
+  const currentRank = currentTier !== null ? (TIER_RANK[currentTier] ?? -1) : -1;
   const isTopTier = currentTier === 'concierge';
   const eligibleTiers = useMemo(
     () => UPGRADE_TIERS.filter((t) => TIER_RANK[t.id] >= currentRank),
     [currentRank]
   );
   const fullTargetPrice = pricing[selectedTier];
-  const currentTierPrice = pricing[currentTier] ?? 0;
+  const currentTierPrice = currentTier !== null ? (pricing[currentTier] ?? 0) : 0;
   const basePayableAmount = getUpgradeDifferentialAmount(currentTier, selectedTier, pricing);
   const isCouponActiveForSelection = Boolean(appliedCoupon && currency === 'INR');
   const amount = isCouponActiveForSelection && appliedCoupon
     ? appliedCoupon.finalAmount
     : basePayableAmount;
   const isFreeWithCoupon = isCouponActiveForSelection && amount === 0 && basePayableAmount > 0;
-  const isUpgradeFromPaid = currentRank > 0 && TIER_RANK[selectedTier] > currentRank;
+  const isUpgradeFromPaid = currentTier !== null && TIER_RANK[selectedTier] > currentRank;
   const canPaySelected = TIER_RANK[selectedTier] > currentRank && basePayableAmount > 0;
   const formattedPrice = formatCurrencyPrice(amount, currency, pricing.symbol);
   const formattedBasePrice = formatCurrencyPrice(basePayableAmount, currency, pricing.symbol);
@@ -224,7 +224,7 @@ export function UpgradeCheckoutClient({
 
   async function validateCouponForSelection(
     codeRaw: string,
-    targetTier: Exclude<PlanTier, 'free'>,
+    targetTier: PlanTier,
     targetCurrency: CurrencyCode,
     opts?: { silentClearOnFail?: boolean }
   ) {
@@ -316,7 +316,7 @@ export function UpgradeCheckoutClient({
     }
   }
 
-  function handleTierSelect(nextTier: Exclude<PlanTier, 'free'>) {
+  function handleTierSelect(nextTier: PlanTier) {
     setSelectedTier(nextTier);
     setErrorMsg('');
     setErrorHint('');
@@ -452,7 +452,7 @@ export function UpgradeCheckoutClient({
             }}
           >
             {isTopTier || !canPaySelected
-              ? `${currentTier.toUpperCase()} · ${t('currentPlanBadge')}`
+              ? `${(currentTier ?? 'royal').toUpperCase()} · ${t('currentPlanBadge')}`
               : `${formattedPrice} · ${selectedTier.toUpperCase()}`}
           </span>
         </header>
@@ -466,9 +466,9 @@ export function UpgradeCheckoutClient({
           </p>
           <h1 className="mt-1 font-serif text-3xl font-medium">{hostNames}</h1>
           <p className="mt-1 text-xs" style={{ color: 'var(--portal-ink-muted)' }}>
-            Current plan:{' '}
+            Current status:{' '}
             <strong className="uppercase" style={{ color: 'var(--portal-accent-strong)' }}>
-              {currentTier}
+              {currentTier ?? 'DRAFT'}
             </strong>{' '}
             · {displayHost}/i/{slug}
           </p>
@@ -648,10 +648,10 @@ export function UpgradeCheckoutClient({
                     onClick={() => {
                       if (!isCurrent) {
                         handleTierSelect(tier.id);
-                        if (tier.id === 'concierge' || currentRank > 0) {
+                        if (tier.id === 'concierge' || currentTier !== null) {
                           trackStudioFunnelEvent('studio_upgrade_differential_tapped', {
                             templateId: slug,
-                            currentTier,
+                            currentTier: currentTier ?? 'draft',
                             targetTier: tier.id,
                           });
                         }
@@ -698,7 +698,7 @@ export function UpgradeCheckoutClient({
                         >
                           {priceLabel}
                         </span>
-                        {!isCurrent && currentRank > 0 && fullPrice > diffPrice && (
+                        {!isCurrent && currentTier !== null && fullPrice > diffPrice && (
                           <p className="text-[10px]" style={{ color: 'var(--portal-ink-muted)' }}>
                             <span className="line-through">
                               {formatCurrencyPrice(fullPrice, currency, pricing.symbol)}
@@ -876,7 +876,7 @@ export function UpgradeCheckoutClient({
                       <>Pay {formattedPrice}</>
                     )}
                   </h2>
-                  {isUpgradeFromPaid && (
+                  {isUpgradeFromPaid && currentTier && (
                     <p className="mt-1 text-[11px]" style={{ color: 'var(--portal-ink-muted)' }}>
                       {t('upgradeDiffNote')}: {selectedTier.toUpperCase()} ({formattedFullPrice}) −{' '}
                       {currentTier.toUpperCase()} ({formattedCurrentPrice}) ={' '}
@@ -978,7 +978,7 @@ export function UpgradeCheckoutClient({
                       onClick={() =>
                         trackStudioFunnelEvent('studio_dfy_whatsapp_started', {
                           templateId: slug,
-                          currentTier,
+                          currentTier: currentTier ?? 'draft',
                           targetTier: selectedTier,
                         })
                       }
@@ -1108,7 +1108,7 @@ export function UpgradeCheckoutClient({
                   onClick={() =>
                     trackStudioFunnelEvent('studio_dfy_whatsapp_started', {
                       templateId: slug,
-                      currentTier,
+                      currentTier: currentTier ?? 'draft',
                       targetTier: selectedTier,
                     })
                   }

@@ -79,7 +79,7 @@ export function InvitationExperience({
     if (theme.requiredTier === 'concierge') {
       trackStudioFunnelEvent('studio_preview_opened', {
         templateId: theme.id,
-        currentTier: invitation.planTier,
+        currentTier: invitation.planTier ?? 'draft',
       });
     }
   }, [theme.id, theme.requiredTier, invitation.planTier]);

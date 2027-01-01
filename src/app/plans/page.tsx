@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'Plans & Pricing — Zari Invitations',
-  description: 'Compare Free, Royal, and Concierge invitation plans with live interactive previews.',
+  description: 'Build & preview free. Compare Royal and Concierge plans to publish live invitations with promo code support.',
 };
 
 export default async function PlansPage() {

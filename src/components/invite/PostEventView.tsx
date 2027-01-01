@@ -62,8 +62,8 @@ export function PostEventView({
   const dir = getDirection(locale);
   const localeMeta = getLocaleMeta(locale);
 
-  const tierRank = TIER_RANK[invitation.planTier] ?? 0;
-  const isPaidPlus = tierRank >= TIER_RANK.royal;
+  const tierRank = invitation.planTier ? (TIER_RANK[invitation.planTier] ?? 0) : 0;
+  const isPaidPlus = Boolean(invitation.planTier);
   const isRoyalPlus = tierRank >= TIER_RANK.royal;
   const isConcierge = tierRank >= TIER_RANK.concierge;
 

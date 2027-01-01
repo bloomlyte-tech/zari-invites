@@ -29,9 +29,9 @@ rules_version = '2';
 // Fields:
 //   - slug: string (optional, must match document ID)
 //   - ownerUid: string (required, immutable, 1..128) - owner Firebase Auth UID
-//   - planTier: string (required, immutable for clients) - 'free' on create;
-//       'free' | 'royal' | 'concierge'
-//   - watermarkEnabled: bool (required, immutable for clients) - true on create
+//   - planTier: string | null (required, immutable for clients) - null on non-admin create;
+//       'royal' | 'concierge' | null (null while unpublished draft)
+//   - watermarkEnabled: bool (required, immutable for clients) - false on create
 //   - aiCreditsUsed: int (optional, 0..1000, immutable for clients) - 0 on create
 //   - aiCache: map (optional, max 50 keys, immutable for clients)
 //   - currency: string (optional) - 'INR' | 'USD' | 'AED' | 'GBP'
@@ -81,7 +81,7 @@ rules_version = '2';
 //   - isPaused: bool (optional) - owner-toggleable pause flag on published invitations
 //   - paymentStatus: string (optional, 'unpaid' on non-admin create; non-admin cannot
 //       escalate to 'paid', remove, or alter once 'paid') - 'unpaid' | 'pending_verification' | 'paid'
-//   - publishedAt: timestamp | ISO string (optional, set on publish; immutable for non-admins afterward)
+//   - publishedAt: timestamp | ISO string (optional, server-set on publish; immutable for non-admins)
 //   - archivedAt: timestamp | ISO string (optional, set when soft-archiving)
 //   - expiresAt: timestamp | ISO string (optional, immutable for clients)
 //   - createdAt: timestamp | ISO string (optional, immutable after create)
@@ -456,7 +456,7 @@ service cloud.firestore {
           'createdAt', 'updatedAt'
         ]) &&
         data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
-        data.planTier in ['free', 'royal', 'concierge'] &&
+        (data.planTier == null || data.planTier in ['royal', 'concierge']) &&
         data.watermarkEnabled is bool &&
         data.get('currency', 'INR') in ['INR', 'USD', 'AED', 'GBP'] &&
         data.get('status', 'draft') in ['draft', 'pending_payment', 'published', 'blocked', 'archived', 'expired'] &&
@@ -525,16 +525,10 @@ service cloud.firestore {
               && newData.get('customMonogramUrl', '') == oldData.get('customMonogramUrl', '')))
         && (!affected.hasAny(['status']) || (
           (oldStatus == 'draft' && newStatus in ['draft', 'pending_payment'])
-          || (oldStatus in ['draft', 'pending_payment'] && newStatus == 'published' && oldData.get('planTier', 'free') == 'free')
           || (oldStatus == 'published' && newStatus == 'archived')
           || (oldStatus == newStatus && oldStatus in ['draft', 'pending_payment', 'published'])
         ))
-        && (!affected.hasAny(['publishedAt']) || (
-          oldData.get('planTier', 'free') == 'free'
-          && newData.get('status', '') == 'published'
-          && oldStatus in ['draft', 'pending_payment']
-          && !('publishedAt' in oldData)
-        ))
+        && !affected.hasAny(['publishedAt'])
         && (
           (oldStatus == 'draft' && newStatus == 'draft')
           || (!affected.hasAny(['expiresAt']) && (!('createdAt' in oldData) || newData.get('createdAt', null) == oldData.createdAt))
@@ -759,8 +753,9 @@ service cloud.firestore {
         && isValidSlug(slug)
         && (!('slug' in request.resource.data) || request.resource.data.slug == slug)
         && request.resource.data.ownerUid == request.auth.uid
-        && request.resource.data.planTier == 'free'
-        && request.resource.data.watermarkEnabled == true
+        && (request.resource.data.planTier == null || isAdmin())
+        && request.resource.data.watermarkEnabled == false
+        && (request.resource.data.get('status', 'draft') in ['draft', 'pending_payment'] || isAdmin())
         && request.resource.data.get('aiCreditsUsed', 0) == 0
         && (request.resource.data.get('paymentStatus', 'unpaid') == 'unpaid' || isAdmin())
         && (request.resource.data.get('customMonogram', '') == '' || isAdmin())

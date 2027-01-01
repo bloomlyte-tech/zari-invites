@@ -1,22 +1,23 @@
 #!/usr/bin/env node
 /**
- * CR-46: Automated Template Catalog, Visibility & 3-Plan Ladder Verification Script.
+ * CR-47: Automated Template Catalog, Visibility & 2-Plan Ladder Verification Script.
  * Verifies:
- * - Zero templates have requiredTier === 'classic'
- * - Exact tier counts (FREE=11, ROYAL=33, CONCIERGE=6, TOTAL=50)
+ * - Zero templates have requiredTier === 'free' or 'classic'
+ * - Exact tier counts (FREE=0, CLASSIC=0, ROYAL=44, CONCIERGE=6, TOTAL=50)
  * - themeVisibility completeness (50/50)
  * - Exact 6 Concierge Studio Edition IDs with openingInteraction === 'tap'
  * - Zero superseded palette-swap Concierge draft IDs
- * - TIER_RANK & PRICING_PLANS have no 'classic' key/entry
- * - INR upgrade differentials: FREE→ROYAL=499, FREE→CONCIERGE=999, ROYAL→CONCIERGE=500
+ * - TIER_RANK contains ONLY 'royal' and 'concierge'
+ * - PRICING_PLANS has NO 'free' or 'classic' entry
+ * - INR pricing: ROYAL=499, CONCIERGE=999 (ROYAL→CONCIERGE=500)
  */
 import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-const VALID_TIERS = new Set(['free', 'royal', 'concierge']);
+const VALID_TIERS = new Set(['royal', 'concierge']);
 const VALID_INTERACTIONS = new Set(['tap', 'hold', 'pull', 'slide']);
-const EXPECTED = { free: 11, royal: 33, concierge: 6, total: 50 };
+const EXPECTED = { royal: 44, concierge: 6, total: 50 };
 const EXPECTED_CONCIERGE_IDS = [
   'courtyard-lantern-atelier',
   'grand-premiere-gala',
@@ -85,7 +86,7 @@ const visibility = parseThemeVisibility();
 
 const errors = [];
 const seen = new Set();
-const counts = { free: 0, royal: 0, concierge: 0 };
+const counts = { free: 0, classic: 0, royal: 0, concierge: 0 };
 const conciergeIds = [];
 
 for (const t of templates) {
@@ -95,8 +96,9 @@ for (const t of templates) {
   seen.add(t.id);
 
   const normalizedTier = t.requiredTier ? t.requiredTier.toLowerCase() : null;
-  if (normalizedTier === 'classic') {
-    errors.push(`Forbidden legacy 'classic' requiredTier on template: ${t.id}`);
+  if (normalizedTier === 'free' || normalizedTier === 'classic') {
+    counts[normalizedTier] += 1;
+    errors.push(`Forbidden legacy '${normalizedTier}' requiredTier on template: ${t.id}`);
   } else if (!normalizedTier || !VALID_TIERS.has(normalizedTier)) {
     errors.push(`Invalid/missing requiredTier on ${t.id}: ${String(t.requiredTier)}`);
   } else {
@@ -124,7 +126,7 @@ for (const badId of SUPERSEDED_IDS) {
   }
 }
 
-for (const tier of ['free', 'royal', 'concierge']) {
+for (const tier of ['royal', 'concierge']) {
   if (counts[tier] !== EXPECTED[tier]) {
     errors.push(`Tier ${tier.toUpperCase()} count mismatch: got ${counts[tier]}, expected ${EXPECTED[tier]}`);
   }
@@ -143,28 +145,28 @@ if (visCount !== EXPECTED.total) {
   errors.push(`themeVisibility key count mismatch: got ${visCount}, expected ${EXPECTED.total}`);
 }
 
-// Verify TIER_RANK & PRICING_PLANS have no 'classic' key/entry
+// Verify TIER_RANK contains ONLY 'royal' and 'concierge'
 const pricingSrc = fs.readFileSync(path.join(ROOT, 'src/lib/config/pricingPlans.ts'), 'utf8');
 const rankBlock = pricingSrc.match(/export const TIER_RANK[\s\S]*?\};/)?.[0] ?? '';
-if (/\bclassic\b/i.test(rankBlock)) {
-  errors.push('TIER_RANK still contains classic key');
+const rankKeys = Array.from(rankBlock.matchAll(/^\s*([a-z]+)\s*:/gm)).map((m) => m[1]);
+if (rankKeys.length !== 2 || !rankKeys.includes('royal') || !rankKeys.includes('concierge')) {
+  errors.push(`TIER_RANK must contain ONLY royal and concierge (got: ${rankKeys.join(', ')})`);
 }
 const plansBlock = pricingSrc.match(/export const PRICING_PLANS[\s\S]*?\n\];/)?.[0] ?? '';
-if (/id:\s*'classic'/i.test(plansBlock)) {
-  errors.push('PRICING_PLANS still contains classic entry');
+if (/id:\s*'(free|classic)'/i.test(plansBlock)) {
+  errors.push('PRICING_PLANS still contains free or classic entry');
 }
 
-// Verify INR pricing & upgrade differentials (FREE→ROYAL=499, FREE→CONCIERGE=999, ROYAL→CONCIERGE=500)
+// Verify INR pricing contains ONLY royal & concierge (499 / 999, diff 500)
 const settingsSrc = fs.readFileSync(path.join(ROOT, 'src/lib/config/defaultSettings.ts'), 'utf8');
-const inrMatch = settingsSrc.match(/INR:\s*\{\s*symbol:\s*'₹',\s*free:\s*(\d+),\s*royal:\s*(\d+),\s*concierge:\s*(\d+)\s*\}/);
+const inrMatch = settingsSrc.match(/INR:\s*\{\s*symbol:\s*'₹',\s*royal:\s*(\d+),\s*concierge:\s*(\d+)\s*\}/);
 if (!inrMatch) {
-  errors.push('Could not parse INR pricing line in defaultSettings.ts (must contain only free, royal, concierge)');
+  errors.push('Could not parse INR pricing line in defaultSettings.ts (must contain only symbol, royal, concierge)');
 } else {
-  const inrFree = Number(inrMatch[1]);
-  const inrRoyal = Number(inrMatch[2]);
-  const inrConcierge = Number(inrMatch[3]);
-  if (inrRoyal - inrFree !== 499) errors.push(`FREE→ROYAL diff mismatch: got ${inrRoyal - inrFree}, expected 499`);
-  if (inrConcierge - inrFree !== 999) errors.push(`FREE→CONCIERGE diff mismatch: got ${inrConcierge - inrFree}, expected 999`);
+  const inrRoyal = Number(inrMatch[1]);
+  const inrConcierge = Number(inrMatch[2]);
+  if (inrRoyal !== 499) errors.push(`INR ROYAL mismatch: got ${inrRoyal}, expected 499`);
+  if (inrConcierge !== 999) errors.push(`INR CONCIERGE mismatch: got ${inrConcierge}, expected 999`);
   if (inrConcierge - inrRoyal !== 500) errors.push(`ROYAL→CONCIERGE diff mismatch: got ${inrConcierge - inrRoyal}, expected 500`);
 }
 
@@ -175,5 +177,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `[verify-templates] PASS: FREE=${counts.free}, CLASSIC=0, ROYAL=${counts.royal}, CONCIERGE=${counts.concierge}, TOTAL=${templates.length}, themeVisibility=${visCount}/${EXPECTED.total}, INR_DIFFS=499/999/500`
+  `[verify-templates] PASS: FREE=0, CLASSIC=0, ROYAL=${counts.royal}, CONCIERGE=${counts.concierge}, TOTAL=${templates.length}, themeVisibility=${visCount}/${EXPECTED.total}, TIER_RANK=[royal,concierge], INR=499/999 (diff 500)`
 );

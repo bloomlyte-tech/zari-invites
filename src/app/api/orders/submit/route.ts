@@ -104,11 +104,11 @@ export async function POST(req: NextRequest) {
         return { status: 403 as const, error: 'You do not have access to this invitation.' };
       }
 
-      const rawTier = String(inviteData.planTier ?? 'free');
-      const currentTier: PlanTier =
-        rawTier === 'concierge' || rawTier === 'royal' ? rawTier : 'free';
+      const rawTier = inviteData.planTier;
+      const currentTier: PlanTier | null =
+        rawTier === 'concierge' || rawTier === 'royal' ? rawTier : null;
 
-      if (TIER_RANK[targetTier] <= TIER_RANK[currentTier]) {
+      if (currentTier !== null && TIER_RANK[targetTier] <= TIER_RANK[currentTier]) {
         return { status: 400 as const, error: 'You already own this plan or higher.' };
       }
 

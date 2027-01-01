@@ -70,7 +70,6 @@
   "voiceWelcomePlaying": "Playing Welcome Note",
   "orderOfService": "Order of Service",
   "swipeHint": "Swipe →",
-  "tierFree": "Free",
   "tierRoyal": "Royal",
   "tierConcierge": "Concierge",
   "signIn": "Sign In",
@@ -297,5 +296,6 @@
   "couponErrorWrongTier": "This promo code isn't valid for the selected plan.",
   "couponErrorInrOnly": "Promo codes apply to INR checkout only.",
   "couponErrorInvalidFormat": "Enter a valid promo code (3–24 letters, numbers, _ or -).",
-  "couponErrorGeneric": "Could not validate promo code right now."
+  "couponErrorGeneric": "Could not validate promo code right now.",
+  "buildPreviewFreeBanner": "Build & preview free — pay only when you publish (have an Instagram launch code? Apply at checkout!)."
 }

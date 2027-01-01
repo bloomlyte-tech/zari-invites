@@ -1015,7 +1015,7 @@ export const SHOWCASE_DEMOS: readonly ShowcaseDemoEntry[] = [
     invitation: {
       slug: 'our-story-spark',
       ownerUid: 'demo',
-      planTier: 'free',
+      planTier: 'royal',
       watermarkEnabled: true,
       currency: 'INR',
       timezone: 'Asia/Kolkata',

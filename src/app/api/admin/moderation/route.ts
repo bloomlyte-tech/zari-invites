@@ -34,9 +34,9 @@ export async function GET(req: NextRequest) {
     return {
       slug: docSnap.id,
       hostNames: String(d.hostNames ?? ''),
-      planTier: String(d.planTier ?? 'free'),
+      planTier: String(d.planTier ?? 'draft'),
       status: String(d.status ?? 'draft'),
-      watermarkEnabled: Boolean(d.watermarkEnabled ?? true),
+      watermarkEnabled: Boolean(d.watermarkEnabled ?? false),
       aiCreditsUsed: credits,
       createdAt: String(d.createdAt ?? ''),
     };

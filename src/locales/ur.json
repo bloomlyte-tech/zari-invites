@@ -70,7 +70,6 @@
   "voiceWelcomePlaying": "پیغام چل رہا ہے",
   "orderOfService": "ترتیبِ تقریب",
   "swipeHint": "← سوائپ",
-  "tierFree": "مفت",
   "tierRoyal": "رائل",
   "tierConcierge": "کانسیرج",
   "signIn": "سائن ان",
@@ -297,5 +296,6 @@
   "couponErrorWrongTier": "یہ پرومو کوڈ منتخب پلان کے لیے درست نہیں ہے۔",
   "couponErrorInrOnly": "پرومو کوڈز صرف INR چیک آؤٹ پر لاگو ہوتے ہیں۔",
   "couponErrorInvalidFormat": "درست پرومو کوڈ درج کریں (3–24 حروف، ہندسے، _ یا -)۔",
-  "couponErrorGeneric": "اس وقت پرومو کوڈ کی تصدیق نہیں ہو سکی۔"
+  "couponErrorGeneric": "اس وقت پرومو کوڈ کی تصدیق نہیں ہو سکی۔",
+  "buildPreviewFreeBanner": "مفت بنائیں اور پریویو دیکھیں — صرف شائع کرتے وقت ادائیگی کریں (انسٹاگرام لانچ کوڈ ہے؟ چیک آؤٹ پر لگائیں!)۔"
 }

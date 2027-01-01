@@ -1,8 +1,9 @@
 import type { AppSettings, PlanTier } from '@/types/invitation';
 import { DEFAULT_APP_SETTINGS } from '@/lib/config/defaultSettings';
+import { TIER_RANK } from '@/lib/config/pricingPlans';
 
 export interface PlanCapabilities {
-  planTier: PlanTier;
+  planTier: PlanTier | null;
   watermarkEnabled: boolean;
   allOpenings: boolean;
   personalizedGreeting: boolean;
@@ -18,38 +19,34 @@ export interface PlanCapabilities {
   voiceWelcome: boolean;
 }
 
-const TIER_RANK: Record<PlanTier, number> = {
-  free: 0,
-  royal: 1,
-  concierge: 2,
-};
-
 /**
- * Computes authoritative UI/feature capabilities for a given plan tier
- * combined with global feature flags from `config/app_settings`.
+ * Computes authoritative UI/feature capabilities for an invitation tier
+ * (`null` = unpublished draft preview with full Royal interactive experience)
+ * combined with global feature flags from `config/app_settings` (CR-47).
  */
 export function getPlanCapabilities(
-  planTier: PlanTier,
+  planTier: PlanTier | null,
   appSettings: AppSettings = DEFAULT_APP_SETTINGS
 ): PlanCapabilities {
-  const rank = TIER_RANK[planTier] ?? 0;
+  const effectiveTier: PlanTier = planTier ?? 'royal';
+  const rank = TIER_RANK[effectiveTier] ?? 0;
   const flags = appSettings.featureFlags;
-  const tierLimits = appSettings.limits[planTier] ?? DEFAULT_APP_SETTINGS.limits.free;
+  const isConcierge = rank >= TIER_RANK.concierge;
 
   return {
     planTier,
-    watermarkEnabled: tierLimits.watermarkEnabled,
-    allOpenings: tierLimits.allOpenings,
-    personalizedGreeting: rank >= TIER_RANK.royal,
-    oneTapBlessings: rank >= TIER_RANK.royal,
-    dressCodeSwatches: rank >= TIER_RANK.royal,
-    dayNightSlider: rank >= TIER_RANK.royal && flags.dayToNightEnabled,
-    scratchCard: rank >= TIER_RANK.royal && flags.scratchRevealEnabled,
-    blessingsWall: rank >= TIER_RANK.royal && flags.blessingsWallEnabled,
-    songRequest: rank >= TIER_RANK.royal,
-    ambientMusic: rank >= TIER_RANK.royal,
-    storyTimeline: rank >= TIER_RANK.concierge,
-    travelConcierge: rank >= TIER_RANK.concierge,
-    voiceWelcome: rank >= TIER_RANK.concierge,
+    watermarkEnabled: false,
+    allOpenings: true,
+    personalizedGreeting: true,
+    oneTapBlessings: true,
+    dressCodeSwatches: true,
+    dayNightSlider: flags.dayToNightEnabled,
+    scratchCard: flags.scratchRevealEnabled,
+    blessingsWall: flags.blessingsWallEnabled,
+    songRequest: true,
+    ambientMusic: true,
+    storyTimeline: isConcierge,
+    travelConcierge: isConcierge,
+    voiceWelcome: isConcierge,
   };
 }

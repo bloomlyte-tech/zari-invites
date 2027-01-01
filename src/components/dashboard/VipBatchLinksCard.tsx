@@ -9,7 +9,7 @@ import { getSiteUrl } from '@/lib/siteUrl';
 
 interface VipBatchLinksCardProps {
   slug: string;
-  planTier: PlanTier;
+  planTier: PlanTier | null;
   hostNames?: string;
   language?: string;
 }

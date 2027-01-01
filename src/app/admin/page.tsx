@@ -841,7 +841,6 @@ export default function AdminConsolePage() {
                               }
                               ariaLabel="Highlighted Plan"
                               options={[
-                                { value: 'free', label: 'Free' },
                                 { value: 'royal', label: 'Royal' },
                                 { value: 'concierge', label: 'Concierge' },
                               ]}

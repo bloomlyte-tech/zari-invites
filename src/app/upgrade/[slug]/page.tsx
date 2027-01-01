@@ -21,7 +21,7 @@ export default async function UpgradePage({
   ]);
 
   let hostNames = loaded?.invitation.hostNames;
-  let currentTier: PlanTier = loaded?.invitation.planTier ?? 'free';
+  let currentTier: PlanTier | null = loaded?.invitation.planTier ?? null;
   let initialCurrency: CurrencyCode = loaded?.invitation.currency ?? 'INR';
 
   // For unpaid drafts not yet published, read minimal non-PII display metadata only
@@ -35,12 +35,10 @@ export default async function UpgradePage({
           if (typeof d?.hostNames === 'string' && d.hostNames.trim()) {
             hostNames = d.hostNames.trim();
           }
-          if (
-            d?.planTier === 'free' ||
-            d?.planTier === 'royal' ||
-            d?.planTier === 'concierge'
-          ) {
+          if (d?.planTier === 'royal' || d?.planTier === 'concierge') {
             currentTier = d.planTier;
+          } else {
+            currentTier = null;
           }
           if (
             d?.currency === 'INR' ||
@@ -57,21 +55,21 @@ export default async function UpgradePage({
     }
   }
 
-  const tierOrder: Array<Exclude<PlanTier, 'free'>> = ['royal', 'concierge'];
+  const tierOrder: PlanTier[] = ['royal', 'concierge'];
   const currentRank =
-    currentTier === 'concierge' ? 2 : currentTier === 'royal' ? 1 : 0;
+    currentTier === 'concierge' ? 1 : currentTier === 'royal' ? 0 : -1;
   const firstHigher =
     tierOrder.find((cand) => {
-      const r = cand === 'concierge' ? 2 : 1;
+      const r = cand === 'concierge' ? 1 : 0;
       return r > currentRank;
     }) ?? 'concierge';
 
-  const requestedTier: Exclude<PlanTier, 'free'> | null =
+  const requestedTier: PlanTier | null =
     tier === 'royal' || tier === 'concierge' ? tier : null;
   const requestedRank =
-    requestedTier === 'concierge' ? 2 : requestedTier === 'royal' ? 1 : -1;
+    requestedTier === 'concierge' ? 1 : requestedTier === 'royal' ? 0 : -1;
 
-  const initialTier: Exclude<PlanTier, 'free'> =
+  const initialTier: PlanTier =
     requestedTier && requestedRank > currentRank ? requestedTier : firstHigher;
 
   return (

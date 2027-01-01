@@ -8,7 +8,7 @@ import { getThemeConfig } from '@/lib/themes/registry';
 const ValidatePublishSchema = z.object({
   timezone: z.string().trim().min(1).max(64).default('Asia/Kolkata'),
   themeId: z.string().trim().max(64).optional(),
-  planTier: z.enum(['free', 'royal', 'concierge']).optional(),
+  planTier: z.enum(['royal', 'concierge']).optional(),
   subEvents: z
     .array(
       z.object({
@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
 
   const { timezone, subEvents, themeId, planTier } = parsed.data;
 
-  // Strict TIER_RANK floor check (CR-44a): never allow publishing a CONCIERGE template on FREE/CLASSIC/ROYAL
+  // Strict TIER_RANK floor check at publish/checkout time (CR-47): reject publishing CONCIERGE template as ROYAL
   if (themeId && planTier && !isAdminUser) {
     const theme = getThemeConfig(themeId);
     if (TIER_RANK[planTier] < TIER_RANK[theme.requiredTier]) {

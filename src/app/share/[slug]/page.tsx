@@ -23,8 +23,8 @@ export default async function ShareHubPage({
 
   const inv = loaded?.invitation;
   const summary = inv ? formatPrimaryEventSummary(inv) : null;
-  const planTier = inv?.planTier ?? 'free';
-  const tierCredits = settings.limits[planTier]?.aiCredits ?? 0;
+  const planTier = inv?.planTier ?? null;
+  const tierCredits = planTier ? (settings.limits[planTier]?.aiCredits ?? 0) : 0;
 
   return (
     <ShareHubClient
@@ -38,7 +38,7 @@ export default async function ShareHubPage({
         'With the blessings of our families, we warmly invite you to celebrate with us.'
       }
       planTier={planTier}
-      watermarkEnabled={inv?.watermarkEnabled ?? true}
+      watermarkEnabled={false}
       initialLanguage={toLocaleCode(inv?.language)}
       aiEnabled={settings.aiEnabled && Boolean(process.env.GEMINI_API_KEY)}
       aiCreditsLimit={tierCredits}

@@ -32,7 +32,7 @@ interface ShareHubClientProps {
   dateLabel: string;
   venueLabel: string;
   headline: string;
-  planTier: PlanTier;
+  planTier: PlanTier | null;
   watermarkEnabled: boolean;
   initialLanguage: LocaleCode;
   aiEnabled: boolean;
@@ -72,7 +72,7 @@ export function ShareHubClient({
   const [creditsUsed, setCreditsUsed] = useState(aiCreditsUsed);
   const [copiedTarget, setCopiedTarget] = useState<'url' | 'caption' | null>(null);
 
-  const isPaidPlan = planTier !== 'free';
+  const isPaidPlan = Boolean(planTier);
   const creditsRemaining = Math.max(0, aiCreditsLimit - creditsUsed);
 
   const inviteUrl = useMemo(

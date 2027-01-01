@@ -229,7 +229,7 @@ function CreatorWizardInner() {
   const [editingMeta, setEditingMeta] = useState<{
     slug: string;
     status: Invitation['status'];
-    planTier: PlanTier;
+    planTier: PlanTier | null;
     watermarkEnabled: boolean;
     paymentStatus?: Invitation['paymentStatus'];
     isPaused?: boolean;
@@ -344,15 +344,14 @@ function CreatorWizardInner() {
   const activeTheme = useMemo(() => getThemeConfig(themeId), [themeId]);
   const editingPublished = Boolean(editingMeta && editingMeta.status === 'published');
   const effectiveTier: PlanTier = useMemo(() => {
-    const owned = editingMeta?.planTier ?? 'free';
-    if (TIER_RANK[owned] > TIER_RANK[activeTheme.requiredTier]) return owned;
+    const owned = editingMeta?.planTier ?? null;
+    if (owned && TIER_RANK[owned] > TIER_RANK[activeTheme.requiredTier]) return owned;
     return activeTheme.requiredTier;
   }, [editingMeta?.planTier, activeTheme.requiredTier]);
-  // Authoritative owned tier for Auto-Fill unlocks (BUG-22 #1 — never caches a prior paid session)
-  const ownedPrefillTier: PlanTier = editingMeta?.planTier ?? 'free';
-  const canPasteJson = isAdminUser || TIER_RANK[ownedPrefillTier] >= TIER_RANK.royal;
-  const canScanCard = isAdminUser || TIER_RANK[ownedPrefillTier] >= TIER_RANK.royal;
-  const tierLimits = limitsConfig[effectiveTier] ?? DEFAULT_APP_SETTINGS.limits.free;
+  // CR-47: All 3 prefill modes (SCAN CARD, PASTE JSON, MANUAL) unlocked during free drafting.
+  const canPasteJson = true;
+  const canScanCard = true;
+  const tierLimits = limitsConfig[effectiveTier] ?? DEFAULT_APP_SETTINGS.limits.royal;
   const tierCaps = useMemo(() => getPlanCapabilities(effectiveTier), [effectiveTier]);
   const todayInEventTz = useMemo(() => getTodayInTimezone(timezone), [timezone]);
   const hasPastDateEvent = useMemo(
@@ -1008,7 +1007,7 @@ function CreatorWizardInner() {
         setEditingMeta({
           slug: editSlugParam,
           status: (d.status as Invitation['status']) ?? 'draft',
-          planTier: (d.planTier as PlanTier) ?? 'free',
+          planTier: (d.planTier as PlanTier | null) ?? null,
           watermarkEnabled: typeof d.watermarkEnabled === 'boolean' ? d.watermarkEnabled : true,
           paymentStatus: d.paymentStatus,
           isPaused: typeof d.isPaused === 'boolean' ? d.isPaused : undefined,
@@ -1190,9 +1189,9 @@ function CreatorWizardInner() {
     return {
       slug: targetSlug,
       ownerUid: opts?.ownerUidOverride ?? getFirebaseAuth()?.currentUser?.uid ?? user?.uid ?? '',
-      // Preserve owned planTier/watermark when editing an existing invite; new creates start free.
-      planTier: existingMeta?.planTier ?? 'free',
-      watermarkEnabled: existingMeta ? existingMeta.watermarkEnabled : true,
+      // Preserve owned planTier/watermark when editing a published invite; new drafts store planTier: null (CR-47).
+      planTier: existingMeta?.planTier ?? null,
+      watermarkEnabled: false,
       currency: 'INR',
       timezone,
       religion,
@@ -1252,11 +1251,7 @@ function CreatorWizardInner() {
       status: existingMeta?.status === 'published' ? 'published' : status,
       paymentStatus: existingMeta?.paymentStatus ?? opts?.paymentStatus,
       isPaused: existingMeta?.isPaused,
-      publishedAt:
-        existingMeta?.publishedAt ??
-        (status === 'published' && (!existingMeta || existingMeta.planTier === 'free')
-          ? now.toISOString()
-          : undefined),
+      publishedAt: existingMeta?.publishedAt ?? undefined,
       createdAt: existingMeta?.createdAt ?? existingTs?.createdAt ?? now.toISOString(),
       expiresAt: existingMeta?.expiresAt ?? existingTs?.expiresAt ?? expires.toISOString(),
     };
@@ -1374,11 +1369,8 @@ function CreatorWizardInner() {
     }
   };
 
-  const isPaidTheme = activeTheme.requiredTier !== 'free' && !editingPublished;
-  const tierPriceInr =
-    activeTheme.requiredTier === 'free'
-      ? 0
-      : pricingConfig.INR[activeTheme.requiredTier];
+  const isPaidTheme = !editingPublished;
+  const tierPriceInr = pricingConfig.INR[activeTheme.requiredTier];
   const tierPriceLabel = formatCurrencyPrice(tierPriceInr, 'INR', pricingConfig.INR.symbol);
 
   const handlePublish = async () => {
@@ -1444,8 +1436,8 @@ function CreatorWizardInner() {
           themeId,
           planTier:
             targetStatus === 'published'
-              ? (editingMeta?.planTier ?? 'free')
-              : undefined,
+              ? (editingMeta?.planTier ?? activeTheme.requiredTier)
+              : activeTheme.requiredTier,
           subEvents: subEvents.map((ev) => ({ title: ev.title, dateIso: ev.dateIso })),
         }),
       });
@@ -1552,7 +1544,7 @@ function CreatorWizardInner() {
       slug: `demo-${effectiveSlug || 'preview'}`,
       ownerUid: user?.uid ?? 'preview',
       planTier: activeTheme.requiredTier,
-      watermarkEnabled: activeTheme.requiredTier === 'free',
+      watermarkEnabled: false,
       currency: 'INR',
       timezone,
       religion,
@@ -2118,7 +2110,7 @@ function CreatorWizardInner() {
                           [
                             { id: 'scan', label: t('autoFillScanCard'), unlocked: canScanCard, reqTier: 'royal' as const },
                             { id: 'json', label: t('autoFillPasteJson'), unlocked: canPasteJson, reqTier: 'royal' as const },
-                            { id: 'manual', label: t('autoFillManual'), unlocked: true, reqTier: 'free' as const },
+                            { id: 'manual', label: t('autoFillManual'), unlocked: true, reqTier: 'royal' as const },
                           ] as const
                         ).map((opt) => {
                           const active = autoFillMode === opt.id && opt.unlocked;

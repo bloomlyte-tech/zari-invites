@@ -45,10 +45,10 @@ export default function DashboardPage() {
   const loading = authAvailable && !authResolved;
   const [rsvps, setRsvps] = useState<DashboardRsvp[]>([]);
   const [inviteMeta, setInviteMeta] = useState<{
-    planTier: PlanTier;
+    planTier: PlanTier | null;
     hostNames: string;
     language: string;
-  }>({ planTier: 'free', hostNames: '', language: 'en' });
+  }>({ planTier: null, hostNames: '', language: 'en' });
   const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
@@ -69,11 +69,9 @@ export default function DashboardPage() {
         const invSnap = await getDoc(doc(db, 'invitations', slug));
         if (invSnap.exists()) {
           const invData = invSnap.data();
-          const tier = String(invData.planTier ?? 'free');
+          const tier = String(invData.planTier ?? '');
           setInviteMeta({
-            planTier: (['free', 'royal', 'concierge'].includes(tier)
-              ? tier
-              : 'free') as PlanTier,
+            planTier: (tier === 'royal' || tier === 'concierge' ? tier : null) as PlanTier | null,
             hostNames: String(invData.hostNames ?? ''),
             language: String(invData.language ?? 'en'),
           });
