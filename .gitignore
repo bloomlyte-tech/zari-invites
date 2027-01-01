@@ -31,3 +31,7 @@ next-env.d.ts
 # rendered reels video output
 reels/output/*.mp4
 .hyperframes/
+video-studio/
+
+.vercel
+.env*

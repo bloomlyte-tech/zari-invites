@@ -8,7 +8,7 @@ import { getDictionary, resolveLocale, type LocaleCode } from '@/lib/i18n';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { OpeningStage } from './OpeningStage';
 import { ScrollStory } from './ScrollStory';
-import { DemoConversionPill } from './DemoConversionPill';
+import { FloatingDemoChrome } from './FloatingDemoChrome';
 import { sanitizeGuestName } from './GuestInteractions';
 import { RoyalTouchSparkles } from './experience/RoyalTouchSparkles';
 
@@ -120,16 +120,8 @@ export function InvitationExperience({
         enabled={isOpen && (activeTier === 'royal' || activeTier === 'concierge')}
       />
 
-      {/* Unified non-overlapping bottom bar for demo routes */}
-      {isDemo && isOpen && (
-        <DemoConversionPill
-          templateId={theme.id}
-          soundEnabled={soundEnabled}
-          onToggleSound={() => setSoundEnabled((prev) => !prev)}
-          locale={locale}
-          onLocaleChange={handleLocaleChange}
-        />
-      )}
+      {/* Unobstructed minimal corner chrome for live demos (CR-37A, zero duplicate mute) */}
+      {isDemo && isOpen && <FloatingDemoChrome templateId={theme.id} />}
     </>
   );
 }

@@ -196,5 +196,7 @@
   "unlockedLabel": "अनलॉक हो गया!",
   "triviaDefaultQ": "हम पहली बार कहाँ मिले थे?",
   "triviaWarmWrong": "करीब थे! किसी भी तरह, यही रास्ता हमें यहाँ लाया।",
-  "triviaRight": "आप हमें खूब जानते हैं!"
+  "triviaRight": "आप हमें खूब जानते हैं!",
+  "gestureSwipeUntie": "खोलने के लिए स्वाइप करें",
+  "gestureTapUnseal": "खोलने के लिए टैप करें"
 }

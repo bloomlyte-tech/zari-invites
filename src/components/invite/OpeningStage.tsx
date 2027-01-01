@@ -236,34 +236,31 @@ export function OpeningStage({
   const didDragRef = useRef(false);
 
   const gestureHint = (() => {
-    if (
-      openingStyle === 'bifold-doors' ||
-      openingStyle === 'velvet-curtains' ||
-      openingStyle === 'jaali-shadow-sweep'
-    ) {
-      return openingStyle === 'jaali-shadow-sweep'
-        ? { kind: 'rotate' as const, label: dict.gestureRotateRing }
-        : { kind: 'swipe' as const, label: dict.gestureSwipeOpen };
+    if (openingStyle === 'bifold-doors' || openingStyle === 'velvet-curtains') {
+      return { kind: 'swipe' as const, label: dict.gestureSwipeOpen || 'Slide Apart or Tap to Open' };
     }
-    if (openingStyle === 'toran-pull' || openingStyle === 'latkan-ribbon-untie') {
-      return { kind: 'pull' as const, label: dict.gesturePullDown };
+    if (openingStyle === 'jaali-shadow-sweep') {
+      return { kind: 'rotate' as const, label: dict.gestureRotateRing || 'Rotate or Tap to Open' };
+    }
+    if (openingStyle === 'toran-pull') {
+      return { kind: 'pull' as const, label: dict.gesturePullDown || 'Pull Down' };
+    }
+    if (openingStyle === 'latkan-ribbon-untie') {
+      return { kind: 'swipe' as const, label: dict.gestureSwipeUntie || 'Swipe to Untie' };
     }
     if (openingStyle === 'royal-scroll') {
-      return { kind: 'unroll' as const, label: dict.gestureUnroll };
+      return { kind: 'unroll' as const, label: dict.gestureUnroll || 'Pull Down to Unroll' };
     }
     if (openingStyle === 'wax-envelope') {
-      return { kind: 'hold' as const, label: dict.gestureHoldSeal };
+      return { kind: 'hold' as const, label: dict.gestureHoldSeal || 'Press & Hold or Tap to Break Seal' };
     }
-    if (openingStyle === 'ogee-folio') {
-      return { kind: 'lift' as const, label: dict.gestureLiftFlap };
+    if (openingStyle === 'ogee-folio' || openingStyle === 'seam-glow-envelope') {
+      return { kind: 'hold' as const, label: dict.gestureTapUnseal || 'Tap to Unseal' };
     }
     if (openingStyle === 'blow-reveal') {
-      return { kind: 'blow' as const, label: dict.gestureBlowSwipe };
+      return { kind: 'blow' as const, label: dict.gestureBlowSwipe || 'Blow or Wipe to Reveal' };
     }
-    if (openingStyle === 'seam-glow-envelope') {
-      return { kind: 'hold' as const, label: dict.gestureHoldOrTapSeal };
-    }
-    return { kind: 'rotate' as const, label: dict.gestureRotateRing };
+    return { kind: 'swipe' as const, label: dict.gestureSwipeOpen || 'Slide Apart or Tap to Open' };
   })();
 
   const cancelHold = useCallback(() => {
@@ -1212,12 +1209,12 @@ export function OpeningStage({
                 </motion.div>
               )}
 
-            {/* Frameless Bottom-Center Gesture Whisper Hint (CR-24 + CR-25) */}
+            {/* High-Contrast Frosted Pill Gesture Hint (BUG-13C — legible over bright doors & dark velvet) */}
             <motion.span
               aria-hidden="true"
               animate={animating ? { opacity: 0 } : undefined}
               transition={{ duration: 0.2, ease: 'easeOut' }}
-              className={`pointer-events-none absolute inset-x-0 bottom-16 z-40 inline-flex items-center justify-center gap-1.5 font-sans text-[11px] uppercase tracking-[0.22em] text-amber-100/80 [text-shadow:0_1px_10px_rgba(0,0,0,0.88)] ${
+              className={`pointer-events-none fixed bottom-12 left-1/2 z-40 inline-flex -translate-x-1/2 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#F2D88F]/45 bg-[#0B0B0C]/78 px-4 py-1.5 font-sans text-[10px] font-semibold uppercase tracking-[0.18em] text-[#FAF6F0] shadow-xl backdrop-blur-md ${
                 !animating ? 'zari-whisper-hint' : ''
               }`}
             >
@@ -1225,7 +1222,6 @@ export function OpeningStage({
               {(gestureHint.kind === 'pull' || gestureHint.kind === 'unroll') && (
                 <ArrowDown className="h-3.5 w-3.5 shrink-0" />
               )}
-              {gestureHint.kind === 'lift' && <ArrowUp className="h-3.5 w-3.5 shrink-0" />}
               {gestureHint.kind === 'blow' && <Wind className="h-3.5 w-3.5 shrink-0" />}
               {gestureHint.kind === 'rotate' && <RotateCw className="h-3.5 w-3.5 shrink-0" />}
               <span>{gestureHint.label}</span>

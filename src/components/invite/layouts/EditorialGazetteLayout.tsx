@@ -1,7 +1,8 @@
 'use client';
 
 import Image from 'next/image';
-import { CalendarPlus, Heart, Navigation } from 'lucide-react';
+import { Heart, Navigation } from 'lucide-react';
+import { AddToCalendarButton } from '../AddToCalendarButton';
 import { SacredHeaderMark } from '../SacredHeaderMark';
 import { MonogramCrest } from '../MonogramCrest';
 import { DayNightSlider } from '../DayNightSlider';
@@ -116,7 +117,8 @@ export function EditorialGazetteLayout(props: InnerLayoutProps) {
       </section>
 
       {/* 3. Asymmetric 2-Column Editorial Event Grid */}
-      <section className="px-6 py-12">
+      {!props.skipInlineEvents && (
+      <section id="chapter-events" className="px-6 py-12">
         <p className="mb-6 font-sans text-[10px] font-semibold uppercase tracking-[0.28em]" style={{ color: palette.accent }}>
           The Weekend · {dict.events}
         </p>
@@ -158,20 +160,21 @@ export function EditorialGazetteLayout(props: InnerLayoutProps) {
                   >
                     <Navigation className="h-3 w-3" /> {dict.getDirections}
                   </a>
-                  <button
-                    type="button"
-                    onClick={() => props.onDownloadIcs(ev)}
-                    className="inline-flex min-h-[44px] items-center gap-1 font-sans text-[10px] uppercase tracking-[0.16em]"
-                    style={{ color: palette.inkMuted }}
-                  >
-                    <CalendarPlus className="h-3 w-3" /> {dict.addToCalendar}
-                  </button>
+                  <AddToCalendarButton
+                    googleCalendarUrl={props.getGoogleCalendarUrl(ev)}
+                    onDownloadIcs={() => props.onDownloadIcs(ev)}
+                    label={dict.addToCalendar}
+                    borderColor={palette.accentSoft}
+                    textColor={palette.inkMuted}
+                    compact
+                  />
                 </div>
               </div>
             </div>
           ))}
         </div>
       </section>
+      )}
 
       {capabilities.oneTapBlessings && <OneTapBlessings slug={invitation.slug} isDemo={isDemo} palette={palette} dict={dict} />}
       {capabilities.storyTimeline && <StoryTimeline milestones={invitation.storyMilestones} palette={palette} dict={dict} />}

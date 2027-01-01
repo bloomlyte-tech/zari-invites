@@ -11,13 +11,20 @@ import {
 } from 'firebase/auth';
 import {
   Check,
+  Crown,
   ExternalLink,
+  ImagePlus,
   LogOut,
+  Receipt,
   RefreshCw,
+  Shield,
   ShieldAlert,
   ShieldCheck,
+  Sliders,
+  Sparkles,
   X,
 } from 'lucide-react';
+import { THEME_REGISTRY } from '@/lib/themes/registry';
 import type { AppSettings, ConciergeStatus, CurrencyCode, PaymentMode, PlanTier } from '@/types/invitation';
 import { resolveUiConfig } from '@/lib/config/uiConfig';
 import { getFirebaseAuth } from '@/lib/firebase/client';
@@ -395,42 +402,84 @@ export default function AdminConsolePage() {
               </div>
             )}
 
-            {/* Tabs */}
-            <nav className="flex gap-2 overflow-x-auto pb-1" aria-label="Admin sections">
+            {/* CR-37D: Executive 4-Tile KPI Summary */}
+            <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-4" aria-label="Dashboard summary">
+              {[
+                { label: 'Orders', value: orders.filter((o) => o.status === 'pending_verification').length, hint: 'Pending review' },
+                { label: 'Concierge', value: concierge.length, hint: 'Studio queue' },
+                { label: 'Published', value: invites.filter((i) => i.status === 'published').length, hint: `of ${stats.totalInvitations}` },
+                { label: 'Templates', value: THEME_REGISTRY.length, hint: 'Live catalog' },
+              ].map((kpi) => (
+                <div
+                  key={kpi.label}
+                  className="rounded-2xl border p-3.5"
+                  style={{ backgroundColor: 'var(--portal-surface)', borderColor: 'var(--portal-border)' }}
+                >
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--portal-ink-muted)' }}>
+                    {kpi.label}
+                  </p>
+                  <p className="mt-1 font-serif text-2xl font-medium tabular-nums" style={{ color: 'var(--portal-accent-strong)' }}>
+                    {kpi.value}
+                  </p>
+                  <p className="text-[10px]" style={{ color: 'var(--portal-ink-muted)' }}>
+                    {kpi.hint}
+                  </p>
+                </div>
+              ))}
+            </section>
+
+            {/* CR-37D: Clean 2-Row Icon + Label Grid (zero truncated tab labels on mobile) */}
+            <nav className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6" aria-label="Admin sections">
               {(
                 [
-                  { id: 'orders', label: `Orders (${orders.filter((o) => o.status === 'pending_verification').length})` },
-                  { id: 'settings', label: 'Settings & Pricing' },
-                  { id: 'concierge', label: `Concierge (${concierge.length})` },
-                  { id: 'moderation', label: 'Usage & Moderation' },
-                ] as Array<{ id: AdminTab; label: string }>
-              ).map((t) => {
-                const active = tab === t.id;
+                  { id: 'orders', label: 'Orders', icon: Receipt },
+                  { id: 'concierge', label: 'Concierge', icon: Crown },
+                  { id: 'settings', label: 'Pricing', icon: Sliders },
+                  { id: 'moderation', label: 'Moderation', icon: Shield },
+                ] as Array<{ id: AdminTab; label: string; icon: typeof Receipt }>
+              ).map((item) => {
+                const Icon = item.icon;
+                const active = tab === item.id;
                 return (
                   <button
-                    key={t.id}
+                    key={item.id}
                     type="button"
-                    onClick={() => setTab(t.id)}
-                    className="min-h-[42px] shrink-0 rounded-full border px-4 text-xs font-medium uppercase tracking-[0.12em] transition"
+                    onClick={() => setTab(item.id)}
+                    className="flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-[11px] font-medium transition"
                     style={{
-                      borderColor: active ? 'var(--portal-accent)' : 'var(--portal-border)',
-                      backgroundColor: active ? 'var(--portal-accent)' : 'transparent',
+                      borderColor: active ? '#C8A24A' : 'var(--portal-border)',
+                      backgroundColor: active ? '#C8A24A' : 'var(--portal-surface)',
                       color: active ? '#0B0B0C' : 'var(--portal-ink)',
                     }}
                   >
-                    {t.label}
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{item.label}</span>
                   </button>
                 );
               })}
               <Link
                 href="/admin/assets"
-                className="inline-flex min-h-[42px] shrink-0 items-center rounded-full border px-4 text-xs font-medium uppercase tracking-[0.12em] transition"
+                className="flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-[11px] font-medium transition hover:border-[#C8A24A]"
                 style={{
                   borderColor: 'var(--portal-accent)',
+                  backgroundColor: 'var(--portal-surface)',
                   color: 'var(--portal-accent-strong)',
                 }}
               >
-                Asset Studio ↗
+                <ImagePlus className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">Asset Studio</span>
+              </Link>
+              <Link
+                href="/admin/rituals"
+                className="flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-[11px] font-medium transition hover:border-[#C8A24A]"
+                style={{
+                  borderColor: 'var(--portal-accent)',
+                  backgroundColor: 'var(--portal-surface)',
+                  color: 'var(--portal-accent-strong)',
+                }}
+              >
+                <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">Ritual Builder</span>
               </Link>
             </nav>
 

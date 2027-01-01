@@ -99,8 +99,8 @@ export function ToranPull({ theme, animating, prefersReduced, onPullOpen }: Tora
           <span
             className="h-5 w-5 rounded-full border-2 border-[#F2D88F] bg-[#C8A24A] shadow-md"
           />
-          <span className="text-[10px] font-medium uppercase tracking-[0.2em]" style={{ color: palette.inkMuted }}>
-            Pull ↓ or Tap Seal
+          <span className="mt-2 rounded-full border border-[#F2D88F]/50 bg-[#0B0B0C]/75 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#FAF6F0] backdrop-blur-md">
+            Pull Down
           </span>
         </motion.div>
       )}

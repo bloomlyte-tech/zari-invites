@@ -5,7 +5,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useReducedMotion } from 'motion/react';
 import confetti from 'canvas-confetti';
-import { RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import { RotateCcw, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { buildGoogleCalendarUrl, downloadIcsFile } from '@/lib/calendar';
+import { RightProgressRail } from './RightProgressRail';
 import type { Invitation, SubEvent } from '@/types/invitation';
 import type { ThemeConfig } from '@/lib/themes/registry';
 import type { PlanCapabilities } from '@/lib/config/planFeatures';
@@ -98,34 +100,7 @@ function formatEventDate(dateIso: string, locale: string): string {
 }
 
 function downloadIcs(invitation: Invitation, ev: SubEvent) {
-  const startMs = getTargetTimestamp(ev, invitation.timezone);
-  const endMs = startMs + 2 * 60 * 60 * 1000;
-  const toIcs = (ms: number) =>
-    new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
-  const escape = (s: string) => s.replace(/[\n,;]/g, ' ');
-  const ics = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//Zari//Bloomlite Technologies//EN',
-    'BEGIN:VEVENT',
-    `UID:${invitation.slug}-${ev.id}@zari.bloomlite.com`,
-    `DTSTAMP:${toIcs(Date.now())}`,
-    `DTSTART:${toIcs(startMs)}`,
-    `DTEND:${toIcs(endMs)}`,
-    `SUMMARY:${escape(`${invitation.hostNames} — ${ev.title}`)}`,
-    `LOCATION:${escape(`${ev.venueName}, ${ev.address}`)}`,
-    `DESCRIPTION:${escape(invitation.headline)}`,
-    'END:VEVENT',
-    'END:VCALENDAR',
-  ].join('\r\n');
-
-  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${invitation.slug}-${ev.id}.ics`;
-  a.click();
-  URL.revokeObjectURL(url);
+  downloadIcsFile(invitation, ev);
 }
 
 export function ScrollStory({
@@ -158,9 +133,7 @@ export function ScrollStory({
     theme.requiredTier === 'royal' ||
     invitation.planTier === 'royal' ||
     invitation.planTier === 'concierge';
-  const [activeChapter, setActiveChapter] = useState<ChapterId>(
-    theme.experience.navigationMode === 'chapters' ? 'cover' : 'all'
-  );
+  const [activeChapter] = useState<ChapterId>('all');
 
   // RSVP form state
   const [guestName, setGuestName] = useState('');
@@ -307,7 +280,9 @@ export function ScrollStory({
     onSelectTab: setActiveTab,
     getDirectionsUrl,
     getEmbedSrc,
+    getGoogleCalendarUrl: (ev) => buildGoogleCalendarUrl(invitation, ev),
     onDownloadIcs: (ev) => downloadIcs(invitation, ev),
+    skipInlineEvents: Boolean(showcaseConfig),
     formatDate: (dateIso) => formatEventDate(dateIso, locale),
     blessings,
     isDemo,
@@ -362,14 +337,14 @@ export function ScrollStory({
           />
         )}
 
-        {/* Top utility controls — strictly LTR chrome so button positions never flip in Urdu (BUG-06) */}
-        <header dir="ltr" className="relative z-20 flex items-center justify-between gap-2 px-5 pt-5">
+        {/* Top utility controls — strictly LTR chrome; clears top-left demo back chevron cleanly (BUG-13B) */}
+        <header dir="ltr" className={`relative z-20 flex items-center justify-between gap-2 pt-3 ${isDemo ? 'pl-14 pr-4' : 'px-5 pt-5'}`}>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={onReplayOpening}
               aria-label={dict.replayOpening}
-              className="inline-flex min-h-[44px] min-w-[44px] touch-manipulation items-center justify-center rounded-full border border-amber-300/20 bg-black/45 text-amber-200 backdrop-blur-md transition-colors hover:bg-black/60"
+              className="inline-flex h-10 w-10 touch-manipulation items-center justify-center rounded-full border border-amber-300/25 bg-black/50 text-amber-100 backdrop-blur-md transition-colors hover:bg-black/70"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -377,19 +352,17 @@ export function ScrollStory({
               type="button"
               onClick={onToggleSound}
               aria-label={soundEnabled ? dict.soundOn : dict.soundOff}
-              className="inline-flex min-h-[44px] min-w-[44px] touch-manipulation items-center justify-center rounded-full border border-amber-300/20 bg-black/45 text-amber-200 backdrop-blur-md transition-colors hover:bg-black/60"
+              className="inline-flex h-10 w-10 touch-manipulation items-center justify-center rounded-full border border-amber-300/25 bg-black/50 text-amber-100 backdrop-blur-md transition-colors hover:bg-black/70"
             >
               {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
             </button>
           </div>
 
-          {!isDemo && (
-            <LanguageSwitcher
-              value={locale}
-              onChange={onLocaleChange}
-              tone={palette.isDarkCard ? 'dark' : 'light'}
-            />
-          )}
+          <LanguageSwitcher
+            value={locale}
+            onChange={onLocaleChange}
+            tone={palette.isDarkCard ? 'dark' : 'light'}
+          />
         </header>
 
         {/* Opt-in Composable Asset Library Layers (CR-15 / US-11) */}
@@ -415,7 +388,7 @@ export function ScrollStory({
         )}
 
         {/* Translated invitation content flows RTL for Urdu while chrome remains LTR */}
-        <div dir={dir}>
+        <div id="chapter-cover" dir={dir}>
           {/* Opt-in 2.5D Full-Bleed Depth Parallax Hero */}
           {theme.experience.heroMode === 'fullbleed-parallax' && (
             <DepthParallaxHero
@@ -428,15 +401,7 @@ export function ScrollStory({
             />
           )}
 
-          {/* Dispatched Inner Layout Archetype (6 distinct editorial architectures) */}
-          {theme.innerLayout === 'arch-sanctuary' && <ArchSanctuaryLayout {...layoutProps} />}
-          {theme.innerLayout === 'silk-folio' && <SilkFolioLayout {...layoutProps} />}
-          {theme.innerLayout === 'courtyard-mosaic' && <CourtyardMosaicLayout {...layoutProps} />}
-          {theme.innerLayout === 'order-of-service' && <OrderOfServiceLayout {...layoutProps} />}
-          {theme.innerLayout === 'editorial-gazette' && <EditorialGazetteLayout {...layoutProps} />}
-          {theme.innerLayout === 'celestial-nocturne' && <CelestialNocturneLayout {...layoutProps} />}
-
-          {/* Opt-in CR-35 Reusable Mini-Game Module (6 new templates only) */}
+          {/* Opt-in CR-35 Mini-Game Module — placed in Cover / Date reveal slot (CR-37C) */}
           {miniGameConfig && (
             <MiniGameModule
               kind={miniGameConfig.kind}
@@ -470,7 +435,9 @@ export function ScrollStory({
               palette={palette}
               dict={dict}
               prefersReduced={prefersReduced}
-              onAddToCalendar={() => downloadIcs(invitation, primaryEvent)}
+              onAddToCalendar={() =>
+                window.open(buildGoogleCalendarUrl(invitation, primaryEvent), '_blank', 'noopener,noreferrer')
+              }
             />
           )}
 
@@ -484,9 +451,18 @@ export function ScrollStory({
               prefersReduced={prefersReduced}
               formatDate={(dateIso) => formatEventDate(dateIso, locale)}
               getDirectionsUrl={getDirectionsUrl}
+              getGoogleCalendarUrl={(ev) => buildGoogleCalendarUrl(invitation, ev)}
               onDownloadIcs={(ev) => downloadIcs(invitation, ev)}
             />
           )}
+
+          {/* Dispatched Inner Layout Archetype (6 distinct editorial architectures) */}
+          {theme.innerLayout === 'arch-sanctuary' && <ArchSanctuaryLayout {...layoutProps} />}
+          {theme.innerLayout === 'silk-folio' && <SilkFolioLayout {...layoutProps} />}
+          {theme.innerLayout === 'courtyard-mosaic' && <CourtyardMosaicLayout {...layoutProps} />}
+          {theme.innerLayout === 'order-of-service' && <OrderOfServiceLayout {...layoutProps} />}
+          {theme.innerLayout === 'editorial-gazette' && <EditorialGazetteLayout {...layoutProps} />}
+          {theme.innerLayout === 'celestial-nocturne' && <CelestialNocturneLayout {...layoutProps} />}
 
           {/* Opt-in 3D Keepsake Gatefold Card (placed cleanly after main layout to avoid duplicate hero names) */}
           {theme.experience.innerGatefold && (
@@ -508,45 +484,41 @@ export function ScrollStory({
           enabled={Boolean(invitation.interactiveExtras.festiveCrackersEnabled)}
         />
 
-        {/* Compact Chapter Dock for flagship Royal/Concierge cards (CR-26) */}
+        {/* Minimalist right-edge progress rail replacing bottom Chapter Dock (CR-37B) */}
         {supportsChapters && (
-          <nav
+          <RightProgressRail
+            accentColor={palette.accent}
+            sections={[
+              { id: 'cover', label: dict.chapterCover },
+              { id: 'events', label: dict.chapterEvents },
+              { id: 'extras', label: dict.chapterExtras },
+              { id: 'rsvp', label: dict.chapterRsvp },
+            ]}
+          />
+        )}
+
+        {/* Closing Demo Conversion Card (CR-37A) */}
+        {isDemo && (
+          <section
             dir="ltr"
-            aria-label="Invitation chapters"
-            className="sticky top-2 z-30 mx-4 mt-2 flex items-center justify-between gap-1 overflow-x-auto rounded-full border border-[#C8A24A]/45 bg-[#0B0B0C]/85 p-1 text-[9px] font-medium uppercase tracking-[0.14em] text-[#FAF6F0]/75 backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="relative z-10 mx-5 mt-4 rounded-2xl border p-6 text-center"
+            style={{ borderColor: palette.accentSoft, backgroundColor: palette.surfaceAlt }}
           >
-            {(
-              [
-                { id: 'cover', label: dict.chapterCover },
-                { id: 'events', label: dict.chapterEvents },
-                { id: 'extras', label: dict.chapterExtras },
-                { id: 'rsvp', label: dict.chapterRsvp },
-                { id: 'all', label: dict.scrollAll },
-              ] as Array<{ id: ChapterId; label: string }>
-            ).map((ch) => {
-              const active = activeChapter === ch.id;
-              return (
-                <button
-                  key={ch.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveChapter(ch.id);
-                    if (ch.id !== 'all') {
-                      window.setTimeout(() => {
-                        const target = document.getElementById(`chapter-${ch.id}`);
-                        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                      }, 40);
-                    }
-                  }}
-                  className={`min-h-[34px] shrink-0 touch-manipulation rounded-full px-3 transition-colors ${
-                    active ? 'bg-[#C8A24A] font-semibold text-[#0B0B0C]' : 'hover:text-[#F2D88F]'
-                  }`}
-                >
-                  {ch.label}
-                </button>
-              );
-            })}
-          </nav>
+            <Sparkles className="mx-auto h-5 w-5" style={{ color: palette.accent }} aria-hidden="true" />
+            <h3 className="mt-2 font-serif text-xl font-medium" style={{ color: palette.ink }}>
+              Ready to customize this heirloom?
+            </h3>
+            <p className="mt-1 font-sans text-xs" style={{ color: palette.inkMuted }}>
+              Personalize names, dates, venues, and languages in minutes.
+            </p>
+            <Link
+              href={`/create?template=${theme.id}&theme=${theme.id}`}
+              className="mt-4 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full px-6 font-sans text-[11px] font-semibold uppercase tracking-[0.14em] transition-opacity hover:opacity-90"
+              style={{ backgroundColor: palette.accent, color: '#0B0B0C' }}
+            >
+              <span>Use This Design →</span>
+            </Link>
+          </section>
         )}
 
         {/* Opt-in Auto-Dimming Guest Pocket Dock (hidden on demo routes where unified bottom bar renders) */}

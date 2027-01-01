@@ -112,11 +112,11 @@
   "viewMoreDesigns": "View More Designs",
   "chapter": "Chapter",
   "gestureRotateRing": "Rotate ring · or tap",
-  "gesturePullDown": "Pull down · or tap",
-  "gestureSwipeOpen": "Swipe open · or tap",
-  "gestureUnroll": "Unroll · or tap",
-  "gestureTapSeal": "Tap seal to open",
-  "gestureHoldSeal": "Hold seal · or tap",
+  "gesturePullDown": "Pull Down",
+  "gestureSwipeOpen": "Slide Apart or Tap to Open",
+  "gestureUnroll": "Pull Down to Unroll",
+  "gestureTapSeal": "Tap to Unseal",
+  "gestureHoldSeal": "Press & Hold or Tap to Break Seal",
   "chapterCover": "Cover",
   "chapterEvents": "Events",
   "chapterExtras": "Extras",
@@ -196,5 +196,7 @@
   "unlockedLabel": "Unlocked!",
   "triviaDefaultQ": "Where did we first meet?",
   "triviaWarmWrong": "Close! Either way, it led us here.",
-  "triviaRight": "You know us well!"
+  "triviaRight": "You know us well!",
+  "gestureSwipeUntie": "Swipe to Untie",
+  "gestureTapUnseal": "Tap to Unseal"
 }

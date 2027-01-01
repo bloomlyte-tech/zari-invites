@@ -8,7 +8,7 @@ import {
   signInAnonymously,
   type User,
 } from 'firebase/auth';
-import { doc, setDoc } from 'firebase/firestore';
+import { collection, doc, getDocs, setDoc } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import {
   ArrowLeft,
@@ -207,6 +207,8 @@ function CreatorWizardInner() {
   const [previewStageOpen, setPreviewStageOpen] = useState(false);
   const [previewSound, setPreviewSound] = useState(false);
   const [previewLocale, setPreviewLocale] = useState<LocaleCode>('en');
+  const [savedTimestamps, setSavedTimestamps] = useState<{ slug: string; createdAt: string; expiresAt: string } | null>(null);
+  const [customRituals, setCustomRituals] = useState<Array<{ slug: string; name: string; baseType: string; hintLabel: string }>>([]);
 
   // Step 1
   const matchedTheme = getThemeConfig(initialTheme);
@@ -621,6 +623,29 @@ function CreatorWizardInner() {
     setSavedLocallyAt(true);
   };
 
+  // Load active customRituals created via /admin/rituals (CR-37F)
+  useEffect(() => {
+    const db = getFirebaseDb();
+    if (!db) return;
+    let active = true;
+    getDocs(collection(db, 'customRituals'))
+      .then((snap) => {
+        if (!active) return;
+        const rows = snap.docs
+          .map((d) => d.data() as { slug?: string; name?: string; baseType?: string; hintLabel?: string })
+          .filter((r): r is { slug: string; name: string; baseType: string; hintLabel: string } =>
+            Boolean(r.slug && r.name && r.baseType && r.hintLabel)
+          );
+        if (rows.length > 0) setCustomRituals(rows);
+      })
+      .catch(() => {
+        // Non-blocking: built-in rituals remain available
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   // Check for existing auto-save on mount (skip when explicit ?draft= ID is provided)
   useEffect(() => {
     if (searchParams.get('draft')) return;
@@ -767,6 +792,8 @@ function CreatorWizardInner() {
     const expires = new Date(now.getTime() + 30 * 86400 * 1000);
     const useFallback = Boolean(opts?.allowFallbackDefaults);
 
+    const existingTs = savedTimestamps?.slug === effectiveSlug.toLowerCase().trim() ? savedTimestamps : null;
+
     return {
       slug: effectiveSlug.toLowerCase().trim(),
       ownerUid: user?.uid ?? '',
@@ -817,8 +844,8 @@ function CreatorWizardInner() {
       voiceNoteUrl: voiceNoteUrl.trim() || undefined,
       status,
       paymentStatus: opts?.paymentStatus,
-      createdAt: now.toISOString(),
-      expiresAt: expires.toISOString(),
+      createdAt: existingTs?.createdAt ?? now.toISOString(),
+      expiresAt: existingTs?.expiresAt ?? expires.toISOString(),
     };
   };
 
@@ -842,7 +869,24 @@ function CreatorWizardInner() {
     setSavingDraft(true);
     try {
       const cleanData = stripUndefined(parsed.data);
-      await setDoc(doc(db, 'invitations', parsed.data.slug), cleanData);
+      const docRef = doc(db, 'invitations', parsed.data.slug);
+      try {
+        await setDoc(docRef, cleanData);
+      } catch (firstErr) {
+        // BUG-13A: Force auth token refresh once on permission/unauthenticated error
+        const code = (firstErr as { code?: string })?.code ?? '';
+        if (code === 'permission-denied' || code === 'unauthenticated') {
+          await user.getIdToken(true);
+          await setDoc(docRef, cleanData);
+        } else {
+          throw firstErr;
+        }
+      }
+      setSavedTimestamps({
+        slug: parsed.data.slug,
+        createdAt: parsed.data.createdAt,
+        expiresAt: parsed.data.expiresAt,
+      });
       clearAutoSave();
       setDraftNotice('Draft saved — find it in My Designs.');
       if (exitHref) {
@@ -852,7 +896,46 @@ function CreatorWizardInner() {
         window.setTimeout(() => setDraftNotice(''), 3200);
       }
     } catch (err) {
-      setErrorMsg(toUserErrorMessage(err, 'Could not save your draft right now.'));
+      // BUG-13A: Never lose user work — safely preserve draft locally in localStorage
+      try {
+        window.localStorage.setItem(
+          AUTOSAVE_KEY,
+          JSON.stringify({
+            savedAt: new Date().toISOString(),
+            step,
+            themeId,
+            openingStyle,
+            religion,
+            eventCategory,
+            language,
+            sacredHeader,
+            photoOptionalMode,
+            brideName,
+            groomName,
+            groomFirst,
+            headline,
+            greetingLine,
+            verseId,
+            customVerseText,
+            customVerseTranslation,
+            timezoneOverride,
+            subEvents,
+            dayNightSlider,
+            scratchCardText,
+            blessingsWallEnabled,
+            rsvpEnabled,
+            festiveCrackersEnabled,
+            slug,
+            slugTouched,
+          })
+        );
+        setSavedLocallyAt(true);
+      } catch {
+        // ignore storage errors
+      }
+      setErrorMsg(
+        `${toUserErrorMessage(err, 'Cloud draft save failed.')} Saved safely on this device — retry after deploying updated Firestore rules.`
+      );
     } finally {
       setSavingDraft(false);
     }
@@ -1310,11 +1393,29 @@ function CreatorWizardInner() {
                       value={openingStyle}
                       onChange={(v) => setOpeningStyle(v as OpeningStyle)}
                       ariaLabel="Opening Ritual"
-                      options={OPENINGS.map((op) => ({
-                        value: op.id,
-                        label: op.label,
-                        sublabel: op.badge,
-                      }))}
+                      options={[
+                        ...OPENINGS.map((op) => ({
+                          value: op.id,
+                          label: op.label,
+                          sublabel: op.badge,
+                        })),
+                        ...customRituals.map((cr) => ({
+                          value:
+                            cr.baseType === 'doors-split'
+                              ? 'bifold-doors'
+                              : cr.baseType === 'curtain-part'
+                                ? 'velvet-curtains'
+                                : cr.baseType === 'silk-bow-untie'
+                                  ? 'latkan-ribbon-untie'
+                                  : cr.baseType === 'tassel-pull'
+                                    ? 'toran-pull'
+                                    : cr.baseType === 'envelope-glow'
+                                      ? 'seam-glow-envelope'
+                                      : 'wax-envelope',
+                          label: `${cr.name} (Custom)`,
+                          sublabel: cr.hintLabel,
+                        })),
+                      ]}
                     />
                   </div>
 

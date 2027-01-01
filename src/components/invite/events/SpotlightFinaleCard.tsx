@@ -1,15 +1,17 @@
 'use client';
 
-import { CalendarPlus, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import type { SubEvent } from '@/types/invitation';
 import type { ThemePalette } from '@/lib/themes/registry';
 import type { Dictionary } from '@/lib/i18n';
+import { AddToCalendarButton } from '@/components/invite/AddToCalendarButton';
 
 interface SpotlightFinaleCardProps {
   event: SubEvent;
   palette: ThemePalette;
   dict: Dictionary;
   formatDate: (dateIso: string) => string;
+  getGoogleCalendarUrl: (ev: SubEvent) => string;
   onDownloadIcs: (ev: SubEvent) => void;
 }
 
@@ -23,6 +25,7 @@ export function SpotlightFinaleCard({
   palette,
   dict,
   formatDate,
+  getGoogleCalendarUrl,
   onDownloadIcs,
 }: SpotlightFinaleCardProps) {
   const isDarkTheme = palette.isDarkCard;
@@ -61,15 +64,15 @@ export function SpotlightFinaleCard({
           {event.venueName}
         </p>
 
-        <button
-          type="button"
-          onClick={() => onDownloadIcs(event)}
-          className="relative z-10 mt-4 inline-flex min-h-[42px] items-center gap-1.5 rounded-full border px-5 font-sans text-[10px] font-semibold uppercase tracking-[0.16em]"
-          style={{ borderColor: accent, color: ink }}
-        >
-          <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{dict.addToCalendar}</span>
-        </button>
+        <div className="relative z-10 mt-4 flex justify-center">
+          <AddToCalendarButton
+            googleCalendarUrl={getGoogleCalendarUrl(event)}
+            onDownloadIcs={() => onDownloadIcs(event)}
+            label={dict.addToCalendar}
+            borderColor={accent}
+            textColor={ink}
+          />
+        </div>
       </div>
     </section>
   );

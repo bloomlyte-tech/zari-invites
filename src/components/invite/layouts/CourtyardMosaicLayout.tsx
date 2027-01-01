@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { CalendarPlus, Heart, MapPin, Moon, Navigation, Sun } from 'lucide-react';
+import { Heart, MapPin, Moon, Navigation, Sun } from 'lucide-react';
+import { AddToCalendarButton } from '../AddToCalendarButton';
 import { SacredHeaderMark } from '../SacredHeaderMark';
 import { MonogramCrest } from '../MonogramCrest';
 import { DayNightSlider } from '../DayNightSlider';
@@ -322,8 +323,8 @@ export function CourtyardMosaicLayout(props: InnerLayoutProps) {
         </section>
       )}
 
-      {/* 2. EVENTS — Scalloped Mughal Arch Cards / Postcard Stack */}
-      {showEvents && (
+      {/* 2. EVENTS — Scalloped Mughal Arch Cards / Postcard Stack (hidden when CR-34 deck renders) */}
+      {showEvents && !props.skipInlineEvents && (
         <section id="chapter-events" className={`relative z-10 flex flex-col gap-5 px-5 py-8 ${panelMinH}`}>
           <p className="text-center font-sans text-[10px] font-semibold uppercase tracking-[0.26em]" style={{ color: palette.accent }}>
             {dict.events}
@@ -396,14 +397,14 @@ export function CourtyardMosaicLayout(props: InnerLayoutProps) {
                 >
                   <Navigation className="h-3 w-3" /> {dict.getDirections}
                 </a>
-                <button
-                  type="button"
-                  onClick={() => props.onDownloadIcs(ev)}
-                  className="inline-flex min-h-[44px] items-center gap-1 font-sans text-[10px] uppercase tracking-[0.14em]"
-                  style={{ color: palette.inkMuted }}
-                >
-                  <CalendarPlus className="h-3 w-3" /> {dict.addToCalendar}
-                </button>
+                <AddToCalendarButton
+                  googleCalendarUrl={props.getGoogleCalendarUrl(ev)}
+                  onDownloadIcs={() => props.onDownloadIcs(ev)}
+                  label={dict.addToCalendar}
+                  borderColor={palette.accentSoft}
+                  textColor={palette.inkMuted}
+                  compact
+                />
               </div>
             </article>
           ))}

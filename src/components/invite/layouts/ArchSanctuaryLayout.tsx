@@ -2,7 +2,8 @@
 
 import Image from 'next/image';
 import { motion } from 'motion/react';
-import { CalendarPlus, Heart, Navigation } from 'lucide-react';
+import { Heart, Navigation } from 'lucide-react';
+import { AddToCalendarButton } from '../AddToCalendarButton';
 import { SacredHeaderMark } from '../SacredHeaderMark';
 import { MonogramCrest } from '../MonogramCrest';
 import { DayNightSlider } from '../DayNightSlider';
@@ -132,8 +133,9 @@ export function ArchSanctuaryLayout(props: InnerLayoutProps) {
         <GoldDiamondDivider color={palette.accent} className="mb-0 mt-7" />
       </section>
 
-      {/* 3. Vertical Gold-Thread Pillar Timeline */}
-      <section className="px-7 py-10">
+      {/* 3. Vertical Gold-Thread Pillar Timeline (hidden when EventsShowcaseModule renders CR-34 deck) */}
+      {!props.skipInlineEvents && (
+      <section id="chapter-events" className="px-7 py-10">
         <p className="mb-8 text-center font-sans text-[10px] font-semibold uppercase tracking-[0.28em]" style={{ color: palette.accent }}>
           {dict.events}
         </p>
@@ -188,20 +190,21 @@ export function ArchSanctuaryLayout(props: InnerLayoutProps) {
                   >
                     <Navigation className="h-3 w-3" /> {dict.getDirections}
                   </a>
-                  <button
-                    type="button"
-                    onClick={() => props.onDownloadIcs(ev)}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 border-b font-sans text-[10px] font-semibold uppercase tracking-[0.18em]"
-                    style={{ borderColor: palette.accentSoft, color: palette.inkMuted }}
-                  >
-                    <CalendarPlus className="h-3 w-3" /> {dict.addToCalendar}
-                  </button>
+                  <AddToCalendarButton
+                    googleCalendarUrl={props.getGoogleCalendarUrl(ev)}
+                    onDownloadIcs={() => props.onDownloadIcs(ev)}
+                    label={dict.addToCalendar}
+                    borderColor={palette.accentSoft}
+                    textColor={palette.inkMuted}
+                    compact
+                  />
                 </div>
               </motion.div>
             );
           })}
         </div>
       </section>
+      )}
 
       {capabilities.oneTapBlessings && <OneTapBlessings slug={invitation.slug} isDemo={isDemo} palette={palette} dict={dict} />}
       {capabilities.storyTimeline && <StoryTimeline milestones={invitation.storyMilestones} palette={palette} dict={dict} />}

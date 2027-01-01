@@ -1,7 +1,8 @@
 'use client';
 
 import Image from 'next/image';
-import { CalendarPlus, Heart, Navigation } from 'lucide-react';
+import { Heart, Navigation } from 'lucide-react';
+import { AddToCalendarButton } from '../AddToCalendarButton';
 import { SacredHeaderMark } from '../SacredHeaderMark';
 import { MonogramCrest } from '../MonogramCrest';
 import { DayNightSlider } from '../DayNightSlider';
@@ -146,6 +147,7 @@ export function SilkFolioLayout(props: InnerLayoutProps) {
       </section>
 
       {/* 3. Horizontal Swipeable Silk Chapter Cards */}
+      {!props.skipInlineEvents && (
       <section id="chapter-events" className="py-12">
         <div className="mb-5 flex items-center justify-between px-7">
           <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.26em]" style={{ color: palette.accent }}>
@@ -198,19 +200,20 @@ export function SilkFolioLayout(props: InnerLayoutProps) {
                 >
                   <Navigation className="h-3 w-3" /> {dict.getDirections}
                 </a>
-                <button
-                  type="button"
-                  onClick={() => props.onDownloadIcs(ev)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 font-sans text-[10px] font-medium uppercase tracking-[0.16em]"
-                  style={{ color: palette.inkMuted }}
-                >
-                  <CalendarPlus className="h-3 w-3" /> {dict.addToCalendar}
-                </button>
+                <AddToCalendarButton
+                  googleCalendarUrl={props.getGoogleCalendarUrl(ev)}
+                  onDownloadIcs={() => props.onDownloadIcs(ev)}
+                  label={dict.addToCalendar}
+                  borderColor={palette.accentSoft}
+                  textColor={palette.inkMuted}
+                  compact
+                />
               </div>
             </div>
           ))}
         </div>
       </section>
+      )}
 
       {capabilities.oneTapBlessings && <OneTapBlessings slug={invitation.slug} isDemo={isDemo} palette={palette} dict={dict} />}
       {capabilities.storyTimeline && <StoryTimeline milestones={invitation.storyMilestones} palette={palette} dict={dict} />}

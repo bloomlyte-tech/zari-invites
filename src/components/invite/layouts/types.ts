@@ -62,7 +62,9 @@ export interface InnerLayoutProps {
   onSelectTab: (idx: number) => void;
   getDirectionsUrl: (ev: SubEvent) => string;
   getEmbedSrc: (ev: SubEvent) => string | null;
+  getGoogleCalendarUrl: (ev: SubEvent) => string;
   onDownloadIcs: (ev: SubEvent) => void;
+  skipInlineEvents?: boolean;
   formatDate: (dateIso: string) => string;
   blessings: BlessingItem[];
   isDemo: boolean;

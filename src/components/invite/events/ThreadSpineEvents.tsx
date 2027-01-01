@@ -2,10 +2,11 @@
 
 import { useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
-import { CalendarPlus } from 'lucide-react';
 import type { SubEvent } from '@/types/invitation';
 import type { ThemePalette } from '@/lib/themes/registry';
 import type { Dictionary } from '@/lib/i18n';
+
+import { AddToCalendarButton } from '@/components/invite/AddToCalendarButton';
 
 interface ThreadSpineEventsProps {
   subEvents: SubEvent[];
@@ -13,6 +14,7 @@ interface ThreadSpineEventsProps {
   dict: Dictionary;
   prefersReduced: boolean;
   formatDate: (dateIso: string) => string;
+  getGoogleCalendarUrl: (ev: SubEvent) => string;
   onDownloadIcs: (ev: SubEvent) => void;
 }
 
@@ -40,6 +42,7 @@ export function ThreadSpineEvents({
   dict,
   prefersReduced,
   formatDate,
+  getGoogleCalendarUrl,
   onDownloadIcs,
 }: ThreadSpineEventsProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -128,15 +131,14 @@ export function ThreadSpineEvents({
                   {ev.venueName}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => onDownloadIcs(ev)}
-                className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-full border px-2.5 font-sans text-[9px] font-semibold uppercase tracking-[0.12em]"
-                style={{ borderColor: palette.accent, color: palette.accent }}
-              >
-                <CalendarPlus className="h-3 w-3" aria-hidden="true" />
-                + Cal
-              </button>
+              <AddToCalendarButton
+                googleCalendarUrl={getGoogleCalendarUrl(ev)}
+                onDownloadIcs={() => onDownloadIcs(ev)}
+                label="+ Cal"
+                borderColor={palette.accent}
+                textColor={palette.accent}
+                compact
+              />
             </div>
           </div>
         ))}

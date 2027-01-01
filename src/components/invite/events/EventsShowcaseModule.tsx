@@ -17,6 +17,7 @@ interface EventsShowcaseModuleProps {
   prefersReduced: boolean;
   formatDate: (dateIso: string) => string;
   getDirectionsUrl: (ev: SubEvent) => string;
+  getGoogleCalendarUrl: (ev: SubEvent) => string;
   onDownloadIcs: (ev: SubEvent) => void;
 }
 
@@ -28,6 +29,7 @@ export function EventsShowcaseModule({
   prefersReduced,
   formatDate,
   getDirectionsUrl,
+  getGoogleCalendarUrl,
   onDownloadIcs,
 }: EventsShowcaseModuleProps) {
   if (!subEvents.length) return null;
@@ -41,6 +43,7 @@ export function EventsShowcaseModule({
           palette={palette}
           dict={dict}
           formatDate={formatDate}
+          getGoogleCalendarUrl={getGoogleCalendarUrl}
           onDownloadIcs={onDownloadIcs}
         />
       ) : (
@@ -50,6 +53,7 @@ export function EventsShowcaseModule({
           dict={dict}
           prefersReduced={prefersReduced}
           formatDate={formatDate}
+          getGoogleCalendarUrl={getGoogleCalendarUrl}
           onDownloadIcs={onDownloadIcs}
         />
       )}
@@ -60,6 +64,7 @@ export function EventsShowcaseModule({
           palette={palette}
           dict={dict}
           formatDate={formatDate}
+          getGoogleCalendarUrl={getGoogleCalendarUrl}
           onDownloadIcs={onDownloadIcs}
         />
       )}
