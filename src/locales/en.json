@@ -248,5 +248,17 @@
   "changesSavedToast": "Changes saved to your live invitation.",
   "slugLockedPublished": "Link is locked while this invitation is published.",
   "pastDateBlocked": "Past dates cannot be published. Please select today or a future date.",
-  "eventOrderWarning": "Note: This event date is earlier than Event 1."
+  "eventOrderWarning": "Note: This event date is earlier than Event 1.",
+  "postEventBadge": "Keepsake",
+  "postEventDefaultTitle": "Thank you for celebrating with us!",
+  "postEventDefaultNote": "Your love, warmth, and blessings made our celebration unforgettable.",
+  "anniversaryCountdownLabel": "Anniversary Countdown",
+  "anniversaryInDays": "Anniversary in {days} days",
+  "keepsakeAlbumTitle": "Keepsake Album",
+  "viewWeddingPhotos": "View Wedding Photos",
+  "leaveLateWish": "Leave a Late Wish",
+  "sendWish": "Send Wish",
+  "lateWishSuccess": "Thank you — your wish has been added!",
+  "renewalNoticeDays": "Expires in {days}d · Renew via Concierge",
+  "renewalNoticeExpired": "Archive window ending · Contact Concierge to renew"
 }

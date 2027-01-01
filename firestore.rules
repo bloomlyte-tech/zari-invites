@@ -73,6 +73,10 @@ rules_version = '2';
 //   - voiceNoteUrl: string (optional, '' or https://) - CR-28 voice note URL
 //   - customMonogram: string (optional, 0..8) - bespoke monogram text (concierge tier)
 //   - customMonogramUrl: string (optional, '' or https://) - bespoke monogram asset URL
+//   - postEvent: map (optional) - CR-43 post-event thank you & keepsake mode:
+//       enabled (bool), mode ('thank-you' | 'keepsake-album' | 'anniversary'),
+//       title (0..120), note (0..500), albumUrl ('' or https://),
+//       thankYouVoiceUrl ('' or https://)
 //   - status: string (optional) - 'draft' | 'pending_payment' | 'published' | 'blocked' | 'archived' | 'expired'
 //   - isPaused: bool (optional) - owner-toggleable pause flag on published invitations
 //   - paymentStatus: string (optional, 'unpaid' on non-admin create; non-admin cannot
@@ -400,6 +404,17 @@ service cloud.firestore {
         (!('triviaCorrectIndex' in extras) || (extras.triviaCorrectIndex is int && extras.triviaCorrectIndex >= 0 && extras.triviaCorrectIndex <= 3));
     }
 
+    function isValidPostEvent(pe) {
+      return pe is map &&
+        pe.keys().hasOnly(['enabled', 'mode', 'title', 'note', 'albumUrl', 'thankYouVoiceUrl']) &&
+        (!('enabled' in pe) || pe.enabled is bool) &&
+        (!('mode' in pe) || pe.mode in ['thank-you', 'keepsake-album', 'anniversary']) &&
+        (!('title' in pe) || (pe.title is string && pe.title.size() <= 120)) &&
+        (!('note' in pe) || (pe.note is string && pe.note.size() <= 500)) &&
+        (pe.get('albumUrl', '') == '' || isValidHttpsUrl(pe.albumUrl)) &&
+        (pe.get('thankYouVoiceUrl', '') == '' || isValidHttpsUrl(pe.thankYouVoiceUrl));
+    }
+
     function isValidInvitation(data) {
       return hasOnlyAllowedFields(data, [
           'slug', 'ownerUid', 'planTier', 'watermarkEnabled', 'currency',
@@ -409,7 +424,7 @@ service cloud.firestore {
           'headline', 'greetingLine', 'heroImageUrl', 'galleryUrls', 'subEvents',
           'images', 'interactiveExtras', 'aiCreditsUsed', 'aiCache',
           'storyMilestones', 'travelConcierge', 'voiceWelcomeUrl', 'voiceNoteUrl',
-          'customMonogram', 'customMonogramUrl', 'status', 'isPaused',
+          'customMonogram', 'customMonogramUrl', 'postEvent', 'status', 'isPaused',
           'paymentStatus', 'publishedAt', 'archivedAt', 'expiresAt',
           'createdAt', 'updatedAt'
         ]) &&
@@ -442,6 +457,7 @@ service cloud.firestore {
         (!('aiCache' in data) || (data.aiCache is map && data.aiCache.keys().size() <= 50)) &&
         (!('translations' in data) || (data.translations is map && data.translations.keys().size() <= 10)) &&
         (!('customMonogram' in data) || (data.customMonogram is string && data.customMonogram.size() <= 8)) &&
+        (!('postEvent' in data) || isValidPostEvent(data.postEvent)) &&
         data.get('travelConcierge', {}) is map &&
         data.get('photoOptionalMode', false) is bool &&
         data.get('isRtl', false) is bool &&

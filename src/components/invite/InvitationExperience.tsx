@@ -6,8 +6,10 @@ import { getThemeConfig } from '@/lib/themes/registry';
 import { getPlanCapabilities } from '@/lib/config/planFeatures';
 import { getDictionary, resolveLocale, type LocaleCode } from '@/lib/i18n';
 import { useLanguage } from '@/components/providers/LanguageProvider';
+import { isPostEventMode } from '@/lib/utils/eventDate';
 import { OpeningStage } from './OpeningStage';
 import { ScrollStory } from './ScrollStory';
+import { PostEventView } from './PostEventView';
 import { FloatingDemoChrome } from './FloatingDemoChrome';
 import { sanitizeGuestName } from './GuestInteractions';
 import { RoyalTouchSparkles } from './experience/RoyalTouchSparkles';
@@ -73,6 +75,22 @@ export function InvitationExperience({
   const dict = getDictionary(locale);
   const effectiveRtl =
     locale === 'ur' || (locale === resolveLocale(invitation.language) && invitation.isRtl);
+
+  // CR-43: Automatically transition live invitations into Post-Event Mode 6h after final event
+  const inPostEvent =
+    !isDemo && isPostEventMode(invitation.subEvents, invitation.timezone);
+
+  if (inPostEvent) {
+    return (
+      <PostEventView
+        invitation={invitation}
+        theme={theme}
+        locale={locale}
+        onLocaleChange={handleLocaleChange}
+        initialBlessings={initialBlessings}
+      />
+    );
+  }
 
   return (
     <>

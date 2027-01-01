@@ -248,5 +248,17 @@
   "changesSavedToast": "आपके लाइव निमंत्रण में बदलाव सहेजे गए।",
   "slugLockedPublished": "प्रकाशित निमंत्रण का लिंक लॉक है।",
   "pastDateBlocked": "बीती हुई तारीख प्रकाशित नहीं की जा सकती। कृपया आज या आगे की तारीख चुनें।",
-  "eventOrderWarning": "ध्यान दें: यह तारीख पहले कार्यक्रम से पहले की है।"
+  "eventOrderWarning": "ध्यान दें: यह तारीख पहले कार्यक्रम से पहले की है।",
+  "postEventBadge": "यादगार",
+  "postEventDefaultTitle": "हमारे साथ उत्सव मनाने के लिए धन्यवाद!",
+  "postEventDefaultNote": "आपके प्यार और आशीर्वाद ने हमारे समारोह को अविस्मरणीय बना दिया।",
+  "anniversaryCountdownLabel": "सालगिरह उलटी गिनती",
+  "anniversaryInDays": "सालगिरह में {days} दिन शेष",
+  "keepsakeAlbumTitle": "यादगार एल्बम",
+  "viewWeddingPhotos": "शादी की तस्वीरें देखें",
+  "leaveLateWish": "अपनी शुभकामनाएँ भेजें",
+  "sendWish": "शुभकामना भेजें",
+  "lateWishSuccess": "धन्यवाद — आपकी शुभकामना जोड़ दी गई है!",
+  "renewalNoticeDays": "{days} दिन में समाप्त · रिन्यू करें",
+  "renewalNoticeExpired": "आर्काइव अवधि समाप्त · रिन्यू के लिए संपर्क करें"
 }

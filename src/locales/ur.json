@@ -248,5 +248,17 @@
   "changesSavedToast": "آپ کے لائیو دعوت نامے میں تبدیلیاں محفوظ ہو گئیں۔",
   "slugLockedPublished": "شائع شدہ دعوت نامے کا لنک لاک ہے۔",
   "pastDateBlocked": "گزشتہ تاریخ شائع نہیں کی جا سکتی۔ براہ کرم آج یا آنے والی تاریخ منتخب کریں۔",
-  "eventOrderWarning": "نوٹ: یہ تاریخ پہلی تقریب سے پہلے کی ہے۔"
+  "eventOrderWarning": "نوٹ: یہ تاریخ پہلی تقریب سے پہلے کی ہے۔",
+  "postEventBadge": "یادگار",
+  "postEventDefaultTitle": "ہمارے ساتھ خوشیاں منانے کا شکریہ!",
+  "postEventDefaultNote": "آپ کی محبت اور دعاؤں نے ہماری تقریب کو یادگار بنا دیا۔",
+  "anniversaryCountdownLabel": "سالگرہ کا انتظار",
+  "anniversaryInDays": "سالگرہ میں {days} دن باقی",
+  "keepsakeAlbumTitle": "یادگار البم",
+  "viewWeddingPhotos": "تقریب کی تصاویر دیکھیں",
+  "leaveLateWish": "نیک تمنائیں بھیجیں",
+  "sendWish": "دعا بھیجیں",
+  "lateWishSuccess": "شکریہ — آپ کی دعا شامل کر دی گئی ہے!",
+  "renewalNoticeDays": "{days} دن باقی · تجدید کریں",
+  "renewalNoticeExpired": "آرکائیو مدت ختم · تجدید کے لیے رابطہ کریں"
 }

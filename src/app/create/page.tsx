@@ -31,6 +31,7 @@ import {
   type Invitation,
   type OpeningStyle,
   type PlanTier,
+  type PostEventMode,
   type ReligionCategory,
   type SacredHeader,
   type SubEvent,
@@ -326,6 +327,12 @@ function CreatorWizardInner() {
   const [voiceMsg, setVoiceMsg] = useState('');
   const [customMonogram, setCustomMonogram] = useState('');
 
+  // CR-43: Post-Event Thank You & Keepsake Mode state
+  const [postEventMode, setPostEventMode] = useState<PostEventMode>('thank-you');
+  const [postEventTitle, setPostEventTitle] = useState('');
+  const [postEventNote, setPostEventNote] = useState('');
+  const [postEventAlbumUrl, setPostEventAlbumUrl] = useState('');
+
   const isConciergeMode =
     searchParams.get('tier') === 'concierge' ||
     searchParams.get('plan') === 'concierge' ||
@@ -346,13 +353,6 @@ function CreatorWizardInner() {
     [subEvents, timezone]
   );
   const firstEventDate = subEvents[0]?.dateIso ?? '';
-  const hasOutOfOrderEvent = useMemo(
-    () =>
-      subEvents.some(
-        (ev, idx) => idx > 0 && firstEventDate && ev.dateIso && ev.dateIso < firstEventDate
-      ),
-    [subEvents, firstEventDate]
-  );
 
   // Local auto-save draft recovery (CR-26)
   const [pendingRestore, setPendingRestore] = useState<AutoSaveSnapshot | null>(null);
@@ -978,6 +978,18 @@ function CreatorWizardInner() {
         }
         if (typeof d.voiceNoteUrl === 'string') setVoiceNoteUrl(d.voiceNoteUrl);
         if (typeof d.customMonogram === 'string') setCustomMonogram(d.customMonogram);
+        if (d.postEvent) {
+          if (
+            d.postEvent.mode === 'thank-you' ||
+            d.postEvent.mode === 'keepsake-album' ||
+            d.postEvent.mode === 'anniversary'
+          ) {
+            setPostEventMode(d.postEvent.mode);
+          }
+          if (typeof d.postEvent.title === 'string') setPostEventTitle(d.postEvent.title);
+          if (typeof d.postEvent.note === 'string') setPostEventNote(d.postEvent.note);
+          if (typeof d.postEvent.albumUrl === 'string') setPostEventAlbumUrl(d.postEvent.albumUrl);
+        }
 
         setSlug(editSlugParam);
         setSlugTouched(true);
@@ -1216,6 +1228,20 @@ function CreatorWizardInner() {
       },
       aiCreditsUsed: 0,
       voiceNoteUrl: voiceNoteUrl.trim() || undefined,
+      postEvent:
+        postEventTitle.trim() ||
+        postEventNote.trim() ||
+        postEventAlbumUrl.trim() ||
+        postEventMode !== 'thank-you'
+          ? {
+              mode: postEventMode,
+              title: postEventTitle.trim() || undefined,
+              note: postEventNote.trim() || undefined,
+              albumUrl: postEventAlbumUrl.trim().startsWith('https://')
+                ? postEventAlbumUrl.trim()
+                : undefined,
+            }
+          : undefined,
       status: existingMeta?.status === 'published' ? 'published' : status,
       paymentStatus: existingMeta?.paymentStatus ?? opts?.paymentStatus,
       isPaused: existingMeta?.isPaused,
@@ -2648,6 +2674,100 @@ function CreatorWizardInner() {
                       />
                     </label>
                   )}
+
+                  {/* CR-43: Tier-Based Post-Event Thank You & Keepsake Settings */}
+                  <div
+                    className="mt-1 flex flex-col gap-3 rounded-xl border p-4"
+                    style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--portal-bg)' }}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-medium" style={{ color: 'var(--text-primary)' }}>
+                        Post-Event Thank You &amp; Keepsake Mode
+                      </span>
+                      <span
+                        className="rounded-full border px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em]"
+                        style={{ borderColor: 'var(--accent-gold)', color: 'var(--portal-accent-strong)' }}
+                      >
+                        {effectiveTier.toUpperCase()}
+                      </span>
+                    </div>
+                    <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                      Activates automatically 6 hours after your final event. RSVPs close cleanly while guests see your keepsake page.
+                    </p>
+
+                    {TIER_RANK[effectiveTier] >= TIER_RANK.classic && (
+                      <div className="flex flex-col gap-2.5">
+                        <input
+                          type="text"
+                          maxLength={120}
+                          value={postEventTitle}
+                          onChange={(e) => setPostEventTitle(e.target.value)}
+                          placeholder="Thank You Title (e.g. Thank You for Celebrating With Us!)"
+                          className="min-h-[42px] rounded-lg border px-3 text-sm"
+                          style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
+                        />
+                        <textarea
+                          rows={2}
+                          maxLength={500}
+                          value={postEventNote}
+                          onChange={(e) => setPostEventNote(e.target.value)}
+                          placeholder="Short heartfelt thank-you note for your guests..."
+                          className="rounded-lg border px-3 py-2 text-sm"
+                          style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
+                        />
+                      </div>
+                    )}
+
+                    {TIER_RANK[effectiveTier] >= TIER_RANK.royal && (
+                      <div className="flex flex-col gap-1.5">
+                        <span className="text-[10px] uppercase tracking-[0.14em]" style={{ color: 'var(--text-secondary)' }}>
+                          Keepsake Display Mode (Royal+)
+                        </span>
+                        <div className="grid grid-cols-3 gap-2">
+                          {(
+                            [
+                              { id: 'thank-you', label: 'Thank You' },
+                              { id: 'keepsake-album', label: 'Album' },
+                              { id: 'anniversary', label: 'Anniversary' },
+                            ] as const
+                          ).map((opt) => {
+                            const active = postEventMode === opt.id;
+                            return (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                onClick={() => setPostEventMode(opt.id)}
+                                className="min-h-[38px] rounded-full border px-2 text-[10px] font-semibold uppercase tracking-[0.1em]"
+                                style={{
+                                  borderColor: active ? '#C8A24A' : 'var(--border-subtle)',
+                                  backgroundColor: active ? '#C8A24A' : 'transparent',
+                                  color: active ? '#0B0B0C' : 'var(--text-primary)',
+                                }}
+                              >
+                                {opt.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {effectiveTier === 'concierge' && (
+                      <label className="flex flex-col gap-1 text-xs">
+                        <span className="text-[10px] uppercase tracking-[0.14em]" style={{ color: 'var(--text-secondary)' }}>
+                          External Wedding Photo Album URL (https://)
+                        </span>
+                        <input
+                          type="url"
+                          value={postEventAlbumUrl}
+                          onChange={(e) => setPostEventAlbumUrl(e.target.value)}
+                          placeholder="https://photos.app.goo.gl/..."
+                          className="min-h-[42px] rounded-lg border px-3 text-sm"
+                          style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
+                        />
+                      </label>
+                    )}
+                  </div>
 
                   {/* Concierge Studio Extras (₹999 Bundle — CR-28) */}
                   <div

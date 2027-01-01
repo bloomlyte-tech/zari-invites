@@ -99,3 +99,90 @@ export function parseEventMinutes(hhmm?: string): number {
   if (!match) return 12 * 60;
   return Number(match[1]) * 60 + Number(match[2]);
 }
+
+export const POST_EVENT_GRACE_MS = 6 * 3600 * 1000;
+
+/**
+ * Returns the maximum UTC epoch ms across all sub-events (uses `endTime` if set, else `startTime`).
+ */
+export function getFinalEventTimestampMs(
+  subEvents: Array<{ dateIso: string; startTime: string; endTime?: string }>,
+  timeZone: string
+): number {
+  let maxMs = 0;
+  for (const ev of subEvents) {
+    const ms = getEventTimestampMs(ev.dateIso, ev.endTime || ev.startTime || '23:59', timeZone);
+    if (ms > maxMs) maxMs = ms;
+  }
+  return maxMs;
+}
+
+/**
+ * CR-43: True when `now` (in event TZ) is past final event date/time + 6 hours.
+ */
+export function isPostEventMode(
+  subEvents: Array<{ dateIso: string; startTime: string; endTime?: string }>,
+  timeZone: string,
+  nowMs: number = Date.now()
+): boolean {
+  const finalMs = getFinalEventTimestampMs(subEvents, timeZone);
+  if (!finalMs) return false;
+  return nowMs > finalMs + POST_EVENT_GRACE_MS;
+}
+
+function getOrdinal(n: number): string {
+  const mod100 = n % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
+  switch (n % 10) {
+    case 1:
+      return `${n}st`;
+    case 2:
+      return `${n}nd`;
+    case 3:
+      return `${n}rd`;
+    default:
+      return `${n}th`;
+  }
+}
+
+/**
+ * Computes the next anniversary number (e.g. "1st", "2nd") and days remaining.
+ */
+export function getNextAnniversaryInfo(
+  firstEventDateIso: string,
+  timeZone: string
+): { ordinal: string; daysRemaining: number; isToday: boolean } {
+  const clean = (firstEventDateIso ?? '').trim().slice(0, 10);
+  const parts = clean.split('-').map(Number);
+  if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) {
+    return { ordinal: '1st', daysRemaining: 365, isToday: false };
+  }
+  const [evYear, evMonth, evDay] = parts;
+  const todayStr = getTodayInTimezone(timeZone);
+  const [ty, tm, td] = todayStr.split('-').map(Number);
+  const todayUtc = Date.UTC(ty, tm - 1, td);
+
+  let nextYear = Math.max(evYear + 1, ty);
+  let targetUtc = Date.UTC(nextYear, evMonth - 1, evDay);
+  if (targetUtc < todayUtc) {
+    nextYear += 1;
+    targetUtc = Date.UTC(nextYear, evMonth - 1, evDay);
+  }
+  const count = Math.max(1, nextYear - evYear);
+  const daysRemaining = Math.max(0, Math.round((targetUtc - todayUtc) / 86400000));
+  return {
+    ordinal: getOrdinal(count),
+    daysRemaining,
+    isToday: daysRemaining === 0,
+  };
+}
+
+/**
+ * Days left before an invitation's `expiresAt` timestamp (for host-only renewal notice).
+ */
+export function getDaysUntilExpiry(expiresAtIso?: string): number | null {
+  if (!expiresAtIso) return null;
+  const ms = Date.parse(expiresAtIso);
+  if (Number.isNaN(ms)) return null;
+  return Math.ceil((ms - Date.now()) / 86400000);
+}

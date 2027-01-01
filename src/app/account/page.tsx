@@ -44,6 +44,7 @@ import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase/client';
 import { completeGoogleRedirect, signInWithGoogleSmart } from '@/lib/firebase/googleAuth';
 import { getThemeConfig } from '@/lib/themes/registry';
 import { getDisplayOrigin } from '@/lib/siteUrl';
+import { getDaysUntilExpiry, isPostEventMode } from '@/lib/utils/eventDate';
 import { toFriendlyError } from '@/lib/utils/error-message';
 import { SUPPORTED_LOCALES, resolveLocale, type LocaleCode } from '@/lib/i18n';
 import { useLanguage } from '@/components/providers/LanguageProvider';
@@ -77,6 +78,9 @@ interface OwnedInviteRow {
   planTier?: string;
   paymentStatus?: string;
   isPaused?: boolean;
+  timezone?: string;
+  subEvents?: Array<{ dateIso: string; startTime: string; endTime?: string }>;
+  expiresAt?: string;
   updatedAt?: string;
   createdAt?: string;
   latestOrder?: PendingOrderInfo;
@@ -251,6 +255,11 @@ function AccountHubInner() {
             planTier: d.planTier ? String(d.planTier) : undefined,
             paymentStatus: d.paymentStatus ? String(d.paymentStatus) : undefined,
             isPaused: Boolean(d.isPaused),
+            timezone: typeof d.timezone === 'string' ? d.timezone : 'Asia/Kolkata',
+            subEvents: Array.isArray(d.subEvents)
+              ? (d.subEvents as Array<{ dateIso: string; startTime: string; endTime?: string }>)
+              : undefined,
+            expiresAt: typeof d.expiresAt === 'string' ? d.expiresAt : undefined,
             updatedAt: d.updatedAt ? String(d.updatedAt) : undefined,
             createdAt: d.createdAt ? String(d.createdAt) : undefined,
             latestOrder,
@@ -633,6 +642,13 @@ function AccountHubInner() {
                       const isVerifying = derived === 'UNDER_VERIFICATION';
                       const needsPayment = derived === 'PENDING_PAYMENT';
                       const isPublishedCard = derived === 'PUBLISHED';
+                      const inPostEvent =
+                        isPublishedCard &&
+                        Array.isArray(d.subEvents) &&
+                        d.subEvents.length > 0 &&
+                        isPostEventMode(d.subEvents, d.timezone ?? 'Asia/Kolkata');
+                      const daysLeft = isPublishedCard ? getDaysUntilExpiry(d.expiresAt) : null;
+                      const showRenewalNotice = daysLeft !== null && daysLeft <= 30;
                       const canDelete =
                         derived === 'DRAFT' || derived === 'PENDING_PAYMENT' || isPublishedCard;
                       const upgradeTier =
@@ -672,6 +688,17 @@ function AccountHubInner() {
                                     {t('pausedBadge')}
                                   </span>
                                 )}
+                                {inPostEvent && (
+                                  <span
+                                    className="rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em]"
+                                    style={{
+                                      borderColor: 'var(--accent-gold)',
+                                      color: 'var(--portal-accent-strong)',
+                                    }}
+                                  >
+                                    {t('postEventBadge')}
+                                  </span>
+                                )}
                               </div>
                               <span className="text-[10px]" style={{ color: 'var(--text-secondary)' }}>
                                 {formatDate(d.updatedAt ?? d.createdAt)}
@@ -683,6 +710,19 @@ function AccountHubInner() {
                             <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
                               {theme.name} · <span className="capitalize">{d.religion}</span>
                             </p>
+                            {showRenewalNotice && (
+                              <p
+                                className="mt-1 inline-flex w-fit items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-medium"
+                                style={{
+                                  borderColor: 'var(--accent-gold)',
+                                  color: 'var(--portal-accent-strong)',
+                                }}
+                              >
+                                {daysLeft > 0
+                                  ? `${t('renewalNoticeDays').replace('{days}', String(daysLeft))}`
+                                  : t('renewalNoticeExpired')}
+                              </p>
+                            )}
                           </div>
 
                           <div className="flex flex-wrap gap-2 border-t pt-4" style={{ borderColor: 'var(--border-subtle)' }}>

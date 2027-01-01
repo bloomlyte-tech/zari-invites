@@ -219,6 +219,19 @@ export type InvitationStatus = z.infer<typeof InvitationStatusSchema>;
 export const PaymentStatusSchema = z.enum(['unpaid', 'pending_verification', 'paid']);
 export type PaymentStatus = z.infer<typeof PaymentStatusSchema>;
 
+export const PostEventModeSchema = z.enum(['thank-you', 'keepsake-album', 'anniversary']);
+export type PostEventMode = z.infer<typeof PostEventModeSchema>;
+
+export const PostEventConfigSchema = z.object({
+  enabled: z.boolean().optional(),
+  mode: PostEventModeSchema.default('thank-you'),
+  title: z.string().trim().max(120).optional(),
+  note: z.string().trim().max(500).optional(),
+  albumUrl: httpsUrlSchema.optional(),
+  thankYouVoiceUrl: httpsUrlSchema.optional(),
+});
+export type PostEventConfig = z.infer<typeof PostEventConfigSchema>;
+
 export const TranslatedInvitePayloadSchema = z.object({
   headline: z.string().trim().max(240).optional(),
   greetingLine: z.string().trim().max(240).optional(),
@@ -304,6 +317,7 @@ export const InvitationSchema = z.object({
   isPaused: z.boolean().optional(),
   publishedAt: z.string().datetime().optional(),
   archivedAt: z.string().datetime().optional(),
+  postEvent: PostEventConfigSchema.optional(),
   createdAt: z.string().datetime(),
   expiresAt: z.string().datetime(),
 });

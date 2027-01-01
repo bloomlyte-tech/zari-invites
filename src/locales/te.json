@@ -248,5 +248,17 @@
   "changesSavedToast": "మీ లైవ్ ఆహ్వానంలో మార్పులు సేవ్ చేయబడ్డాయి.",
   "slugLockedPublished": "ప్రచురించిన ఆహ్వానం లింక్ లాక్ చేయబడింది.",
   "pastDateBlocked": "గత తేదీని ప్రచురించలేము. దయచేసి ఈరోజు లేదా భవిష్యత్ తేదీని ఎంచుకోండి.",
-  "eventOrderWarning": "గమనిక: ఈ తేదీ మొదటి కార్యక్రమం కంటే ముందుంది."
+  "eventOrderWarning": "గమనిక: ఈ తేదీ మొదటి కార్యక్రమం కంటే ముందుంది.",
+  "postEventBadge": "జ్ఞాపకం",
+  "postEventDefaultTitle": "మాతో వేడుకలో పాల్గొన్నందుకు ధన్యవాదాలు!",
+  "postEventDefaultNote": "మీ ప్రేమ మరియు ఆశీర్వాదాలు మా వేడుకను మరచిపోలేని విధంగా మార్చాయి.",
+  "anniversaryCountdownLabel": "వార్షికోత్సవ కౌంట్‌డౌన్",
+  "anniversaryInDays": "వార్షికోత్సవానికి {days} రోజులు",
+  "keepsakeAlbumTitle": "జ్ఞాపకాల ఆల్బమ్",
+  "viewWeddingPhotos": "పెళ్లి ఫోటోలను చూడండి",
+  "leaveLateWish": "శుభాకాంక్షలు పంపండి",
+  "sendWish": "శుభాకాంక్ష పంపండి",
+  "lateWishSuccess": "ధన్యవాదాలు — మీ శుభాకాంక్ష చేర్చబడింది!",
+  "renewalNoticeDays": "{days} రోజుల్లో గడువు ముగుస్తుంది · పునరుద్ధరించండి",
+  "renewalNoticeExpired": "ఆర్కైవ్ గడువు ముగిసింది · పునరుద్ధరణకు సంప్రదించండి"
 }

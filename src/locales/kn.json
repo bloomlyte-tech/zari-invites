@@ -248,5 +248,17 @@
   "changesSavedToast": "ನಿಮ್ಮ ಲೈವ್ ಆಮಂತ್ರಣದಲ್ಲಿ ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ.",
   "slugLockedPublished": "ಪ್ರಕಟಿತ ಆಮಂತ್ರಣದ ಲಿಂಕ್ ಲಾಕ್ ಆಗಿದೆ.",
   "pastDateBlocked": "ಹಿಂದಿನ ದಿನಾಂಕಗಳನ್ನು ಪ್ರಕಟಿಸಲಾಗುವುದಿಲ್ಲ. ದಯವಿಟ್ಟು ಇಂದು ಅಥವಾ ಮುಂದಿನ ದಿನಾಂಕ ಆರಿಸಿ.",
-  "eventOrderWarning": "ಸೂಚನೆ: ಈ ಕಾರ್ಯಕ್ರಮದ ದಿನಾಂಕ ಮೊದಲ ಕಾರ್ಯಕ್ರಮಕ್ಕಿಂತ ಹಿಂದಿದೆ."
+  "eventOrderWarning": "ಸೂಚನೆ: ಈ ಕಾರ್ಯಕ್ರಮದ ದಿನಾಂಕ ಮೊದಲ ಕಾರ್ಯಕ್ರಮಕ್ಕಿಂತ ಹಿಂದಿದೆ.",
+  "postEventBadge": "ನೆನಪಿನ ಪುಟ",
+  "postEventDefaultTitle": "ನಮ್ಮೊಂದಿಗೆ ಸಂಭ್ರಮಿಸಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದಗಳು!",
+  "postEventDefaultNote": "ನಿಮ್ಮ ಪ್ರೀತಿ ಮತ್ತು ಆಶೀರ್ವಾದಗಳು ನಮ್ಮ ಸಮಾರಂಭವನ್ನು ಸ್ಮರಣೀಯವಾಗಿಸಿದವು.",
+  "anniversaryCountdownLabel": "ವಾರ್ಷಿಕೋತ್ಸವ ಗಣನೆ",
+  "anniversaryInDays": "ವಾರ್ಷಿಕೋತ್ಸವಕ್ಕೆ {days} ದಿನಗಳು",
+  "keepsakeAlbumTitle": "ನೆನಪಿನ ಆಲ್ಬಮ್",
+  "viewWeddingPhotos": "ಮದುವೆ ಫೋಟೋಗಳನ್ನು ನೋಡಿ",
+  "leaveLateWish": "ಶುಭಾಶಯಗಳನ್ನು ಕಳುಹಿಸಿ",
+  "sendWish": "ಶುಭಾಶಯ ಕಳುಹಿಸಿ",
+  "lateWishSuccess": "ಧನ್ಯವಾದಗಳು — ನಿಮ್ಮ ಶುಭಾಶಯ ಸೇರಿಸಲಾಗಿದೆ!",
+  "renewalNoticeDays": "{days} ದಿನಗಳಲ್ಲಿ ಮುಕ್ತಾಯ · ನವೀಕರಿಸಿ",
+  "renewalNoticeExpired": "ಆರ್ಕೈವ್ ಅವಧಿ ಮುಗಿದಿದೆ · ನವೀಕರಿಸಲು ಸಂಪರ್ಕಿಸಿ"
 }
