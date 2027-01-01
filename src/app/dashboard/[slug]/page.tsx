@@ -71,7 +71,7 @@ export default function DashboardPage() {
           const invData = invSnap.data();
           const tier = String(invData.planTier ?? '');
           setInviteMeta({
-            planTier: (tier === 'royal' || tier === 'concierge' ? tier : null) as PlanTier | null,
+            planTier: (tier === 'signature' || tier === 'royal' || tier === 'concierge' ? tier : null) as PlanTier | null,
             hostNames: String(invData.hostNames ?? ''),
             language: String(invData.language ?? 'en'),
           });

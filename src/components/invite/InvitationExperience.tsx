@@ -10,6 +10,10 @@ import { trackStudioFunnelEvent } from '@/lib/analytics/studioFunnel';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { isPostEventMode } from '@/lib/utils/eventDate';
 import { OpeningStage } from './OpeningStage';
+import {
+  CONCIERGE_OPENING_IDS,
+  ConciergeOpeningStage,
+} from './openings/ConciergeOpeningStage';
 import { ScrollStory } from './ScrollStory';
 import { PostEventView } from './PostEventView';
 import { StoryReelExperience } from './formats/StoryReelExperience';
@@ -112,26 +116,38 @@ export function InvitationExperience({
 
   return (
     <>
-      <OpeningStage
-        openingStyle={effectiveOpening}
-        theme={theme}
-        hostNames={invitation.hostNames}
-        greetingLine={invitation.greetingLine}
-        sacredHeader={invitation.sacredHeader}
-        isRtl={effectiveRtl}
-        dict={dict}
-        isOpen={effectivelyOpen}
-        customMonogram={invitation.customMonogram}
-        customMonogramUrl={invitation.customMonogramUrl}
-        onOpen={() => {
-          setIsOpen(true);
-          if (invitation.interactiveExtras.festiveCrackersEnabled) {
-            setCrackersTrigger((n) => n + 1);
-          }
-        }}
-        soundEnabled={soundEnabled}
-        onToggleSound={() => setSoundEnabled((prev) => !prev)}
-      />
+      {CONCIERGE_OPENING_IDS.has(theme.id) ? (
+        <ConciergeOpeningStage
+          theme={theme}
+          hostNames={invitation.hostNames}
+          eventYear={invitation.subEvents[0]?.dateIso?.slice(0, 4)}
+          storyChapterCount={invitation.subEvents.length + 2}
+          dict={dict}
+          isOpen={effectivelyOpen}
+          onOpen={() => setIsOpen(true)}
+        />
+      ) : (
+        <OpeningStage
+          openingStyle={effectiveOpening}
+          theme={theme}
+          hostNames={invitation.hostNames}
+          greetingLine={invitation.greetingLine}
+          sacredHeader={invitation.sacredHeader}
+          isRtl={effectiveRtl}
+          dict={dict}
+          isOpen={effectivelyOpen}
+          customMonogram={invitation.customMonogram}
+          customMonogramUrl={invitation.customMonogramUrl}
+          onOpen={() => {
+            setIsOpen(true);
+            if (invitation.interactiveExtras.festiveCrackersEnabled) {
+              setCrackersTrigger((n) => n + 1);
+            }
+          }}
+          soundEnabled={soundEnabled}
+          onToggleSound={() => setSoundEnabled((prev) => !prev)}
+        />
+      )}
 
       <div className={effectivelyOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none'}>
         {theme.id === 'story-reel-premiere' ? (

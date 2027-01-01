@@ -111,7 +111,9 @@ export async function POST(req: NextRequest) {
 
     const rawTier = inviteData.planTier;
     const currentTier: PlanTier | null =
-      rawTier === 'concierge' || rawTier === 'royal' ? rawTier : null;
+      rawTier === 'concierge' || rawTier === 'royal' || rawTier === 'signature'
+        ? rawTier
+        : null;
 
     if (currentTier !== null && TIER_RANK[targetTier] <= TIER_RANK[currentTier]) {
       return NextResponse.json(

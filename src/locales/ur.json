@@ -70,6 +70,7 @@
   "voiceWelcomePlaying": "پیغام چل رہا ہے",
   "orderOfService": "ترتیبِ تقریب",
   "swipeHint": "← سوائپ",
+  "tierSignature": "سگنیچر",
   "tierRoyal": "رائل",
   "tierConcierge": "کانسیرج",
   "signIn": "سائن ان",
@@ -297,5 +298,5 @@
   "couponErrorInrOnly": "پرومو کوڈز صرف INR چیک آؤٹ پر لاگو ہوتے ہیں۔",
   "couponErrorInvalidFormat": "درست پرومو کوڈ درج کریں (3–24 حروف، ہندسے، _ یا -)۔",
   "couponErrorGeneric": "اس وقت پرومو کوڈ کی تصدیق نہیں ہو سکی۔",
-  "buildPreviewFreeBanner": "مفت بنائیں اور پریویو دیکھیں — صرف شائع کرتے وقت ادائیگی کریں (انسٹاگرام لانچ کوڈ ہے؟ چیک آؤٹ پر لگائیں!)۔"
+  "buildPreviewFreeBanner": "مفت بنائیں اور پریویو دیکھیں — لانچ آفر: سگنیچر ₹0، رائل ₹499، کانسیرج ₹749!"
 }

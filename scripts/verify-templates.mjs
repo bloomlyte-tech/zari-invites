@@ -1,23 +1,23 @@
 #!/usr/bin/env node
 /**
- * CR-47: Automated Template Catalog, Visibility & 2-Plan Ladder Verification Script.
+ * CR-48: Automated Template Catalog, Visibility & 3-Plan Launch Ladder Verification Script.
  * Verifies:
  * - Zero templates have requiredTier === 'free' or 'classic'
- * - Exact tier counts (FREE=0, CLASSIC=0, ROYAL=44, CONCIERGE=6, TOTAL=50)
+ * - Exact tier counts (SIGNATURE=15, ROYAL=29, CONCIERGE=6, TOTAL=50)
  * - themeVisibility completeness (50/50)
  * - Exact 6 Concierge Studio Edition IDs with openingInteraction === 'tap'
  * - Zero superseded palette-swap Concierge draft IDs
- * - TIER_RANK contains ONLY 'royal' and 'concierge'
+ * - TIER_RANK contains ONLY 'signature', 'royal', and 'concierge'
  * - PRICING_PLANS has NO 'free' or 'classic' entry
- * - INR pricing: ROYAL=499, CONCIERGE=999 (ROYAL→CONCIERGE=500)
+ * - INR launch pricing: SIGNATURE=0, ROYAL=499, CONCIERGE=749 (diffs 499/749/250)
  */
 import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-const VALID_TIERS = new Set(['royal', 'concierge']);
+const VALID_TIERS = new Set(['signature', 'royal', 'concierge']);
 const VALID_INTERACTIONS = new Set(['tap', 'hold', 'pull', 'slide']);
-const EXPECTED = { royal: 44, concierge: 6, total: 50 };
+const EXPECTED = { signature: 15, royal: 29, concierge: 6, total: 50 };
 const EXPECTED_CONCIERGE_IDS = [
   'courtyard-lantern-atelier',
   'grand-premiere-gala',
@@ -86,7 +86,7 @@ const visibility = parseThemeVisibility();
 
 const errors = [];
 const seen = new Set();
-const counts = { free: 0, classic: 0, royal: 0, concierge: 0 };
+const counts = { free: 0, classic: 0, signature: 0, royal: 0, concierge: 0 };
 const conciergeIds = [];
 
 for (const t of templates) {
@@ -126,7 +126,7 @@ for (const badId of SUPERSEDED_IDS) {
   }
 }
 
-for (const tier of ['royal', 'concierge']) {
+for (const tier of ['signature', 'royal', 'concierge']) {
   if (counts[tier] !== EXPECTED[tier]) {
     errors.push(`Tier ${tier.toUpperCase()} count mismatch: got ${counts[tier]}, expected ${EXPECTED[tier]}`);
   }
@@ -145,29 +145,38 @@ if (visCount !== EXPECTED.total) {
   errors.push(`themeVisibility key count mismatch: got ${visCount}, expected ${EXPECTED.total}`);
 }
 
-// Verify TIER_RANK contains ONLY 'royal' and 'concierge'
+// Verify TIER_RANK contains ONLY 'signature', 'royal', and 'concierge'
 const pricingSrc = fs.readFileSync(path.join(ROOT, 'src/lib/config/pricingPlans.ts'), 'utf8');
 const rankBlock = pricingSrc.match(/export const TIER_RANK[\s\S]*?\};/)?.[0] ?? '';
 const rankKeys = Array.from(rankBlock.matchAll(/^\s*([a-z]+)\s*:/gm)).map((m) => m[1]);
-if (rankKeys.length !== 2 || !rankKeys.includes('royal') || !rankKeys.includes('concierge')) {
-  errors.push(`TIER_RANK must contain ONLY royal and concierge (got: ${rankKeys.join(', ')})`);
+if (
+  rankKeys.length !== 3 ||
+  !rankKeys.includes('signature') ||
+  !rankKeys.includes('royal') ||
+  !rankKeys.includes('concierge') ||
+  rankKeys.includes('free') ||
+  rankKeys.includes('classic')
+) {
+  errors.push(`TIER_RANK must contain ONLY signature, royal, and concierge (got: ${rankKeys.join(', ')})`);
 }
 const plansBlock = pricingSrc.match(/export const PRICING_PLANS[\s\S]*?\n\];/)?.[0] ?? '';
 if (/id:\s*'(free|classic)'/i.test(plansBlock)) {
   errors.push('PRICING_PLANS still contains free or classic entry');
 }
 
-// Verify INR pricing contains ONLY royal & concierge (499 / 999, diff 500)
+// Verify INR launch pricing: signature=0, royal=499, concierge=749 (diffs 499/749/250)
 const settingsSrc = fs.readFileSync(path.join(ROOT, 'src/lib/config/defaultSettings.ts'), 'utf8');
-const inrMatch = settingsSrc.match(/INR:\s*\{\s*symbol:\s*'₹',\s*royal:\s*(\d+),\s*concierge:\s*(\d+)\s*\}/);
+const inrMatch = settingsSrc.match(/INR:\s*\{\s*symbol:\s*'₹',\s*signature:\s*(\d+),\s*royal:\s*(\d+),\s*concierge:\s*(\d+)\s*\}/);
 if (!inrMatch) {
-  errors.push('Could not parse INR pricing line in defaultSettings.ts (must contain only symbol, royal, concierge)');
+  errors.push('Could not parse INR pricing line in defaultSettings.ts (must contain symbol, signature, royal, concierge)');
 } else {
-  const inrRoyal = Number(inrMatch[1]);
-  const inrConcierge = Number(inrMatch[2]);
-  if (inrRoyal !== 499) errors.push(`INR ROYAL mismatch: got ${inrRoyal}, expected 499`);
-  if (inrConcierge !== 999) errors.push(`INR CONCIERGE mismatch: got ${inrConcierge}, expected 999`);
-  if (inrConcierge - inrRoyal !== 500) errors.push(`ROYAL→CONCIERGE diff mismatch: got ${inrConcierge - inrRoyal}, expected 500`);
+  const inrSig = Number(inrMatch[1]);
+  const inrRoyal = Number(inrMatch[2]);
+  const inrConcierge = Number(inrMatch[3]);
+  if (inrSig !== 0) errors.push(`INR SIGNATURE launch mismatch: got ${inrSig}, expected 0`);
+  if (inrRoyal !== 499) errors.push(`INR ROYAL launch mismatch: got ${inrRoyal}, expected 499`);
+  if (inrConcierge !== 749) errors.push(`INR CONCIERGE launch mismatch: got ${inrConcierge}, expected 749`);
+  if (inrConcierge - inrRoyal !== 250) errors.push(`ROYAL→CONCIERGE diff mismatch: got ${inrConcierge - inrRoyal}, expected 250`);
 }
 
 if (errors.length > 0) {
@@ -177,5 +186,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `[verify-templates] PASS: FREE=0, CLASSIC=0, ROYAL=${counts.royal}, CONCIERGE=${counts.concierge}, TOTAL=${templates.length}, themeVisibility=${visCount}/${EXPECTED.total}, TIER_RANK=[royal,concierge], INR=499/999 (diff 500)`
+  `[verify-templates] PASS: SIGNATURE=${counts.signature}, ROYAL=${counts.royal}, CONCIERGE=${counts.concierge}, TOTAL=${templates.length}, themeVisibility=${visCount}/${EXPECTED.total}, INR_LAUNCH=0/499/749 (diff 250)`
 );

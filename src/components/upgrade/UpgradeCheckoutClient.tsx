@@ -59,7 +59,7 @@ interface UpgradeCheckoutClientProps {
   slug: string;
   hostNames: string;
   currentTier: PlanTier | null;
-  initialTier?: PlanTier;
+  initialTier?: Exclude<PlanTier, 'signature'>;
   initialCurrency: CurrencyCode;
   settings: AppSettings;
 }
@@ -77,7 +77,7 @@ export function UpgradeCheckoutClient({
   const { t } = useLanguage();
   const [user, setUser] = useState<User | null>(null);
   const [currency, setCurrency] = useState<CurrencyCode>(initialCurrency);
-  const [selectedTier, setSelectedTier] = useState<PlanTier>(initialTier);
+  const [selectedTier, setSelectedTier] = useState<Exclude<PlanTier, 'signature'>>(initialTier);
   const [utrNumber, setUtrNumber] = useState('');
   const [submittedUtr, setSubmittedUtr] = useState('');
   const [receiptUrl, setReceiptUrl] = useState('');
@@ -126,7 +126,7 @@ export function UpgradeCheckoutClient({
     ? appliedCoupon.finalAmount
     : basePayableAmount;
   const isFreeWithCoupon = isCouponActiveForSelection && amount === 0 && basePayableAmount > 0;
-  const isUpgradeFromPaid = currentTier !== null && TIER_RANK[selectedTier] > currentRank;
+  const isUpgradeFromPaid = currentTier !== null && currentTier !== 'signature' && TIER_RANK[selectedTier] > currentRank;
   const canPaySelected = TIER_RANK[selectedTier] > currentRank && basePayableAmount > 0;
   const formattedPrice = formatCurrencyPrice(amount, currency, pricing.symbol);
   const formattedBasePrice = formatCurrencyPrice(basePayableAmount, currency, pricing.symbol);
@@ -224,7 +224,7 @@ export function UpgradeCheckoutClient({
 
   async function validateCouponForSelection(
     codeRaw: string,
-    targetTier: PlanTier,
+    targetTier: Exclude<PlanTier, 'signature'>,
     targetCurrency: CurrencyCode,
     opts?: { silentClearOnFail?: boolean }
   ) {
@@ -316,7 +316,7 @@ export function UpgradeCheckoutClient({
     }
   }
 
-  function handleTierSelect(nextTier: PlanTier) {
+  function handleTierSelect(nextTier: Exclude<PlanTier, 'signature'>) {
     setSelectedTier(nextTier);
     setErrorMsg('');
     setErrorHint('');

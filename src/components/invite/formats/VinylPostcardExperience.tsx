@@ -59,7 +59,10 @@ export function VinylPostcardExperience({
   const dir = getDirection(locale);
   const localeMeta = getLocaleMeta(locale);
 
-  const audioUrl = invitation.voiceNoteUrl || invitation.voiceWelcomeUrl;
+  const audioUrl =
+    invitation.voiceNoteUrl ||
+    invitation.voiceWelcomeUrl ||
+    (isDemo ? '/audio/concierge-demo-chime.mp3' : undefined);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [audioError, setAudioError] = useState(false);
@@ -212,14 +215,16 @@ export function VinylPostcardExperience({
           </div>
 
           <div className="flex flex-col items-center gap-1">
-            {!audioUrl ? (
-              <span className="rounded-full border border-[#C8A24A]/40 bg-black/25 px-3 py-1 font-sans text-[10px] font-medium uppercase tracking-[0.14em] text-[#F4ECE0]/80">
-                {dict.welcomeNoteNotAdded}
-              </span>
-            ) : audioError ? (
-              <span className="rounded-full border border-[#C8A24A]/40 bg-black/25 px-3 py-1 font-sans text-[10px] font-medium uppercase tracking-[0.14em] text-[#F4ECE0]/80">
-                {dict.audioNoteUnavailable}
-              </span>
+            {!audioUrl || audioError ? (
+              <button
+                type="button"
+                disabled
+                aria-disabled="true"
+                className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-full border border-[#C8A24A]/35 bg-black/25 px-3.5 py-1.5 font-sans text-[10px] font-medium uppercase tracking-[0.14em] text-[#F4ECE0]/65"
+              >
+                <Play className="h-3 w-3 opacity-60" aria-hidden="true" />
+                {isDemo ? 'Preview audio' : dict.welcomeNoteNotAdded}
+              </button>
             ) : (
               <span className="font-sans text-[10px] font-medium uppercase tracking-[0.18em] text-[#F2D88F]">
                 {playing ? dict.voiceWelcomePlaying : dict.listenToHostsNote}

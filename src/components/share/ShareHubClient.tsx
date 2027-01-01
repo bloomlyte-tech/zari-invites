@@ -72,7 +72,7 @@ export function ShareHubClient({
   const [creditsUsed, setCreditsUsed] = useState(aiCreditsUsed);
   const [copiedTarget, setCopiedTarget] = useState<'url' | 'caption' | null>(null);
 
-  const isPaidPlan = Boolean(planTier);
+  const isPaidPlan = planTier !== null && planTier !== 'signature';
   const creditsRemaining = Math.max(0, aiCreditsLimit - creditsUsed);
 
   const inviteUrl = useMemo(

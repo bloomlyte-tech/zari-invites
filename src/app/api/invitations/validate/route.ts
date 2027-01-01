@@ -8,7 +8,8 @@ import { getThemeConfig } from '@/lib/themes/registry';
 const ValidatePublishSchema = z.object({
   timezone: z.string().trim().min(1).max(64).default('Asia/Kolkata'),
   themeId: z.string().trim().max(64).optional(),
-  planTier: z.enum(['royal', 'concierge']).optional(),
+  planTier: z.enum(['signature', 'royal', 'concierge']).optional(),
+  prefillMode: z.enum(['scan', 'json', 'manual']).optional(),
   subEvents: z
     .array(
       z.object({
@@ -54,7 +55,19 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  const { timezone, subEvents, themeId, planTier } = parsed.data;
+  const { timezone, subEvents, themeId, planTier, prefillMode } = parsed.data;
+
+  // CR-48: Prefill mode enforcement strictly at publish time (SIGNATURE = MANUAL only)
+  if (planTier === 'signature' && prefillMode && prefillMode !== 'manual' && !isAdminUser) {
+    return NextResponse.json(
+      {
+        ok: false,
+        code: 'PREFILL_TIER_REQUIRED',
+        error: 'Signature publishes support Manual entry only. Upgrade to Royal (₹499 launch) to publish AI-scanned or JSON-imported invitations.',
+      },
+      { status: 403 }
+    );
+  }
 
   // Strict TIER_RANK floor check at publish/checkout time (CR-47): reject publishing CONCIERGE template as ROYAL
   if (themeId && planTier && !isAdminUser) {

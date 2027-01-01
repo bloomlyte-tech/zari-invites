@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { Check, Crown, Eye, MessageCircle, Sparkles } from 'lucide-react';
 import type { AppSettings, CurrencyCode, PlanTier } from '@/types/invitation';
-import { PRICING_PLANS, TOTAL_THEMES } from '@/lib/config/pricingPlans';
+import { PRICING_PLANS, REGULAR_INR_PRICING, TOTAL_THEMES } from '@/lib/config/pricingPlans';
 import { trackStudioFunnelEvent } from '@/lib/analytics/studioFunnel';
 import { resolveUiConfig } from '@/lib/config/uiConfig';
 import { PortalHeader } from '@/components/ui/PortalHeader';
@@ -16,11 +16,13 @@ const PLAN_DETAILS = PRICING_PLANS.map((p) => ({
   tier: p.id,
   name: p.name,
   tagline: p.tagline,
+  launchBadge: p.launchBadge,
   demoSlug: p.demoSlug,
   features: p.features,
 }));
 
 const TIER_LABEL_KEY: Record<PlanTier, TranslationKey> = {
+  signature: 'tierSignature',
   royal: 'tierRoyal',
   concierge: 'tierConcierge',
 };
@@ -137,21 +139,25 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
           )}
         </section>
 
-        {/* Horizontal snap-scroll carousel with zero vertical clipping (BUG-23 #1) */}
+        {/* Horizontal snap-scroll carousel with zero vertical clipping (BUG-23 #1 + CR-48 3-plan ladder) */}
         <div
           ref={scrollRef}
           onScroll={handleCarouselScroll}
-          className="-mx-4 my-1 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto px-4 py-2 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-auto lg:my-8 lg:w-full lg:max-w-4xl lg:grid lg:grid-cols-2 lg:gap-6 lg:overflow-visible lg:px-0 lg:py-0"
+          className="-mx-4 my-1 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto px-4 py-2 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:my-8 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-0 lg:py-0"
         >
           {PLAN_DETAILS.map((plan, idx) => {
             const amount = priceMap[plan.tier];
+            const regularInr = currency === 'INR' ? REGULAR_INR_PRICING[plan.tier] : null;
+            const showStrike = regularInr !== null && regularInr > amount;
             const isHighlighted = uiConfig.plans.highlightedTier === plan.tier;
             const isConcierge = plan.tier === 'concierge';
             const isActiveMobile = activeSlide === idx;
             const outerTrailClass =
               plan.tier === 'concierge'
                 ? 'zari-trail-outer-concierge'
-                : 'zari-trail-outer-royal';
+                : plan.tier === 'royal'
+                  ? 'zari-trail-outer-royal'
+                  : 'zari-trail-outer-free';
 
             return (
               <div
@@ -181,13 +187,29 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
                       ) : null}
                     </div>
 
-                    <p
-                      dir="ltr"
-                      className="inline-block font-serif text-4xl font-semibold tabular-nums"
-                      style={{ color: 'var(--portal-accent-strong)' }}
-                    >
-                      {formatPlanPrice(currency, priceMap.symbol, amount)}
-                    </p>
+                    <div className="flex flex-wrap items-baseline gap-2">
+                      {showStrike && (
+                        <span
+                          dir="ltr"
+                          className="font-serif text-lg line-through opacity-55"
+                          style={{ color: 'var(--text-secondary)' }}
+                        >
+                          {formatPlanPrice(currency, priceMap.symbol, regularInr)}
+                        </span>
+                      )}
+                      <p
+                        dir="ltr"
+                        className="inline-block font-serif text-4xl font-semibold tabular-nums"
+                        style={{ color: 'var(--portal-accent-strong)' }}
+                      >
+                        {formatPlanPrice(currency, priceMap.symbol, amount)}
+                      </p>
+                      {showStrike && plan.launchBadge && (
+                        <span className="rounded-full border border-emerald-400/50 bg-emerald-500/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.1em] text-emerald-300">
+                          {plan.launchBadge}
+                        </span>
+                      )}
+                    </div>
                     <p className="mt-0.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
                       {plan.tagline}
                     </p>

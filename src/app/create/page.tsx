@@ -141,19 +141,21 @@ const COMMON_TIMEZONES = [
 
 const AESTHETIC_CHIPS = [
   { id: 'all', label: 'All' },
+  { id: 'signature', label: 'Signature' },
+  { id: 'festive-royal', label: 'Royal' },
+  { id: 'concierge', label: 'Concierge' },
   { id: 'heritage-arch', label: 'Heritage' },
   { id: 'botanical-floral', label: 'Floral' },
   { id: 'silk-velvet', label: 'Silk' },
   { id: 'minimal-modern', label: 'Minimal' },
   { id: 'coastal-garden', label: 'Coastal' },
-  { id: 'festive-royal', label: 'Royal' },
-  { id: 'concierge', label: 'Concierge' },
 ] as const;
 
 type CreateAestheticId = (typeof AESTHETIC_CHIPS)[number]['id'];
 
 function matchCreateAesthetic(t: ReturnType<typeof getThemeConfig>, id: CreateAestheticId): boolean {
   if (id === 'all') return true;
+  if (id === 'signature') return t.requiredTier === 'signature';
   if (id === 'concierge') return t.requiredTier === 'concierge';
   const hay = `${t.id} ${t.name} ${t.subtitle} ${t.motifLabel}`.toLowerCase();
   if (id === 'heritage-arch') return /arch|jharokha|jaali|cathedral|temple|sanctuary|stupa|courtyard/.test(hay);
@@ -161,7 +163,7 @@ function matchCreateAesthetic(t: ReturnType<typeof getThemeConfig>, id: CreateAe
   if (id === 'silk-velvet') return /silk|velvet|phulkari|brocade|kanjeevaram|kora|ribbon|latkan/.test(hay);
   if (id === 'minimal-modern') return /minimal|editorial|linen|washi|letterpress|pearl|obsidian|starlight|deco/.test(hay);
   if (id === 'coastal-garden') return /coastal|goan|amalfi|garden|villa|terracotta|desert/.test(hay);
-  return t.requiredTier === 'royal' || /royal|festive|soiree|gala|gold|saffron|marigold|champagne/.test(hay);
+  return t.requiredTier === 'royal';
 }
 
 const OPENINGS: Array<{ id: OpeningStyle; label: string; badge?: string }> = [
@@ -1189,9 +1191,14 @@ function CreatorWizardInner() {
     return {
       slug: targetSlug,
       ownerUid: opts?.ownerUidOverride ?? getFirebaseAuth()?.currentUser?.uid ?? user?.uid ?? '',
-      // Preserve owned planTier/watermark when editing a published invite; new drafts store planTier: null (CR-47).
-      planTier: existingMeta?.planTier ?? null,
-      watermarkEnabled: false,
+      // Preserve owned planTier/watermark when editing; Signature publishes at ₹0 with watermark; paid drafts store null (CR-48).
+      planTier: existingMeta?.planTier ?? (status === 'published' && activeTheme.requiredTier === 'signature' ? 'signature' : null),
+      watermarkEnabled:
+        existingMeta?.planTier === 'royal' || existingMeta?.planTier === 'concierge'
+          ? false
+          : status === 'published' && activeTheme.requiredTier === 'signature'
+            ? true
+            : false,
       currency: 'INR',
       timezone,
       religion,
@@ -1251,7 +1258,11 @@ function CreatorWizardInner() {
       status: existingMeta?.status === 'published' ? 'published' : status,
       paymentStatus: existingMeta?.paymentStatus ?? opts?.paymentStatus,
       isPaused: existingMeta?.isPaused,
-      publishedAt: existingMeta?.publishedAt ?? undefined,
+      publishedAt:
+        existingMeta?.publishedAt ??
+        (status === 'published' && activeTheme.requiredTier === 'signature'
+          ? now.toISOString()
+          : undefined),
       createdAt: existingMeta?.createdAt ?? existingTs?.createdAt ?? now.toISOString(),
       expiresAt: existingMeta?.expiresAt ?? existingTs?.expiresAt ?? expires.toISOString(),
     };
@@ -1369,7 +1380,7 @@ function CreatorWizardInner() {
     }
   };
 
-  const isPaidTheme = !editingPublished;
+  const isPaidTheme = activeTheme.requiredTier !== 'signature' && !editingPublished;
   const tierPriceInr = pricingConfig.INR[activeTheme.requiredTier];
   const tierPriceLabel = formatCurrencyPrice(tierPriceInr, 'INR', pricingConfig.INR.symbol);
 
@@ -1438,6 +1449,7 @@ function CreatorWizardInner() {
             targetStatus === 'published'
               ? (editingMeta?.planTier ?? activeTheme.requiredTier)
               : activeTheme.requiredTier,
+          prefillMode: autoFillMode,
           subEvents: subEvents.map((ev) => ({ title: ev.title, dateIso: ev.dateIso })),
         }),
       });
@@ -1544,7 +1556,7 @@ function CreatorWizardInner() {
       slug: `demo-${effectiveSlug || 'preview'}`,
       ownerUid: user?.uid ?? 'preview',
       planTier: activeTheme.requiredTier,
-      watermarkEnabled: false,
+      watermarkEnabled: activeTheme.requiredTier === 'signature',
       currency: 'INR',
       timezone,
       religion,

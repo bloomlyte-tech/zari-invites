@@ -70,6 +70,7 @@
   "voiceWelcomePlaying": "स्वागत संदेश चल रहा है",
   "orderOfService": "कार्यक्रम क्रम",
   "swipeHint": "स्वाइप →",
+  "tierSignature": "सिग्नेचर",
   "tierRoyal": "रॉयल",
   "tierConcierge": "कॉनसिएर्ज",
   "signIn": "साइन इन",
@@ -297,5 +298,5 @@
   "couponErrorInrOnly": "प्रोमो कोड केवल INR चेकआउट पर लागू होते हैं।",
   "couponErrorInvalidFormat": "मान्य प्रोमो कोड दर्ज करें (3–24 अक्षर, अंक, _ या -)।",
   "couponErrorGeneric": "अभी प्रोमो कोड की पुष्टि नहीं हो सकी।",
-  "buildPreviewFreeBanner": "बनाएं और प्रीव्यू करें मुफ़्त — केवल पब्लिश करते समय भुगतान करें (इंस्टाग्राम लॉन्च कोड है? चेकआउट पर लगाएं!)।"
+  "buildPreviewFreeBanner": "बनाएं और प्रीव्यू करें मुफ़्त — लॉन्च ऑफ़र: सिग्नेचर ₹0, रॉयल ₹499, कॉनसिएर्ज ₹749!"
 }

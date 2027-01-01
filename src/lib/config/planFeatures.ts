@@ -22,7 +22,7 @@ export interface PlanCapabilities {
 /**
  * Computes authoritative UI/feature capabilities for an invitation tier
  * (`null` = unpublished draft preview with full Royal interactive experience)
- * combined with global feature flags from `config/app_settings` (CR-47).
+ * combined with global feature flags from `config/app_settings` (CR-48).
  */
 export function getPlanCapabilities(
   planTier: PlanTier | null,
@@ -31,20 +31,22 @@ export function getPlanCapabilities(
   const effectiveTier: PlanTier = planTier ?? 'royal';
   const rank = TIER_RANK[effectiveTier] ?? 0;
   const flags = appSettings.featureFlags;
+  const isSignaturePublished = planTier === 'signature';
+  const isRoyalPlus = rank >= TIER_RANK.royal;
   const isConcierge = rank >= TIER_RANK.concierge;
 
   return {
     planTier,
-    watermarkEnabled: false,
-    allOpenings: true,
-    personalizedGreeting: true,
-    oneTapBlessings: true,
-    dressCodeSwatches: true,
-    dayNightSlider: flags.dayToNightEnabled,
-    scratchCard: flags.scratchRevealEnabled,
-    blessingsWall: flags.blessingsWallEnabled,
-    songRequest: true,
-    ambientMusic: true,
+    watermarkEnabled: isSignaturePublished,
+    allOpenings: isRoyalPlus,
+    personalizedGreeting: isRoyalPlus,
+    oneTapBlessings: isRoyalPlus,
+    dressCodeSwatches: isRoyalPlus,
+    dayNightSlider: isRoyalPlus && flags.dayToNightEnabled,
+    scratchCard: isRoyalPlus && flags.scratchRevealEnabled,
+    blessingsWall: isRoyalPlus && flags.blessingsWallEnabled,
+    songRequest: isRoyalPlus,
+    ambientMusic: isRoyalPlus,
     storyTimeline: isConcierge,
     travelConcierge: isConcierge,
     voiceWelcome: isConcierge,

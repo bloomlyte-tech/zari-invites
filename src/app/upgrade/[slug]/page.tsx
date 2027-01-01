@@ -35,7 +35,7 @@ export default async function UpgradePage({
           if (typeof d?.hostNames === 'string' && d.hostNames.trim()) {
             hostNames = d.hostNames.trim();
           }
-          if (d?.planTier === 'royal' || d?.planTier === 'concierge') {
+          if (d?.planTier === 'signature' || d?.planTier === 'royal' || d?.planTier === 'concierge') {
             currentTier = d.planTier;
           } else {
             currentTier = null;
@@ -55,21 +55,21 @@ export default async function UpgradePage({
     }
   }
 
-  const tierOrder: PlanTier[] = ['royal', 'concierge'];
+  const tierOrder: Array<Exclude<PlanTier, 'signature'>> = ['royal', 'concierge'];
   const currentRank =
-    currentTier === 'concierge' ? 1 : currentTier === 'royal' ? 0 : -1;
+    currentTier === 'concierge' ? 2 : currentTier === 'royal' ? 1 : currentTier === 'signature' ? 0 : -1;
   const firstHigher =
     tierOrder.find((cand) => {
-      const r = cand === 'concierge' ? 1 : 0;
+      const r = cand === 'concierge' ? 2 : 1;
       return r > currentRank;
     }) ?? 'concierge';
 
-  const requestedTier: PlanTier | null =
+  const requestedTier: Exclude<PlanTier, 'signature'> | null =
     tier === 'royal' || tier === 'concierge' ? tier : null;
   const requestedRank =
-    requestedTier === 'concierge' ? 1 : requestedTier === 'royal' ? 0 : -1;
+    requestedTier === 'concierge' ? 2 : requestedTier === 'royal' ? 1 : -1;
 
-  const initialTier: PlanTier =
+  const initialTier: Exclude<PlanTier, 'signature'> =
     requestedTier && requestedRank > currentRank ? requestedTier : firstHigher;
 
   return (

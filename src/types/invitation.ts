@@ -48,7 +48,7 @@ export const IanaTimezoneSchema = z
 export const CurrencyCodeSchema = z.enum(['INR', 'USD', 'AED', 'GBP']);
 export type CurrencyCode = z.infer<typeof CurrencyCodeSchema>;
 
-export const PlanTierSchema = z.enum(['royal', 'concierge']);
+export const PlanTierSchema = z.enum(['signature', 'royal', 'concierge']);
 export type PlanTier = z.infer<typeof PlanTierSchema>;
 
 export const OpeningStyleSchema = z.enum([
@@ -101,6 +101,7 @@ export type PaymentMode = z.infer<typeof PaymentModeSchema>;
 
 export const TierPricingSchema = z.object({
   symbol: z.string().min(1).max(8),
+  signature: z.number().nonnegative(),
   royal: z.number().nonnegative(),
   concierge: z.number().nonnegative(),
 });
@@ -138,6 +139,7 @@ export const AppSettingsSchema = z.object({
     GBP: TierPricingSchema,
   }),
   limits: z.object({
+    signature: TierLimitsSchema,
     royal: TierLimitsSchema,
     concierge: TierLimitsSchema,
   }),

@@ -75,7 +75,7 @@ export function isValidUtrNumber(utr: string): boolean {
 }
 
 export const UPGRADE_TIERS: Array<{
-  id: PlanTier;
+  id: Exclude<PlanTier, 'signature'>;
   name: string;
   tagline: string;
   highlights: string[];

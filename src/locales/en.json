@@ -70,6 +70,7 @@
   "voiceWelcomePlaying": "Playing Welcome Note",
   "orderOfService": "Order of Service",
   "swipeHint": "Swipe →",
+  "tierSignature": "Signature",
   "tierRoyal": "Royal",
   "tierConcierge": "Concierge",
   "signIn": "Sign In",
@@ -297,5 +298,5 @@
   "couponErrorInrOnly": "Promo codes apply to INR checkout only.",
   "couponErrorInvalidFormat": "Enter a valid promo code (3–24 letters, numbers, _ or -).",
   "couponErrorGeneric": "Could not validate promo code right now.",
-  "buildPreviewFreeBanner": "Build & preview free — pay only when you publish (have an Instagram launch code? Apply at checkout!)."
+  "buildPreviewFreeBanner": "Build & preview free — publish Signature at ₹0, Royal at ₹499, or Concierge at ₹749 (launch offer)!"
 }

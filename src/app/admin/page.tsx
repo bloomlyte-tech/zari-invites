@@ -736,8 +736,8 @@ export default function AdminConsolePage() {
                         <p className="mb-2 text-xs font-semibold">
                           {cur} ({settings.pricing[cur].symbol})
                         </p>
-                        <div className="grid grid-cols-2 gap-2">
-                          {(['royal', 'concierge'] as const).map((tier) => (
+                        <div className="grid grid-cols-3 gap-2">
+                          {(['signature', 'royal', 'concierge'] as const).map((tier) => (
                             <label key={tier} className="flex flex-col gap-1 text-[10px] uppercase">
                               <span style={{ color: 'var(--portal-ink-muted)' }}>{tier}</span>
                               <input
@@ -841,6 +841,7 @@ export default function AdminConsolePage() {
                               }
                               ariaLabel="Highlighted Plan"
                               options={[
+                                { value: 'signature', label: 'Signature' },
                                 { value: 'royal', label: 'Royal' },
                                 { value: 'concierge', label: 'Concierge' },
                               ]}

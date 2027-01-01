@@ -3,7 +3,7 @@ import { EXTRA_THEMES } from './extraThemes';
 import { getTemplateSearchTags } from './searchTags';
 import { getOpeningInteraction, type OpeningInteraction } from './openingInteraction';
 
-export type TemplateTier = 'royal' | 'concierge';
+export type TemplateTier = 'signature' | 'royal' | 'concierge';
 export type InnerLayoutType =
   | 'arch-sanctuary'
   | 'silk-folio'
@@ -235,7 +235,7 @@ const BASE_THEME_REGISTRY: RawThemeConfig[] = [
     name: 'Pearl Crescent Envelope',
     subtitle: 'Pearlescent ivory silk & embossed champagne arabesque',
     tradition: 'islamic',
-    requiredTier: 'royal',
+    requiredTier: 'signature',
     innerLayout: 'order-of-service',
     defaultOpening: 'wax-envelope',
     defaultSacredHeader: 'none',
@@ -360,7 +360,7 @@ const BASE_THEME_REGISTRY: RawThemeConfig[] = [
     name: 'Goan Heritage Villa',
     subtitle: 'Azulejo blue tiles, terracotta & bougainvillea courtyard',
     tradition: 'christian',
-    requiredTier: 'royal',
+    requiredTier: 'signature',
     innerLayout: 'courtyard-mosaic',
     defaultOpening: 'wax-envelope',
     defaultSacredHeader: 'none',
@@ -484,7 +484,7 @@ const BASE_THEME_REGISTRY: RawThemeConfig[] = [
     name: 'Kesari Floral Envelope',
     subtitle: 'Warm saffron-ivory paper, gold paisley filigree & marigold',
     tradition: 'sikh',
-    requiredTier: 'royal',
+    requiredTier: 'signature',
     innerLayout: 'editorial-gazette',
     defaultOpening: 'wax-envelope',
     defaultSacredHeader: 'none',
@@ -607,7 +607,7 @@ const BASE_THEME_REGISTRY: RawThemeConfig[] = [
     name: 'Serene Stupa Folio',
     subtitle: 'Layered palm-fan stationery with bodhi-leaf gold borders',
     tradition: 'buddhist',
-    requiredTier: 'royal',
+    requiredTier: 'signature',
     innerLayout: 'celestial-nocturne',
     defaultOpening: 'palm-fan',
     defaultSacredHeader: 'botanical',
@@ -647,7 +647,7 @@ const BASE_THEME_REGISTRY: RawThemeConfig[] = [
     name: 'Sandalwood Sanctuary',
     subtitle: 'Carved sandalwood & ivory double doors with lotus lattice',
     tradition: 'jain',
-    requiredTier: 'royal',
+    requiredTier: 'signature',
     innerLayout: 'arch-sanctuary',
     defaultOpening: 'bifold-doors',
     defaultSacredHeader: 'botanical',
@@ -730,7 +730,7 @@ const BASE_THEME_REGISTRY: RawThemeConfig[] = [
     name: 'Minimal Editorial',
     subtitle: 'Embossed wax-seal envelope, archival ivory & gold',
     tradition: 'secular',
-    requiredTier: 'royal',
+    requiredTier: 'signature',
     innerLayout: 'editorial-gazette',
     defaultOpening: 'wax-envelope',
     defaultSacredHeader: 'none',

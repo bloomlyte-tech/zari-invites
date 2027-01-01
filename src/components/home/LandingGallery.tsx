@@ -114,7 +114,7 @@ export function LandingGallery({
   const hasMore = filtered.length > visibleCount;
 
   const tierLabel = (tier: TemplateTier): string =>
-    tier === 'concierge' ? t('tierConcierge') : t('tierRoyal');
+    tier === 'signature' ? t('tierSignature') : tier === 'concierge' ? t('tierConcierge') : t('tierRoyal');
 
   return (
     <section id="themes" className="mx-auto w-full max-w-6xl px-3.5 pb-16 pt-4 sm:px-8">
@@ -164,7 +164,7 @@ export function LandingGallery({
 
       {/* Consistent Capitalized Tier Filter Pills */}
       <div className="mb-6 flex items-center justify-center gap-1.5">
-        {(['all', 'royal', 'concierge'] as const).map((tier) => {
+        {(['all', 'signature', 'royal', 'concierge'] as const).map((tier) => {
           const active = tierFilter === tier;
           const label = tier === 'all' ? t('filterAll') : tierLabel(tier);
           return (

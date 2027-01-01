@@ -93,7 +93,7 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
   const totalCount = THEME_REGISTRY.length;
 
   const tierLabel = (tier: TemplateTier): string =>
-    tier === 'concierge' ? t('tierConcierge') : t('tierRoyal');
+    tier === 'signature' ? t('tierSignature') : tier === 'concierge' ? t('tierConcierge') : t('tierRoyal');
 
   return (
     <div
@@ -282,7 +282,7 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
               {t('browseAllThemes').replace(/\b\d+\b/, String(totalCount))}
             </p>
             <span className="text-[10px] uppercase tracking-[0.16em] text-[#FAF6F0]/75">
-              {t('tierRoyal')} · {t('tierConcierge')}
+              {t('tierSignature')} · {t('tierRoyal')} · {t('tierConcierge')}
             </span>
           </Link>
         </div>

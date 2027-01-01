@@ -646,7 +646,8 @@ function AccountHubInner() {
                       const showRenewalNotice = daysLeft !== null && daysLeft <= 30;
                       const canDelete =
                         derived === 'DRAFT' || derived === 'PENDING_PAYMENT' || isPublishedCard;
-                      const upgradeTier = theme.requiredTier;
+                      const upgradeTier =
+                        theme.requiredTier !== 'signature' ? theme.requiredTier : 'royal';
                       const statusLabel =
                         derived === 'UNDER_VERIFICATION'
                           ? t('underVerification')
