@@ -766,6 +766,20 @@ service cloud.firestore {
       allow read: if isOwner(uid) || isAdmin();
       allow create, update: if isOwner(uid) && isValidUserProfile(request.resource.data);
       allow delete: if isOwner(uid) || isAdmin();
+
+      // Owner-scoped template likes (CR-42C)
+      match /likedTemplates/{templateId} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && templateId.size() >= 1 && templateId.size() <= 80
+          && hasOnlyAllowedFields(request.resource.data, ['templateId', 'createdAt'])
+          && (!('templateId' in request.resource.data) || (
+            request.resource.data.templateId is string &&
+            request.resource.data.templateId == templateId
+          ))
+          && (!('createdAt' in request.resource.data) || isTimestampOrIsoString(request.resource.data.createdAt));
+        allow update: if false;
+      }
     }
 
     // Admin-managed asset mappings for library/template imagery (publicly readable)
@@ -783,6 +797,16 @@ service cloud.firestore {
         && isValidCustomRitual(request.resource.data)
         && request.resource.data.slug == ritualSlug;
       allow delete: if isAdmin();
+    }
+
+    // Public aggregate template like counts (server Admin SDK writes only)
+    match /templateStats/{templateId} {
+      allow read: if true;
+      allow write: if false;
+
+      match /actors/{actorId} {
+        allow read, write: if false;
+      }
     }
 
     // Default deny everything else

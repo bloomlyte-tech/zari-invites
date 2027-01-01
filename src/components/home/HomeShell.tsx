@@ -9,6 +9,7 @@ import { DEFAULT_PORTAL_UI_CONFIG, type PortalUiConfig } from '@/lib/config/uiCo
 import { PortalHeader } from '@/components/ui/PortalHeader';
 import { ZariBrandMark } from '@/components/ui/ZariBrandMark';
 import { TemplateCardPreview } from '@/components/themes/TemplateCardPreview';
+import { TemplateLikeButton } from '@/components/themes/TemplateLikeButton';
 import { ReshamScrollDivider } from '@/components/home/ReshamScrollDivider';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SHOWCASE_DEMO_BY_THEME_ID, SHOWCASE_DEMOS } from '@/lib/demos/showcase-demos';
@@ -95,7 +96,11 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
     tier === 'free' ? t('tierFree') : tier === 'classic' ? t('tierClassic') : t('tierRoyal');
 
   return (
-    <div dir="ltr" className="min-h-[100dvh] bg-[#0B0B0C] text-[#FAF6F0]">
+    <div
+      dir="ltr"
+      className="min-h-[100dvh] transition-colors"
+      style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--text-primary)' }}
+    >
       <PortalHeader uiConfig={uiConfig} />
 
       {/* ── Above-the-Fold Luxury Hero ─────────────────────────────────────── */}
@@ -128,12 +133,13 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
 
           <h1
             dir={dir}
-            className="flex min-h-[3.2em] items-center justify-center font-serif text-3xl font-medium leading-[1.15] tracking-wide text-[#FAF6F0] transition-opacity duration-500 sm:min-h-[2.4em] sm:text-5xl"
+            className="flex min-h-[3.2em] items-center justify-center font-serif text-3xl font-medium leading-[1.15] tracking-wide transition-opacity duration-500 sm:min-h-[2.4em] sm:text-5xl"
+            style={{ color: 'var(--text-primary)' }}
           >
             {t(TAGLINE_KEYS[taglineIdx])}
           </h1>
 
-          <p dir={dir} className="max-w-xl text-sm leading-relaxed text-[#FAF6F0]/72">
+          <p dir={dir} className="max-w-xl text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             {t('heroSubtitle').replace(/\b\d+\b/, String(totalCount))}
           </p>
 
@@ -151,13 +157,21 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
             </Link>
             <Link
               href="/themes"
-              className="inline-flex min-h-[44px] touch-manipulation items-center justify-center rounded-full border border-[#C8A24A]/45 bg-transparent px-5 text-[11px] font-medium uppercase tracking-[0.15em] text-[#FAF6F0]/88 transition-colors hover:border-[#F2D88F] hover:text-[#F2D88F]"
+              className="inline-flex min-h-[44px] touch-manipulation items-center justify-center rounded-full border bg-transparent px-5 text-[11px] font-medium uppercase tracking-[0.15em] transition-colors hover:opacity-85"
+              style={{
+                borderColor: 'var(--accent-gold)',
+                color: 'var(--portal-accent-strong)',
+              }}
             >
               {t('exploreThemes')}
             </Link>
             <Link
               href="/plans"
-              className="inline-flex min-h-[44px] touch-manipulation items-center justify-center rounded-full border border-white/18 bg-transparent px-5 text-[11px] font-medium uppercase tracking-[0.15em] text-[#FAF6F0]/75 transition-colors hover:border-[#C8A24A]/60 hover:text-[#F2D88F]"
+              className="inline-flex min-h-[44px] touch-manipulation items-center justify-center rounded-full border bg-transparent px-5 text-[11px] font-medium uppercase tracking-[0.15em] transition-colors hover:opacity-85"
+              style={{
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-secondary)',
+              }}
             >
               {t('viewPlans')}
             </Link>
@@ -168,7 +182,7 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
       {/* ── Jewel-Accented Live Demo Chips ────────────────────────────────── */}
       <section aria-label="Try a live demo" className="mx-auto w-full max-w-6xl px-4 pb-2 pt-3 sm:px-8">
         <div className="mb-3 text-center">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#C8A24A]">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.24em]" style={{ color: 'var(--accent-gold)' }}>
             {t('tryLiveDemo')}
           </span>
         </div>
@@ -179,14 +193,19 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
               <Link
                 key={demo.slug}
                 href={`/demo/${demo.slug}`}
-                className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-full border border-[#C8A24A]/35 bg-gradient-to-b from-[#171513] to-[#11100F] px-3.5 text-[11px] font-medium text-[#FAF6F0] shadow-[inset_0_1px_0_rgba(242,216,143,0.12)] transition-colors hover:border-[#F2D88F]/80"
+                className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-full border px-3.5 text-[11px] font-medium transition-colors hover:opacity-90"
+                style={{
+                  borderColor: 'var(--border-subtle)',
+                  backgroundColor: 'var(--bg-surface)',
+                  color: 'var(--text-primary)',
+                }}
               >
                 <span
                   aria-hidden="true"
                   className="h-2 w-2 shrink-0 rounded-full shadow-[0_0_8px_rgba(200,162,74,0.65)]"
                   style={{ backgroundColor: getTierDotColor(tmplTier) }}
                 />
-                <span className="text-[#E8C97A]">{demo.city}</span>
+                <span style={{ color: 'var(--portal-accent-strong)' }}>{demo.city}</span>
                 <span className="opacity-35">·</span>
                 <span>{demo.label}</span>
               </Link>
@@ -200,10 +219,10 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
       {/* ── 1. Signature Editions Teaser (5 Flagship Cards + Browse All) ──── */}
       <section className="mx-auto w-full max-w-6xl px-4 pb-4 sm:px-8">
         <div className="mb-6 flex flex-col items-center gap-1.5 text-center">
-          <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-[#C8A24A]">
+          <p className="text-[10px] font-medium uppercase tracking-[0.24em]" style={{ color: 'var(--accent-gold)' }}>
             {t('curatedCollection')}
           </p>
-          <h2 className="zari-stitch-underline font-serif text-2xl font-medium text-[#FAF6F0] sm:text-4xl">
+          <h2 className="zari-stitch-underline font-serif text-2xl font-medium sm:text-4xl" style={{ color: 'var(--text-primary)' }}>
             {t('signatureEditions')}
           </h2>
         </div>
@@ -212,34 +231,49 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
           {signatureThemes.map((theme) => {
             const demoSlug = SHOWCASE_DEMO_BY_THEME_ID[theme.id]?.slug ?? theme.id;
             return (
-              <Link
+              <div
                 key={theme.id}
-                href={`/demo/${demoSlug}`}
-                className="group flex w-[68vw] max-w-[240px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-[#C8A24A]/35 bg-[#111113] transition-transform duration-300 hover:-translate-y-0.5 hover:border-[#F2D88F]/75 lg:w-auto lg:max-w-none"
+                className="group relative flex w-[68vw] max-w-[240px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border transition-transform duration-300 hover:-translate-y-0.5 lg:w-auto lg:max-w-none"
+                style={{
+                  borderColor: 'var(--border-subtle)',
+                  backgroundColor: 'var(--bg-surface)',
+                }}
               >
                 <div className="relative aspect-[3/4] w-full overflow-hidden">
-                  <TemplateCardPreview theme={theme} compact />
-                  <span className="absolute end-2 top-2 z-10 inline-flex items-center gap-0.5 rounded-full bg-[#C8A24A] px-2 py-0.5 text-[8px] font-semibold uppercase tracking-[0.12em] text-[#0B0B0C]">
+                  <Link href={`/demo/${demoSlug}`} className="block h-full w-full">
+                    <TemplateCardPreview theme={theme} compact />
+                  </Link>
+                  <div className="absolute start-2 top-2 z-20">
+                    <TemplateLikeButton templateId={theme.id} templateName={theme.name} />
+                  </div>
+                  <span className="pointer-events-none absolute end-2 top-2 z-10 inline-flex items-center gap-0.5 rounded-full bg-[#C8A24A] px-2 py-0.5 text-[8px] font-semibold uppercase tracking-[0.12em] text-[#0B0B0C]">
                     <Crown className="h-2.5 w-2.5" aria-hidden="true" />
                     {tierLabel(theme.requiredTier)}
                   </span>
                 </div>
-                <div className="border-t border-[#C8A24A]/20 bg-[#111113] px-3 py-2.5 text-start">
-                  <p className="truncate text-[9px] font-medium uppercase tracking-[0.14em] text-[#F2D88F]">
+                <Link
+                  href={`/demo/${demoSlug}`}
+                  className="border-t px-3 py-2.5 text-start"
+                  style={{
+                    borderColor: 'var(--border-subtle)',
+                    backgroundColor: 'var(--bg-elevated)',
+                  }}
+                >
+                  <p className="truncate text-[9px] font-medium uppercase tracking-[0.14em]" style={{ color: 'var(--accent-gold)' }}>
                     {theme.motifLabel}
                   </p>
-                  <h3 className="mt-0.5 line-clamp-1 font-serif text-sm font-medium text-[#FAF6F0]">
+                  <h3 className="mt-0.5 line-clamp-1 font-serif text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
                     {theme.name}
                   </h3>
-                </div>
-              </Link>
+                </Link>
+              </div>
             );
           })}
 
-          {/* Ending Card: Browse All 38 Themes -> */}
+          {/* Ending Card: Browse All Themes -> */}
           <Link
             href="/themes"
-            className="group flex w-[56vw] max-w-[210px] shrink-0 snap-start flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-[#C8A24A]/55 bg-gradient-to-b from-[#3B0D19]/75 to-[#141311] p-6 text-center transition-colors hover:border-[#F2D88F] lg:w-auto lg:max-w-none"
+            className="group flex w-[56vw] max-w-[210px] shrink-0 snap-start flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-[#C8A24A]/55 bg-gradient-to-b from-[#3B0D19] to-[#24070F] p-6 text-center transition-colors hover:border-[#F2D88F] lg:w-auto lg:max-w-none"
           >
             <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#C8A24A]/60 bg-[#0B0B0C]/60 text-[#F2D88F] transition-transform group-hover:translate-x-0.5">
               <ArrowRight className="h-5 w-5" aria-hidden="true" />
@@ -247,7 +281,7 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
             <p className="font-serif text-lg font-medium leading-snug text-[#F2D88F]">
               {t('browseAllThemes').replace(/\b\d+\b/, String(totalCount))}
             </p>
-            <span className="text-[10px] uppercase tracking-[0.16em] text-[#FAF6F0]/65">
+            <span className="text-[10px] uppercase tracking-[0.16em] text-[#FAF6F0]/75">
               {t('tierFree')} · {t('tierClassic')} · {t('tierRoyal')}
             </span>
           </Link>
@@ -259,7 +293,7 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
       {/* ── 2. How Zari Works (Compact 3-Step Strip) ──────────────────────── */}
       <section className="mx-auto w-full max-w-5xl px-4 pb-4 sm:px-8">
         <div className="mb-6 text-center">
-          <h2 className="zari-stitch-underline font-serif text-2xl font-medium text-[#FAF6F0] sm:text-3xl">
+          <h2 className="zari-stitch-underline font-serif text-2xl font-medium sm:text-3xl" style={{ color: 'var(--text-primary)' }}>
             {t('howZariWorks')}
           </h2>
         </div>
@@ -289,20 +323,24 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
             return (
               <div
                 key={item.step}
-                className="flex flex-col gap-2 rounded-2xl border border-[#C8A24A]/25 bg-[#121110] p-5 text-start"
+                className="flex flex-col gap-2 rounded-2xl border p-5 text-start"
+                style={{
+                  borderColor: 'var(--border-subtle)',
+                  backgroundColor: 'var(--bg-surface)',
+                }}
               >
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#C8A24A]/45 bg-[#3B0D19]/70 text-[#F2D88F]">
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#C8A24A]/45 bg-[#3B0D19] text-[#F2D88F]">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  <span className="font-serif text-xl italic text-[#C8A24A]/65">
+                  <span className="font-serif text-xl italic" style={{ color: 'var(--accent-gold)' }}>
                     {item.step}
                   </span>
                 </div>
-                <h3 className="mt-1 font-serif text-lg font-medium text-[#FAF6F0]">
+                <h3 className="mt-1 font-serif text-lg font-medium" style={{ color: 'var(--text-primary)' }}>
                   {item.title}
                 </h3>
-                <p className="text-xs leading-relaxed text-[#FAF6F0]/68">
+                <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                   {item.desc}
                 </p>
               </div>
@@ -313,7 +351,7 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
 
       {/* ── 3. Subtle Brand Promise Bar ───────────────────────────────────── */}
       <div className="mx-auto mt-6 w-full max-w-5xl px-4 pb-10 pt-4 text-center sm:px-8">
-        <p className="text-[11px] font-medium tracking-[0.08em] text-[#E8C97A]/80">
+        <p className="text-[11px] font-medium tracking-[0.08em]" style={{ color: 'var(--accent-gold)' }}>
           {t('brandPromiseLine')}
         </p>
       </div>

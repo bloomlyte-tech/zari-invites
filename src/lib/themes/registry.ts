@@ -1,5 +1,6 @@
 import type { OpeningStyle, ReligionCategory, SacredHeader } from '@/types/invitation';
 import { EXTRA_THEMES } from './extraThemes';
+import { getTemplateSearchTags } from './searchTags';
 
 export type TemplateTier = 'free' | 'classic' | 'royal';
 export type InnerLayoutType =
@@ -89,13 +90,14 @@ export interface ThemeConfig {
   ornamentStyle: 'jharokha' | 'jaali' | 'cathedral' | 'phulkari' | 'lotus' | 'editorial';
   artAssets: ThemeArtAssets;
   experience: ThemeExperience;
+  searchTags?: string[];
 }
 
 /**
  * 18-Theme Multicultural Catalog — exactly 1 Free, 1 Classic, 1 Royal per culture.
  * (No CSS repeating-linear-gradient stripes anywhere; uses painted WebP textures & filigree SVG.)
  */
-export const THEME_REGISTRY: ThemeConfig[] = [
+const BASE_THEME_REGISTRY: ThemeConfig[] = [
   // ─── HINDU (3) ───────────────────────────────────────────────────────────────
   {
     id: 'marigold-courtyard',
@@ -840,6 +842,11 @@ export const THEME_REGISTRY: ThemeConfig[] = [
   },
   ...EXTRA_THEMES,
 ];
+
+export const THEME_REGISTRY: ThemeConfig[] = BASE_THEME_REGISTRY.map((t) => ({
+  ...t,
+  searchTags: t.searchTags ?? getTemplateSearchTags(t.id),
+}));
 
 export const THEME_MAP: Record<string, ThemeConfig> = Object.fromEntries(
   THEME_REGISTRY.map((t) => [t.id, t])

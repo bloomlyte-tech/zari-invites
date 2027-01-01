@@ -57,6 +57,7 @@ import { CardReaderBox, type ParsedCardData } from '@/components/create/CardRead
 import { DressCodeSwatchPicker } from '@/components/create/DressCodeSwatchPicker';
 import { TemplateCardPreview } from '@/components/themes/TemplateCardPreview';
 import { ShimmerButton } from '@/components/ui/ShimmerButton';
+import { PortalThemeToggle, usePortalTheme } from '@/components/providers/ThemeProvider';
 import { ZariBrandMark } from '@/components/ui/ZariBrandMark';
 import { ZariSelect } from '@/components/ui/ZariSelect';
 import { SacredHeaderMark } from '@/components/invite/SacredHeaderMark';
@@ -197,6 +198,7 @@ function CreatorWizardInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { t } = useLanguage();
+  const { theme: portalTheme } = usePortalTheme();
   const initialThemeParam = searchParams.get('template') ?? searchParams.get('theme');
   const hasValidTemplateParam = Boolean(
     initialThemeParam && THEME_REGISTRY.some((t) => t.id === initialThemeParam)
@@ -1444,11 +1446,17 @@ function CreatorWizardInner() {
               type="button"
               onClick={openLivePreview}
               aria-label={t('previewLabel')}
-              className="inline-flex min-h-[40px] touch-manipulation items-center gap-1.5 rounded-full border border-[#C8A24A]/70 bg-[#0B0B0C] px-3.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F2D88F] transition-colors hover:border-[#F2D88F]"
+              className="inline-flex min-h-[40px] touch-manipulation items-center gap-1.5 rounded-full border px-3.5 text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors hover:opacity-90"
+              style={{
+                borderColor: 'var(--accent-gold)',
+                backgroundColor: 'var(--bg-elevated)',
+                color: 'var(--portal-accent-strong)',
+              }}
             >
               <Eye className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t('previewLabel')}</span>
             </button>
+            <PortalThemeToggle />
           </div>
         </header>
 
@@ -1779,10 +1787,10 @@ function CreatorWizardInner() {
                         {done ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : stepNum}
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate font-serif text-lg font-medium leading-tight text-[#FAF6F0]">
+                        <p className="truncate font-serif text-lg font-medium leading-tight text-[var(--text-primary)]">
                           {title}
                         </p>
-                        <p className="truncate text-[11px] text-[#FAF6F0]/55">{summary}</p>
+                        <p className="truncate text-[11px] text-[var(--text-secondary)]">{summary}</p>
                       </div>
                     </div>
                     {isOpen ? (
@@ -1877,7 +1885,7 @@ function CreatorWizardInner() {
                                 clearFieldErrorIfFixed('brideName', { bride: val });
                               }}
                               placeholder={isNonWedding ? 'e.g. Sharma Family' : 'e.g. Meera'}
-                              className="min-h-[44px] border-b bg-transparent px-0 text-sm text-[#FAF6F0] placeholder:text-[#FAF6F0]/35 focus:border-[#F2D88F] focus:outline-none"
+                              className="min-h-[44px] border-b bg-transparent px-0 text-sm text-[var(--text-primary)] placeholder:opacity-45 focus:border-[var(--accent-gold)] focus:outline-none"
                               style={{ borderColor: touchedFields.brideName && fieldErrors.brideName ? '#FBBF24' : 'rgba(200,162,74,0.35)' }}
                             />
                             {touchedFields.brideName && fieldErrors.brideName && (
@@ -1902,7 +1910,7 @@ function CreatorWizardInner() {
                                 clearFieldErrorIfFixed('groomName', { groom: val });
                               }}
                               placeholder={isNonWedding ? 'e.g. Baby Aarav' : 'e.g. Arjun'}
-                              className="min-h-[44px] border-b bg-transparent px-0 text-sm text-[#FAF6F0] placeholder:text-[#FAF6F0]/35 focus:border-[#F2D88F] focus:outline-none"
+                              className="min-h-[44px] border-b bg-transparent px-0 text-sm text-[var(--text-primary)] placeholder:opacity-45 focus:border-[var(--accent-gold)] focus:outline-none"
                               style={{ borderColor: touchedFields.groomName && fieldErrors.groomName ? '#FBBF24' : 'rgba(200,162,74,0.35)' }}
                             />
                             {touchedFields.groomName && fieldErrors.groomName && (
@@ -1950,7 +1958,7 @@ function CreatorWizardInner() {
                               if (pendingRestore) setPendingRestore(null);
                               clearFieldErrorIfFixed('headline', { headline: val });
                             }}
-                            className="border-b bg-transparent px-0 py-2 text-sm text-[#FAF6F0] focus:border-[#F2D88F] focus:outline-none"
+                            className="border-b bg-transparent px-0 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none"
                             style={{ borderColor: touchedFields.headline && fieldErrors.headline ? '#FBBF24' : 'rgba(200,162,74,0.35)' }}
                           />
                           {touchedFields.headline && fieldErrors.headline && (
@@ -1972,7 +1980,7 @@ function CreatorWizardInner() {
                                 if (pendingRestore) setPendingRestore(null);
                               }}
                               placeholder="e.g. Bengaluru, Karnataka"
-                              className="min-h-[44px] border-b border-[#C8A24A]/35 bg-transparent px-0 text-sm text-[#FAF6F0] placeholder:text-[#FAF6F0]/35 focus:border-[#F2D88F] focus:outline-none"
+                              className="min-h-[44px] border-b border-[#C8A24A]/35 bg-transparent px-0 text-sm text-[var(--text-primary)] placeholder:opacity-45 focus:border-[var(--accent-gold)] focus:outline-none"
                             />
                           </label>
 
@@ -2097,7 +2105,7 @@ function CreatorWizardInner() {
                                   if (pendingRestore) setPendingRestore(null);
                                 }}
                                 placeholder="Title (e.g. Reception)"
-                                className="min-h-[44px] border-b border-[#C8A24A]/35 bg-transparent px-0 text-sm text-[#FAF6F0] focus:border-[#F2D88F] focus:outline-none"
+                                className="min-h-[44px] border-b border-[#C8A24A]/35 bg-transparent px-0 text-sm text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none"
                               />
                               <input
                                 type="date"
@@ -2143,7 +2151,7 @@ function CreatorWizardInner() {
                                 value={ev.dressCode ?? ''}
                                 onChange={(e) => updateSubEvent(idx, { dressCode: e.target.value })}
                                 placeholder="Dress Code (optional)"
-                                className="min-h-[44px] border-b border-[#C8A24A]/35 bg-transparent px-0 text-sm text-[#FAF6F0] focus:border-[#F2D88F] focus:outline-none"
+                                className="min-h-[44px] border-b border-[#C8A24A]/35 bg-transparent px-0 text-sm text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none"
                               />
                               <DressCodeSwatchPicker
                                 colors={ev.dressCodeColors ?? []}
@@ -2429,7 +2437,7 @@ function CreatorWizardInner() {
                 <h1 className="font-serif text-3xl font-medium">Review &amp; Launch</h1>
 
                 {/* Editorial Miniature Summary Card (CR-41A) */}
-                <div className="flex flex-col gap-4 rounded-2xl border border-[#C8A24A]/45 bg-[#0E0D0C] p-5 text-center">
+                <div className="flex flex-col gap-4 rounded-2xl border border-[#C8A24A]/45 bg-[#0E0D0C] p-5 text-center text-[#FAF6F0]">
                   <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.18em]">
                     <span className="text-[#C8A24A]/85">{activeTheme.name}</span>
                     <span className="rounded-full border border-[#C8A24A]/55 bg-[#C8A24A]/12 px-2.5 py-0.5 text-[#F2D88F]">
@@ -2509,7 +2517,7 @@ function CreatorWizardInner() {
                             : 'rgba(200,162,74,0.45)',
                     }}
                   >
-                    <span className="pe-1 text-xs text-[#FAF6F0]/50">zari.bloomlite.com/i/</span>
+                    <span className="pe-1 text-xs text-[var(--text-secondary)]">zari.bloomlite.com/i/</span>
                     <input
                       type="text"
                       data-field="slug"
@@ -2518,7 +2526,7 @@ function CreatorWizardInner() {
                         setSlugTouched(true);
                         setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''));
                       }}
-                      className="min-h-[42px] flex-1 bg-transparent text-sm text-[#FAF6F0] focus:outline-none"
+                      className="min-h-[42px] flex-1 bg-transparent text-sm text-[var(--text-primary)] focus:outline-none"
                     />
                   </div>
                   {slugCheck.state === 'taken' && slugCheck.suggestion && (
@@ -2545,7 +2553,7 @@ function CreatorWizardInner() {
                     onChange={(e) => setConfirmed(e.target.checked)}
                     className="mt-0.5 h-4 w-4 shrink-0 accent-[#C8A24A]"
                   />
-                  <span className="text-[#FAF6F0]/85">
+                  <span className="text-[var(--text-primary)]">
                     I have reviewed all names, religious greetings, dates, timings, and venues for accuracy.
                   </span>
                 </label>
@@ -2581,15 +2589,15 @@ function CreatorWizardInner() {
                   </div>
                 )}
 
-                <p className="text-[11px] leading-relaxed text-[#FAF6F0]/65">
+                <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">
                   {isPaidTheme ? (
                     <>
-                      <strong className="text-[#F2D88F]">{activeTheme.requiredTier.toUpperCase()} Edition ({tierPriceLabel}):</strong>{' '}
+                      <strong style={{ color: 'var(--portal-accent-strong)' }}>{activeTheme.requiredTier.toUpperCase()} Edition ({tierPriceLabel}):</strong>{' '}
                       Your draft is saved first, then you complete UPI payment + UTR to unlock and publish live.
                     </>
                   ) : (
                     <>
-                      <strong className="text-emerald-300">FREE Edition (₹0):</strong>{' '}
+                      <strong className="text-emerald-600 dark:text-emerald-300">FREE Edition (₹0):</strong>{' '}
                       Publishes live immediately with a subtle “Crafted with Zari” footer mark.
                     </>
                   )}
@@ -2597,10 +2605,16 @@ function CreatorWizardInner() {
               </div>
             )}
 
-            {/* Sticky Compact Wizard Nav Buttons — Step 4 uses clean 2-row mobile layout (BUG-16) */}
+            {/* Sticky Compact Wizard Nav Buttons — theme-aware surface */}
             <div
               className="sticky bottom-0 z-20 -mx-5 border-t px-5 py-3 backdrop-blur-md sm:-mx-7 sm:px-7"
-              style={{ borderColor: 'var(--portal-border)', backgroundColor: 'rgba(20, 19, 17, 0.94)' }}
+              style={{
+                borderColor: 'var(--portal-border)',
+                backgroundColor:
+                  portalTheme === 'light'
+                    ? 'rgba(241, 236, 227, 0.95)'
+                    : 'rgba(20, 19, 17, 0.94)',
+              }}
             >
               {step === 4 ? (
                 <div className="flex flex-col gap-2">

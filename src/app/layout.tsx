@@ -10,6 +10,7 @@ import {
 } from 'next/font/google';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { LanguageProvider } from '@/components/providers/LanguageProvider';
+import { TemplateLikeProvider } from '@/components/themes/TemplateLikeContext';
 import { PwaRegister } from '@/components/pwa/PwaRegister';
 import { InstallAppBanner } from '@/components/pwa/InstallAppBanner';
 import { BackNavigationGuard } from '@/components/pwa/BackNavigationGuard';
@@ -72,7 +73,10 @@ const notoTelugu = Noto_Serif_Telugu({
 });
 
 export const viewport: Viewport = {
-  themeColor: '#0B0B0C',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#FAF7F2' },
+    { media: '(prefers-color-scheme: dark)', color: '#0B0B0C' },
+  ],
 };
 
 export const metadata: Metadata = {
@@ -93,6 +97,13 @@ export const metadata: Metadata = {
     apple: '/icons/apple-touch-icon.png',
   },
 };
+
+/**
+ * Synchronous pre-paint theme resolver (CR-42A):
+ * First visit defaults by local system clock (08:00–17:59 light, 18:00–07:59 dark);
+ * explicit user toggle stored in localStorage('zari_theme_mode') always wins.
+ */
+const THEME_BOOT_SCRIPT = `(function(){try{var k=localStorage.getItem('zari_theme_mode');var h=new Date().getHours();var m=(k==='light'||k==='dark')?k:(h>=8&&h<18?'light':'dark');var d=document.documentElement;d.dataset.theme=m;d.dataset.portalTheme=m;d.classList.toggle('dark',m==='dark');}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -117,17 +128,21 @@ export default function RootLayout({
       data-portal-theme="dark"
       data-theme="dark"
       className={`dark ${fontVars}`}
-      style={{ backgroundColor: '#0B0B0C' }}
       suppressHydrationWarning
     >
-      <body className="min-h-[100dvh] bg-[#0B0B0C] font-sans text-[#FAF6F0] antialiased">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
+      <body className="min-h-[100dvh] bg-[var(--bg-canvas)] font-sans text-[var(--text-primary)] antialiased">
         <ThemeProvider>
           <LanguageProvider>
-            <PwaRegister />
-            <AppLaunchSplash />
-            {children}
-            <InstallAppBanner />
-            <BackNavigationGuard />
+            <TemplateLikeProvider>
+              <PwaRegister />
+              <AppLaunchSplash />
+              {children}
+              <InstallAppBanner />
+              <BackNavigationGuard />
+            </TemplateLikeProvider>
           </LanguageProvider>
         </ThemeProvider>
       </body>

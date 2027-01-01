@@ -123,7 +123,12 @@ export function AccountMenu() {
         <button
           type="button"
           onClick={() => void handleSignIn()}
-          className="inline-flex min-h-[44px] touch-manipulation items-center gap-1.5 rounded-full border border-[#C8A24A]/55 bg-[#0B0B0C] px-3.5 text-[10px] font-medium uppercase tracking-[0.14em] text-[#F2D88F] transition-colors hover:border-[#F2D88F]"
+          className="inline-flex min-h-[44px] touch-manipulation items-center gap-1.5 rounded-full border px-3.5 text-[10px] font-medium uppercase tracking-[0.14em] transition-colors hover:opacity-90"
+          style={{
+            borderColor: 'var(--border-subtle)',
+            backgroundColor: 'var(--bg-elevated)',
+            color: 'var(--portal-accent-strong)',
+          }}
         >
           <LogIn className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="hidden sm:inline">{t('signIn')}</span>
@@ -151,7 +156,12 @@ export function AccountMenu() {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={t('accountProfile')}
-        className="inline-flex min-h-[44px] touch-manipulation items-center gap-2 rounded-full border border-[#C8A24A]/55 bg-[#0B0B0C] p-1 pe-1 sm:pe-3 text-xs font-medium text-[#F2D88F] transition-colors hover:border-[#F2D88F]"
+        className="inline-flex min-h-[44px] touch-manipulation items-center gap-2 rounded-full border p-1 pe-1 sm:pe-3 text-xs font-medium transition-colors hover:opacity-90"
+        style={{
+          borderColor: 'var(--border-subtle)',
+          backgroundColor: 'var(--bg-elevated)',
+          color: 'var(--portal-accent-strong)',
+        }}
       >
         {user.photoURL ? (
           // eslint-disable-next-line @next/next/no-img-element

@@ -60,33 +60,38 @@ export function SiteFooter() {
   return (
     <footer
       dir="ltr"
-      className="border-t border-[#C8A24A]/25 bg-[#0B0B0C] px-5 pb-8 pt-12 text-[#FAF6F0] sm:px-8"
+      className="border-t px-5 pb-8 pt-12 transition-colors sm:px-8"
+      style={{
+        borderColor: 'var(--border-subtle)',
+        backgroundColor: 'var(--bg-canvas)',
+        color: 'var(--text-primary)',
+      }}
     >
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4 md:gap-8">
         {/* Col 1: Brand & Contact */}
         <div className="col-span-2 flex flex-col gap-3 sm:col-span-1">
           <Link href="/" className="inline-flex items-center gap-2.5">
             <ZariBrandMark variant="compact" />
-            <span className="font-serif text-lg font-medium tracking-[0.24em] text-[#F2D88F]">
+            <span className="font-serif text-lg font-medium tracking-[0.24em]" style={{ color: 'var(--portal-accent-strong)' }}>
               ZARI
             </span>
           </Link>
-          <p className="text-xs leading-relaxed text-[#FAF6F0]/72">{ENTITY_CREDIT}</p>
-          <div className="flex flex-col gap-2 pt-1 text-xs text-[#FAF6F0]/75">
+          <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{ENTITY_CREDIT}</p>
+          <div className="flex flex-col gap-2 pt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
             <a
               href="mailto:support@zari.bloomlite.com"
-              className="inline-flex items-center gap-2 transition-colors hover:text-[#F2D88F]"
+              className="inline-flex items-center gap-2 transition-colors hover:opacity-80"
             >
-              <Mail className="h-3.5 w-3.5 shrink-0 text-[#C8A24A]" aria-hidden="true" />
+              <Mail className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent-gold)' }} aria-hidden="true" />
               <span className="break-all">support@zari.bloomlite.com</span>
             </a>
             <a
               href="https://instagram.com/zari_invites"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 transition-colors hover:text-[#F2D88F]"
+              className="inline-flex items-center gap-2 transition-colors hover:opacity-80"
             >
-              <Instagram className="h-3.5 w-3.5 shrink-0 text-[#C8A24A]" aria-hidden="true" />
+              <Instagram className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent-gold)' }} aria-hidden="true" />
               <span>@zari_invites</span>
             </a>
           </div>
@@ -94,21 +99,21 @@ export function SiteFooter() {
 
         {/* Col 2: Explore & Support */}
         <div className="flex flex-col gap-2.5">
-          <h3 className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#C8A24A]">
+          <h3 className="text-[10px] font-semibold uppercase tracking-[0.22em]" style={{ color: 'var(--accent-gold)' }}>
             {t('footerExplore')}
           </h3>
-          <ul className="flex flex-col gap-2 text-xs text-[#FAF6F0]/75">
-            <li><Link href="/themes" className="hover:text-[#F2D88F]">{t('footerThemes')}</Link></li>
-            <li><Link href="/demo" className="hover:text-[#F2D88F]">{t('footerLiveDemos')}</Link></li>
-            <li><Link href="/plans" className="hover:text-[#F2D88F]">{t('footerPricing')}</Link></li>
-            <li><Link href="/create" className="hover:text-[#F2D88F]">{t('createInvitation')}</Link></li>
-            <li><Link href="/concierge" className="hover:text-[#F2D88F]">{t('footerConcierge')}</Link></li>
+          <ul className="flex flex-col gap-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
+            <li><Link href="/themes" className="hover:opacity-80">{t('footerThemes')}</Link></li>
+            <li><Link href="/demo" className="hover:opacity-80">{t('footerLiveDemos')}</Link></li>
+            <li><Link href="/plans" className="hover:opacity-80">{t('footerPricing')}</Link></li>
+            <li><Link href="/create" className="hover:opacity-80">{t('createInvitation')}</Link></li>
+            <li><Link href="/concierge" className="hover:opacity-80">{t('footerConcierge')}</Link></li>
             <li>
               <a
                 href="mailto:support@zari.bloomlite.com?subject=Zari%20Support"
-                className="inline-flex items-center gap-1.5 hover:text-[#F2D88F]"
+                className="inline-flex items-center gap-1.5 hover:opacity-80"
               >
-                <MessageCircle className="h-3 w-3 text-[#C8A24A]" aria-hidden="true" />
+                <MessageCircle className="h-3 w-3" style={{ color: 'var(--accent-gold)' }} aria-hidden="true" />
                 <span>{t('footerSupport')}</span>
               </a>
             </li>
@@ -117,33 +122,33 @@ export function SiteFooter() {
 
         {/* Col 3: Legal & Policies */}
         <div className="flex flex-col gap-2.5">
-          <h3 className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#C8A24A]">
+          <h3 className="text-[10px] font-semibold uppercase tracking-[0.22em]" style={{ color: 'var(--accent-gold)' }}>
             {t('footerLegal')}
           </h3>
-          <ul className="flex flex-col gap-2 text-xs text-[#FAF6F0]/75">
-            <li><Link href="/legal/terms" className="hover:text-[#F2D88F]">{t('legalTerms')}</Link></li>
-            <li><Link href="/legal/privacy" className="hover:text-[#F2D88F]">{t('legalPrivacy')}</Link></li>
-            <li><Link href="/legal/refunds" className="hover:text-[#F2D88F]">{t('legalRefunds')}</Link></li>
-            <li><Link href="/legal/cookies" className="hover:text-[#F2D88F]">{t('legalCookies')}</Link></li>
-            <li><Link href="/legal/copyright" className="hover:text-[#F2D88F]">{t('legalCopyright')}</Link></li>
+          <ul className="flex flex-col gap-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
+            <li><Link href="/legal/terms" className="hover:opacity-80">{t('legalTerms')}</Link></li>
+            <li><Link href="/legal/privacy" className="hover:opacity-80">{t('legalPrivacy')}</Link></li>
+            <li><Link href="/legal/refunds" className="hover:opacity-80">{t('legalRefunds')}</Link></li>
+            <li><Link href="/legal/cookies" className="hover:opacity-80">{t('legalCookies')}</Link></li>
+            <li><Link href="/legal/copyright" className="hover:opacity-80">{t('legalCopyright')}</Link></li>
           </ul>
         </div>
 
         {/* Col 4: Compliance & Locale */}
         <div className="col-span-2 flex flex-col gap-2.5 sm:col-span-1">
-          <h3 className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#C8A24A]">
+          <h3 className="text-[10px] font-semibold uppercase tracking-[0.22em]" style={{ color: 'var(--accent-gold)' }}>
             {t('footerCompliance')}
           </h3>
-          <ul className="flex flex-col gap-2 text-xs text-[#FAF6F0]/75">
-            <li><Link href="/legal/data-rights" className="hover:text-[#F2D88F]">{t('legalDataRights')}</Link></li>
-            <li><Link href="/legal/accessibility" className="hover:text-[#F2D88F]">{t('legalAccessibility')}</Link></li>
+          <ul className="flex flex-col gap-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
+            <li><Link href="/legal/data-rights" className="hover:opacity-80">{t('legalDataRights')}</Link></li>
+            <li><Link href="/legal/accessibility" className="hover:opacity-80">{t('legalAccessibility')}</Link></li>
             <li>
               <button
                 type="button"
                 onClick={() => setCookieModalOpen(true)}
-                className="inline-flex items-center gap-1.5 text-start hover:text-[#F2D88F]"
+                className="inline-flex items-center gap-1.5 text-start hover:opacity-80"
               >
-                <Cookie className="h-3.5 w-3.5 text-[#C8A24A]" aria-hidden="true" />
+                <Cookie className="h-3.5 w-3.5" style={{ color: 'var(--accent-gold)' }} aria-hidden="true" />
                 <span>{t('cookiePreferences')}</span>
               </button>
             </li>
@@ -158,11 +163,12 @@ export function SiteFooter() {
                   key={loc.code}
                   type="button"
                   onClick={() => setLang(loc.code as LocaleCode)}
-                  className={`min-h-[30px] rounded-full border px-2 text-[9px] font-semibold uppercase tracking-[0.1em] transition-colors ${
-                    active
-                      ? 'border-[#C8A24A] bg-[#C8A24A] text-[#0B0B0C]'
-                      : 'border-[#C8A24A]/25 text-[#FAF6F0]/70 hover:border-[#C8A24A]/60'
-                  }`}
+                  className="min-h-[30px] rounded-full border px-2 text-[9px] font-semibold uppercase tracking-[0.1em] transition-colors"
+                  style={{
+                    borderColor: active ? 'var(--accent-gold)' : 'var(--border-subtle)',
+                    backgroundColor: active ? 'var(--accent-gold)' : 'transparent',
+                    color: active ? '#FAF7F2' : 'var(--text-secondary)',
+                  }}
                 >
                   {loc.code.toUpperCase()}
                 </button>
@@ -179,11 +185,12 @@ export function SiteFooter() {
                   key={cur}
                   type="button"
                   onClick={() => handleCurrencyChange(cur)}
-                  className={`min-h-[30px] rounded-full border px-2 text-[9px] font-semibold uppercase tracking-[0.1em] transition-colors ${
-                    active
-                      ? 'border-[#F2D88F]/70 bg-[#1A1815] text-[#F2D88F]'
-                      : 'border-white/15 text-[#FAF6F0]/65 hover:border-[#C8A24A]/50'
-                  }`}
+                  className="min-h-[30px] rounded-full border px-2 text-[9px] font-semibold uppercase tracking-[0.1em] transition-colors"
+                  style={{
+                    borderColor: active ? 'var(--accent-gold)' : 'var(--border-subtle)',
+                    backgroundColor: active ? 'var(--bg-surface)' : 'transparent',
+                    color: active ? 'var(--portal-accent-strong)' : 'var(--text-secondary)',
+                  }}
                 >
                   {cur}
                 </button>
@@ -194,9 +201,12 @@ export function SiteFooter() {
       </div>
 
       {/* Bottom Legal Micro-Bar */}
-      <div className="mx-auto mt-10 flex max-w-6xl flex-col items-center justify-between gap-2 border-t border-[#C8A24A]/18 pt-6 text-center text-[10px] tracking-[0.12em] text-[#FAF6F0]/55 sm:flex-row sm:text-start">
+      <div
+        className="mx-auto mt-10 flex max-w-6xl flex-col items-center justify-between gap-2 border-t pt-6 text-center text-[10px] tracking-[0.12em] sm:flex-row sm:text-start"
+        style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+      >
         <p>© 2026 Bloomlite Technologies. All rights reserved.</p>
-        <p className="font-serif text-xs italic tracking-[0.06em] text-[#C8A24A]/85">
+        <p className="font-serif text-xs italic tracking-[0.06em]" style={{ color: 'var(--accent-gold)' }}>
           Every Celebration, Woven in Gold.
         </p>
       </div>

@@ -6,6 +6,7 @@ import type { LocaleCode } from '@/lib/i18n';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { ZariBrandMark } from '@/components/ui/ZariBrandMark';
 import { AccountMenu } from '@/components/auth/AccountMenu';
+import { PortalThemeToggle, usePortalTheme } from '@/components/providers/ThemeProvider';
 
 interface PortalHeaderProps {
   uiConfig?: PortalUiConfig;
@@ -15,8 +16,8 @@ interface PortalHeaderProps {
 }
 
 /**
- * Single-row dark obsidian sticky header (BUG-04):
- * Left: [Logo + ZARI] · Right: [EN] + [Sign In / Avatar] (no light-mode toggle).
+ * Single-row theme-aware sticky header (CR-42A):
+ * Left: [Burgundy Logo + ZARI] · Right: [Sun/Moon] + [EN] + [Sign In / Avatar].
  */
 export function PortalHeader({
   uiConfig = DEFAULT_PORTAL_UI_CONFIG,
@@ -25,14 +26,18 @@ export function PortalHeader({
   showNavLinks = true,
 }: PortalHeaderProps) {
   const { brand, header } = uiConfig;
+  const { theme } = usePortalTheme();
 
   return (
     <header
       dir="ltr"
-      className={`${header.sticky ? 'sticky top-0 z-30' : 'relative z-20'} border-b px-3.5 py-2.5 backdrop-blur-md sm:px-8`}
+      className={`${header.sticky ? 'sticky top-0 z-30' : 'relative z-20'} border-b px-3.5 py-2.5 backdrop-blur-md transition-colors sm:px-8`}
       style={{
-        borderColor: 'var(--portal-border)',
-        backgroundColor: 'rgba(11, 11, 12, 0.88)',
+        borderColor: 'var(--border-subtle)',
+        backgroundColor:
+          theme === 'light'
+            ? 'rgba(250, 247, 242, 0.90)'
+            : 'rgba(11, 11, 12, 0.88)',
       }}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2">
@@ -52,7 +57,8 @@ export function PortalHeader({
               <Link
                 key={item.id}
                 href={item.href}
-                className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#FAF6F0]/75 transition-colors hover:text-[#F2D88F]"
+                className="text-[11px] font-medium uppercase tracking-[0.18em] transition-colors hover:opacity-100"
+                style={{ color: 'var(--text-secondary)' }}
               >
                 {item.label}
               </Link>
@@ -61,11 +67,12 @@ export function PortalHeader({
         )}
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <PortalThemeToggle />
           {header.showLanguageSwitcher && (
             <LanguageSwitcher
               value={locale}
               onChange={onLocaleChange}
-              tone="dark"
+              tone={theme}
             />
           )}
           <AccountMenu />

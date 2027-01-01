@@ -101,13 +101,13 @@ export function ZariSelect({
 
   const triggerTone =
     tone === 'light'
-      ? 'border-[#C8A24A]/50 bg-[#FFFDF8] text-[#1A1512] hover:border-[#855E14]'
-      : 'border-[#C8A24A]/45 bg-[#0B0B0C] text-[#FAF6F0] hover:border-[#F2D88F]';
+      ? 'border-[rgba(154,118,34,0.35)] bg-[#FFFDF9] text-[#1E1815] hover:border-[#9A7622]'
+      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-gold)]';
 
   const menuTone =
     tone === 'light'
-      ? 'border-[#C8A24A]/55 bg-[#FFFDF8] text-[#1A1512]'
-      : 'border-[#C8A24A]/55 bg-[#121110] text-[#FAF6F0]';
+      ? 'border-[rgba(154,118,34,0.35)] bg-[#FFFDF9] text-[#1E1815]'
+      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)]';
 
   return (
     <div ref={containerRef} className={`relative ${compact ? 'inline-block min-w-[140px]' : 'w-full'} ${className}`}>
@@ -154,11 +154,11 @@ export function ZariSelect({
                     }}
                     className={`flex min-h-[44px] w-full touch-manipulation items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-sm transition-colors ${
                       isSelected
-                        ? 'bg-[#C8A24A]/20 font-medium text-[#F2D88F]'
+                        ? 'bg-[#C8A24A]/20 font-medium text-[var(--portal-accent-strong)]'
                         : isFocused
                           ? 'bg-[#C8A24A]/12'
                           : 'hover:bg-[#C8A24A]/10'
-                    } ${tone === 'light' && isSelected ? '!text-[#855E14]' : ''}`}
+                    }`}
                   >
                     <div className="min-w-0 flex-1">
                       <span className="block truncate">{opt.label}</span>

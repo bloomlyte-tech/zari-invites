@@ -44,8 +44,8 @@
   "replayOpening": "Replay Opening",
   "soundOn": "Chime On",
   "soundOff": "Chime Off",
-  "lightMode": "Ivory",
-  "darkMode": "Obsidian",
+  "lightMode": "Light Mode",
+  "darkMode": "Dark Mode",
   "language": "Language",
   "exploreDemos": "Explore Demos",
   "exploreThemes": "Explore Themes",
@@ -221,5 +221,7 @@
   "errPermissionDenied": "We could not save due to permissions. Sign in again or change the link.",
   "errNetworkOffline": "Connection interrupted. Your draft stays safe on this device.",
   "errRateLimited": "Too many attempts — pause a moment and retry.",
-  "errPayloadTooLarge": "Files are too large together — try fewer pages or Paste JSON."
+  "errPayloadTooLarge": "Files are too large together — try fewer pages or Paste JSON.",
+  "savedLabel": "Saved",
+  "matchesForLabel": "matches for"
 }

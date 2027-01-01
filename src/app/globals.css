@@ -12,13 +12,21 @@
   --zari-burgundy: #4A102A;
   --zari-teal: #0F3D3E;
 
-  /* Default portal shell: Matte Obsidian Dark */
-  --portal-bg: #0B0B0C;
-  --portal-surface: #141311;
-  --portal-ink: #FAF6F0;
-  --portal-ink-muted: rgba(250, 246, 240, 0.72);
-  --portal-border: rgba(200, 162, 74, 0.30);
-  --portal-accent: #C8A24A;
+  /* Default portal shell: Matte Obsidian Dark (CR-42A semantic tokens) */
+  --bg-canvas: #0B0B0C;
+  --bg-surface: #141311;
+  --bg-elevated: #1B1916;
+  --text-primary: #FAF6F0;
+  --text-secondary: rgba(250, 246, 240, 0.72);
+  --accent-gold: #C8A24A;
+  --border-subtle: rgba(200, 162, 74, 0.30);
+
+  --portal-bg: var(--bg-canvas);
+  --portal-surface: var(--bg-surface);
+  --portal-ink: var(--text-primary);
+  --portal-ink-muted: var(--text-secondary);
+  --portal-border: var(--border-subtle);
+  --portal-accent: var(--accent-gold);
   --portal-accent-strong: #F2D88F;
   --portal-cta-bg: #C8A24A;
   --portal-cta-text: #0B0B0C;
@@ -27,21 +35,30 @@
   --portal-cta-sec-text: #F2D88F;
 }
 
-/* Dark-Only Matte Obsidian Lock (BUG-04): individual invite cards keep their own palettes. */
+/* Luxury Warm Ivory Light Mode (CR-42A — individual invite cards keep their own palettes) */
 html[data-portal-theme='light'],
+html[data-theme='light'],
 [data-theme='light'] {
-  --portal-bg: #0B0B0C;
-  --portal-surface: #141311;
-  --portal-ink: #FAF6F0;
-  --portal-ink-muted: rgba(250, 246, 240, 0.72);
-  --portal-border: rgba(200, 162, 74, 0.30);
-  --portal-accent: #C8A24A;
-  --portal-accent-strong: #F2D88F;
-  --portal-cta-bg: #C8A24A;
-  --portal-cta-text: #0B0B0C;
-  --portal-cta-hover: #DFBF6F;
-  --portal-cta-sec-border: rgba(200, 162, 74, 0.65);
-  --portal-cta-sec-text: #F2D88F;
+  --bg-canvas: #FAF7F2;
+  --bg-surface: #F1ECE3;
+  --bg-elevated: #FFFDF9;
+  --text-primary: #1E1815;
+  --text-secondary: #5C5149;
+  --accent-gold: #9A7622;
+  --border-subtle: rgba(154, 118, 34, 0.24);
+
+  --portal-bg: var(--bg-canvas);
+  --portal-surface: var(--bg-surface);
+  --portal-ink: var(--text-primary);
+  --portal-ink-muted: var(--text-secondary);
+  --portal-border: var(--border-subtle);
+  --portal-accent: var(--accent-gold);
+  --portal-accent-strong: #7D5E16;
+  --portal-cta-bg: #1E1815;
+  --portal-cta-text: #FAF7F2;
+  --portal-cta-hover: #352B25;
+  --portal-cta-sec-border: rgba(154, 118, 34, 0.55);
+  --portal-cta-sec-text: #6E5214;
 }
 
 @theme inline {
@@ -586,7 +603,43 @@ a {
   .zari-trail-outer-royal::before,
   .zari-trail-outer-concierge::before,
   .zari-whisper-hint,
-  .zari-vip-badge {
+  .zari-vip-badge,
+  .zari-heart-pop {
     animation: none;
   }
+}
+
+/* View Transitions radial ripple support (CR-42A) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Crisp Free card border in Warm Ivory Light Mode */
+html[data-theme='light'] .zari-glow-free {
+  border-color: rgba(154, 118, 34, 0.24);
+}
+
+/* Glowing rose-gold heart pop micro-interaction (CR-42C) */
+@keyframes zari-heart-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.32); }
+  100% { transform: scale(1); }
+}
+
+.zari-heart-pop {
+  animation: zari-heart-pop 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.zari-heart-glow {
+  box-shadow: 0 0 14px rgba(232, 121, 149, 0.48), 0 0 0 1px rgba(232, 121, 149, 0.4);
 }

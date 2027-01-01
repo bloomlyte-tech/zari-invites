@@ -214,11 +214,14 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
                   isActiveMobile ? 'scale-100 opacity-100' : 'scale-[0.96] opacity-90'
                 }`}
               >
-                {/* Solid opaque matte obsidian inner card — ZERO glow bleed behind text */}
-                <div className="relative z-10 flex h-full w-full flex-col justify-between rounded-[calc(1rem-1.5px)] bg-[#111113] p-5 lg:p-6">
+                {/* Solid opaque theme-aware inner card — ZERO glow bleed behind text */}
+                <div
+                  className="relative z-10 flex h-full w-full flex-col justify-between rounded-[calc(1rem-1.5px)] p-5 lg:p-6"
+                  style={{ backgroundColor: 'var(--bg-elevated)', color: 'var(--text-primary)' }}
+                >
                   <div>
                     <div className="mb-1.5 flex items-center justify-between gap-2">
-                      <h2 className="font-serif text-2xl font-medium text-[#FAF6F0]">
+                      <h2 className="font-serif text-2xl font-medium" style={{ color: 'var(--text-primary)' }}>
                         {isConcierge ? plan.name : t(TIER_LABEL_KEY[plan.tier])}
                       </h2>
                       {isConcierge ? (
@@ -234,16 +237,17 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
 
                     <p
                       dir="ltr"
-                      className="inline-block font-serif text-4xl font-semibold tabular-nums text-[#F2D88F]"
+                      className="inline-block font-serif text-4xl font-semibold tabular-nums"
+                      style={{ color: 'var(--portal-accent-strong)' }}
                     >
                       {formatPlanPrice(currency, priceMap.symbol, amount)}
                     </p>
-                    <p className="mt-0.5 text-xs text-stone-300/85">
+                    <p className="mt-0.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
                       {plan.tagline}
                     </p>
 
                     {isConcierge && (
-                      <div className="mt-2.5 rounded-lg border border-emerald-400/35 bg-emerald-950/40 px-2.5 py-1.5 text-center text-[11px] font-medium tracking-[0.04em] text-emerald-200">
+                      <div className="mt-2.5 rounded-lg border border-emerald-500/40 bg-emerald-950/65 px-2.5 py-1.5 text-center text-[11px] font-medium tracking-[0.04em] text-emerald-100">
                         24h Priority Delivery · 2 Free Revisions
                       </div>
                     )}
@@ -251,12 +255,12 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
                     {/* Antique-gold hairline divider */}
                     <div className="my-3.5 h-px w-full bg-[#C8A24A]/35" aria-hidden="true" />
 
-                    <ul className="space-y-2.5 text-[15px] leading-snug text-stone-100 lg:space-y-3 lg:text-[14px]">
+                    <ul className="space-y-2.5 text-[15px] leading-snug lg:space-y-3 lg:text-[14px]" style={{ color: 'var(--text-primary)' }}>
                       {plan.features.map((feat) => (
                         <li key={feat} className="flex items-start gap-2.5">
                           <Check
                             className="mt-1 h-4 w-4 shrink-0"
-                            style={{ color: isConcierge ? '#6EE7B7' : '#D4AF37' }}
+                            style={{ color: isConcierge ? '#10B981' : 'var(--accent-gold)' }}
                             aria-hidden="true"
                           />
                           <span>{feat}</span>

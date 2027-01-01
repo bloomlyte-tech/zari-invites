@@ -3,13 +3,17 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Crown, Search, Sparkles, X } from 'lucide-react';
+import { Crown, Heart, Search, Sparkles, X } from 'lucide-react';
 import { THEME_REGISTRY, type TemplateTier, type ThemeConfig } from '@/lib/themes/registry';
+import { getTemplateSearchTags } from '@/lib/themes/searchTags';
 import { DEFAULT_PORTAL_UI_CONFIG, type PortalUiConfig } from '@/lib/config/uiConfig';
 import { ShimmerButton } from '@/components/ui/ShimmerButton';
 import { ZariSelect } from '@/components/ui/ZariSelect';
 import { TemplateCardPreview } from '@/components/themes/TemplateCardPreview';
+import { TemplateLikeButton } from '@/components/themes/TemplateLikeButton';
+import { useTemplateLikes } from '@/components/themes/TemplateLikeContext';
 import { useLanguage } from '@/components/providers/LanguageProvider';
+import { usePortalTheme } from '@/components/providers/ThemeProvider';
 import { SHOWCASE_DEMO_BY_THEME_ID } from '@/lib/demos/showcase-demos';
 import type { TranslationKey } from '@/lib/i18n';
 
@@ -104,6 +108,8 @@ export function ThemesCatalog({
   ctaConfig = DEFAULT_PORTAL_UI_CONFIG.cta,
 }: ThemesCatalogProps) {
   const { t } = useLanguage();
+  const { theme: portalTheme } = usePortalTheme();
+  const { likedIds } = useTemplateLikes();
   const router = useRouter();
   const pathname = usePathname() ?? '/themes';
   const searchParams = useSearchParams();
@@ -119,6 +125,7 @@ export function ThemesCatalog({
   const [tierFilter, setTierFilter] = useState<'all' | TemplateTier>(
     VALID_TIERS.has(initTier) ? (initTier as 'all' | TemplateTier) : 'all'
   );
+  const [savedOnly, setSavedOnly] = useState(false);
   const [query, setQuery] = useState(initQuery);
   const [sortMode, setSortMode] = useState<SortMode>(
     VALID_SORTS.has(initSort) ? (initSort as SortMode) : 'featured'
@@ -146,9 +153,12 @@ export function ThemesCatalog({
   const results = useMemo(() => {
     const needle = query.trim().toLowerCase();
     const filtered = THEME_REGISTRY.filter((theme) => {
+      if (savedOnly && !likedIds.has(theme.id)) return false;
       if (tierFilter !== 'all' && theme.requiredTier !== tierFilter) return false;
-      if (styleFilter !== 'all' && !getAestheticTags(theme).includes(styleFilter)) return false;
+      const aestheticTags = getAestheticTags(theme);
+      if (styleFilter !== 'all' && !aestheticTags.includes(styleFilter)) return false;
       if (!needle) return true;
+      const richTags = theme.searchTags ?? getTemplateSearchTags(theme.id);
       const hay = [
         theme.id,
         theme.name,
@@ -157,6 +167,8 @@ export function ThemesCatalog({
         theme.requiredTier,
         theme.defaultOpening,
         getRitualKeywords(theme.defaultOpening),
+        aestheticTags.join(' '),
+        richTags.join(' '),
       ]
         .join(' ')
         .toLowerCase();
@@ -168,7 +180,7 @@ export function ThemesCatalog({
       return [...filtered].sort((a, b) => a.defaultOpening.localeCompare(b.defaultOpening));
     }
     return filtered;
-  }, [query, styleFilter, tierFilter, sortMode]);
+  }, [query, styleFilter, tierFilter, sortMode, savedOnly, likedIds]);
 
   const tierLabel = (tier: TemplateTier): string =>
     tier === 'free' ? t('tierFree') : tier === 'classic' ? t('tierClassic') : t('tierRoyal');
@@ -177,22 +189,32 @@ export function ThemesCatalog({
     <div dir="ltr" className="w-full pb-16">
       {/* Intro Heading */}
       <section className="mx-auto max-w-6xl px-4 pb-4 pt-6 text-center sm:px-8 sm:pt-8">
-        <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-[#C8A24A]">
+        <p className="text-[10px] font-medium uppercase tracking-[0.24em]" style={{ color: 'var(--accent-gold)' }}>
           {t('curatedCollection')}
         </p>
-        <h1 className="mt-1 font-serif text-3xl font-medium text-[#FAF6F0] sm:text-5xl">
+        <h1 className="mt-1 font-serif text-3xl font-medium sm:text-5xl" style={{ color: 'var(--text-primary)' }}>
           {t('craftedForEveryAesthetic')}
         </h1>
       </section>
 
       {/* Sticky Compact Filter, Search & Sort Bar */}
-      <div className="sticky top-[65px] z-20 border-y border-[#C8A24A]/20 bg-[#0B0B0C]/94 px-4 py-3 backdrop-blur-md sm:px-8">
+      <div
+        className="sticky top-[65px] z-20 border-y px-4 py-3 backdrop-blur-md transition-colors sm:px-8"
+        style={{
+          borderColor: 'var(--border-subtle)',
+          backgroundColor:
+            portalTheme === 'light'
+              ? 'rgba(250, 247, 242, 0.94)'
+              : 'rgba(11, 11, 12, 0.94)',
+        }}
+      >
         <div className="mx-auto flex max-w-6xl flex-col gap-2.5">
           {/* Row 1: Search + Live Count + Sort */}
           <div className="flex flex-wrap items-center gap-2">
             <label className="relative flex min-w-[190px] flex-1 items-center">
               <Search
-                className="pointer-events-none absolute start-3 h-3.5 w-3.5 text-[#C8A24A]/80"
+                className="pointer-events-none absolute start-3 h-3.5 w-3.5"
+                style={{ color: 'var(--accent-gold)' }}
                 aria-hidden="true"
               />
               <input
@@ -204,7 +226,12 @@ export function ThemesCatalog({
                   syncUrl({ q: v });
                 }}
                 placeholder={t('searchThemesPlaceholder')}
-                className="min-h-[42px] w-full rounded-full border border-[#C8A24A]/35 bg-[#141311] pe-8 ps-9 text-xs text-[#FAF6F0] placeholder:text-[#FAF6F0]/45 focus:border-[#F2D88F] focus:outline-none"
+                className="min-h-[42px] w-full rounded-full border pe-8 ps-9 text-xs focus:outline-none"
+                style={{
+                  borderColor: 'var(--border-subtle)',
+                  backgroundColor: 'var(--bg-elevated)',
+                  color: 'var(--text-primary)',
+                }}
               />
               {query && (
                 <button
@@ -214,20 +241,29 @@ export function ThemesCatalog({
                     setQuery('');
                     syncUrl({ q: '' });
                   }}
-                  className="absolute end-2.5 inline-flex h-6 w-6 items-center justify-center rounded-full text-[#FAF6F0]/60 hover:text-[#F2D88F]"
+                  className="absolute end-2.5 inline-flex h-6 w-6 items-center justify-center rounded-full opacity-70 hover:opacity-100"
+                  style={{ color: 'var(--text-primary)' }}
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
               )}
             </label>
 
-            <span className="shrink-0 rounded-full border border-[#C8A24A]/25 bg-[#141311] px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F2D88F] tabular-nums">
+            <span
+              className="shrink-0 rounded-full border px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] tabular-nums"
+              style={{
+                borderColor: 'var(--border-subtle)',
+                backgroundColor: 'var(--bg-elevated)',
+                color: 'var(--portal-accent-strong)',
+              }}
+            >
               {results.length} {t('editionsLabel')}
             </span>
 
             <div className="w-[152px] shrink-0">
               <ZariSelect
                 compact
+                tone={portalTheme}
                 value={sortMode}
                 onChange={(v) => {
                   const next = v as SortMode;
@@ -244,7 +280,31 @@ export function ThemesCatalog({
             </div>
           </div>
 
-          {/* Row 2: Aesthetic Filter Pills */}
+          {/* Active Search Match Pill (CR-42B) */}
+          {query.trim().length > 0 && (
+            <div className="flex items-center">
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('');
+                  syncUrl({ q: '' });
+                }}
+                className="inline-flex min-h-[28px] items-center gap-1.5 rounded-full border px-3 text-[10px] font-medium"
+                style={{
+                  borderColor: 'var(--accent-gold)',
+                  backgroundColor: 'var(--bg-surface)',
+                  color: 'var(--portal-accent-strong)',
+                }}
+              >
+                <span>
+                  {results.length} {t('matchesForLabel')} &lsquo;{query.trim()}&rsquo;
+                </span>
+                <X className="h-3 w-3" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+
+          {/* Row 2: Aesthetic Filter Pills (strictly religion-free) */}
           <div
             role="tablist"
             aria-label="Filter by aesthetic"
@@ -264,9 +324,9 @@ export function ThemesCatalog({
                   }}
                   className="min-h-[38px] shrink-0 touch-manipulation whitespace-nowrap rounded-full border px-3.5 text-[10px] font-medium tracking-[0.06em] transition-colors"
                   style={{
-                    borderColor: active ? '#C8A24A' : 'rgba(200, 162, 74, 0.26)',
-                    backgroundColor: active ? '#1C1915' : 'transparent',
-                    color: active ? '#F2D88F' : 'rgba(250, 246, 240, 0.7)',
+                    borderColor: active ? 'var(--accent-gold)' : 'var(--border-subtle)',
+                    backgroundColor: active ? 'var(--bg-surface)' : 'transparent',
+                    color: active ? 'var(--portal-accent-strong)' : 'var(--text-secondary)',
                   }}
                 >
                   {t(tab.labelKey)}
@@ -275,29 +335,47 @@ export function ThemesCatalog({
             })}
           </div>
 
-          {/* Row 3: Tier Filter Pills */}
+          {/* Row 3: Tier Filter Pills + ♥ Saved Pill (CR-42C) */}
           <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {(['all', 'free', 'classic', 'royal'] as const).map((tier) => {
-              const active = tierFilter === tier;
+              const active = !savedOnly && tierFilter === tier;
               return (
                 <button
                   key={tier}
                   type="button"
                   onClick={() => {
+                    setSavedOnly(false);
                     setTierFilter(tier);
                     syncUrl({ tier });
                   }}
                   className="min-h-[34px] shrink-0 touch-manipulation rounded-full border px-3.5 text-[10px] font-medium tracking-[0.08em] transition-colors"
                   style={{
-                    borderColor: active ? '#C8A24A' : 'rgba(200, 162, 74, 0.22)',
-                    backgroundColor: active ? '#C8A24A' : 'transparent',
-                    color: active ? '#0B0B0C' : 'rgba(250, 246, 240, 0.72)',
+                    borderColor: active ? 'var(--accent-gold)' : 'var(--border-subtle)',
+                    backgroundColor: active ? 'var(--accent-gold)' : 'transparent',
+                    color: active ? (portalTheme === 'light' ? '#FAF7F2' : '#0B0B0C') : 'var(--text-secondary)',
                   }}
                 >
                   {tier === 'all' ? t('filterAll') : tierLabel(tier)}
                 </button>
               );
             })}
+
+            <button
+              type="button"
+              onClick={() => setSavedOnly((p) => !p)}
+              className="inline-flex min-h-[34px] shrink-0 touch-manipulation items-center gap-1 rounded-full border px-3.5 text-[10px] font-medium tracking-[0.08em] transition-colors"
+              style={{
+                borderColor: savedOnly ? 'rgba(232,121,149,0.75)' : 'var(--border-subtle)',
+                backgroundColor: savedOnly ? 'rgba(232,121,149,0.16)' : 'transparent',
+                color: savedOnly ? (portalTheme === 'light' ? '#9F1239' : '#FECDD3') : 'var(--text-secondary)',
+              }}
+            >
+              <Heart className={`h-3 w-3 ${savedOnly ? 'fill-current' : ''}`} aria-hidden="true" />
+              <span>
+                {t('savedLabel')}
+                {likedIds.size > 0 ? ` (${likedIds.size})` : ''}
+              </span>
+            </button>
           </div>
         </div>
       </div>
@@ -305,21 +383,36 @@ export function ThemesCatalog({
       {/* Results Grid (2-col mobile / 3–4 col desktop) */}
       <section className="mx-auto max-w-6xl px-3.5 pt-6 sm:px-8">
         {results.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 rounded-2xl border border-[#C8A24A]/25 bg-[#141311] px-6 py-14 text-center">
-            <p className="font-serif text-2xl text-[#FAF6F0]">No matching editions found</p>
-            <p className="text-xs text-[#FAF6F0]/65">
-              Try clearing your search or choosing another aesthetic filter.
+          <div
+            className="flex flex-col items-center gap-3 rounded-2xl border px-6 py-14 text-center"
+            style={{
+              borderColor: 'var(--border-subtle)',
+              backgroundColor: 'var(--bg-surface)',
+            }}
+          >
+            <p className="font-serif text-2xl" style={{ color: 'var(--text-primary)' }}>
+              {savedOnly ? 'No saved designs yet' : 'No matching editions found'}
+            </p>
+            <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+              {savedOnly
+                ? 'Tap the heart on any edition to save your favorites here.'
+                : 'Try clearing your search or choosing another aesthetic filter.'}
             </p>
             <button
               type="button"
               onClick={() => {
+                setSavedOnly(false);
                 setStyleFilter('all');
                 setTierFilter('all');
                 setQuery('');
                 setSortMode('featured');
                 syncUrl({ style: 'all', tier: 'all', q: '', sort: 'featured' });
               }}
-              className="mt-1 min-h-[42px] rounded-full border border-[#C8A24A] px-5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F2D88F]"
+              className="mt-1 min-h-[42px] rounded-full border px-5 text-[10px] font-semibold uppercase tracking-[0.14em]"
+              style={{
+                borderColor: 'var(--accent-gold)',
+                color: 'var(--portal-accent-strong)',
+              }}
             >
               Reset Filters
             </button>
@@ -338,31 +431,47 @@ export function ThemesCatalog({
               return (
                 <article
                   key={theme.id}
-                  className={`group flex flex-col overflow-hidden rounded-2xl border bg-[#141311] transition-transform duration-300 hover:-translate-y-0.5 ${glowClass}`}
+                  className={`group flex flex-col overflow-hidden rounded-2xl border transition-transform duration-300 hover:-translate-y-0.5 ${glowClass}`}
+                  style={{ backgroundColor: 'var(--bg-surface)' }}
                 >
-                  <Link
-                    href={`/demo/${demoSlug}`}
+                  <div
                     className="relative flex flex-col overflow-hidden"
                     style={{ backgroundColor: theme.palette.doorPrimary }}
                   >
-                    <div className="relative aspect-[3/4] w-full overflow-hidden">
+                    <Link
+                      href={`/demo/${demoSlug}`}
+                      className="relative aspect-[3/4] w-full overflow-hidden"
+                    >
                       <TemplateCardPreview theme={theme} />
                       {galleryConfig.showTierBadges && (
                         <div className="absolute end-2 top-2 z-10">
                           <TierBadge tier={theme.requiredTier} label={tierLabel(theme.requiredTier)} />
                         </div>
                       )}
+                    </Link>
+
+                    {/* Top-left glowing Heart like button (CR-42C) */}
+                    <div className="absolute start-2 top-2 z-20">
+                      <TemplateLikeButton templateId={theme.id} templateName={theme.name} />
                     </div>
 
-                    <div className="border-t border-[#C8A24A]/20 bg-[#111113] px-2.5 py-2.5 text-start text-[#FAF6F0]">
-                      <p className="truncate text-[9px] font-medium uppercase tracking-[0.14em] text-[#F2D88F]">
+                    <Link
+                      href={`/demo/${demoSlug}`}
+                      className="border-t px-2.5 py-2.5 text-start"
+                      style={{
+                        borderColor: 'var(--border-subtle)',
+                        backgroundColor: 'var(--bg-elevated)',
+                        color: 'var(--text-primary)',
+                      }}
+                    >
+                      <p className="truncate text-[9px] font-medium uppercase tracking-[0.14em]" style={{ color: 'var(--accent-gold)' }}>
                         {theme.motifLabel}
                       </p>
-                      <h2 className="mt-0.5 line-clamp-2 font-serif text-sm font-medium leading-snug text-[#FAF6F0] sm:text-base">
+                      <h2 className="mt-0.5 line-clamp-2 font-serif text-sm font-medium leading-snug sm:text-base" style={{ color: 'var(--text-primary)' }}>
                         {theme.name}
                       </h2>
-                    </div>
-                  </Link>
+                    </Link>
+                  </div>
 
                   <div className="flex flex-col gap-2 p-2.5">
                     <ShimmerButton

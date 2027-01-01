@@ -44,8 +44,8 @@
   "replayOpening": "دوبارہ کھولیں",
   "soundOn": "آواز آن",
   "soundOff": "آواز آف",
-  "lightMode": "آئیوری",
-  "darkMode": "اوپسیڈین",
+  "lightMode": "لائٹ موڈ",
+  "darkMode": "ڈارک موڈ",
   "language": "زبان",
   "exploreDemos": "ڈیمو دیکھیں",
   "exploreThemes": "تھیمز دیکھیں",
@@ -221,5 +221,7 @@
   "errPermissionDenied": "اجازت کی وجہ سے محفوظ نہیں ہو سکا۔ دوبارہ سائن ان کریں یا لنک بدلیں۔",
   "errNetworkOffline": "انٹرنیٹ منقطع ہوا۔ آپ کا ڈرافٹ اس ڈیوائس پر محفوظ ہے۔",
   "errRateLimited": "زیادہ کوششیں ہو گئیں — کچھ دیر بعد کوشش کریں۔",
-  "errPayloadTooLarge": "فائلیں بڑی ہیں — کم صفحات لگائیں یا JSON پیسٹ کریں۔"
+  "errPayloadTooLarge": "فائلیں بڑی ہیں — کم صفحات لگائیں یا JSON پیسٹ کریں۔",
+  "savedLabel": "محفوظ شدہ",
+  "matchesForLabel": "نتائج"
 }
