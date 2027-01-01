@@ -2,8 +2,9 @@
 /**
  * CR-44a: Automated Template Catalog & Visibility Verification Script.
  * Verifies: unique IDs, valid openingInteraction ('tap'|'hold'|'pull'|'slide'),
- * exact tier counts (FREE=11, CLASSIC=16, ROYAL=17, CONCIERGE=2, TOTAL=46),
- * and DEFAULT_APP_SETTINGS.themeVisibility completeness (46/46).
+ * exact tier counts (FREE=11, CLASSIC=16, ROYAL=17, CONCIERGE=4, TOTAL=48),
+ * DEFAULT_APP_SETTINGS.themeVisibility completeness (48/48), and absence of
+ * superseded palette-swap Concierge draft IDs.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,7 +12,13 @@ import path from 'node:path';
 const ROOT = process.cwd();
 const VALID_TIERS = new Set(['free', 'classic', 'royal', 'concierge']);
 const VALID_INTERACTIONS = new Set(['tap', 'hold', 'pull', 'slide']);
-const EXPECTED = { free: 11, classic: 16, royal: 17, concierge: 2, total: 46 };
+const EXPECTED = { free: 11, classic: 16, royal: 17, concierge: 4, total: 48 };
+const SUPERSEDED_IDS = [
+  'royal-darbar-concierge',
+  'emerald-nikah-concierge',
+  'ivory-cathedral-concierge',
+  'gilded-gala-concierge',
+];
 
 function parseTemplatesFromFile(relPath) {
   const src = fs.readFileSync(path.join(ROOT, relPath), 'utf8');
@@ -92,6 +99,12 @@ for (const t of templates) {
 
   if (!(t.id in visibility) || typeof visibility[t.id] !== 'boolean') {
     errors.push(`Missing or non-boolean themeVisibility entry in defaultSettings.ts for: ${t.id}`);
+  }
+}
+
+for (const badId of SUPERSEDED_IDS) {
+  if (seen.has(badId) || badId in visibility) {
+    errors.push(`Superseded palette-swap ID still present: ${badId}`);
   }
 }
 

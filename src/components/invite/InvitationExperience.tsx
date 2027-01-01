@@ -12,6 +12,8 @@ import { isPostEventMode } from '@/lib/utils/eventDate';
 import { OpeningStage } from './OpeningStage';
 import { ScrollStory } from './ScrollStory';
 import { PostEventView } from './PostEventView';
+import { StoryReelExperience } from './formats/StoryReelExperience';
+import { MonographFlipbookExperience } from './formats/MonographFlipbookExperience';
 import { FloatingDemoChrome } from './FloatingDemoChrome';
 import { sanitizeGuestName } from './GuestInteractions';
 import { RoyalTouchSparkles } from './experience/RoyalTouchSparkles';
@@ -130,21 +132,46 @@ export function InvitationExperience({
       />
 
       <div className={effectivelyOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none'}>
-        <ScrollStory
-          invitation={invitation}
-          theme={theme}
-          capabilities={capabilities}
-          guestToName={guestToName}
-          locale={locale}
-          onLocaleChange={handleLocaleChange}
-          onReplayOpening={() => setIsOpen(false)}
-          soundEnabled={soundEnabled}
-          onToggleSound={() => setSoundEnabled((prev) => !prev)}
-          initialBlessings={initialBlessings}
-          isDemo={isDemo}
-          isOpen={effectivelyOpen}
-          crackersTrigger={crackersTrigger}
-        />
+        {theme.id === 'story-reel-premiere' ? (
+          <StoryReelExperience
+            invitation={invitation}
+            theme={theme}
+            locale={locale}
+            onLocaleChange={handleLocaleChange}
+            dict={dict}
+            prefersReduced={prefersReduced}
+            initialBlessings={initialBlessings}
+            isDemo={isDemo}
+            onReplayOpening={() => setIsOpen(false)}
+          />
+        ) : theme.id === 'monograph-spread-folio' ? (
+          <MonographFlipbookExperience
+            invitation={invitation}
+            theme={theme}
+            locale={locale}
+            onLocaleChange={handleLocaleChange}
+            dict={dict}
+            prefersReduced={prefersReduced}
+            initialBlessings={initialBlessings}
+            isDemo={isDemo}
+          />
+        ) : (
+          <ScrollStory
+            invitation={invitation}
+            theme={theme}
+            capabilities={capabilities}
+            guestToName={guestToName}
+            locale={locale}
+            onLocaleChange={handleLocaleChange}
+            onReplayOpening={() => setIsOpen(false)}
+            soundEnabled={soundEnabled}
+            onToggleSound={() => setSoundEnabled((prev) => !prev)}
+            initialBlessings={initialBlessings}
+            isDemo={isDemo}
+            isOpen={effectivelyOpen}
+            crackersTrigger={crackersTrigger}
+          />
+        )}
       </div>
 
       {/* Non-blocking celebration touch sparkles for Royal & Concierge once opened (CR-22) */}

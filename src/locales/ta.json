@@ -264,5 +264,10 @@
   "audioNoteUnavailable": "ஆடியோ குறிப்பு கிடைக்கவில்லை",
   "readTranscript": "எழுத்து வடிவத்தைக் காண்க",
   "hideTranscript": "உரையை மறை",
-  "whatsappConsentNote": "WhatsApp திறப்பதால் templateId, பெயர்கள், தேதிகள் மற்றும் தொடர்பு விவரங்கள் வடிவமைப்பு உதவிக்காகப் பகிரப்படும்."
+  "whatsappConsentNote": "WhatsApp திறப்பதால் templateId, பெயர்கள், தேதிகள் மற்றும் தொடர்பு விவரங்கள் வடிவமைப்பு உதவிக்காகப் பகிரப்படும்.",
+  "prevLabel": "முந்தைய",
+  "nextLabel": "அடுத்த",
+  "jumpToRsvp": "RSVP-க்குச் செல்",
+  "chapterProgressAnnouncement": "அத்தியாயம் {current} / {total}",
+  "monographPageLabel": "பக்கம்"
 }

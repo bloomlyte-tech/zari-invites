@@ -264,5 +264,10 @@
   "audioNoteUnavailable": "Audio note unavailable",
   "readTranscript": "Read transcript",
   "hideTranscript": "Hide transcript",
-  "whatsappConsentNote": "Tapping WhatsApp opens your chat with templateId, couple names, event dates, and host contact shared for styling support."
+  "whatsappConsentNote": "Tapping WhatsApp opens your chat with templateId, couple names, event dates, and host contact shared for styling support.",
+  "prevLabel": "Prev",
+  "nextLabel": "Next",
+  "jumpToRsvp": "Jump to RSVP",
+  "chapterProgressAnnouncement": "Chapter {current} of {total}",
+  "monographPageLabel": "Page"
 }

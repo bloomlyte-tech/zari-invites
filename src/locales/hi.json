@@ -264,5 +264,10 @@
   "audioNoteUnavailable": "ऑडियो नोट उपलब्ध नहीं है",
   "readTranscript": "लिखित संदेश पढ़ें",
   "hideTranscript": "संदेश छिपाएँ",
-  "whatsappConsentNote": "WhatsApp खोलने पर स्टाइलिंग सहायता के लिए templateId, जोड़े के नाम, तारीखें और संपर्क जानकारी साझा की जाएगी।"
+  "whatsappConsentNote": "WhatsApp खोलने पर स्टाइलिंग सहायता के लिए templateId, जोड़े के नाम, तारीखें और संपर्क जानकारी साझा की जाएगी।",
+  "prevLabel": "पिछला",
+  "nextLabel": "अगला",
+  "jumpToRsvp": "RSVP पर जाएँ",
+  "chapterProgressAnnouncement": "अध्याय {current} / {total}",
+  "monographPageLabel": "पृष्ठ"
 }

@@ -202,6 +202,14 @@ export const TEMPLATE_SEARCH_TAGS: Record<string, string[]> = {
     'movie', 'cinema inspired', 'film', 'gala', 'grand premiere', 'retro',
     'secular only', 'no religious content', 'concierge',
   ],
+  'story-reel-premiere': [
+    'story', 'reel', 'chapters', 'cinema inspired', 'modern', 'gala',
+    'secular only', 'no religious content', 'concierge',
+  ],
+  'monograph-spread-folio': [
+    'book', 'flipbook', 'monograph', 'editorial', 'magazine', 'christian',
+    'catholic', 'minimal', 'secular only', 'concierge',
+  ],
 };
 
 export function getTemplateSearchTags(themeId: string): string[] {

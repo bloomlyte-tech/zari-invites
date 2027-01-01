@@ -121,6 +121,8 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
     'our-story-spark': true,
     'courtyard-lantern-atelier': true,
     'grand-premiere-gala': true,
+    'story-reel-premiere': true,
+    'monograph-spread-folio': true,
   },
   upiConfig: {
     pa: '',

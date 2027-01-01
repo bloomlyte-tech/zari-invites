@@ -228,6 +228,93 @@ export function TemplateCardPreview({
     );
   }
 
+  if (theme.id === 'story-reel-premiere') {
+    return (
+      <div
+        className="relative flex h-full w-full items-center justify-center overflow-hidden"
+        style={{
+          background: 'radial-gradient(circle at 50% 28%, #4A0F1A 0%, #1C0D12 52%, #121114 100%)',
+        }}
+      >
+        <svg viewBox="0 0 240 320" className="h-full w-full" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+          {/* Top chapter progress bars */}
+          <rect x="26" y="18" width="42" height="3.5" rx="1.75" fill="#D8B25E" />
+          <rect x="74" y="18" width="42" height="3.5" rx="1.75" fill="#D8B25E" />
+          <rect x="122" y="18" width="42" height="3.5" rx="1.75" fill="#D8B25E" opacity="0.32" />
+          <rect x="170" y="18" width="42" height="3.5" rx="1.75" fill="#D8B25E" opacity="0.32" />
+          {/* Left & right film-strip sprocket perforations */}
+          {[36, 62, 88, 114, 140, 166, 192, 218, 244, 270].map((y) => (
+            <g key={y} fill="#F6EFE4" opacity="0.22">
+              <rect x="6" y={y} width="9" height="14" rx="2" />
+              <rect x="225" y={y} width="9" height="14" rx="2" />
+            </g>
+          ))}
+          {/* Main poster frame */}
+          <rect x="26" y="34" width="188" height="252" rx="6" fill="#121114" fillOpacity="0.58" stroke="#D8B25E" strokeWidth="1.2" opacity="0.85" />
+          <rect x="34" y="42" width="172" height="236" rx="3" fill="none" stroke="#D8B25E" strokeWidth="0.6" opacity="0.38" />
+          <circle cx="120" cy="126" r="28" fill="#4A0F1A" stroke="#D8B25E" strokeWidth="1.2" />
+          <polygon points="113,114 134,126 113,138" fill="#D8B25E" />
+          <text x="120" y="186" textAnchor="middle" fill="#F6EFE4" fontSize="13" letterSpacing="4" fontFamily="Georgia, serif">
+            STORY REEL
+          </text>
+          <text x="120" y="204" textAnchor="middle" fill="#D8B25E" fontSize="7.5" letterSpacing="2.4" fontFamily="sans-serif">
+            CHAPTERS · 01 — 04
+          </text>
+          <rect x="62" y="232" width="116" height="24" rx="12" fill="#4A0F1A" stroke="#D8B25E" strokeWidth="0.9" />
+          <text x="120" y="247" textAnchor="middle" fill="#F6EFE4" fontSize="7.5" letterSpacing="1.8" fontFamily="sans-serif">
+            JUMP TO RSVP
+          </text>
+        </svg>
+      </div>
+    );
+  }
+
+  if (theme.id === 'monograph-spread-folio') {
+    return (
+      <div
+        className="relative flex h-full w-full items-center justify-center overflow-hidden"
+        style={{
+          background: 'linear-gradient(135deg, #F7F3EC 0%, #EAE2D4 60%, #DFD5C3 100%)',
+        }}
+      >
+        <svg viewBox="0 0 240 320" className="h-full w-full" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="spine-shadow" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#1A2332" stopOpacity="0" />
+              <stop offset="50%" stopColor="#1A2332" stopOpacity="0.16" />
+              <stop offset="100%" stopColor="#1A2332" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          {/* Subtle linen cover border */}
+          <rect x="14" y="14" width="212" height="292" rx="4" fill="none" stroke="#9A7622" strokeWidth="0.9" opacity="0.55" />
+          {/* Open book folio silhouette */}
+          <rect x="26" y="72" width="188" height="176" rx="4" fill="#FFFDF9" stroke="#1A2332" strokeWidth="1.2" opacity="0.94" />
+          {/* Center fold spine shadow */}
+          <rect x="108" y="72" width="24" height="176" fill="url(#spine-shadow)" />
+          <line x1="120" y1="72" x2="120" y2="248" stroke="#1A2332" strokeWidth="0.8" opacity="0.35" />
+          {/* Left spread typesetting lines */}
+          <rect x="44" y="106" width="58" height="58" rx="2" fill="#EAE2D4" stroke="#9A7622" strokeWidth="0.7" />
+          <line x1="44" y1="180" x2="102" y2="180" stroke="#1A2332" strokeWidth="1.1" opacity="0.55" />
+          <line x1="44" y1="192" x2="90" y2="192" stroke="#1A2332" strokeWidth="0.8" opacity="0.35" />
+          <line x1="44" y1="204" x2="98" y2="204" stroke="#1A2332" strokeWidth="0.8" opacity="0.35" />
+          {/* Right spread masthead & RSVP rule */}
+          <text x="166" y="114" textAnchor="middle" fill="#9A7622" fontSize="6.5" letterSpacing="2" fontFamily="sans-serif" fontWeight="700">
+            MONOGRAPH
+          </text>
+          <line x1="138" y1="124" x2="194" y2="124" stroke="#9A7622" strokeWidth="0.7" />
+          <text x="166" y="152" textAnchor="middle" fill="#1A2332" fontSize="14" fontFamily="Georgia, serif" fontStyle="italic">
+            Vol. I
+          </text>
+          <line x1="142" y1="176" x2="190" y2="176" stroke="#1A2332" strokeWidth="0.8" opacity="0.4" />
+          <line x1="148" y1="188" x2="184" y2="188" stroke="#1A2332" strokeWidth="0.8" opacity="0.3" />
+          <text x="120" y="276" textAnchor="middle" fill="#1A2332" fontSize="8" letterSpacing="3" fontFamily="sans-serif" fontWeight="600">
+            01 / 04 · FLIPBOOK
+          </text>
+        </svg>
+      </div>
+    );
+  }
+
   if (heroPlate) {
     return (
       <>

@@ -264,5 +264,10 @@
   "audioNoteUnavailable": "ಆಡಿಯೋ ಟಿಪ್ಪಣಿ ಲಭ್ಯವಿಲ್ಲ",
   "readTranscript": "ಲಿಖಿತ ಪಠ್ಯ ಓದಿ",
   "hideTranscript": "ಪಠ್ಯ ಮರೆಮಾಡಿ",
-  "whatsappConsentNote": "WhatsApp ತೆರೆಯುವುದರಿಂದ ಸ್ಟೈಲಿಂಗ್ ಸಹಾಯಕ್ಕಾಗಿ templateId, ಹೆಸರುಗಳು, ದಿನಾಂಕಗಳು ಮತ್ತು ಸಂಪರ್ಕ ಮಾಹಿತಿ ಹಂಚಿಕೊಳ್ಳಲಾಗುತ್ತದೆ."
+  "whatsappConsentNote": "WhatsApp ತೆರೆಯುವುದರಿಂದ ಸ್ಟೈಲಿಂಗ್ ಸಹಾಯಕ್ಕಾಗಿ templateId, ಹೆಸರುಗಳು, ದಿನಾಂಕಗಳು ಮತ್ತು ಸಂಪರ್ಕ ಮಾಹಿತಿ ಹಂಚಿಕೊಳ್ಳಲಾಗುತ್ತದೆ.",
+  "prevLabel": "ಹಿಂದೆ",
+  "nextLabel": "ಮುಂದೆ",
+  "jumpToRsvp": "RSVP ಗೆ ಹೋಗಿ",
+  "chapterProgressAnnouncement": "ಅಧ್ಯಾಯ {current} / {total}",
+  "monographPageLabel": "ಪುಟ"
 }

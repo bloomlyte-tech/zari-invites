@@ -264,5 +264,10 @@
   "audioNoteUnavailable": "آڈیو نوٹ دستیاب نہیں ہے",
   "readTranscript": "تحریری متن پڑھیں",
   "hideTranscript": "متن چھپائیں",
-  "whatsappConsentNote": "واٹس ایپ کھولنے پر templateId، جوڑے کے نام، تاریخیں اور رابطہ معلومات اسٹائلنگ مدد کے لیے شیئر ہوں گی۔"
+  "whatsappConsentNote": "واٹس ایپ کھولنے پر templateId، جوڑے کے نام، تاریخیں اور رابطہ معلومات اسٹائلنگ مدد کے لیے شیئر ہوں گی۔",
+  "prevLabel": "پچھلا",
+  "nextLabel": "اگلا",
+  "jumpToRsvp": "RSVP پر جائیں",
+  "chapterProgressAnnouncement": "باب {current} از {total}",
+  "monographPageLabel": "صفحہ"
 }

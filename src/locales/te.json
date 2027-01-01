@@ -264,5 +264,10 @@
   "audioNoteUnavailable": "ఆడియో నోట్ అందుబాటులో లేదు",
   "readTranscript": "వచన రూపం చదవండి",
   "hideTranscript": "వచనం దాచండి",
-  "whatsappConsentNote": "WhatsApp తెరిస్తే స్టైలింగ్ సహాయం కోసం templateId, పేర్లు, తేదీలు మరియు సంప్రదింపు వివరాలు పంచుకోబడతాయి."
+  "whatsappConsentNote": "WhatsApp తెరిస్తే స్టైలింగ్ సహాయం కోసం templateId, పేర్లు, తేదీలు మరియు సంప్రదింపు వివరాలు పంచుకోబడతాయి.",
+  "prevLabel": "మునుపటి",
+  "nextLabel": "తర్వాత",
+  "jumpToRsvp": "RSVPకి వెళ్లండి",
+  "chapterProgressAnnouncement": "అధ్యాయం {current} / {total}",
+  "monographPageLabel": "పేజీ"
 }
