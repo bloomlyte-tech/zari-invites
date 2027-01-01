@@ -139,11 +139,13 @@ const COMMON_TIMEZONES = [
   'Australia/Sydney',
 ];
 
+const HAS_CONCIERGE_TEMPLATES_CREATE = THEME_REGISTRY.some((t) => t.requiredTier === 'concierge');
+
 const AESTHETIC_CHIPS = [
   { id: 'all', label: 'All' },
   { id: 'signature', label: 'Signature' },
   { id: 'festive-royal', label: 'Royal' },
-  { id: 'concierge', label: 'Concierge' },
+  ...(HAS_CONCIERGE_TEMPLATES_CREATE ? ([{ id: 'concierge', label: 'Concierge' }] as const) : []),
   { id: 'heritage-arch', label: 'Heritage' },
   { id: 'botanical-floral', label: 'Floral' },
   { id: 'silk-velvet', label: 'Silk' },

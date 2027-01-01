@@ -39,7 +39,10 @@ const AESTHETIC_TABS: Array<{ id: AestheticFilterId; labelKey: TranslationKey }>
 ];
 
 const VALID_STYLES = new Set<string>(AESTHETIC_TABS.map((t) => t.id));
-const VALID_TIERS = new Set<string>(['all', 'signature', 'royal', 'concierge']);
+const HAS_CONCIERGE_TEMPLATES = THEME_REGISTRY.some((t) => t.requiredTier === 'concierge');
+const VALID_TIERS = new Set<string>(
+  HAS_CONCIERGE_TEMPLATES ? ['all', 'signature', 'royal', 'concierge'] : ['all', 'signature', 'royal']
+);
 const VALID_SORTS = new Set<string>(['featured', 'newest', 'ritual']);
 
 function getAestheticTags(theme: ThemeConfig): AestheticFilterId[] {
@@ -337,9 +340,12 @@ export function ThemesCatalog({
             })}
           </div>
 
-          {/* Row 3: Tier Filter Pills + ♥ Saved Pill (CR-48) */}
+          {/* Row 3: Tier Filter Pills + ♥ Saved Pill (CR-50: hide empty Concierge pill when 0 templates) */}
           <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {(['all', 'signature', 'royal', 'concierge'] as const).map((tier) => {
+            {(HAS_CONCIERGE_TEMPLATES
+              ? (['all', 'signature', 'royal', 'concierge'] as const)
+              : (['all', 'signature', 'royal'] as const)
+            ).map((tier) => {
               const active = !savedOnly && tierFilter === tier;
               return (
                 <button

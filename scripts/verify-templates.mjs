@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * CR-48: Automated Template Catalog, Visibility & 3-Plan Launch Ladder Verification Script.
+ * CR-50: Automated Template Catalog, Visibility & 3-Plan Launch Ladder Verification Script.
  * Verifies:
  * - Zero templates have requiredTier === 'free' or 'classic'
- * - Exact tier counts (SIGNATURE=15, ROYAL=29, CONCIERGE=6, TOTAL=50)
+ * - Exact tier counts (SIGNATURE=15, ROYAL=35, CONCIERGE=0, TOTAL=50)
  * - themeVisibility completeness (50/50)
- * - Exact 6 Concierge Studio Edition IDs with openingInteraction === 'tap'
+ * - Exact 6 Studio Editions (now ROYAL tier) with openingInteraction === 'tap'
  * - Zero superseded palette-swap Concierge draft IDs
  * - TIER_RANK contains ONLY 'signature', 'royal', and 'concierge'
  * - PRICING_PLANS has NO 'free' or 'classic' entry
@@ -17,8 +17,8 @@ import path from 'node:path';
 const ROOT = process.cwd();
 const VALID_TIERS = new Set(['signature', 'royal', 'concierge']);
 const VALID_INTERACTIONS = new Set(['tap', 'hold', 'pull', 'slide']);
-const EXPECTED = { signature: 15, royal: 29, concierge: 6, total: 50 };
-const EXPECTED_CONCIERGE_IDS = [
+const EXPECTED = { signature: 15, royal: 35, concierge: 0, total: 50 };
+const EXPECTED_STUDIO_IDS = [
   'courtyard-lantern-atelier',
   'grand-premiere-gala',
   'story-reel-premiere',
@@ -87,7 +87,7 @@ const visibility = parseThemeVisibility();
 const errors = [];
 const seen = new Set();
 const counts = { free: 0, classic: 0, signature: 0, royal: 0, concierge: 0 };
-const conciergeIds = [];
+const studioIdsFound = [];
 
 for (const t of templates) {
   if (seen.has(t.id)) {
@@ -103,7 +103,6 @@ for (const t of templates) {
     errors.push(`Invalid/missing requiredTier on ${t.id}: ${String(t.requiredTier)}`);
   } else {
     counts[normalizedTier] += 1;
-    if (normalizedTier === 'concierge') conciergeIds.push(t.id);
   }
 
   const effectiveInteraction = t.openingInteraction || openingMap[t.defaultOpening || ''];
@@ -111,8 +110,14 @@ for (const t of templates) {
     errors.push(`Invalid/missing openingInteraction on ${t.id}: ${String(effectiveInteraction)}`);
   }
 
-  if (normalizedTier === 'concierge' && t.openingInteraction !== 'tap') {
-    errors.push(`Concierge edition ${t.id} must explicitly set openingInteraction: 'tap' (got ${String(t.openingInteraction)})`);
+  if (EXPECTED_STUDIO_IDS.includes(t.id)) {
+    studioIdsFound.push(t.id);
+    if (normalizedTier !== 'royal') {
+      errors.push(`Studio Edition ${t.id} must have requiredTier: 'royal' (got ${String(t.requiredTier)})`);
+    }
+    if (t.openingInteraction !== 'tap') {
+      errors.push(`Studio Edition ${t.id} must explicitly set openingInteraction: 'tap' (got ${String(t.openingInteraction)})`);
+    }
   }
 
   if (!(t.id in visibility) || typeof visibility[t.id] !== 'boolean') {
@@ -131,9 +136,9 @@ for (const tier of ['signature', 'royal', 'concierge']) {
     errors.push(`Tier ${tier.toUpperCase()} count mismatch: got ${counts[tier]}, expected ${EXPECTED[tier]}`);
   }
 }
-for (const expectedId of EXPECTED_CONCIERGE_IDS) {
-  if (!conciergeIds.includes(expectedId)) {
-    errors.push(`Missing expected Concierge edition ID: ${expectedId}`);
+for (const expectedId of EXPECTED_STUDIO_IDS) {
+  if (!studioIdsFound.includes(expectedId)) {
+    errors.push(`Missing expected Studio Edition ID: ${expectedId}`);
   }
 }
 if (templates.length !== EXPECTED.total) {
@@ -186,5 +191,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `[verify-templates] PASS: SIGNATURE=${counts.signature}, ROYAL=${counts.royal}, CONCIERGE=${counts.concierge}, TOTAL=${templates.length}, themeVisibility=${visCount}/${EXPECTED.total}, INR_LAUNCH=0/499/749 (diff 250)`
+  `[verify-templates] PASS: SIGNATURE=${counts.signature}, ROYAL=${counts.royal}, CONCIERGE=${counts.concierge}, TOTAL=${templates.length}, themeVisibility=${visCount}/${EXPECTED.total}, STUDIO_TAP=6/6, INR_LAUNCH=0/499/749 (diff 250)`
 );

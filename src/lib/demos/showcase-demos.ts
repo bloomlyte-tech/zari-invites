@@ -1073,7 +1073,7 @@ export const SHOWCASE_DEMOS: readonly ShowcaseDemoEntry[] = [
     invitation: {
       slug: 'courtyard-lantern-atelier',
       ownerUid: 'demo',
-      planTier: 'concierge',
+      planTier: 'royal',
       watermarkEnabled: false,
       currency: 'INR',
       timezone: 'Asia/Kolkata',
@@ -1142,7 +1142,7 @@ export const SHOWCASE_DEMOS: readonly ShowcaseDemoEntry[] = [
     invitation: {
       slug: 'grand-premiere-gala',
       ownerUid: 'demo',
-      planTier: 'concierge',
+      planTier: 'royal',
       watermarkEnabled: false,
       currency: 'INR',
       timezone: 'Asia/Kolkata',
@@ -1220,7 +1220,7 @@ export const SHOWCASE_DEMOS: readonly ShowcaseDemoEntry[] = [
     invitation: {
       slug: 'story-reel-premiere',
       ownerUid: 'demo',
-      planTier: 'concierge',
+      planTier: 'royal',
       watermarkEnabled: false,
       currency: 'INR',
       timezone: 'Asia/Kolkata',
@@ -1283,7 +1283,7 @@ export const SHOWCASE_DEMOS: readonly ShowcaseDemoEntry[] = [
     invitation: {
       slug: 'monograph-spread-folio',
       ownerUid: 'demo',
-      planTier: 'concierge',
+      planTier: 'royal',
       watermarkEnabled: false,
       currency: 'GBP',
       timezone: 'Europe/London',
@@ -1349,7 +1349,7 @@ export const SHOWCASE_DEMOS: readonly ShowcaseDemoEntry[] = [
     invitation: {
       slug: 'destination-passport-pass',
       ownerUid: 'demo',
-      planTier: 'concierge',
+      planTier: 'royal',
       watermarkEnabled: false,
       currency: 'AED',
       timezone: 'Asia/Dubai',
@@ -1423,7 +1423,7 @@ export const SHOWCASE_DEMOS: readonly ShowcaseDemoEntry[] = [
     invitation: {
       slug: 'vinyl-voice-postcard',
       ownerUid: 'demo',
-      planTier: 'concierge',
+      planTier: 'royal',
       watermarkEnabled: false,
       currency: 'INR',
       timezone: 'Asia/Kolkata',

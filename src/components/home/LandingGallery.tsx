@@ -164,7 +164,10 @@ export function LandingGallery({
 
       {/* Consistent Capitalized Tier Filter Pills */}
       <div className="mb-6 flex items-center justify-center gap-1.5">
-        {(['all', 'signature', 'royal', 'concierge'] as const).map((tier) => {
+        {(THEME_REGISTRY.some((item) => item.requiredTier === 'concierge')
+          ? (['all', 'signature', 'royal', 'concierge'] as const)
+          : (['all', 'signature', 'royal'] as const)
+        ).map((tier) => {
           const active = tierFilter === tier;
           const label = tier === 'all' ? t('filterAll') : tierLabel(tier);
           return (

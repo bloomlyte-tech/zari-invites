@@ -4,9 +4,12 @@ import { THEME_REGISTRY } from '@/lib/themes/registry';
 export const TOTAL_THEMES = THEME_REGISTRY.length;
 
 /**
- * Per-invitation tier rank (CR-48).
+ * Per-invitation tier rank (CR-48 / CR-50).
  * Unpublished drafts have `planTier: null` and build/preview free with all 3 prefill modes;
  * live published invitations hold `'signature'`, `'royal'`, or `'concierge'` (all 1-yr validity).
+ *
+ * Future bespoke Reel-inspired `CONCIERGE` editions are freed from `< 300 KB`,
+ * zero-new-npm-dep, and no-heavy-3D constraints (high-end audience).
  */
 export const TIER_RANK: Record<PlanTier, number> = {
   signature: 0,
@@ -36,7 +39,7 @@ export interface PricingPlanDefinition {
 }
 
 /**
- * Single source of truth for plan pricing copy across `/`, `/plans`, and `/upgrade/[slug]` (CR-48).
+ * Single source of truth for plan pricing copy across `/`, `/plans`, and `/upgrade/[slug]` (CR-50).
  */
 export const PRICING_PLANS: PricingPlanDefinition[] = [
   {
@@ -62,19 +65,19 @@ export const PRICING_PLANS: PricingPlanDefinition[] = [
   {
     id: 'royal',
     name: 'Royal',
-    tagline: 'Top self-serve tier · 44 base themes',
-    upgradeTagline: 'Watermark-free · 44 base themes & AI tools',
+    tagline: 'Top self-serve tier · all 50 themes',
+    upgradeTagline: 'Watermark-free · all 50 themes & 6 Studio Editions',
     launchBadge: 'Launch Price',
-    demoSlug: 'rajputana-jharokha',
+    demoSlug: 'story-reel-premiere',
     features: [
-      'All 44 base themes (29 Royal + 15 Signature) · watermark-free',
+      'All 50 themes (incl. 6 Studio Editions with bespoke openings: Clapperboard, Flipbook, Passport, Vinyl, Lantern)',
       'All 3 prefill modes (Scan Card, Paste JSON, Manual)',
       'Day-to-Night slider, Scratch card & touch sparkles',
       '?to= guest greeting, Blessings Wall & Song Request',
       'Unlimited events, 20 photos, 10 AI credits & 1-yr Keepsake',
     ],
     upgradeHighlights: [
-      'Watermark-free · all 44 base themes',
+      'Watermark-free · all 50 themes incl. 6 Studio Editions',
       'Scan Card, Paste JSON & Manual prefill',
       'Day-to-Night slider, Scratch card & Blessings Wall',
       'Unlimited events · 20 photos · 10 AI credits',
@@ -84,19 +87,19 @@ export const PRICING_PLANS: PricingPlanDefinition[] = [
   {
     id: 'concierge',
     name: 'Concierge Bundle',
-    tagline: 'Done-For-You by Zari Studio',
-    upgradeTagline: 'Done-For-You styling & 6 Concierge Studio Editions',
+    tagline: 'Done-For-You Zari Studio service tier',
+    upgradeTagline: 'Everything in Royal + Done-For-You Zari Studio setup',
     launchBadge: '50% Off Launch',
     demoSlug: 'courtyard-lantern-atelier',
     features: [
-      'All 44 base + 6 Concierge Studio Editions = 50 templates',
+      'Everything in Royal (all 50 themes & 6 Studio Editions)',
+      'Done-For-You Zari Studio setup & bespoke styling',
       'First draft typically within 24h after brief confirmation',
       '2 consolidated feedback rounds · Ops-managed pause while awaiting host reply',
-      'Voice Welcome Note, Custom Monogram & External Photo Album',
-      'Refundable prior to first content pass · 1-year validity',
+      'Voice Welcome Note, Custom Monogram & External Photo Album · 1-yr validity',
     ],
     upgradeHighlights: [
-      'All 44 base + 6 Concierge Studio Editions = 50 templates',
+      'Everything in Royal + Done-For-You Zari Studio setup',
       'First draft typically within 24h after brief confirmation',
       '2 consolidated feedback rounds',
       'Ops-managed pause while awaiting host reply',
