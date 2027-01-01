@@ -27,6 +27,7 @@ export interface ParsedCardData {
     address?: string;
     dressCode?: string;
   }>;
+  needsReview?: string[];
 }
 
 const optStr = (max: number) =>
@@ -50,18 +51,20 @@ const ImportJsonSchema = z.object({
   events: z
     .array(
       z.object({
-        title: optStr(120).optional().default(''),
-        date: optStr(40).optional().default(''),
-        time: optStr(24).optional().default(''),
-        venueName: optStr(180).optional().default(''),
-        venue: optStr(180).optional().default(''),
-        address: optStr(300).optional().default(''),
-        dressCode: optStr(120).optional().default(''),
+        title: optStr(120).catch('').optional().default(''),
+        date: optStr(40).catch('').optional().default(''),
+        time: optStr(24).catch('').optional().default(''),
+        venueName: optStr(180).catch('').optional().default(''),
+        venue: optStr(180).catch('').optional().default(''),
+        address: optStr(300).catch('').optional().default(''),
+        dressCode: optStr(120).catch('').optional().default(''),
       })
     )
     .max(12)
+    .catch([])
     .optional()
     .default([]),
+  needsReview: z.array(optStr(64)).max(20).catch([]).optional().default([]),
 });
 
 const EXTERNAL_AI_PROMPT = `Inspect the uploaded wedding / celebration invitation card photo(s) and output ONLY valid JSON (no markdown, no explanation) matching this exact schema:
@@ -82,9 +85,10 @@ const EXTERNAL_AI_PROMPT = `Inspect the uploaded wedding / celebration invitatio
     }
   ],
   "scratchNote": "",
-  "rsvpNote": ""
+  "rsvpNote": "",
+  "needsReview": []
 }
-Use "" for any field not clearly printed. Do not invent verses or missing facts.`;
+Pay extra attention to ornate/cursive names (distinguish t/f, r/n, i/l, a/o carefully). If any printed field is faint or ambiguous, add its key name (e.g. 'brideName', 'groomName', 'events[0].venueName') to 'needsReview'. Use "" for any field not clearly printed. Do not invent verses or missing facts.`;
 
 const EXTERNAL_APPS = [
   { id: 'gemini', name: 'Gemini', url: 'https://gemini.google.com/app' },
@@ -318,42 +322,135 @@ export function CardReaderBox({
         </button>
       </div>
 
-      {/* Extracted Preview & Apply All Details */}
+      {/* CR-40: Inline-Editable Extracted Preview w/ cursive accuracy warning & needsReview rings */}
       {extracted ? (
         <div className="flex flex-col gap-3 rounded-xl border border-[#C8A24A]/45 bg-[#0B0B0C] p-3.5">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#F2D88F]">
-            Extracted Preview
-          </span>
-          {summaryChips.length > 0 ? (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#F2D88F]">
+              Extracted Preview
+            </span>
+            <span className="text-[10px] text-amber-300/90">
+              Please double-check cursive names, spellings &amp; dates.
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <label className="flex flex-col gap-1 text-[10px] uppercase tracking-[0.12em] text-[#FAF6F0]/65">
+              <span>Bride Name</span>
+              <input
+                type="text"
+                value={extracted.brideName ?? ''}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setExtracted((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          brideName: val,
+                          needsReview: (prev.needsReview ?? []).filter((k) => k !== 'brideName'),
+                        }
+                      : prev
+                  );
+                }}
+                className={`min-h-[38px] rounded-lg border bg-[#121110] px-2.5 text-xs normal-case tracking-normal text-[#FAF6F0] ${
+                  (extracted.needsReview ?? []).includes('brideName')
+                    ? 'border-amber-400 ring-1 ring-amber-400/60'
+                    : 'border-[#C8A24A]/35'
+                }`}
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-[10px] uppercase tracking-[0.12em] text-[#FAF6F0]/65">
+              <span>Groom Name</span>
+              <input
+                type="text"
+                value={extracted.groomName ?? ''}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setExtracted((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          groomName: val,
+                          needsReview: (prev.needsReview ?? []).filter((k) => k !== 'groomName'),
+                        }
+                      : prev
+                  );
+                }}
+                className={`min-h-[38px] rounded-lg border bg-[#121110] px-2.5 text-xs normal-case tracking-normal text-[#FAF6F0] ${
+                  (extracted.needsReview ?? []).includes('groomName')
+                    ? 'border-amber-400 ring-1 ring-amber-400/60'
+                    : 'border-[#C8A24A]/35'
+                }`}
+              />
+            </label>
+          </div>
+
+          {extracted.events && extracted.events.length > 0 && (
+            <div className="flex flex-col gap-1.5">
+              {extracted.events.map((ev, idx) => {
+                const flagged = (extracted.needsReview ?? []).some((k) => k.startsWith(`events[${idx}]`));
+                return (
+                  <div
+                    key={idx}
+                    className={`grid grid-cols-12 items-center gap-1.5 rounded-lg border bg-[#121110] px-2.5 py-1.5 text-[11px] ${
+                      flagged ? 'border-amber-400 ring-1 ring-amber-400/50' : 'border-[#C8A24A]/25'
+                    }`}
+                  >
+                    <span className="col-span-6 truncate text-[#FAF6F0]">
+                      {ev.title || `Event ${idx + 1}`}
+                    </span>
+                    <input
+                      type="text"
+                      value={ev.date ?? ''}
+                      placeholder="YYYY-MM-DD"
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setExtracted((prev) => {
+                          if (!prev || !prev.events) return prev;
+                          const copy = [...prev.events];
+                          copy[idx] = { ...copy[idx], date: val };
+                          return {
+                            ...prev,
+                            events: copy,
+                            needsReview: (prev.needsReview ?? []).filter((k) => !k.startsWith(`events[${idx}]`)),
+                          };
+                        });
+                      }}
+                      className="col-span-6 min-h-[30px] rounded border border-[#C8A24A]/30 bg-[#0B0B0C] px-2 font-mono text-[10px] text-[#F2D88F]"
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {summaryChips.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {summaryChips.map((chip) => (
                 <span
                   key={chip}
-                  className="rounded-full border border-[#C8A24A]/35 bg-[#181714] px-2.5 py-1 text-[11px] text-[#FAF6F0]"
+                  className="rounded-full border border-[#C8A24A]/25 bg-[#181714] px-2.5 py-0.5 text-[10px] text-[#FAF6F0]/80"
                 >
                   {chip}
                 </span>
               ))}
             </div>
-          ) : (
-            <p className="text-xs text-[#FAF6F0]/65">No fields found — try another scan or edit manually.</p>
           )}
+
           <div className="flex flex-wrap gap-2">
-            {summaryChips.length > 0 && (
-              <button
-                type="button"
-                onClick={() => {
-                  onApply(extracted);
-                  setExtracted(null);
-                  setQueued([]);
-                  setJsonText('');
-                }}
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-[#C8A24A] px-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0B0B0C]"
-              >
-                <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                Apply All Details
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => {
+                onApply(extracted);
+                setExtracted(null);
+                setQueued([]);
+                setJsonText('');
+              }}
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-[#C8A24A] px-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0B0B0C]"
+            >
+              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              Apply All Details
+            </button>
             <button
               type="button"
               onClick={() => setExtracted(null)}

@@ -178,13 +178,14 @@ const SACRED_LABELS: Record<SacredHeader, string> = {
   lotus: 'Lotus Emblem',
 };
 
-function slugifyHostNames(names: string): string {
+function slugifyHostNames(names: string, firstEventDateIso?: string): string {
   const base = names
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 32);
-  const year = new Date().getFullYear();
+  const yearMatch = /^(\d{4})/.exec((firstEventDateIso ?? '').trim());
+  const year = yearMatch ? yearMatch[1] : String(new Date().getFullYear());
   return `${base || 'celebration'}-${year}`;
 }
 
@@ -354,7 +355,7 @@ function CreatorWizardInner() {
     return () => unsub();
   }, []);
 
-  const effectiveSlug = slugTouched ? slug : slugifyHostNames(hostNames);
+  const effectiveSlug = slugTouched ? slug : slugifyHostNames(hostNames, subEvents[0]?.dateIso);
 
   const handleGoogleSignIn = async () => {
     const auth = getFirebaseAuth();
@@ -433,6 +434,7 @@ function CreatorWizardInner() {
   };
 
   const applyExtractedInvite = (data: ExtractedInviteData) => {
+    setPendingRestore(null);
     if (data.hostNames) {
       const parts = data.hostNames.split(/\s*(?:&|\band\b|\bweds\b|,)\s*/i).filter(Boolean);
       if (parts[0] && !brideName.trim()) setBrideName(parts[0]);
@@ -461,6 +463,7 @@ function CreatorWizardInner() {
 
   /** Applies extracted printed-card or imported JSON fields into Step 2 & Step 3 inputs. */
   const applyParsedCard = (data: ParsedCardData) => {
+    setPendingRestore(null);
     if (data.brideName) setBrideName(data.brideName);
     if (data.groomName) setGroomName(data.groomName);
     if (data.eventType && EVENT_TYPES.includes(data.eventType)) setEventCategory(data.eventType);
@@ -1574,7 +1577,10 @@ function CreatorWizardInner() {
                               required
                               maxLength={80}
                               value={brideName}
-                              onChange={(e) => setBrideName(e.target.value)}
+                              onChange={(e) => {
+                                setBrideName(e.target.value);
+                                if (pendingRestore) setPendingRestore(null);
+                              }}
                               placeholder={isNonWedding ? 'e.g. Sharma Family' : 'e.g. Meera'}
                               className="min-h-[44px] rounded-lg border px-3 text-sm"
                               style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
@@ -2144,6 +2150,16 @@ function CreatorWizardInner() {
                   <p><strong>Template Tier:</strong> <span className="uppercase">{activeTheme.requiredTier}</span></p>
                 </div>
 
+                {/* CR-40: Prominent names spotlight directly above review checkbox to catch single-letter typos */}
+                <div className="rounded-xl border border-[#C8A24A]/55 bg-[#121110] p-4 text-center">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F2D88F]/80">
+                    {isNonWedding ? 'Please Verify Host Names' : 'Please Verify Bride & Groom Names'}
+                  </p>
+                  <p className="mt-1 font-serif text-2xl font-medium tracking-wide text-[#FAF6F0]">
+                    {hostNames || 'Names not set'}
+                  </p>
+                </div>
+
                 <label className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-xl border p-4 text-xs leading-relaxed" style={{ borderColor: 'var(--portal-accent)' }}>
                   <input
                     type="checkbox"
@@ -2166,44 +2182,18 @@ function CreatorWizardInner() {
               </div>
             )}
 
-            {/* Sticky Compact Wizard Nav Buttons */}
+            {/* Sticky Compact Wizard Nav Buttons — Step 4 uses clean 2-row mobile layout (BUG-16) */}
             <div
-              className="sticky bottom-0 z-20 -mx-5 flex items-center justify-between gap-2 border-t px-5 py-3 backdrop-blur-md sm:-mx-7 sm:px-7"
+              className="sticky bottom-0 z-20 -mx-5 border-t px-5 py-3 backdrop-blur-md sm:-mx-7 sm:px-7"
               style={{ borderColor: 'var(--portal-border)', backgroundColor: 'rgba(20, 19, 17, 0.94)' }}
             >
-              <button
-                type="button"
-                onClick={() =>
-                  step === 1 ? requestExit('/themes') : setStep((s) => Math.max(1, s - 1))
-                }
-                className="zari-btn-secondary inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-4 text-xs font-medium uppercase tracking-[0.14em]"
-              >
-                <ArrowLeft className="h-4 w-4" /> Back
-              </button>
-
-              <div className="flex items-center gap-2">
-                {step === 4 && (
-                  <button
-                    type="button"
-                    disabled={savingDraft || publishing}
-                    onClick={() => void handleSaveDraft()}
-                    className="zari-btn-secondary inline-flex min-h-[44px] shrink-0 items-center rounded-full border px-4 text-[10px] font-medium uppercase tracking-[0.14em] disabled:opacity-50"
-                  >
-                    {savingDraft ? 'Saving...' : 'Save Draft'}
-                  </button>
-                )}
-                {step < 4 ? (
-                  <ShimmerButton
-                    type="button"
-                    onClick={() => goToStep(step + 1)}
-                  >
-                    Next <ArrowRight className="h-4 w-4" />
-                  </ShimmerButton>
-                ) : (
+              {step === 4 ? (
+                <div className="flex flex-col gap-2">
                   <ShimmerButton
                     type="button"
                     disabled={publishing || savingDraft}
                     onClick={handlePublish}
+                    className="min-h-[46px] w-full justify-center whitespace-nowrap text-xs sm:text-sm"
                   >
                     {publishing
                       ? 'Saving...'
@@ -2211,8 +2201,44 @@ function CreatorWizardInner() {
                         ? 'Proceed to Payment & Publish'
                         : 'Publish Free Invite'}
                   </ShimmerButton>
-                )}
-              </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setStep((s) => Math.max(1, s - 1))}
+                      className="zari-btn-secondary inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full border px-4 text-xs font-medium uppercase tracking-[0.14em]"
+                    >
+                      <ArrowLeft className="h-4 w-4" /> Back
+                    </button>
+                    <button
+                      type="button"
+                      disabled={savingDraft || publishing}
+                      onClick={() => void handleSaveDraft()}
+                      className="zari-btn-secondary inline-flex min-h-[42px] items-center justify-center rounded-full border px-4 text-xs font-medium uppercase tracking-[0.14em] disabled:opacity-50"
+                    >
+                      {savingDraft ? 'Saving...' : 'Save Draft'}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      step === 1 ? requestExit('/themes') : setStep((s) => Math.max(1, s - 1))
+                    }
+                    className="zari-btn-secondary inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-4 text-xs font-medium uppercase tracking-[0.14em]"
+                  >
+                    <ArrowLeft className="h-4 w-4" /> Back
+                  </button>
+
+                  <ShimmerButton
+                    type="button"
+                    onClick={() => goToStep(step + 1)}
+                  >
+                    Next <ArrowRight className="h-4 w-4" />
+                  </ShimmerButton>
+                </div>
+              )}
             </div>
           </div>
 
@@ -2243,7 +2269,11 @@ function CreatorWizardInner() {
         onClick={openLivePreview}
         aria-label="Preview Invitation"
         title="Preview Invitation"
-        className="zari-fab-glow fixed right-4 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-50 inline-flex h-14 w-14 touch-manipulation items-center justify-center rounded-full border bg-[#0B0B0C] text-[#F2D88F] transition-transform active:scale-95 lg:hidden"
+        className={`zari-fab-glow fixed right-4 z-50 inline-flex h-14 w-14 touch-manipulation items-center justify-center rounded-full border bg-[#0B0B0C] text-[#F2D88F] transition-all active:scale-95 lg:hidden ${
+          step === 4
+            ? 'bottom-[calc(8.75rem+env(safe-area-inset-bottom))]'
+            : 'bottom-[calc(5.25rem+env(safe-area-inset-bottom))]'
+        }`}
       >
         <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" />
       </button>

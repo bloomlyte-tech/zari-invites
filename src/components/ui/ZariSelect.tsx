@@ -133,44 +133,54 @@ export function ZariSelect({
       </button>
 
       {open && (
-        <ul
-          role="listbox"
-          className={`absolute inset-x-0 top-[calc(100%+6px)] z-50 max-h-64 min-w-[180px] overflow-y-auto rounded-xl border p-1 shadow-2xl ${menuTone}`}
-        >
-          {options.map((opt, idx) => {
-            const isSelected = opt.value === value;
-            const isFocused = idx === activeIndex;
-            return (
-              <li key={opt.value}>
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected={isSelected}
-                  onMouseEnter={() => setActiveIndex(idx)}
-                  onClick={() => {
-                    onChange(opt.value);
-                    setOpen(false);
-                  }}
-                  className={`flex min-h-[44px] w-full touch-manipulation items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-sm transition-colors ${
-                    isSelected
-                      ? 'bg-[#C8A24A]/20 font-medium text-[#F2D88F]'
-                      : isFocused
-                        ? 'bg-[#C8A24A]/12'
-                        : 'hover:bg-[#C8A24A]/10'
-                  } ${tone === 'light' && isSelected ? '!text-[#855E14]' : ''}`}
-                >
-                  <div className="min-w-0 flex-1">
-                    <span className="block truncate">{opt.label}</span>
-                    {opt.sublabel && (
-                      <span className="block truncate text-[10px] opacity-65">{opt.sublabel}</span>
-                    )}
-                  </div>
-                  {isSelected && <Check className="h-4 w-4 shrink-0 text-[#C8A24A]" aria-hidden="true" />}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <div className={`absolute inset-x-0 top-[calc(100%+6px)] z-50 min-w-[180px] overflow-hidden rounded-xl border shadow-2xl ${menuTone}`}>
+          <ul
+            role="listbox"
+            className="max-h-64 overflow-y-auto p-1 pb-4 [scrollbar-color:rgba(200,162,74,0.45)_transparent] [scrollbar-width:thin]"
+          >
+            {options.map((opt, idx) => {
+              const isSelected = opt.value === value;
+              const isFocused = idx === activeIndex;
+              return (
+                <li key={opt.value}>
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    onMouseEnter={() => setActiveIndex(idx)}
+                    onClick={() => {
+                      onChange(opt.value);
+                      setOpen(false);
+                    }}
+                    className={`flex min-h-[44px] w-full touch-manipulation items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-sm transition-colors ${
+                      isSelected
+                        ? 'bg-[#C8A24A]/20 font-medium text-[#F2D88F]'
+                        : isFocused
+                          ? 'bg-[#C8A24A]/12'
+                          : 'hover:bg-[#C8A24A]/10'
+                    } ${tone === 'light' && isSelected ? '!text-[#855E14]' : ''}`}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <span className="block truncate">{opt.label}</span>
+                      {opt.sublabel && (
+                        <span className="block truncate text-[10px] opacity-65">{opt.sublabel}</span>
+                      )}
+                    </div>
+                    {isSelected && <Check className="h-4 w-4 shrink-0 text-[#C8A24A]" aria-hidden="true" />}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {options.length > 5 && (
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t ${
+                tone === 'light' ? 'from-[#FFFDF8] to-transparent' : 'from-[#121110] to-transparent'
+              }`}
+            />
+          )}
+        </div>
       )}
     </div>
   );
