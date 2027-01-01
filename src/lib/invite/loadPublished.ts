@@ -41,6 +41,8 @@ export async function loadPublishedInvitation(
       expiresAt:
         toIsoString(raw.expiresAt) ??
         new Date(Date.now() + 30 * 86400 * 1000).toISOString(),
+      ...(raw.publishedAt !== undefined ? { publishedAt: toIsoString(raw.publishedAt) } : {}),
+      ...(raw.archivedAt !== undefined ? { archivedAt: toIsoString(raw.archivedAt) } : {}),
     };
 
     const parsed = InvitationSchema.safeParse(normalized);

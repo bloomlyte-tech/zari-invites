@@ -31,6 +31,7 @@
 | `US-10` | Story | 6 Editorial Inner Layout Archetypes (`arch-sanctuary`, `silk-folio`, `courtyard-mosaic`, `order-of-service`, `editorial-gazette`, `celestial-nocturne`) & Verified Opt-In Sacred/Poetic Verse Library | **Done** | Zero SaaS boxes, unique inner layouts per culture, Unicode verse picker in `/create` |
 | `US-16` | Story (Phase 4) | Global Heritage Collection (6 themes: *Bosphorus Iznik & Tulip*, *Al-Andalus Majlis*, *Zagros Golden Kilim*, *Tuscan Villa & Amalfi*, *Château Toile & Lace*, *Kyoto Gold Kintsugi*) | Todo | Planned Phase 4 global expansion |
 | `US-14` | Story | Production Go-Live Pre-Flight Audit & `@zari_invites` 10-Reel Launch Kit (`3:3:2:2`) | **Done** | Audited 37 templates, 9 demos, `vercel.json`, `robots`/`sitemap`, rules & secrets; authored `docs/LAUNCH_KIT.md` w/ 6 `CR-13` commands |
+| `US-17` | Story | Plan Coupons & Instagram Launch Promo Engine (`coupons/{CODE}`, `redemptions/{uid}`, server-side validation, Option B upgrade differential math, atomic `100% off` auto-publish bypassing UPI/UTR, `/api/admin/coupons` CRUD w/ hard-delete guard, `/upgrade/[slug]` collapsible promo UI & auto re-validate on tier switch, `/admin → Coupons` manager, deny-all `firestore.rules`) | **Done** | Zero new deps, `publishedAt` Timestamp normalization in `loadPublished.ts`, 6-locale parity |
 
 ## Change Requests (`CR-XX`)
 

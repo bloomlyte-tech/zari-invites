@@ -22,6 +22,7 @@ import {
   ShieldCheck,
   Sliders,
   Sparkles,
+  Tag,
   X,
 } from 'lucide-react';
 import { THEME_REGISTRY } from '@/lib/themes/registry';
@@ -37,14 +38,22 @@ import {
   ConciergeFulfillmentCard,
   type AdminConciergeRow,
 } from '@/components/admin/ConciergeFulfillmentCard';
+import {
+  CouponsManager,
+  type AdminCouponRow,
+} from '@/components/admin/CouponsManager';
 
-type AdminTab = 'orders' | 'settings' | 'concierge' | 'moderation';
+type AdminTab = 'orders' | 'coupons' | 'settings' | 'concierge' | 'moderation';
 
 interface AdminOrderRow {
   id: string;
   slug: string;
   planTier: string;
   amount: number;
+  originalAmount?: number;
+  discountAmount?: number;
+  amountPaid?: number;
+  couponCode?: string;
   currency: string;
   paymentMethod: string;
   utrNumber?: string;
@@ -88,6 +97,7 @@ export default function AdminConsolePage() {
 
   // Data slices
   const [orders, setOrders] = useState<AdminOrderRow[]>([]);
+  const [coupons, setCoupons] = useState<AdminCouponRow[]>([]);
   const [settings, setSettings] = useState<AppSettings | null>(null);
   const [concierge, setConcierge] = useState<AdminConciergeRow[]>([]);
   const [invites, setInvites] = useState<AdminInviteRow[]>([]);
@@ -116,13 +126,15 @@ export default function AdminConsolePage() {
   const loadAll = useCallback(async () => {
     setErrorMsg('');
     try {
-      const [o, s, c, m] = await Promise.all([
+      const [o, cp, s, c, m] = await Promise.all([
         adminFetch('/api/admin/orders'),
+        adminFetch('/api/admin/coupons'),
         adminFetch('/api/admin/settings'),
         adminFetch('/api/admin/concierge'),
         adminFetch('/api/admin/moderation'),
       ]);
       setOrders((o.orders as AdminOrderRow[]) ?? []);
+      setCoupons((cp.coupons as AdminCouponRow[]) ?? []);
       setSettings((s.settings as AppSettings) ?? null);
       setConcierge((c.orders as AdminConciergeRow[]) ?? []);
       setInvites((m.invitations as AdminInviteRow[]) ?? []);
@@ -160,14 +172,16 @@ export default function AdminConsolePage() {
     let active = true;
     Promise.all([
       adminFetch('/api/admin/orders'),
+      adminFetch('/api/admin/coupons'),
       adminFetch('/api/admin/settings'),
       adminFetch('/api/admin/concierge'),
       adminFetch('/api/admin/moderation'),
     ])
-      .then(([o, s, c, m]) => {
+      .then(([o, cp, s, c, m]) => {
         if (!active) return;
         setErrorMsg('');
         setOrders((o.orders as AdminOrderRow[]) ?? []);
+        setCoupons((cp.coupons as AdminCouponRow[]) ?? []);
         setSettings((s.settings as AppSettings) ?? null);
         setConcierge((c.orders as AdminConciergeRow[]) ?? []);
         setInvites((m.invitations as AdminInviteRow[]) ?? []);
@@ -429,10 +443,11 @@ export default function AdminConsolePage() {
             </section>
 
             {/* CR-37D: Clean 2-Row Icon + Label Grid (zero truncated tab labels on mobile) */}
-            <nav className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6" aria-label="Admin sections">
+            <nav className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7" aria-label="Admin sections">
               {(
                 [
                   { id: 'orders', label: 'Orders', icon: Receipt },
+                  { id: 'coupons', label: 'Coupons', icon: Tag },
                   { id: 'concierge', label: 'Concierge', icon: Crown },
                   { id: 'settings', label: 'Pricing', icon: Sliders },
                   { id: 'moderation', label: 'Moderation', icon: Shield },
@@ -508,8 +523,21 @@ export default function AdminConsolePage() {
                           </span>
                         </div>
                         <p className="text-xs" style={{ color: 'var(--portal-ink-muted)' }}>
-                          {order.currency} {order.amount} · UTR:{' '}
-                          <strong className="select-all">{order.utrNumber || '—'}</strong>
+                          {order.couponCode && typeof order.originalAmount === 'number' ? (
+                            <>
+                              {order.currency}{' '}
+                              <span className="line-through opacity-65">{order.originalAmount}</span>{' '}
+                              <strong style={{ color: 'var(--portal-accent-strong)' }}>{order.amount}</strong>
+                              <span className="ml-1.5 rounded-full border border-[#C8A24A]/50 px-1.5 py-0.5 font-mono text-[9px] uppercase text-[#F2D88F]">
+                                {order.couponCode}
+                              </span>
+                            </>
+                          ) : (
+                            <>
+                              {order.currency} {order.amount}
+                            </>
+                          )}{' '}
+                          · UTR: <strong className="select-all">{order.utrNumber || '—'}</strong>
                         </p>
                         {order.receiptUrl && (
                           <a
@@ -548,6 +576,17 @@ export default function AdminConsolePage() {
                   ))
                 )}
               </section>
+            )}
+
+            {/* Tab 1B: Promo Coupons Manager (US-17) */}
+            {tab === 'coupons' && (
+              <CouponsManager
+                coupons={coupons}
+                onRefresh={loadAll}
+                adminFetch={adminFetch}
+                onNotice={setNotice}
+                onError={setErrorMsg}
+              />
             )}
 
             {/* Tab 2: App Settings & Multi-Currency Pricing */}

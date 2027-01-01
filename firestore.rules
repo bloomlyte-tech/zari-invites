@@ -118,6 +118,33 @@ rules_version = '2';
 //   - reviewedBy: string (optional, admin only, 1..128)
 //   - createdAt: timestamp | ISO string (optional, immutable)
 //   - reviewedAt: timestamp | ISO string (optional, admin only)
+//   - couponCode: string (optional, server Admin SDK only — NOT client-allowed in isValidOrder())
+//   - originalAmount: number (optional, server Admin SDK only — NOT client-allowed in isValidOrder())
+//   - discountAmount: number (optional, server Admin SDK only — NOT client-allowed in isValidOrder())
+//   - amountPaid: number (optional, server Admin SDK only — NOT client-allowed in isValidOrder())
+//
+// Collection: coupons
+// Document ID: {code} matching ^[A-Z0-9_-]{3,24}$
+// Server Admin SDK only (all client reads/writes denied).
+// Fields:
+//   - code: string (required, uppercase 3..24)
+//   - discountType: string (required) - 'PERCENT' | 'FLAT'
+//   - discountValue: number (required) - percent (0..100) or flat amount
+//   - applicableTiers: list (required) - subset of ['ROYAL', 'CONCIERGE']
+//   - maxUses: number (required) - total redemption cap
+//   - usedCount: number (required) - atomically incremented on redemption
+//   - perUserLimit: number (required) - per-UID redemption cap
+//   - expiresAt: timestamp | ISO string | null (optional)
+//   - isActive: bool (required)
+//   - campaignNote: string (optional)
+//
+// Subcollection: coupons/{code}/redemptions
+// Document ID: {uid} (Firebase Auth UID)
+// Server Admin SDK only (all client reads/writes denied).
+// Fields:
+//   - count: number (required) - redemptions by this user for this coupon
+//   - lastOrderId: string (optional) - most recent order ID using this coupon
+//   - redeemedAt: timestamp | ISO string (optional)
 //
 // Collection: concierge_orders
 // Document ID: {orderId}
@@ -846,6 +873,15 @@ service cloud.firestore {
       allow write: if false;
 
       match /actors/{actorId} {
+        allow read, write: if false;
+      }
+    }
+
+    // Promo coupons & per-user redemptions (server Admin SDK only)
+    match /coupons/{code} {
+      allow read, write: if false;
+
+      match /redemptions/{uid} {
         allow read, write: if false;
       }
     }

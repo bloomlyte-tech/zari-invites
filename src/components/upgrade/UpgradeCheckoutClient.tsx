@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import qrcode from 'qrcode-generator';
 import {
@@ -8,23 +8,25 @@ import {
   signInAnonymously,
   type User,
 } from 'firebase/auth';
-import { addDoc, collection, doc, updateDoc } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
-import { useEffect } from 'react';
 import {
   ArrowLeft,
   Check,
   CheckCircle2,
+  ChevronDown,
   Copy,
   Crown,
+  Loader2,
   MessageCircle,
   Smartphone,
+  Sparkles,
+  Tag,
   Upload,
+  X,
 } from 'lucide-react';
 import type { AppSettings, CurrencyCode, PlanTier } from '@/types/invitation';
-import { getFirebaseAuth, getFirebaseDb, getFirebaseStorage } from '@/lib/firebase/client';
+import { getFirebaseAuth, getFirebaseStorage } from '@/lib/firebase/client';
 import { signInWithGoogleSmart } from '@/lib/firebase/googleAuth';
-import { stripUndefined } from '@/lib/firebase/sanitize';
 import { toFriendlyError } from '@/lib/utils/error-message';
 import { compressImageToWebP } from '@/lib/media/compressImage';
 import {
@@ -32,6 +34,7 @@ import {
   getUpgradeDifferentialAmount,
 } from '@/lib/config/pricingPlans';
 import { trackStudioFunnelEvent } from '@/lib/analytics/studioFunnel';
+import type { CouponErrorReason } from '@/lib/coupons/couponMath';
 import {
   UPGRADE_TIERS,
   buildUpiIntentUrl,
@@ -41,6 +44,16 @@ import {
 } from '@/lib/payments/upi';
 import { getDisplayHost } from '@/lib/siteUrl';
 import { useLanguage } from '@/components/providers/LanguageProvider';
+
+interface AppliedCouponState {
+  code: string;
+  discountType: 'PERCENT' | 'FLAT';
+  discountValue: number;
+  originalAmount: number;
+  discountAmount: number;
+  finalAmount: number;
+  campaignNote?: string;
+}
 
 interface UpgradeCheckoutClientProps {
   slug: string;
@@ -72,8 +85,18 @@ export function UpgradeCheckoutClient({
   const [copiedVpa, setCopiedVpa] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submittedOrderId, setSubmittedOrderId] = useState<string | null>(null);
+  const [autoPublishedFree, setAutoPublishedFree] = useState(false);
+  const [paidAmountSummary, setPaidAmountSummary] = useState<string | null>(null);
+  const [appliedCouponCodeSummary, setAppliedCouponCodeSummary] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [errorHint, setErrorHint] = useState('');
+
+  // Promo coupon state (US-17)
+  const [couponOpen, setCouponOpen] = useState(false);
+  const [couponInput, setCouponInput] = useState('');
+  const [couponLoading, setCouponLoading] = useState(false);
+  const [appliedCoupon, setAppliedCoupon] = useState<AppliedCouponState | null>(null);
+  const [couponError, setCouponError] = useState('');
 
   useEffect(() => {
     const auth = getFirebaseAuth();
@@ -97,10 +120,16 @@ export function UpgradeCheckoutClient({
   );
   const fullTargetPrice = pricing[selectedTier];
   const currentTierPrice = pricing[currentTier] ?? 0;
-  const amount = getUpgradeDifferentialAmount(currentTier, selectedTier, pricing);
+  const basePayableAmount = getUpgradeDifferentialAmount(currentTier, selectedTier, pricing);
+  const isCouponActiveForSelection = Boolean(appliedCoupon && currency === 'INR');
+  const amount = isCouponActiveForSelection && appliedCoupon
+    ? appliedCoupon.finalAmount
+    : basePayableAmount;
+  const isFreeWithCoupon = isCouponActiveForSelection && amount === 0 && basePayableAmount > 0;
   const isUpgradeFromPaid = currentRank > 0 && TIER_RANK[selectedTier] > currentRank;
-  const canPaySelected = TIER_RANK[selectedTier] > currentRank && amount > 0;
+  const canPaySelected = TIER_RANK[selectedTier] > currentRank && basePayableAmount > 0;
   const formattedPrice = formatCurrencyPrice(amount, currency, pricing.symbol);
+  const formattedBasePrice = formatCurrencyPrice(basePayableAmount, currency, pricing.symbol);
   const formattedFullPrice = formatCurrencyPrice(fullTargetPrice, currency, pricing.symbol);
   const formattedCurrentPrice = formatCurrencyPrice(currentTierPrice, currency, pricing.symbol);
   const { pa, pn, mc } = settings.upiConfig;
@@ -109,9 +138,9 @@ export function UpgradeCheckoutClient({
   const displayHost = getDisplayHost();
 
   const upiUri = useMemo(() => {
-    if (!isUpiInr || !hasConfiguredUpi || !canPaySelected) return null;
+    if (!isUpiInr || !hasConfiguredUpi || !canPaySelected || isFreeWithCoupon || amount <= 0) return null;
     return buildUpiIntentUrl({ pa, pn, amount, slug, mc });
-  }, [isUpiInr, hasConfiguredUpi, canPaySelected, pa, pn, amount, slug, mc]);
+  }, [isUpiInr, hasConfiguredUpi, canPaySelected, isFreeWithCoupon, pa, pn, amount, slug, mc]);
 
   const qrMatrix = useMemo(() => {
     if (!upiUri) return null;
@@ -170,97 +199,224 @@ export function UpgradeCheckoutClient({
     }
   }
 
-  async function handleSubmitOrder(e: React.FormEvent) {
-    e.preventDefault();
+  function mapCouponError(reason?: CouponErrorReason, fallback?: string): string {
+    switch (reason) {
+      case 'NOT_FOUND':
+        return t('couponErrorNotFound');
+      case 'INACTIVE':
+        return t('couponErrorInactive');
+      case 'EXPIRED':
+        return t('couponErrorExpired');
+      case 'MAX_USES_REACHED':
+        return t('couponErrorMaxUses');
+      case 'USER_LIMIT_REACHED':
+        return t('couponErrorUserLimit');
+      case 'WRONG_TIER':
+        return t('couponErrorWrongTier');
+      case 'CURRENCY_NOT_SUPPORTED':
+        return t('couponErrorInrOnly');
+      case 'INVALID_FORMAT':
+        return t('couponErrorInvalidFormat');
+      default:
+        return fallback || t('couponErrorGeneric');
+    }
+  }
+
+  async function validateCouponForSelection(
+    codeRaw: string,
+    targetTier: Exclude<PlanTier, 'free'>,
+    targetCurrency: CurrencyCode,
+    opts?: { silentClearOnFail?: boolean }
+  ) {
+    const clean = codeRaw.trim().toUpperCase();
+    if (!clean) {
+      setCouponError(t('couponErrorInvalidFormat'));
+      return;
+    }
+    if (targetCurrency !== 'INR') {
+      setAppliedCoupon(null);
+      setCouponError(t('couponErrorInrOnly'));
+      return;
+    }
+
+    const auth = getFirebaseAuth();
+    const activeUser = auth?.currentUser ?? user;
+    if (!activeUser) {
+      setCouponError(t('couponSignInRequired'));
+      return;
+    }
+
+    setCouponLoading(true);
+    setCouponError('');
+    try {
+      const token = await activeUser.getIdToken();
+      const res = await fetch('/api/coupons/validate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          code: clean,
+          slug,
+          targetTier,
+          currency: targetCurrency,
+        }),
+      });
+      const json = (await res.json()) as {
+        valid?: boolean;
+        code?: string;
+        discountType?: 'PERCENT' | 'FLAT';
+        discountValue?: number;
+        originalAmount?: number;
+        discountAmount?: number;
+        finalAmount?: number;
+        campaignNote?: string;
+        reason?: CouponErrorReason;
+        error?: string;
+      };
+
+      if (!res.ok || !json.valid) {
+        if (opts?.silentClearOnFail) {
+          setAppliedCoupon(null);
+          setCouponOpen(true);
+        }
+        setCouponError(mapCouponError(json.reason, json.error));
+        return;
+      }
+
+      setAppliedCoupon({
+        code: json.code ?? clean,
+        discountType: json.discountType === 'FLAT' ? 'FLAT' : 'PERCENT',
+        discountValue: Number(json.discountValue ?? 0),
+        originalAmount: Number(json.originalAmount ?? 0),
+        discountAmount: Number(json.discountAmount ?? 0),
+        finalAmount: Number(json.finalAmount ?? 0),
+        campaignNote: json.campaignNote ?? '',
+      });
+      setCouponInput(json.code ?? clean);
+      setCouponError('');
+    } catch {
+      if (opts?.silentClearOnFail) {
+        setAppliedCoupon(null);
+      }
+      setCouponError(t('couponErrorGeneric'));
+    } finally {
+      setCouponLoading(false);
+    }
+  }
+
+  function handleCurrencySwitch(nextCurrency: CurrencyCode) {
+    setCurrency(nextCurrency);
+    setErrorMsg('');
+    setErrorHint('');
+    if (nextCurrency !== 'INR' && appliedCoupon) {
+      setAppliedCoupon(null);
+      setCouponError(t('couponErrorInrOnly'));
+    }
+  }
+
+  function handleTierSelect(nextTier: Exclude<PlanTier, 'free'>) {
+    setSelectedTier(nextTier);
+    setErrorMsg('');
+    setErrorHint('');
+    if (appliedCoupon) {
+      // Automatically re-validate coupon against the newly selected plan (US-17 Clarification Patch)
+      void validateCouponForSelection(appliedCoupon.code, nextTier, currency, {
+        silentClearOnFail: true,
+      });
+    } else if (couponError) {
+      setCouponError('');
+    }
+  }
+
+  async function submitOrderToServer(params: { freeCouponOnly: boolean }) {
     setErrorMsg('');
     setErrorHint('');
 
     const cleanUtr = utrNumber.replace(/\D/g, '').trim();
-    if (!isValidUtrNumber(cleanUtr)) {
+    if (!params.freeCouponOnly && !isValidUtrNumber(cleanUtr)) {
       setErrorMsg('Enter the 12-digit UPI UTR / Reference number from your payment app.');
       setErrorHint('Open your GPay, PhonePe, or Paytm receipt and copy the exact 12-digit numeric UTR.');
       return;
     }
 
     const auth = getFirebaseAuth();
-    const db = getFirebaseDb();
     const activeUser = auth?.currentUser ?? user;
-    if (!db || !activeUser?.uid) {
-      setErrorMsg('Please sign in to record your payment reference.');
+    if (!activeUser?.uid) {
+      setErrorMsg('Please sign in to complete your order.');
       setErrorHint('Use Google Sign-In above so your order stays linked to your invitation.');
       return;
     }
 
     setSubmitting(true);
     try {
-      const nowIso = new Date().toISOString();
-      // Canonical differential price always read from server-loaded AppSettings (BUG-21 #2)
-      const canonicalAmount = getUpgradeDifferentialAmount(
-        currentTier,
-        selectedTier,
-        settings.pricing[currency]
-      );
-      if (canonicalAmount <= 0) {
-        setErrorMsg('You already own this tier or higher.');
-        setSubmitting(false);
+      const sendRequest = async (forceRefresh: boolean) => {
+        const token = await activeUser.getIdToken(forceRefresh);
+        return fetch('/api/orders/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            slug,
+            targetTier: selectedTier,
+            currency,
+            ...(appliedCoupon && currency === 'INR' ? { couponCode: appliedCoupon.code } : {}),
+            ...(!params.freeCouponOnly ? { utrNumber: cleanUtr } : {}),
+            ...(receiptUrl ? { receiptUrl } : {}),
+          }),
+        });
+      };
+
+      let res = await sendRequest(false);
+      if (res.status === 401) {
+        res = await sendRequest(true);
+      }
+
+      const json = (await res.json()) as {
+        ok?: boolean;
+        orderId?: string;
+        autoPublished?: boolean;
+        finalAmount?: number;
+        couponCode?: string | null;
+        utrNumber?: string;
+        reason?: CouponErrorReason | 'INVALID_UTR';
+        error?: string;
+      };
+
+      if (!res.ok || !json.ok || !json.orderId) {
+        if (json.reason && json.reason !== 'INVALID_UTR') {
+          setAppliedCoupon(null);
+          setCouponOpen(true);
+          setCouponError(mapCouponError(json.reason, json.error));
+        }
+        setErrorMsg(json.error ?? 'We could not complete your order just now.');
         return;
       }
-      const orderPayload = stripUndefined({
-        slug,
-        ownerUid: activeUser.uid,
-        planTier: selectedTier,
-        amount: canonicalAmount,
-        currency,
-        paymentMethod: settings.paymentMode,
-        utrNumber: cleanUtr,
-        receiptUrl: receiptUrl || undefined,
-        status: 'pending_verification',
-        createdAt: nowIso,
-      });
 
-      let orderRef;
-      try {
-        orderRef = await addDoc(collection(db, 'orders'), orderPayload);
-      } catch (firstErr) {
-        const code = (firstErr as { code?: string })?.code ?? '';
-        if (code === 'permission-denied' || code === 'unauthenticated') {
-          await activeUser.getIdToken(true);
-          orderRef = await addDoc(collection(db, 'orders'), orderPayload);
-        } else {
-          throw firstErr;
-        }
-      }
-
-      // Sync parent invitation status to pending_verification immediately (retry once on token refresh)
-      const invRef = doc(db, 'invitations', slug);
-      const statusPatch = {
-        status: 'pending_payment',
-        paymentStatus: 'pending_verification',
-        updatedAt: nowIso,
-      };
-      try {
-        await updateDoc(invRef, statusPatch);
-      } catch {
-        try {
-          await activeUser.getIdToken(true);
-          await updateDoc(invRef, statusPatch);
-        } catch {
-          // Order doc itself is already saved; /account also derives UNDER_VERIFICATION from orders
-        }
-      }
-
-      setSubmittedUtr(cleanUtr);
-      setSubmittedOrderId(orderRef.id);
+      const finalNum = typeof json.finalAmount === 'number' ? json.finalAmount : amount;
+      setPaidAmountSummary(formatCurrencyPrice(finalNum, currency, pricing.symbol));
+      setAppliedCouponCodeSummary(json.couponCode ?? null);
+      setAutoPublishedFree(Boolean(json.autoPublished));
+      setSubmittedUtr(json.utrNumber ?? cleanUtr);
+      setSubmittedOrderId(json.orderId);
     } catch (err) {
       const friendly = toFriendlyError(
         err,
-        'We could not record your payment reference just now.'
+        'We could not record your order just now.'
       );
       setErrorMsg(friendly.message);
       setErrorHint(friendly.hint);
     } finally {
       setSubmitting(false);
     }
+  }
+
+  async function handleSubmitOrder(e: React.FormEvent) {
+    e.preventDefault();
+    await submitOrderToServer({ freeCouponOnly: false });
   }
 
   const supportWhatsAppUrl = submittedOrderId
@@ -326,7 +482,7 @@ export function UpgradeCheckoutClient({
               <button
                 key={cur}
                 type="button"
-                onClick={() => setCurrency(cur)}
+                onClick={() => handleCurrencySwitch(cur)}
                 className="min-h-[38px] rounded-full border px-3.5 text-[11px] font-medium uppercase tracking-[0.12em] transition"
                 style={{
                   borderColor: active ? 'var(--portal-accent)' : 'var(--portal-border)',
@@ -340,8 +496,72 @@ export function UpgradeCheckoutClient({
           })}
         </div>
 
-        {/* Post-UTR Pending Verification Confirmation Card (BUG-18D) */}
+        {/* Post-Order Confirmation Card (100% Free Coupon Auto-Publish OR Pending UTR Verification) */}
         {submittedOrderId ? (
+          autoPublishedFree ? (
+            <section
+              dir="ltr"
+              className="flex flex-col items-center gap-4 rounded-2xl border p-6 text-center"
+              style={{
+                backgroundColor: 'var(--portal-surface)',
+                borderColor: 'var(--portal-accent)',
+              }}
+            >
+              <Sparkles className="h-11 w-11" style={{ color: 'var(--portal-accent)' }} />
+              <span className="rounded-full border border-emerald-400/50 bg-emerald-500/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-300">
+                {t('couponPublishedBadge')}
+              </span>
+              <h2 className="font-serif text-3xl font-medium">{t('couponPublishedTitle')}</h2>
+              <p className="text-xs leading-relaxed" style={{ color: 'var(--portal-ink-muted)' }}>
+                {t('couponPublishedBody')}{' '}
+                <strong className="uppercase" style={{ color: 'var(--portal-accent-strong)' }}>
+                  {selectedTier}
+                </strong>
+                .
+              </p>
+
+              <dl className="grid w-full grid-cols-1 gap-2 rounded-xl border border-[#C8A24A]/25 bg-[#0B0B0C] p-4 text-left text-xs">
+                <div className="flex items-center justify-between gap-2 border-b border-[#C8A24A]/15 pb-2">
+                  <dt className="text-[10px] uppercase tracking-[0.14em] text-[#FAF6F0]/55">Order ID</dt>
+                  <dd className="font-mono text-[11px] font-semibold text-[#F2D88F]">{submittedOrderId}</dd>
+                </div>
+                {appliedCouponCodeSummary && (
+                  <div className="flex items-center justify-between gap-2 border-b border-[#C8A24A]/15 pb-2">
+                    <dt className="text-[10px] uppercase tracking-[0.14em] text-[#FAF6F0]/55">Promo Code</dt>
+                    <dd className="font-mono text-[11px] text-emerald-300">{appliedCouponCodeSummary}</dd>
+                  </div>
+                )}
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-[10px] uppercase tracking-[0.14em] text-[#FAF6F0]/55">Total Paid</dt>
+                  <dd className="text-[11px] font-semibold text-[#FAF6F0]">
+                    <span className="mr-1.5 line-through opacity-55">{formattedBasePrice}</span>
+                    {paidAmountSummary ?? '₹0'}
+                  </dd>
+                </div>
+              </dl>
+
+              <div className="flex w-full flex-col gap-2.5 pt-1">
+                <Link
+                  href={`/i/${encodeURIComponent(slug)}`}
+                  className="zari-btn-primary inline-flex min-h-[46px] items-center justify-center rounded-full border text-xs font-semibold uppercase tracking-[0.14em]"
+                >
+                  Open Live Invite
+                </Link>
+                <Link
+                  href={`/share/${encodeURIComponent(slug)}`}
+                  className="zari-btn-secondary inline-flex min-h-[44px] items-center justify-center rounded-full border text-xs font-medium uppercase tracking-[0.14em]"
+                >
+                  Go to Share Hub
+                </Link>
+                <Link
+                  href="/account?tab=designs"
+                  className="zari-btn-secondary inline-flex min-h-[44px] items-center justify-center rounded-full border text-xs font-medium uppercase tracking-[0.14em]"
+                >
+                  View My Designs
+                </Link>
+              </div>
+            </section>
+          ) : (
           <section
             dir="ltr"
             className="flex flex-col items-center gap-4 rounded-2xl border p-6 text-center"
@@ -369,10 +589,16 @@ export function UpgradeCheckoutClient({
                 <dt className="text-[10px] uppercase tracking-[0.14em] text-[#FAF6F0]/55">Submitted UTR</dt>
                 <dd className="font-mono text-[11px] text-[#FAF6F0]">{submittedUtr}</dd>
               </div>
+              {appliedCouponCodeSummary && (
+                <div className="flex items-center justify-between gap-2 border-b border-[#C8A24A]/15 pb-2">
+                  <dt className="text-[10px] uppercase tracking-[0.14em] text-[#FAF6F0]/55">Promo Code</dt>
+                  <dd className="font-mono text-[11px] text-emerald-300">{appliedCouponCodeSummary}</dd>
+                </div>
+              )}
               <div className="flex items-center justify-between gap-2">
                 <dt className="text-[10px] uppercase tracking-[0.14em] text-[#FAF6F0]/55">Edition</dt>
                 <dd className="text-[11px] font-medium uppercase text-[#FAF6F0]">
-                  {selectedTier} · {formattedPrice}
+                  {selectedTier} · {paidAmountSummary ?? formattedPrice}
                 </dd>
               </div>
             </dl>
@@ -401,6 +627,7 @@ export function UpgradeCheckoutClient({
               </Link>
             </div>
           </section>
+          )
         ) : (
           <>
             {/* Selectable Upgrade Tier Cards — hides lower tiers, disables CURRENT PLAN (BUG-21 #2) */}
@@ -420,7 +647,7 @@ export function UpgradeCheckoutClient({
                     disabled={isCurrent}
                     onClick={() => {
                       if (!isCurrent) {
-                        setSelectedTier(tier.id);
+                        handleTierSelect(tier.id);
                         if (tier.id === 'concierge' || currentRank > 0) {
                           trackStudioFunnelEvent('studio_upgrade_differential_tapped', {
                             templateId: slug,
@@ -522,24 +749,170 @@ export function UpgradeCheckoutClient({
                   borderColor: 'var(--portal-border)',
                 }}
               >
+                {/* Collapsible Promo Code Box (US-17) */}
+                <div
+                  dir="ltr"
+                  className="rounded-xl border px-3.5 py-2.5"
+                  style={{
+                    borderColor: isCouponActiveForSelection
+                      ? 'var(--portal-accent)'
+                      : 'var(--portal-border)',
+                    backgroundColor: 'var(--bg-elevated)',
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setCouponOpen((prev) => !prev)}
+                    aria-expanded={couponOpen || isCouponActiveForSelection}
+                    className="flex min-h-[34px] w-full items-center justify-between gap-2 text-left text-xs font-medium"
+                    style={{ color: 'var(--text-primary)' }}
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Tag className="h-3.5 w-3.5" style={{ color: 'var(--portal-accent)' }} />
+                      {t('havePromoCode')}
+                    </span>
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform ${
+                        couponOpen || isCouponActiveForSelection ? 'rotate-180' : ''
+                      }`}
+                      style={{ color: 'var(--portal-ink-muted)' }}
+                    />
+                  </button>
+
+                  {(couponOpen || isCouponActiveForSelection) && (
+                    <div className="mt-2.5 flex flex-col gap-2">
+                      <p className="text-[10px]" style={{ color: 'var(--portal-ink-muted)' }}>
+                        {t('couponPayableNote')}
+                      </p>
+
+                      {isCouponActiveForSelection && appliedCoupon ? (
+                        <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs">
+                          <div className="min-w-0">
+                            <p className="font-mono font-semibold tracking-wider text-emerald-300">
+                              {appliedCoupon.code} · {t('couponAppliedLabel')}
+                            </p>
+                            <p className="text-[10px] text-emerald-200/80">
+                              {appliedCoupon.discountType === 'PERCENT'
+                                ? `${appliedCoupon.discountValue}% off payable amount`
+                                : `₹${appliedCoupon.discountValue} off payable amount`}{' '}
+                              (−{formatCurrencyPrice(appliedCoupon.discountAmount, currency, pricing.symbol)})
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAppliedCoupon(null);
+                              setCouponInput('');
+                              setCouponError('');
+                            }}
+                            aria-label={t('couponRemove')}
+                            className="inline-flex min-h-[30px] shrink-0 items-center gap-1 rounded-full border border-emerald-400/40 px-2.5 text-[10px] font-medium uppercase tracking-[0.1em] text-emerald-200"
+                          >
+                            <X className="h-3 w-3" /> {t('couponRemove')}
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex gap-2">
+                          <input
+                            type="text"
+                            maxLength={24}
+                            value={couponInput}
+                            onChange={(e) => {
+                              setCouponInput(
+                                e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, '')
+                              );
+                              if (couponError) setCouponError('');
+                            }}
+                            placeholder="ZARIROYAL100"
+                            aria-label={t('havePromoCode')}
+                            className="min-h-[42px] min-w-0 flex-1 rounded-lg border px-3 font-mono text-xs tracking-wider"
+                            style={{
+                              borderColor: 'var(--portal-border)',
+                              backgroundColor: 'var(--portal-bg)',
+                              color: 'var(--portal-ink)',
+                            }}
+                          />
+                          <button
+                            type="button"
+                            disabled={couponLoading || !couponInput.trim()}
+                            onClick={() =>
+                              void validateCouponForSelection(couponInput, selectedTier, currency)
+                            }
+                            className="zari-btn-secondary inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-lg border px-4 text-[11px] font-semibold uppercase tracking-[0.14em] disabled:opacity-50"
+                          >
+                            {couponLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                            {t('couponApply')}
+                          </button>
+                        </div>
+                      )}
+
+                      {couponError && (
+                        <p role="alert" className="text-[11px] text-amber-300">
+                          {couponError}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+
                 <div>
                   <p
                     className="text-[10px] font-medium uppercase tracking-[0.2em]"
                     style={{ color: 'var(--portal-accent)' }}
                   >
-                    Step 1 · Business UPI Payment
+                    {isFreeWithCoupon ? t('couponFreeStepLabel') : 'Step 1 · Business UPI Payment'}
                   </p>
-                  <h2 className="mt-0.5 font-serif text-xl font-medium">Pay {formattedPrice}</h2>
+                  <h2 className="mt-0.5 flex flex-wrap items-baseline gap-2 font-serif text-xl font-medium">
+                    {isCouponActiveForSelection && appliedCoupon ? (
+                      <>
+                        <span className="text-base line-through opacity-55">
+                          {formattedBasePrice}
+                        </span>
+                        <span style={{ color: 'var(--portal-accent-strong)' }}>
+                          → {formattedPrice}
+                        </span>
+                      </>
+                    ) : (
+                      <>Pay {formattedPrice}</>
+                    )}
+                  </h2>
                   {isUpgradeFromPaid && (
                     <p className="mt-1 text-[11px]" style={{ color: 'var(--portal-ink-muted)' }}>
                       {t('upgradeDiffNote')}: {selectedTier.toUpperCase()} ({formattedFullPrice}) −{' '}
                       {currentTier.toUpperCase()} ({formattedCurrentPrice}) ={' '}
-                      <strong style={{ color: 'var(--portal-accent-strong)' }}>{formattedPrice}</strong>
+                      <strong style={{ color: 'var(--portal-accent-strong)' }}>{formattedBasePrice}</strong>
                     </p>
                   )}
                 </div>
 
-                {upiUri && qrMatrix ? (
+                {isFreeWithCoupon ? (
+                  <div className="flex flex-col gap-3">
+                    {!user && (
+                      <button
+                        type="button"
+                        onClick={signInGoogle}
+                        className="zari-btn-secondary min-h-[44px] rounded-full border text-xs font-medium uppercase tracking-[0.14em]"
+                      >
+                        Sign in with Google
+                      </button>
+                    )}
+                    {errorMsg && (
+                      <div className="rounded-xl border border-amber-400/35 bg-amber-500/10 px-3.5 py-2.5 text-left text-[11px] leading-relaxed text-amber-200">
+                        <p className="font-medium">{errorMsg}</p>
+                        {errorHint && <p className="mt-0.5 text-amber-100/75">{errorHint}</p>}
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      disabled={submitting}
+                      onClick={() => void submitOrderToServer({ freeCouponOnly: true })}
+                      className="zari-btn-primary inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full border text-xs font-semibold uppercase tracking-[0.14em] disabled:opacity-50"
+                    >
+                      <Sparkles className="h-4 w-4" />
+                      {submitting ? 'Publishing...' : t('publishFreeWithCoupon')}
+                    </button>
+                  </div>
+                ) : upiUri && qrMatrix ? (
                   <>
                     <a
                       href={upiUri}
@@ -620,8 +993,8 @@ export function UpgradeCheckoutClient({
                   </div>
                 )}
 
-                {/* Step 2: UTR Confirmation Form (shown only when UPI is configured) */}
-                {upiUri && qrMatrix && (
+                {/* Step 2: UTR Confirmation Form (shown only when UPI is configured and payable > 0) */}
+                {!isFreeWithCoupon && upiUri && qrMatrix && (
                 <form
                   onSubmit={handleSubmitOrder}
                   className="flex flex-col gap-3 border-t pt-4"
@@ -697,8 +1070,9 @@ export function UpgradeCheckoutClient({
                   )}
 
                   <button
-                    type="submit"
+                    type="button"
                     disabled={submitting || uploadingReceipt}
+                    onClick={() => void submitOrderToServer({ freeCouponOnly: false })}
                     className="zari-btn-primary min-h-[48px] rounded-full border text-xs font-semibold uppercase tracking-[0.14em] disabled:opacity-50"
                   >
                     {submitting ? 'Submitting...' : t('submitUtr')}
