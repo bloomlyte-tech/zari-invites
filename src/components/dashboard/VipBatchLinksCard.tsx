@@ -122,7 +122,7 @@ export function VipBatchLinksCard({
         >
           <Lock className="h-6 w-6" style={{ color: 'var(--portal-accent)' }} aria-hidden="true" />
           <p className="max-w-md text-xs leading-relaxed" style={{ color: 'var(--portal-ink-muted)' }}>
-            Personalized guest greeting links (<code>?to=Sharma+Family</code>) and batch WhatsApp sharing are unlocked on Royal and Concierge tiers.
+            Personalized guest greeting links (<code>?to=Sharma%20Family</code>) and batch WhatsApp sharing are unlocked on Royal and Concierge tiers.
           </p>
           <Link
             href={`/upgrade/${encodeURIComponent(slug)}?tier=royal`}

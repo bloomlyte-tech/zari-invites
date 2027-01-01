@@ -422,6 +422,10 @@ export function ThemesCatalog({
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
             {results.map((theme) => {
               const demoSlug = SHOWCASE_DEMO_BY_THEME_ID[theme.id]?.slug ?? theme.id;
+              const demoHref =
+                theme.id === 'destination-passport-pass'
+                  ? `/demo/${demoSlug}?to=Sharma%20Family`
+                  : `/demo/${demoSlug}`;
               const glowClass =
                 theme.requiredTier === 'concierge'
                   ? 'zari-glow-concierge'
@@ -450,7 +454,7 @@ export function ThemesCatalog({
                     style={{ backgroundColor: theme.palette.doorPrimary }}
                   >
                     <Link
-                      href={`/demo/${demoSlug}`}
+                      href={demoHref}
                       className="relative aspect-[3/4] w-full overflow-hidden"
                     >
                       <TemplateCardPreview theme={theme} />
@@ -467,7 +471,7 @@ export function ThemesCatalog({
                     </div>
 
                     <Link
-                      href={`/demo/${demoSlug}`}
+                      href={demoHref}
                       className="border-t px-2.5 py-2.5 text-start"
                       style={{
                         borderColor: 'var(--border-subtle)',

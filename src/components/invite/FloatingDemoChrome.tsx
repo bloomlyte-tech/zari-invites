@@ -11,55 +11,99 @@ interface FloatingDemoChromeProps {
 }
 
 /**
- * CR-37A / BUG-21 #4: Auto-dimming floating `Use This Design →` micro-chip.
- * Top-left Back control now lives cleanly inside ScrollStory's single unified header bar.
+ * CR-37A / BUG-21 #4 / BUG-23 #4: Auto-hiding floating `Use This Design →` chip.
+ * Hides while any RSVP/form input is focused OR while the RSVP/bottom CTA section
+ * is in the viewport; reappears only when BOTH conditions clear (prevents blur flicker).
  */
 export function FloatingDemoChrome({ templateId }: FloatingDemoChromeProps) {
   const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
     let idleTimer: number | null = null;
-    let inlineCtaVisible = false;
+    let bottomCtaVisible = false;
+    let inputFocused = false;
+    let scrolling = false;
 
-    const inlineEl = document.querySelector('[data-inline-demo-cta="true"]');
     const isShortPage = () =>
       document.documentElement.scrollHeight <= window.innerHeight + 120;
 
+    const isEditableTarget = (target: EventTarget | null) => {
+      if (!(target instanceof HTMLElement)) return false;
+      const tag = target.tagName;
+      return (
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        target.isContentEditable
+      );
+    };
+
+    const syncVisibility = () => {
+      setHidden(bottomCtaVisible || inputFocused || scrolling || isShortPage());
+    };
+
+    const visibleSet = new Set<Element>();
+    const targets = Array.from(
+      document.querySelectorAll('[data-inline-demo-cta="true"], #rsvp, form[data-rsvp-form="true"]')
+    );
+
     let observer: IntersectionObserver | null = null;
-    if (inlineEl && typeof IntersectionObserver !== 'undefined') {
+    if (targets.length > 0 && typeof IntersectionObserver !== 'undefined') {
       observer = new IntersectionObserver(
         (entries) => {
-          inlineCtaVisible = entries.some((entry) => entry.isIntersecting);
-          if (inlineCtaVisible) {
-            setHidden(true);
-          } else {
-            setHidden(false);
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              visibleSet.add(entry.target);
+            } else {
+              visibleSet.delete(entry.target);
+            }
           }
+          bottomCtaVisible = visibleSet.size > 0;
+          syncVisibility();
         },
         { threshold: 0.05 }
       );
-      observer.observe(inlineEl);
-    } else if (isShortPage()) {
-      inlineCtaVisible = true;
-      const frameId = window.requestAnimationFrame(() => setHidden(true));
-      return () => window.cancelAnimationFrame(frameId);
+      for (const el of targets) observer.observe(el);
     }
 
-    const onScroll = () => {
-      if (inlineCtaVisible || isShortPage()) {
-        setHidden(true);
-        return;
+    const onFocusIn = (e: FocusEvent) => {
+      if (isEditableTarget(e.target)) {
+        inputFocused = true;
+        syncVisibility();
       }
-      setHidden(true);
+    };
+
+    const onFocusOut = () => {
+      // Wait a tick so moving focus from one RSVP field to the next never flickers the pill
+      window.setTimeout(() => {
+        inputFocused = isEditableTarget(document.activeElement);
+        syncVisibility();
+      }, 60);
+    };
+
+    const onScroll = () => {
+      scrolling = true;
+      syncVisibility();
       if (idleTimer !== null) window.clearTimeout(idleTimer);
       idleTimer = window.setTimeout(() => {
-        if (!inlineCtaVisible) setHidden(false);
+        scrolling = false;
+        syncVisibility();
       }, 950);
     };
 
+    // Initial check
+    inputFocused = isEditableTarget(document.activeElement);
+    const frameId = window.requestAnimationFrame(syncVisibility);
+
+    document.addEventListener('focusin', onFocusIn);
+    document.addEventListener('focusout', onFocusOut);
     window.addEventListener('scroll', onScroll, { passive: true });
+
     return () => {
+      window.cancelAnimationFrame(frameId);
       observer?.disconnect();
+      document.removeEventListener('focusin', onFocusIn);
+      document.removeEventListener('focusout', onFocusOut);
       window.removeEventListener('scroll', onScroll);
       if (idleTimer !== null) window.clearTimeout(idleTimer);
     };

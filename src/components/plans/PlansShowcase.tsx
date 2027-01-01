@@ -81,7 +81,7 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
   return (
     <main
       dir="ltr"
-      className="flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden [@media(max-height:639px)]:h-auto [@media(max-height:639px)]:max-h-none [@media(max-height:639px)]:min-h-[100dvh] [@media(max-height:639px)]:overflow-y-auto lg:h-auto lg:max-h-none lg:min-h-[100dvh] lg:overflow-visible"
+      className="flex min-h-[100dvh] flex-col overflow-x-clip"
       style={{ backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
     >
       <PortalHeader uiConfig={uiConfig} />
@@ -137,11 +137,11 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
           )}
         </section>
 
-        {/* Horizontal snap-scroll carousel fitting remaining 100dvh; outer-ring-only conic trail */}
+        {/* Horizontal snap-scroll carousel with zero vertical clipping (BUG-23 #1) */}
         <div
           ref={scrollRef}
           onScroll={handleCarouselScroll}
-          className="-mx-4 my-1 flex min-h-0 flex-1 snap-x snap-mandatory items-stretch gap-4 overflow-x-auto overflow-y-hidden px-4 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-auto lg:my-8 lg:w-full lg:max-w-4xl lg:flex-none lg:grid lg:grid-cols-2 lg:gap-6 lg:overflow-visible lg:px-0 lg:py-0"
+          className="-mx-4 my-1 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto px-4 py-2 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-auto lg:my-8 lg:w-full lg:max-w-4xl lg:grid lg:grid-cols-2 lg:gap-6 lg:overflow-visible lg:px-0 lg:py-0"
         >
           {PLAN_DETAILS.map((plan, idx) => {
             const amount = priceMap[plan.tier];
@@ -247,7 +247,7 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
                     </>
                     ) : (
                       <Link
-                        href={`/demo/${plan.demoSlug}?to=Sharma+Family`}
+                        href={`/demo/${plan.demoSlug}?to=Sharma%20Family`}
                         className="zari-btn-secondary inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border px-4 text-[10px] font-medium uppercase tracking-[0.14em]"
                       >
                         <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

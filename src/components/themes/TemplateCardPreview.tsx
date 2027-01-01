@@ -393,6 +393,81 @@ export function TemplateCardPreview({
     );
   }
 
+  if (theme.id === 'gulbahar-velvet-seal') {
+    return (
+      <div
+        className="relative flex h-full w-full items-center justify-center overflow-hidden"
+        style={{
+          background: 'radial-gradient(circle at 50% 34%, #5A1626 0%, #3A0C18 54%, #24060E 100%)',
+        }}
+      >
+        <svg viewBox="0 0 240 320" className="h-full w-full" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="gulbahar-glow" cx="50%" cy="46%" r="44%">
+              <stop offset="0%" stopColor="#F2D88F" stopOpacity="0.42" />
+              <stop offset="55%" stopColor="#D9A7A0" stopOpacity="0.14" />
+              <stop offset="100%" stopColor="#24060E" stopOpacity="0" />
+            </radialGradient>
+            <linearGradient id="gulbahar-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#F2D88F" />
+              <stop offset="55%" stopColor="#C8A24A" />
+              <stop offset="100%" stopColor="#9A7622" />
+            </linearGradient>
+          </defs>
+          <rect width="240" height="320" fill="url(#gulbahar-glow)" />
+          {/* Outer girih hairline border */}
+          <rect x="12" y="12" width="216" height="296" rx="10" fill="none" stroke="url(#gulbahar-gold)" strokeWidth="1.2" opacity="0.7" />
+          <rect x="20" y="20" width="200" height="280" rx="6" fill="none" stroke="#D9A7A0" strokeWidth="0.6" strokeDasharray="3 3" opacity="0.42" />
+          {/* Corner 8-point geometric accents */}
+          {[
+            [28, 28],
+            [212, 28],
+            [28, 292],
+            [212, 292],
+          ].map(([cx, cy]) => (
+            <g key={`${cx}-${cy}`} transform={`translate(${cx} ${cy})`} fill="none" stroke="#C8A24A" strokeWidth="0.9" opacity="0.75">
+              <rect x="-5" y="-5" width="10" height="10" />
+              <rect x="-5" y="-5" width="10" height="10" transform="rotate(45)" />
+            </g>
+          ))}
+          {/* Scalloped ogee envelope seam lines */}
+          <path d="M26 238 L120 144 L214 238" fill="none" stroke="url(#gulbahar-gold)" strokeWidth="1.1" opacity="0.65" />
+          <path d="M26 84 L120 176 L214 84" fill="#2A0812" fillOpacity="0.45" stroke="url(#gulbahar-gold)" strokeWidth="1.1" opacity="0.72" />
+          {/* Luminous rose-blush & antique-gold wax seal medallion */}
+          <g transform="translate(120 160)">
+            <circle r="34" fill="#24060E" fillOpacity="0.55" stroke="url(#gulbahar-gold)" strokeWidth="1.4" />
+            <circle r="27" fill="#B47E78" fillOpacity="0.28" stroke="#F2D88F" strokeWidth="0.7" />
+            <rect x="-20" y="-20" width="40" height="40" fill="none" stroke="#C8A24A" strokeWidth="0.65" opacity="0.55" />
+            <rect x="-20" y="-20" width="40" height="40" fill="none" stroke="#C8A24A" strokeWidth="0.65" opacity="0.55" transform="rotate(45)" />
+            <text
+              x="0"
+              y="6"
+              textAnchor="middle"
+              fill="#FAF3E9"
+              fontSize="16"
+              fontFamily="Georgia, serif"
+              letterSpacing="2"
+            >
+              GV
+            </text>
+          </g>
+          <text
+            x="120"
+            y="264"
+            textAnchor="middle"
+            fill="#F2D88F"
+            fontSize="8.5"
+            letterSpacing="3.4"
+            fontFamily="Georgia, serif"
+            opacity="0.92"
+          >
+            GULBAHAR
+          </text>
+        </svg>
+      </div>
+    );
+  }
+
   if (heroPlate) {
     return (
       <>
