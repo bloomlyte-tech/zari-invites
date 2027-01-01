@@ -63,6 +63,7 @@ export async function PATCH(req: NextRequest) {
 
   try {
     const result = await adminDb.runTransaction(async (tx) => {
+      // 1. All reads first (Firestore requires every read before any write)
       const orderSnap = await tx.get(orderRef);
       if (!orderSnap.exists) {
         return { status: 404 as const, error: 'Order not found.' };
@@ -94,25 +95,25 @@ export async function PATCH(req: NextRequest) {
       const validityDays = settings.limits[planTier]?.validityDays ?? 180;
       const expiresAt = new Date(Date.now() + validityDays * 86400 * 1000).toISOString();
 
+      const inviteRef = slug ? adminDb.collection('invitations').doc(slug) : null;
+      const inviteSnap = inviteRef ? await tx.get(inviteRef) : null;
+
+      // 2. All writes after reads
       tx.update(orderRef, {
         status: 'approved',
         reviewedBy: auth.uid,
         reviewedAt: nowIso,
       });
 
-      if (slug) {
-        const inviteRef = adminDb.collection('invitations').doc(slug);
-        const inviteSnap = await tx.get(inviteRef);
-        if (inviteSnap.exists) {
-          tx.update(inviteRef, {
-            planTier,
-            watermarkEnabled: false,
-            status: 'published',
-            paymentStatus: 'paid',
-            expiresAt,
-            updatedAt: nowIso,
-          });
-        }
+      if (inviteRef && inviteSnap?.exists) {
+        tx.update(inviteRef, {
+          planTier,
+          watermarkEnabled: false,
+          status: 'published',
+          paymentStatus: 'paid',
+          expiresAt,
+          updatedAt: nowIso,
+        });
       }
 
       return {
