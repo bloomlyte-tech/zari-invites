@@ -414,7 +414,7 @@ export function CourtyardMosaicLayout(props: InnerLayoutProps) {
 
       {/* 3. EXTRAS — Blessings, Story, Ambience, Scratch, Gallery */}
       {showExtras && (
-        <div id="chapter-extras" className={`relative z-10 flex flex-col ${panelMinH}`}>
+        <div className={`relative z-10 scroll-mt-20 flex flex-col ${panelMinH}`}>
           {capabilities.oneTapBlessings && <OneTapBlessings slug={invitation.slug} isDemo={isDemo} palette={palette} dict={dict} tradition={theme.tradition} />}
           {capabilities.storyTimeline && <StoryTimeline milestones={invitation.storyMilestones} palette={palette} dict={dict} />}
 
@@ -464,7 +464,7 @@ export function CourtyardMosaicLayout(props: InnerLayoutProps) {
 
       {/* 4. RSVP & Travel Concierge */}
       {showRsvp && (
-        <div id="chapter-rsvp" className={`relative z-10 flex flex-col ${panelMinH}`}>
+        <div id="chapter-rsvp" className={`relative z-10 scroll-mt-20 flex flex-col ${panelMinH}`}>
           {invitation.interactiveExtras.rsvpEnabled && (
             <section className="px-5 py-10">
               <RsvpStationeryForm rsvp={rsvp} palette={palette} dict={dict} songRequestEnabled={capabilities.songRequest} variant="postcard" />

@@ -20,6 +20,19 @@ interface TopJumpChipProps {
  */
 export function TopJumpChip({ sections, jumpLabel = 'Jump to' }: TopJumpChipProps) {
   const [open, setOpen] = useState(false);
+  const [availableIds, setAvailableIds] = useState<string[]>(sections.map((s) => s.id));
+
+  const toggleMenu = () => {
+    if (!open && typeof document !== 'undefined') {
+      const present = sections
+        .filter((s) => s.id === 'cover' || Boolean(document.getElementById(`chapter-${s.id}`)))
+        .map((s) => s.id);
+      setAvailableIds(present.length > 0 ? present : sections.map((s) => s.id));
+    }
+    setOpen((v) => !v);
+  };
+
+  const visibleSections = sections.filter((s) => availableIds.includes(s.id));
 
   const jumpTo = (id: string) => {
     setOpen(false);
@@ -37,7 +50,7 @@ export function TopJumpChip({ sections, jumpLabel = 'Jump to' }: TopJumpChipProp
     <div className="relative" dir="ltr">
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={toggleMenu}
         aria-expanded={open}
         className="inline-flex h-10 touch-manipulation items-center gap-1 rounded-full border border-amber-300/25 bg-black/50 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-100 backdrop-blur-md transition-colors hover:bg-black/70"
       >
@@ -50,7 +63,7 @@ export function TopJumpChip({ sections, jumpLabel = 'Jump to' }: TopJumpChipProp
 
       {open && (
         <div className="absolute left-1/2 top-[calc(100%+6px)] z-50 min-w-[138px] -translate-x-1/2 rounded-2xl border border-[#C8A24A]/45 bg-[#0B0B0C]/95 p-1.5 shadow-2xl backdrop-blur-md">
-          {sections.map((s) => (
+          {visibleSections.map((s) => (
             <button
               key={s.id}
               type="button"

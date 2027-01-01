@@ -1500,7 +1500,7 @@ function CreatorWizardInner() {
                             : 'border-[#C8A24A]/45 text-[#F2D88F]'
                         }`}
                       >
-                        {done ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : id === 'names' ? '1' : id === 'scan' ? '2' : id === 'copy' ? '3' : '4'}
+                        {done ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : id === 'scan' ? '1' : id === 'names' ? '2' : id === 'copy' ? '3' : '4'}
                       </span>
                       <div className="min-w-0">
                         <p className="truncate font-serif text-lg font-medium leading-tight text-[#FAF6F0]">

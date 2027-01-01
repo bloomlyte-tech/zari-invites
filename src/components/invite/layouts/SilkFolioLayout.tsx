@@ -258,7 +258,7 @@ export function SilkFolioLayout(props: InnerLayoutProps) {
       )}
 
       {invitation.interactiveExtras.rsvpEnabled && (
-        <section className="px-7 py-10">
+        <section id="chapter-rsvp" className="scroll-mt-20 px-7 py-10">
           <RsvpStationeryForm rsvp={rsvp} palette={palette} dict={dict} songRequestEnabled={capabilities.songRequest} variant="farman" />
         </section>
       )}

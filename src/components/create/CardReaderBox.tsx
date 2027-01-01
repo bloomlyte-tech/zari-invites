@@ -2,8 +2,9 @@
 
 import { useRef, useState } from 'react';
 import { z } from 'zod';
-import { Check, Copy, ExternalLink, FileJson, FileUp, Sparkles, Upload, X } from 'lucide-react';
+import { Check, ClipboardPaste, Copy, ExternalLink, FileJson, FileUp, Sparkles, Trash2, Upload, X } from 'lucide-react';
 import { ZariLoader } from '@/components/brand/ZariLoader';
+import { sanitizeAiJsonInput } from '@/lib/utils/sanitizeAiJson';
 
 export interface ParsedCardData {
   brideName?: string;
@@ -135,9 +136,7 @@ async function compressImageForVercel(file: File): Promise<File> {
 }
 
 function stripMarkdownFences(raw: string): string {
-  const trimmed = raw.trim();
-  const m = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(trimmed);
-  return m ? m[1].trim() : trimmed;
+  return sanitizeAiJsonInput(raw);
 }
 
 /**
@@ -470,6 +469,47 @@ export function CardReaderBox({
                 <ExternalLink className="h-3 w-3" />
               </a>
             ))}
+          </div>
+
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F2D88F]">
+              JSON Reply
+            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={async () => {
+                  setErrorMsg('');
+                  try {
+                    const clip = await navigator.clipboard.readText();
+                    if (!clip.trim()) {
+                      setErrorMsg('Clipboard is empty — copy the JSON reply first.');
+                      return;
+                    }
+                    setJsonText(clip);
+                    parseExternalJson(clip);
+                  } catch {
+                    setErrorMsg('Clipboard read blocked — tap inside the box and paste manually.');
+                  }
+                }}
+                className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-[#C8A24A]/45 px-2.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#F2D88F] hover:bg-[#C8A24A]/15"
+              >
+                <ClipboardPaste className="h-3 w-3" aria-hidden="true" />
+                Paste
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setJsonText('');
+                  setExtracted(null);
+                  setErrorMsg('');
+                }}
+                className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-[#C8A24A]/25 px-2.5 text-[10px] uppercase tracking-[0.1em] text-[#FAF6F0]/70 hover:text-[#FAF6F0]"
+              >
+                <Trash2 className="h-3 w-3" aria-hidden="true" />
+                Clear
+              </button>
+            </div>
           </div>
 
           <textarea

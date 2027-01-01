@@ -132,7 +132,7 @@ export function OneTapBlessings({
   }
 
   return (
-    <section className="relative z-10 px-5 pb-9">
+    <section id="chapter-extras" className="relative z-10 scroll-mt-20 px-5 pb-9">
       <p
         className="mb-3 text-center font-sans text-[11px] font-medium uppercase tracking-[0.22em]"
         style={{ color: palette.accent }}

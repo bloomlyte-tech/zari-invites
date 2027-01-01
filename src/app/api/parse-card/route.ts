@@ -193,8 +193,9 @@ export async function POST(req: NextRequest) {
       '{ "brideName": "", "groomName": "", "eventType": "", "headline": "", "city": "", "timezone": "IANA timezone if obvious e.g. Asia/Kolkata", "venue": "", "date": "YYYY-MM-DD", "time": "HH:MM", "scratchNote": "", "rsvpNote": "", "events": [{ "title": "", "date": "YYYY-MM-DD", "time": "HH:MM", "venueName": "", "address": "", "dressCode": "" }] }',
     ].join(' ');
 
+    const modelName = process.env.GEMINI_CARD_MODEL?.trim() || 'gemini-helium';
     const response = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: modelName,
       contents: [
         {
           role: 'user',
@@ -248,14 +249,14 @@ export async function POST(req: NextRequest) {
     let status = 502;
 
     if (lower.includes('api_key') || lower.includes('api key') || lower.includes('401') || lower.includes('unauthenticated')) {
-      diagnostic = 'GEMINI_API_KEY was rejected by Google AI. Verify the key in Vercel or use Import JSON.';
+      diagnostic = 'AI scanner key is invalid or missing — use Import JSON right beside this tab.';
     } else if (lower.includes('quota') || lower.includes('429') || lower.includes('resource_exhausted')) {
-      diagnostic = 'Gemini API quota reached. Use the free "Import JSON (Any AI App)" tab right beside this.';
+      diagnostic = 'AI scanner quota reached — switch to the free Import JSON tab right beside this.';
       status = 429;
     } else if (lower.includes('not found') || lower.includes('404') || lower.includes('model')) {
-      diagnostic = `Gemini model unavailable (${rawMsg.slice(0, 80)}). Use Import JSON right beside this.`;
-    } else if (rawMsg) {
-      diagnostic = `Scanner error: ${rawMsg.slice(0, 140)}`;
+      diagnostic = 'AI scanner model unavailable — switch to the free Import JSON tab right beside this.';
+    } else {
+      diagnostic = 'Could not scan card right now — try the free Import JSON tab right beside this.';
     }
 
     return NextResponse.json({ error: diagnostic }, { status });

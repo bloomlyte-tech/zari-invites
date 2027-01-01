@@ -251,7 +251,7 @@ export function ArchSanctuaryLayout(props: InnerLayoutProps) {
       )}
 
       {invitation.interactiveExtras.rsvpEnabled && (
-        <section className="px-5 py-10">
+        <section id="chapter-rsvp" className="scroll-mt-20 px-5 py-10">
           <RsvpStationeryForm rsvp={rsvp} palette={palette} dict={dict} songRequestEnabled={capabilities.songRequest} variant="arch" />
         </section>
       )}
