@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Check, Crown, Eye, MessageCircle, Sparkles } from 'lucide-react';
 import type { AppSettings, CurrencyCode, PlanTier } from '@/types/invitation';
 import { PRICING_PLANS, TOTAL_THEMES } from '@/lib/config/pricingPlans';
+import { trackStudioFunnelEvent } from '@/lib/analytics/studioFunnel';
 import { resolveUiConfig } from '@/lib/config/uiConfig';
 import { PortalHeader } from '@/components/ui/PortalHeader';
 import { ShimmerButton } from '@/components/ui/ShimmerButton';
@@ -220,6 +221,13 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
                         href={whatsappHref}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={() =>
+                          trackStudioFunnelEvent('studio_dfy_whatsapp_started', {
+                            templateId: plan.demoSlug,
+                            currentTier: 'browse',
+                            targetTier: 'concierge',
+                          })
+                        }
                         className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border border-emerald-400/55 bg-emerald-950/55 px-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-200 transition-colors hover:border-emerald-300"
                       >
                         <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

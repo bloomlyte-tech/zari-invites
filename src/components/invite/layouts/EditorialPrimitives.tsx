@@ -1,5 +1,6 @@
 'use client';
 
+import { containsRtlScript } from '@/lib/themes/openingInteraction';
 import type { ResolvedVerse } from './types';
 
 /** Crisp hairline diamond divider (never a raw <hr>) */
@@ -60,7 +61,7 @@ export function VerifiedVerseHeader({
   isRtl: boolean;
 }) {
   if (!verse) return null;
-  const verseRtl = Boolean(verse.isRtl || isRtl);
+  const verseRtl = Boolean(verse.isRtl || isRtl || containsRtlScript(verse.text));
   return (
     <div
       dir={verseRtl ? 'rtl' : 'ltr'}

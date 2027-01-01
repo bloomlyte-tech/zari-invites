@@ -192,6 +192,16 @@ export const TEMPLATE_SEARCH_TAGS: Record<string, string[]> = {
     'modern', 'secular', 'wedding', 'story', 'trivia', 'quiz', 'mini game', 'game',
     'minimal', 'modern', 'wax seal', 'envelope', 'engagement', 'free', 'fun',
   ],
+
+  // ── CONCIERGE STUDIO EDITIONS (CR-44a) ──────────────────────────────────────
+  'courtyard-lantern-atelier': [
+    'islamic', 'muslim', 'nikah', 'walima', 'mashrabiya', 'mughal courtyard',
+    'lantern atelier', 'emerald', 'concierge',
+  ],
+  'grand-premiere-gala': [
+    'movie', 'cinema inspired', 'film', 'gala', 'grand premiere', 'retro',
+    'secular only', 'no religious content', 'concierge',
+  ],
 };
 
 export function getTemplateSearchTags(themeId: string): string[] {

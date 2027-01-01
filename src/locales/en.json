@@ -260,5 +260,9 @@
   "sendWish": "Send Wish",
   "lateWishSuccess": "Thank you — your wish has been added!",
   "renewalNoticeDays": "Expires in {days}d · Renew via Concierge",
-  "renewalNoticeExpired": "Archive window ending · Contact Concierge to renew"
+  "renewalNoticeExpired": "Archive window ending · Contact Concierge to renew",
+  "audioNoteUnavailable": "Audio note unavailable",
+  "readTranscript": "Read transcript",
+  "hideTranscript": "Hide transcript",
+  "whatsappConsentNote": "Tapping WhatsApp opens your chat with templateId, couple names, event dates, and host contact shared for styling support."
 }

@@ -260,5 +260,9 @@
   "sendWish": "शुभकामना भेजें",
   "lateWishSuccess": "धन्यवाद — आपकी शुभकामना जोड़ दी गई है!",
   "renewalNoticeDays": "{days} दिन में समाप्त · रिन्यू करें",
-  "renewalNoticeExpired": "आर्काइव अवधि समाप्त · रिन्यू के लिए संपर्क करें"
+  "renewalNoticeExpired": "आर्काइव अवधि समाप्त · रिन्यू के लिए संपर्क करें",
+  "audioNoteUnavailable": "ऑडियो नोट उपलब्ध नहीं है",
+  "readTranscript": "लिखित संदेश पढ़ें",
+  "hideTranscript": "संदेश छिपाएँ",
+  "whatsappConsentNote": "WhatsApp खोलने पर स्टाइलिंग सहायता के लिए templateId, जोड़े के नाम, तारीखें और संपर्क जानकारी साझा की जाएगी।"
 }

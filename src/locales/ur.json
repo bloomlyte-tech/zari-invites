@@ -260,5 +260,9 @@
   "sendWish": "دعا بھیجیں",
   "lateWishSuccess": "شکریہ — آپ کی دعا شامل کر دی گئی ہے!",
   "renewalNoticeDays": "{days} دن باقی · تجدید کریں",
-  "renewalNoticeExpired": "آرکائیو مدت ختم · تجدید کے لیے رابطہ کریں"
+  "renewalNoticeExpired": "آرکائیو مدت ختم · تجدید کے لیے رابطہ کریں",
+  "audioNoteUnavailable": "آڈیو نوٹ دستیاب نہیں ہے",
+  "readTranscript": "تحریری متن پڑھیں",
+  "hideTranscript": "متن چھپائیں",
+  "whatsappConsentNote": "واٹس ایپ کھولنے پر templateId، جوڑے کے نام، تاریخیں اور رابطہ معلومات اسٹائلنگ مدد کے لیے شیئر ہوں گی۔"
 }

@@ -71,6 +71,14 @@ export function RsvpStationeryForm({
   return (
     <div className={frameStyle.className} style={frameStyle.style}>
       <div className="mb-7 text-center">
+        {variant === 'ticket' && (
+          <p
+            className="mb-2 inline-block rounded-sm border border-dashed px-3 py-0.5 font-sans text-[9px] font-bold uppercase tracking-[0.28em]"
+            style={{ borderColor: palette.accent, color: palette.accent }}
+          >
+            Admit One · VIP Pass
+          </p>
+        )}
         <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.28em]" style={{ color: palette.accent }}>
           {dict.rsvp}
         </p>

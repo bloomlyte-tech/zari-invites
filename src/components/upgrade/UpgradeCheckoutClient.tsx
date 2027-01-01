@@ -31,6 +31,7 @@ import {
   TIER_RANK,
   getUpgradeDifferentialAmount,
 } from '@/lib/config/pricingPlans';
+import { trackStudioFunnelEvent } from '@/lib/analytics/studioFunnel';
 import {
   UPGRADE_TIERS,
   buildUpiIntentUrl,
@@ -418,7 +419,16 @@ export function UpgradeCheckoutClient({
                     type="button"
                     disabled={isCurrent}
                     onClick={() => {
-                      if (!isCurrent) setSelectedTier(tier.id);
+                      if (!isCurrent) {
+                        setSelectedTier(tier.id);
+                        if (tier.id === 'concierge' || currentRank > 0) {
+                          trackStudioFunnelEvent('studio_upgrade_differential_tapped', {
+                            templateId: slug,
+                            currentTier,
+                            targetTier: tier.id,
+                          });
+                        }
+                      }
                     }}
                     className={`flex w-full flex-col gap-2 rounded-2xl border p-4 text-left transition ${
                       isCurrent ? 'cursor-default opacity-80' : ''
@@ -594,11 +604,21 @@ export function UpgradeCheckoutClient({
                       href={globalWhatsAppUrl}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={() =>
+                        trackStudioFunnelEvent('studio_dfy_whatsapp_started', {
+                          templateId: slug,
+                          currentTier,
+                          targetTier: selectedTier,
+                        })
+                      }
                       className="mt-3.5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#1F8A4C] px-4 text-xs font-semibold uppercase tracking-[0.14em] text-white"
                     >
                       <MessageCircle className="h-4 w-4" />
                       WhatsApp Concierge Assistance
                     </a>
+                    <p className="mt-2 text-[10px] leading-relaxed opacity-80">
+                      {t('whatsappConsentNote')}
+                    </p>
                   </div>
                 )}
 
@@ -713,11 +733,21 @@ export function UpgradeCheckoutClient({
                   href={globalWhatsAppUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() =>
+                    trackStudioFunnelEvent('studio_dfy_whatsapp_started', {
+                      templateId: slug,
+                      currentTier,
+                      targetTier: selectedTier,
+                    })
+                  }
                   className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#1F8A4C] px-4 text-xs font-semibold uppercase tracking-[0.14em] text-white"
                 >
                   <MessageCircle className="h-4 w-4" />
                   Request {currency} Payment Link
                 </a>
+                <p className="text-[10px] leading-relaxed" style={{ color: 'var(--portal-ink-muted)' }}>
+                  {t('whatsappConsentNote')}
+                </p>
               </section>
             )}
           </>

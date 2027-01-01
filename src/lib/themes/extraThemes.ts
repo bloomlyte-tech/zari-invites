@@ -1,4 +1,4 @@
-import type { ThemeConfig } from './registry';
+import type { RawThemeConfig } from './registry';
 
 /**
  * 17 Additional Bespoke Multicultural Templates (US-11) bringing Zari to
@@ -9,7 +9,7 @@ import type { ThemeConfig } from './registry';
  * All Islamic themes are strictly non-figurative (geometric/architectural/botanical).
  * All templates default `sacredHeader` to `'none'` or `'botanical'` (opt-in rule).
  */
-export const EXTRA_THEMES: ThemeConfig[] = [
+export const EXTRA_THEMES: RawThemeConfig[] = [
   // ─── HINDU (+2 → 5 total) ────────────────────────────────────────────────────
   {
     id: 'banarasi-brocade-lotus',
@@ -1147,6 +1147,84 @@ export const EXTRA_THEMES: ThemeConfig[] = [
       doorPrimary: '#1F1E22',
       doorSecondary: '#0E0E10',
       sealBg: '#D6A096',
+      isDarkCard: true,
+    },
+  },
+
+  // ── CONCIERGE STUDIO EDITIONS (CR-44a) ──────────────────────────────────────
+  {
+    id: 'courtyard-lantern-atelier',
+    name: 'Emerald Courtyard Lantern Atelier',
+    subtitle: 'Midnight emerald courtyard, geometric brass lantern frame & warm alabaster',
+    tradition: 'islamic',
+    requiredTier: 'concierge',
+    innerLayout: 'arch-sanctuary',
+    defaultOpening: 'lotus-bloom',
+    openingInteraction: 'tap',
+    defaultSacredHeader: 'none',
+    rtlReady: true,
+    confettiPreset: 'emerald-gold',
+    confettiColors: ['#C8A24A', '#F5EFE4', '#1F5A4B', '#E8CE82'],
+    motifLabel: 'Concierge Studio · Emerald Courtyard',
+    ornamentStyle: 'jaali',
+    dayNightSupported: false,
+    artAssets: {},
+    experience: {
+      atmosphere: 'lantern-embers',
+      heroMode: 'framed',
+      innerGatefold: false,
+      pocketDockStyle: 'none',
+      showSkipOpening: true,
+    },
+    palette: {
+      backdrop: '#081713',
+      surface: '#0E2620',
+      surfaceAlt: '#14332B',
+      ink: '#F5EFE4',
+      inkMuted: '#D6CFC0',
+      accent: '#C8A24A',
+      accentSoft: 'rgba(200, 162, 74, 0.36)',
+      doorPrimary: '#123129',
+      doorSecondary: '#091A16',
+      sealBg: '#C8A24A',
+      isDarkCard: true,
+    },
+  },
+  {
+    id: 'grand-premiere-gala',
+    name: 'Classic Cinema Gala Credits',
+    subtitle: 'Velvet crimson marquee, tungsten gold credits & Admit One reply pass',
+    tradition: 'secular',
+    requiredTier: 'concierge',
+    innerLayout: 'editorial-gazette',
+    defaultOpening: 'palm-fan',
+    openingInteraction: 'tap',
+    defaultSacredHeader: 'none',
+    rtlReady: false,
+    confettiPreset: 'royal-burgundy',
+    confettiColors: ['#D8B25E', '#F5EFE4', '#4A0F1A', '#8C2336'],
+    motifLabel: 'Concierge Studio · Premiere Gala',
+    ornamentStyle: 'editorial',
+    dayNightSupported: false,
+    artAssets: {},
+    experience: {
+      atmosphere: 'starlight-glint',
+      heroMode: 'framed',
+      innerGatefold: false,
+      pocketDockStyle: 'none',
+      showSkipOpening: true,
+    },
+    palette: {
+      backdrop: '#0A090B',
+      surface: '#121114',
+      surfaceAlt: '#4A0F1A',
+      ink: '#F5EFE4',
+      inkMuted: '#E0D6C6',
+      accent: '#D8B25E',
+      accentSoft: 'rgba(216, 178, 94, 0.38)',
+      doorPrimary: '#4A0F1A',
+      doorSecondary: '#1A080C',
+      sealBg: '#D8B25E',
       isDarkCard: true,
     },
   },

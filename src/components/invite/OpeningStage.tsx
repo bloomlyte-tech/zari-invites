@@ -7,7 +7,7 @@ import { ArrowDown, MoveHorizontal, RotateCw, Volume2, VolumeX, Wind } from 'luc
 import type { OpeningStyle, SacredHeader } from '@/types/invitation';
 import type { ThemeConfig } from '@/lib/themes/registry';
 import type { Dictionary } from '@/lib/i18n';
-import { getOpeningHintLabel, getOpeningInteraction } from '@/lib/themes/openingInteraction';
+import { getOpeningHintLabel } from '@/lib/themes/openingInteraction';
 import { MonogramCrest } from './MonogramCrest';
 import { SacredHeaderMark } from './SacredHeaderMark';
 import { DiyaIgnition } from './rituals/DiyaIgnition';
@@ -236,7 +236,7 @@ export function OpeningStage({
   const [holdProgress, setHoldProgress] = useState(0); // 0..1 (450ms press-and-hold)
   const didDragRef = useRef(false);
 
-  const interaction = getOpeningInteraction(openingStyle);
+  const interaction = theme.openingInteraction;
   const gestureHint = {
     kind: interaction,
     label: getOpeningHintLabel(interaction, dict),
@@ -371,6 +371,9 @@ export function OpeningStage({
   const hasBackdropImg = Boolean(artAssets.backdropImage) && !backdropErr;
   const hasPaperImg = Boolean(artAssets.paperTexture) && !paperErr;
   const hasSealImg = Boolean(artAssets.waxSealImage) && !sealErr;
+
+  // Under prefers-reduced-motion: reduce, render post-opening cover/hero immediately at opacity: 1 (CR-44a)
+  if (prefersReduced) return null;
 
   return (
     <AnimatePresence>

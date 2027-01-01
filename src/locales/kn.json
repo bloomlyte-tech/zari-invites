@@ -260,5 +260,9 @@
   "sendWish": "ಶುಭಾಶಯ ಕಳುಹಿಸಿ",
   "lateWishSuccess": "ಧನ್ಯವಾದಗಳು — ನಿಮ್ಮ ಶುಭಾಶಯ ಸೇರಿಸಲಾಗಿದೆ!",
   "renewalNoticeDays": "{days} ದಿನಗಳಲ್ಲಿ ಮುಕ್ತಾಯ · ನವೀಕರಿಸಿ",
-  "renewalNoticeExpired": "ಆರ್ಕೈವ್ ಅವಧಿ ಮುಗಿದಿದೆ · ನವೀಕರಿಸಲು ಸಂಪರ್ಕಿಸಿ"
+  "renewalNoticeExpired": "ಆರ್ಕೈವ್ ಅವಧಿ ಮುಗಿದಿದೆ · ನವೀಕರಿಸಲು ಸಂಪರ್ಕಿಸಿ",
+  "audioNoteUnavailable": "ಆಡಿಯೋ ಟಿಪ್ಪಣಿ ಲಭ್ಯವಿಲ್ಲ",
+  "readTranscript": "ಲಿಖಿತ ಪಠ್ಯ ಓದಿ",
+  "hideTranscript": "ಪಠ್ಯ ಮರೆಮಾಡಿ",
+  "whatsappConsentNote": "WhatsApp ತೆರೆಯುವುದರಿಂದ ಸ್ಟೈಲಿಂಗ್ ಸಹಾಯಕ್ಕಾಗಿ templateId, ಹೆಸರುಗಳು, ದಿನಾಂಕಗಳು ಮತ್ತು ಸಂಪರ್ಕ ಮಾಹಿತಿ ಹಂಚಿಕೊಳ್ಳಲಾಗುತ್ತದೆ."
 }

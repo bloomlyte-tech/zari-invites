@@ -46,3 +46,14 @@ export function getOpeningHintLabel(
       return dict.hintTapToOpen || 'Tap to open';
   }
 }
+
+const RTL_SCRIPT_REGEX = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/;
+
+/**
+ * True when text contains Arabic or Urdu Unicode script so sacred headers
+ * and verses always render with `dir="rtl"` regardless of template surface.
+ */
+export function containsRtlScript(text?: string): boolean {
+  if (!text) return false;
+  return RTL_SCRIPT_REGEX.test(text);
+}

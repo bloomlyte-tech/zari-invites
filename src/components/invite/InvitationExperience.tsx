@@ -1,10 +1,12 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useReducedMotion } from 'motion/react';
 import type { Invitation } from '@/types/invitation';
 import { getThemeConfig } from '@/lib/themes/registry';
 import { getPlanCapabilities } from '@/lib/config/planFeatures';
 import { getDictionary, resolveLocale, type LocaleCode } from '@/lib/i18n';
+import { trackStudioFunnelEvent } from '@/lib/analytics/studioFunnel';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { isPostEventMode } from '@/lib/utils/eventDate';
 import { OpeningStage } from './OpeningStage';
@@ -62,9 +64,21 @@ export function InvitationExperience({
     setGlobalLang(next);
   };
 
+  const prefersReduced = Boolean(useReducedMotion());
   const [isOpen, setIsOpen] = useState(false);
   const [crackersTrigger, setCrackersTrigger] = useState(0);
   const [soundEnabled, setSoundEnabled] = useState(false);
+  const effectivelyOpen = isOpen || prefersReduced;
+
+  // CR-44a: Minimal funnel event when a Concierge Studio Edition preview opens
+  useEffect(() => {
+    if (theme.requiredTier === 'concierge') {
+      trackStudioFunnelEvent('studio_preview_opened', {
+        templateId: theme.id,
+        currentTier: invitation.planTier,
+      });
+    }
+  }, [theme.id, theme.requiredTier, invitation.planTier]);
 
   const guestToName = useSyncExternalStore(subscribeSearch, getGuestToSnapshot, () => '');
 
@@ -102,7 +116,7 @@ export function InvitationExperience({
         sacredHeader={invitation.sacredHeader}
         isRtl={effectiveRtl}
         dict={dict}
-        isOpen={isOpen}
+        isOpen={effectivelyOpen}
         customMonogram={invitation.customMonogram}
         customMonogramUrl={invitation.customMonogramUrl}
         onOpen={() => {
@@ -115,7 +129,7 @@ export function InvitationExperience({
         onToggleSound={() => setSoundEnabled((prev) => !prev)}
       />
 
-      <div className={isOpen ? 'pointer-events-auto' : 'pointer-events-none'}>
+      <div className={effectivelyOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none'}>
         <ScrollStory
           invitation={invitation}
           theme={theme}
@@ -128,7 +142,7 @@ export function InvitationExperience({
           onToggleSound={() => setSoundEnabled((prev) => !prev)}
           initialBlessings={initialBlessings}
           isDemo={isDemo}
-          isOpen={isOpen}
+          isOpen={effectivelyOpen}
           crackersTrigger={crackersTrigger}
         />
       </div>
@@ -136,11 +150,11 @@ export function InvitationExperience({
       {/* Non-blocking celebration touch sparkles for Royal & Concierge once opened (CR-22) */}
       <RoyalTouchSparkles
         theme={theme}
-        enabled={isOpen && (activeTier === 'royal' || activeTier === 'concierge')}
+        enabled={!prefersReduced && effectivelyOpen && (activeTier === 'royal' || activeTier === 'concierge')}
       />
 
       {/* Unobstructed minimal corner chrome for live demos (CR-37A, zero duplicate mute) */}
-      {isDemo && isOpen && <FloatingDemoChrome templateId={theme.id} />}
+      {isDemo && effectivelyOpen && <FloatingDemoChrome templateId={theme.id} />}
     </>
   );
 }

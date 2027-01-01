@@ -9,6 +9,7 @@ interface VoiceWelcomePlayerProps {
   url?: string;
   palette?: ThemePalette;
   dict?: Dictionary;
+  transcript?: string;
 }
 
 const WAVEFORM_BARS = [45, 80, 58, 95, 62, 85, 50];
@@ -25,12 +26,13 @@ function formatSeconds(sec: number): string {
  * Concierge Tier — Sleek Matte Obsidian & Antique Gold Voice Note Player.
  * Never auto-plays (respects browser autoplay policies & guest quiet time).
  */
-export function VoiceWelcomePlayer({ url, palette, dict }: VoiceWelcomePlayerProps) {
+export function VoiceWelcomePlayer({ url, palette, dict, transcript }: VoiceWelcomePlayerProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [error, setError] = useState(false);
+  const [showTranscript, setShowTranscript] = useState(false);
 
   useEffect(() => {
     const el = audioRef.current;
@@ -81,14 +83,34 @@ export function VoiceWelcomePlayer({ url, palette, dict }: VoiceWelcomePlayerPro
         }}
       />
 
-      <button
-        type="button"
-        onClick={handleToggle}
-        disabled={error}
-        aria-label={playing ? labels.voiceWelcomePlaying : labels.listenToHostsNote}
-        className="group inline-flex min-h-[44px] max-w-full touch-manipulation items-center gap-2.5 rounded-full border bg-[#0B0B0C]/92 px-3.5 py-2 text-[#FAF6F0] shadow-lg backdrop-blur-md transition-all hover:border-[#F2D88F] disabled:opacity-55"
-        style={{ borderColor: accent }}
-      >
+      {error ? (
+        <div
+          className="flex w-full max-w-[300px] flex-col items-center gap-1.5 rounded-xl border px-4 py-2.5 text-center font-sans text-[11px]"
+          style={{ borderColor: accent, opacity: 0.85, backgroundColor: 'rgba(11,11,12,0.55)', color: '#D6CFC0' }}
+        >
+          <span>{labels.audioNoteUnavailable}</span>
+          {transcript && (
+            <button
+              type="button"
+              onClick={() => setShowTranscript((v) => !v)}
+              className="text-[10px] font-medium uppercase tracking-[0.14em] underline underline-offset-4"
+              style={{ color: accent }}
+            >
+              {showTranscript ? labels.hideTranscript : labels.readTranscript}
+            </button>
+          )}
+          {showTranscript && transcript && (
+            <p className="mt-1 text-start text-xs leading-relaxed text-[#F5EFE4]">{transcript}</p>
+          )}
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={handleToggle}
+          aria-label={playing ? labels.voiceWelcomePlaying : labels.listenToHostsNote}
+          className="group inline-flex min-h-[44px] max-w-full touch-manipulation items-center gap-2.5 rounded-full border bg-[#0B0B0C]/92 px-3.5 py-2 text-[#FAF6F0] shadow-lg backdrop-blur-md transition-all hover:border-[#F2D88F]"
+          style={{ borderColor: accent }}
+        >
         <span
           className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#0B0B0C] transition-transform group-active:scale-95"
           style={{ backgroundColor: accent }}
@@ -126,14 +148,15 @@ export function VoiceWelcomePlayer({ url, palette, dict }: VoiceWelcomePlayerPro
           ))}
         </span>
 
-        <span className="shrink-0 font-sans text-[10px] tabular-nums text-[#FAF6F0]/70">
-          {playing || currentTime > 0
-            ? `${formatSeconds(currentTime)}${duration > 0 ? ` / ${formatSeconds(duration)}` : ''}`
-            : duration > 0
-              ? formatSeconds(duration)
-              : '0:00'}
-        </span>
-      </button>
+          <span className="shrink-0 font-sans text-[10px] tabular-nums text-[#FAF6F0]/70">
+            {playing || currentTime > 0
+              ? `${formatSeconds(currentTime)}${duration > 0 ? ` / ${formatSeconds(duration)}` : ''}`
+              : duration > 0
+                ? formatSeconds(duration)
+                : '0:00'}
+          </span>
+        </button>
+      )}
     </div>
   );
 }

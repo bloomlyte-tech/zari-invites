@@ -82,6 +82,14 @@ export const REVEAL_SHOWCASE_MAP: Record<string, RevealShowcaseConfig> = {
     showSpotlightFinale: false,
     showMiniRoute: true,
   },
+
+  // ── Concierge Studio Editions (CR-44a) ──────────────────────────────────────
+  'courtyard-lantern-atelier': {
+    dateReveal: 'lantern-tassel',
+    eventsMode: 'tint-carousel',
+    showSpotlightFinale: false,
+    showMiniRoute: true,
+  },
 };
 
 export function getRevealShowcaseConfig(themeId?: string): RevealShowcaseConfig | null {

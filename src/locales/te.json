@@ -260,5 +260,9 @@
   "sendWish": "శుభాకాంక్ష పంపండి",
   "lateWishSuccess": "ధన్యవాదాలు — మీ శుభాకాంక్ష చేర్చబడింది!",
   "renewalNoticeDays": "{days} రోజుల్లో గడువు ముగుస్తుంది · పునరుద్ధరించండి",
-  "renewalNoticeExpired": "ఆర్కైవ్ గడువు ముగిసింది · పునరుద్ధరణకు సంప్రదించండి"
+  "renewalNoticeExpired": "ఆర్కైవ్ గడువు ముగిసింది · పునరుద్ధరణకు సంప్రదించండి",
+  "audioNoteUnavailable": "ఆడియో నోట్ అందుబాటులో లేదు",
+  "readTranscript": "వచన రూపం చదవండి",
+  "hideTranscript": "వచనం దాచండి",
+  "whatsappConsentNote": "WhatsApp తెరిస్తే స్టైలింగ్ సహాయం కోసం templateId, పేర్లు, తేదీలు మరియు సంప్రదింపు వివరాలు పంచుకోబడతాయి."
 }

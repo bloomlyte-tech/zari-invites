@@ -1,8 +1,9 @@
 import type { OpeningStyle, ReligionCategory, SacredHeader } from '@/types/invitation';
 import { EXTRA_THEMES } from './extraThemes';
 import { getTemplateSearchTags } from './searchTags';
+import { getOpeningInteraction, type OpeningInteraction } from './openingInteraction';
 
-export type TemplateTier = 'free' | 'classic' | 'royal';
+export type TemplateTier = 'free' | 'classic' | 'royal' | 'concierge';
 export type InnerLayoutType =
   | 'arch-sanctuary'
   | 'silk-folio'
@@ -80,6 +81,7 @@ export interface ThemeConfig {
   requiredTier: TemplateTier;
   innerLayout: InnerLayoutType;
   defaultOpening: OpeningStyle;
+  openingInteraction: OpeningInteraction;
   defaultSacredHeader: SacredHeader;
   rtlReady: boolean;
   confettiPreset: 'gold-ivory' | 'royal-burgundy' | 'emerald-gold' | 'minimal';
@@ -93,11 +95,15 @@ export interface ThemeConfig {
   searchTags?: string[];
 }
 
+export type RawThemeConfig = Omit<ThemeConfig, 'openingInteraction'> & {
+  openingInteraction?: OpeningInteraction;
+};
+
 /**
- * 18-Theme Multicultural Catalog — exactly 1 Free, 1 Classic, 1 Royal per culture.
+ * 46-Theme Multicultural Catalog (incl. 2 Concierge Studio Editions).
  * (No CSS repeating-linear-gradient stripes anywhere; uses painted WebP textures & filigree SVG.)
  */
-const BASE_THEME_REGISTRY: ThemeConfig[] = [
+const BASE_THEME_REGISTRY: RawThemeConfig[] = [
   // ─── HINDU (3) ───────────────────────────────────────────────────────────────
   {
     id: 'marigold-courtyard',
@@ -845,6 +851,7 @@ const BASE_THEME_REGISTRY: ThemeConfig[] = [
 
 export const THEME_REGISTRY: ThemeConfig[] = BASE_THEME_REGISTRY.map((t) => ({
   ...t,
+  openingInteraction: t.openingInteraction ?? getOpeningInteraction(t.defaultOpening),
   searchTags: t.searchTags ?? getTemplateSearchTags(t.id),
 }));
 

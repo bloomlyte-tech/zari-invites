@@ -2,9 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getAdminAuth } from '@/lib/firebase/admin';
 import { isEventDatePast } from '@/lib/utils/eventDate';
+import { TIER_RANK } from '@/lib/config/pricingPlans';
+import { getThemeConfig } from '@/lib/themes/registry';
 
 const ValidatePublishSchema = z.object({
   timezone: z.string().trim().min(1).max(64).default('Asia/Kolkata'),
+  themeId: z.string().trim().max(64).optional(),
+  planTier: z.enum(['free', 'classic', 'royal', 'concierge']).optional(),
   subEvents: z
     .array(
       z.object({
@@ -17,9 +21,10 @@ const ValidatePublishSchema = z.object({
 });
 
 /**
- * Server-side publish validation guard (BUG-21 #3).
- * Blocks past-date invitations for regular users using the invitation's configured timezone.
- * Admin custom-claim accounts (`admin: true`) are allowed to bypass for testing/demos.
+ * Server-side publish validation guard (BUG-21 #3 + CR-44a strict TIER_RANK floor).
+ * - Blocks past-date invitations for regular users using the invitation's configured timezone.
+ * - Rejects publishing/downgrading a higher-tier template (e.g. CONCIERGE) on a lower planTier.
+ * - Admin custom-claim accounts (`admin: true`) are allowed to bypass past-date blocks for testing/demos.
  */
 export async function POST(req: NextRequest) {
   let body: unknown;
@@ -49,7 +54,23 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  const { timezone, subEvents } = parsed.data;
+  const { timezone, subEvents, themeId, planTier } = parsed.data;
+
+  // Strict TIER_RANK floor check (CR-44a): never allow publishing a CONCIERGE template on FREE/CLASSIC/ROYAL
+  if (themeId && planTier && !isAdminUser) {
+    const theme = getThemeConfig(themeId);
+    if (TIER_RANK[planTier] < TIER_RANK[theme.requiredTier]) {
+      return NextResponse.json(
+        {
+          ok: false,
+          code: 'TIER_REQUIRED',
+          error: `${theme.name} requires the ${theme.requiredTier.toUpperCase()} tier (current: ${planTier.toUpperCase()}).`,
+        },
+        { status: 403 }
+      );
+    }
+  }
+
   const pastEvents = subEvents.filter((ev) => isEventDatePast(ev.dateIso, timezone));
 
   if (pastEvents.length > 0 && !isAdminUser) {

@@ -1427,6 +1427,8 @@ function CreatorWizardInner() {
         },
         body: JSON.stringify({
           timezone,
+          themeId,
+          planTier: editingMeta?.planTier ?? 'free',
           subEvents: subEvents.map((ev) => ({ title: ev.title, dateIso: ev.dateIso })),
         }),
       });
