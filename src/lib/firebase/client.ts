@@ -1,7 +1,7 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import { getAnalytics, isSupported as isAnalyticsSupported, type Analytics } from 'firebase/analytics';
 import { getAuth, type Auth } from 'firebase/auth';
-import { getFirestore, type Firestore } from 'firebase/firestore';
+import { getFirestore, initializeFirestore, type Firestore } from 'firebase/firestore';
 import { getStorage, type FirebaseStorage } from 'firebase/storage';
 
 const FIRST_PARTY_AUTH_HOSTS = new Set([
@@ -59,7 +59,16 @@ export function getFirebaseAuth(): Auth | null {
 export function getFirebaseDb(): Firestore | null {
   const app = getFirebaseApp();
   if (!app) return null;
-  if (!cachedDb) cachedDb = getFirestore(app);
+  if (!cachedDb) {
+    try {
+      // Auto-detect long polling prevents intermittent `unavailable` errors on mobile/WebView/restricted Wi-Fi
+      cachedDb = initializeFirestore(app, {
+        experimentalAutoDetectLongPolling: true,
+      });
+    } catch {
+      cachedDb = getFirestore(app);
+    }
+  }
   return cachedDb;
 }
 
