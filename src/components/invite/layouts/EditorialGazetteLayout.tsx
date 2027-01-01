@@ -34,7 +34,8 @@ export function EditorialGazetteLayout(props: InnerLayoutProps) {
 
   return (
     <div className="relative z-10 flex flex-col">
-      {/* 1. Magazine Masthead Hero */}
+      {/* 1. Magazine Masthead Hero (skipped when DepthParallaxHero renders) */}
+      {!props.hasParallaxHero && (
       <section className="px-6 pb-10 pt-8 text-center">
         <div
           className="flex items-center justify-between border-y py-2 font-sans text-[9px] font-semibold uppercase tracking-[0.22em]"
@@ -90,6 +91,7 @@ export function EditorialGazetteLayout(props: InnerLayoutProps) {
           )}
         </div>
       </section>
+      )}
 
       {/* 2. Bold Tabular Ticker Countdown */}
       <section className="border-y px-6 py-6" style={{ borderColor: palette.ink, backgroundColor: palette.surfaceAlt }}>

@@ -65,6 +65,7 @@ export interface InnerLayoutProps {
   getGoogleCalendarUrl: (ev: SubEvent) => string;
   onDownloadIcs: (ev: SubEvent) => void;
   skipInlineEvents?: boolean;
+  hasParallaxHero?: boolean;
   afterCountdownSlot?: ReactNode;
   formatDate: (dateIso: string) => string;
   blessings: BlessingItem[];

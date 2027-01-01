@@ -251,7 +251,12 @@ export function OpeningStage({
     if (openingStyle === 'royal-scroll') {
       return { kind: 'unroll' as const, label: dict.gestureUnroll || 'Pull Down to Unroll' };
     }
-    if (openingStyle === 'wax-envelope' || openingStyle === 'ogee-folio' || openingStyle === 'seam-glow-envelope') {
+    if (
+      openingStyle === 'wax-envelope' ||
+      openingStyle === 'ogee-folio' ||
+      openingStyle === 'seam-glow-envelope' ||
+      openingStyle === 'celestial-eclipse'
+    ) {
       return { kind: 'hold' as const, label: dict.holdOrTapToOpen || 'Hold or Tap to Open' };
     }
     if (openingStyle === 'blow-reveal') {

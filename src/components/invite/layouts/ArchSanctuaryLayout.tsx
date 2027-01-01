@@ -33,7 +33,8 @@ export function ArchSanctuaryLayout(props: InnerLayoutProps) {
 
   return (
     <div className="relative z-10 flex flex-col">
-      {/* 1. Full-Bleed Cusped Palace Arch Hero */}
+      {/* 1. Full-Bleed Cusped Palace Arch Hero (skipped when DepthParallaxHero renders) */}
+      {!props.hasParallaxHero && (
       <section className="relative flex flex-col items-center gap-5 overflow-hidden px-6 pb-12 pt-10 text-center">
         <svg
           aria-hidden="true"
@@ -99,6 +100,7 @@ export function ArchSanctuaryLayout(props: InnerLayoutProps) {
           )}
         </div>
       </section>
+      )}
 
       {/* 2. Carved Pill Numerals Countdown w/ Diamond Dividers */}
       <section className="px-6 py-8 text-center">

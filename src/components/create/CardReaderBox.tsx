@@ -114,10 +114,10 @@ interface QueuedFile {
 }
 
 async function compressImageForVercel(file: File): Promise<File> {
-  if (file.type === 'application/pdf' || file.size < 700 * 1024) return file;
+  if (file.type === 'application/pdf') return file;
   try {
     const bitmap = await createImageBitmap(file);
-    const maxDim = 1440;
+    const maxDim = 1400;
     const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
     const w = Math.max(1, Math.round(bitmap.width * scale));
     const h = Math.max(1, Math.round(bitmap.height * scale));
@@ -126,13 +126,16 @@ async function compressImageForVercel(file: File): Promise<File> {
     canvas.height = h;
     const ctx = canvas.getContext('2d');
     if (!ctx) return file;
+    // Fill white background before JPEG encoding so transparent PNGs never turn black
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, w, h);
     ctx.drawImage(bitmap, 0, 0, w, h);
     const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, 'image/webp', 0.82)
+      canvas.toBlob(resolve, 'image/jpeg', 0.78)
     );
     if (!blob) return file;
-    return new File([blob], file.name.replace(/\.[^.]+$/, '.webp'), {
-      type: 'image/webp',
+    return new File([blob], file.name.replace(/\.[^.]+$/, '.jpg'), {
+      type: 'image/jpeg',
     });
   } catch {
     return file;
@@ -227,23 +230,47 @@ export function CardReaderBox({
         body: fd,
       });
 
-      const json = (await res.json()) as {
-        data?: ParsedCardData;
-        error?: string;
-        message?: string;
-      };
+      const rawText = await res.text();
+      let json: { data?: ParsedCardData; error?: string; message?: string } = {};
+      try {
+        json = JSON.parse(rawText) as {
+          data?: ParsedCardData;
+          error?: string;
+          message?: string;
+        };
+      } catch {
+        // Non-JSON response (e.g. Vercel 413 payload error or 504 timeout HTML/text)
+      }
       if (res.status === 401) {
         setNeedsSignIn(true);
-        setErrorMsg(json.error ?? 'Please sign in to scan cards.');
+        setErrorMsg(json.error ?? 'Session expired (HTTP 401). Please sign in to scan cards.');
+        return;
+      }
+      if (res.status === 413) {
+        setErrorMsg(
+          json.error ?? 'Upload too large (HTTP 413). Attach fewer pages or use "Import JSON".'
+        );
+        return;
+      }
+      if (res.status === 504) {
+        setErrorMsg('Card scan timed out (HTTP 504). Try 1–2 pages or use "Import JSON".');
         return;
       }
       if (!res.ok || !json.data) {
-        setErrorMsg(json.message ?? json.error ?? 'Could not read details from these cards.');
+        setErrorMsg(
+          json.message ??
+            json.error ??
+            `Card scan failed (HTTP ${res.status}). Try "Import JSON" right beside this tab.`
+        );
         return;
       }
       setExtracted(json.data);
-    } catch {
-      setErrorMsg('Network issue while scanning cards. Try "Import JSON (Any AI App)" right beside this tab.');
+    } catch (err) {
+      console.error('[CardReaderBox] /api/parse-card request error:', err);
+      const detail = err instanceof Error && err.message ? ` (${err.message})` : '';
+      setErrorMsg(
+        `Could not reach /api/parse-card${detail}. Check connection or use "Import JSON" right beside this tab.`
+      );
     } finally {
       setLoading(false);
     }

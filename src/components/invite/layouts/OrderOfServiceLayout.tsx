@@ -33,7 +33,8 @@ export function OrderOfServiceLayout(props: InnerLayoutProps) {
 
   return (
     <div className="relative z-10 flex flex-col">
-      {/* 1. Pointed Lancet Arch Hero with Airy Whitespace */}
+      {/* 1. Pointed Lancet Arch Hero with Airy Whitespace (skipped when DepthParallaxHero renders) */}
+      {!props.hasParallaxHero && (
       <section className="flex flex-col items-center gap-6 px-8 pb-12 pt-14 text-center">
         <div
           className="flex w-full flex-col items-center gap-5 border-b px-4 pb-12 pt-10"
@@ -87,6 +88,7 @@ export function OrderOfServiceLayout(props: InnerLayoutProps) {
           )}
         </div>
       </section>
+      )}
 
       {/* 2. Whisper-Quiet Wide-Tracked Countdown Bar (Zero Boxes) */}
       <section className="px-6 pb-10 text-center">

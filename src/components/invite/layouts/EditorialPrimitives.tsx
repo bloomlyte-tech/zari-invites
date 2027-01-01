@@ -74,6 +74,7 @@ export function VerifiedVerseHeader({
       </p>
       {verse.translation && (
         <p
+          dir="ltr"
           className="font-sans text-[11px] leading-relaxed"
           style={{ color: inkMuted, opacity: 0.88 }}
         >
@@ -82,6 +83,7 @@ export function VerifiedVerseHeader({
       )}
       {verse.source && (
         <span
+          dir="ltr"
           className="font-sans text-[9px] uppercase tracking-[0.2em]"
           style={{ color: accent, opacity: 0.78 }}
         >

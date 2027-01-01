@@ -21,6 +21,8 @@ import { DepthParallaxHero } from './experience/DepthParallaxHero';
 import { GuestPocketDock } from './experience/GuestPocketDock';
 import { ComposableLayers } from './experience/ComposableLayers';
 import { FestiveCrackersCanvas } from './experience/FestiveCrackersCanvas';
+import { PersonalizedGreetingBanner } from './GuestInteractions';
+import { VoiceWelcomePlayer } from '@/components/invitation/VoiceWelcomePlayer';
 import { getRevealShowcaseConfig } from '@/lib/themes/revealShowcase';
 import { getMiniGameConfig } from '@/lib/themes/miniGames';
 import { DateRevealModule } from './reveals/DateRevealModule';
@@ -266,6 +268,16 @@ export function ScrollStory({
   const { localized: displayInvite, translating } = useLocalizedInvite(invitation, locale);
   const showcaseConfig = useMemo(() => getRevealShowcaseConfig(theme.id), [theme.id]);
   const miniGameConfig = useMemo(() => getMiniGameConfig(theme.id), [theme.id]);
+  const hasParallaxHero = theme.experience.heroMode === 'fullbleed-parallax';
+  const hasExtras = Boolean(
+    capabilities.oneTapBlessings ||
+      (capabilities.dayNightSlider && displayInvite.interactiveExtras.dayNightSlider) ||
+      (capabilities.scratchCard && displayInvite.interactiveExtras.scratchCardText) ||
+      (capabilities.blessingsWall &&
+        displayInvite.interactiveExtras.blessingsWallEnabled &&
+        blessings.length > 0) ||
+      (!displayInvite.photoOptionalMode && displayInvite.galleryUrls.length > 0)
+  );
 
   const afterCountdownSlot =
     miniGameConfig || (showcaseConfig && primaryEvent) || showcaseConfig ? (
@@ -340,6 +352,7 @@ export function ScrollStory({
     getGoogleCalendarUrl: (ev) => buildGoogleCalendarUrl(invitation, ev),
     onDownloadIcs: (ev) => downloadIcs(invitation, ev),
     skipInlineEvents: Boolean(showcaseConfig),
+    hasParallaxHero,
     afterCountdownSlot,
     formatDate: (dateIso) => formatEventDate(dateIso, locale),
     blessings,
@@ -427,10 +440,10 @@ export function ScrollStory({
             <TopJumpChip
               jumpLabel={dict.jumpTo || 'Jump to'}
               sections={[
-                { id: 'cover', label: dict.chapterCover },
-                { id: 'events', label: dict.chapterEvents },
-                { id: 'extras', label: dict.chapterExtras },
-                { id: 'rsvp', label: dict.chapterRsvp },
+                { id: 'cover' as const, label: dict.chapterCover },
+                { id: 'events' as const, label: dict.chapterEvents },
+                ...(hasExtras ? [{ id: 'extras' as const, label: dict.chapterExtras }] : []),
+                { id: 'rsvp' as const, label: dict.chapterRsvp },
               ]}
             />
           )}
@@ -467,7 +480,7 @@ export function ScrollStory({
         {/* Translated invitation content flows RTL for Urdu while chrome remains LTR */}
         <div id="chapter-cover" className="scroll-mt-20" dir={dir}>
           {/* Opt-in 2.5D Full-Bleed Depth Parallax Hero */}
-          {theme.experience.heroMode === 'fullbleed-parallax' && (
+          {hasParallaxHero && (
             <DepthParallaxHero
               invitation={displayInvite}
               theme={theme}
@@ -475,6 +488,20 @@ export function ScrollStory({
               primaryDateLabel={primaryEvent ? formatEventDate(primaryEvent.dateIso, locale) : undefined}
               isRtl={isRtl}
               prefersReduced={prefersReduced}
+              personalizedSlot={
+                capabilities.personalizedGreeting && guestToName ? (
+                  <PersonalizedGreetingBanner guestName={guestToName} locale={locale} palette={palette} />
+                ) : null
+              }
+              voiceSlot={
+                capabilities.voiceWelcome && (displayInvite.voiceNoteUrl || displayInvite.voiceWelcomeUrl) ? (
+                  <VoiceWelcomePlayer
+                    url={displayInvite.voiceNoteUrl || displayInvite.voiceWelcomeUrl}
+                    palette={palette}
+                    dict={dict}
+                  />
+                ) : null
+              }
             />
           )}
 

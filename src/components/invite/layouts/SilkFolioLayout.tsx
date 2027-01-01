@@ -58,8 +58,9 @@ export function SilkFolioLayout(props: InnerLayoutProps) {
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 start-2 w-[3px] border-x opacity-45" style={{ borderColor: palette.accent }} />
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 end-2 w-[3px] border-x opacity-45" style={{ borderColor: palette.accent }} />
 
-      {/* 1. Silk Hero Folio */}
-      <section id="chapter-cover" className="relative z-10 flex flex-col items-center gap-5 px-8 pb-12 pt-12 text-center">
+      {/* 1. Silk Hero Folio (skipped when DepthParallaxHero renders to prevent duplicate hero) */}
+      {!props.hasParallaxHero && (
+      <section className="relative z-10 flex flex-col items-center gap-5 px-8 pb-12 pt-12 text-center">
         <SacredHeaderMark header={invitation.sacredHeader} color={palette.accent} />
         <VerifiedVerseHeader verse={verse} accent={palette.accent} inkMuted={palette.inkMuted} isRtl={isRtl} />
 
@@ -117,6 +118,20 @@ export function SilkFolioLayout(props: InnerLayoutProps) {
           />
         )}
       </section>
+      )}
+      {props.hasParallaxHero && isNoir && invitation.subEvents[0] && (
+        <div className="relative z-10 flex justify-center px-8 pb-8">
+          <EditorialDateCrest
+            dateIso={invitation.subEvents[0].dateIso}
+            startTime={invitation.subEvents[0].startTime}
+            accent={palette.accent}
+            accentSoft={palette.accentSoft}
+            ink={palette.ink}
+            inkMuted={palette.inkMuted}
+            locale={props.locale}
+          />
+        </div>
+      )}
 
       {/* 2. Oversized Floating Italic Serif Countdown */}
       <section className="border-y px-6 py-10 text-center" style={{ borderColor: palette.accentSoft }}>

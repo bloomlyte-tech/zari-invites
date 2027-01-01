@@ -5,6 +5,8 @@ import { getAdminAuth } from '@/lib/firebase/admin';
 import { getAppSettings } from '@/lib/config/defaultSettings';
 import { sanitizeAiJsonInput } from '@/lib/utils/sanitizeAiJson';
 
+export const maxDuration = 30;
+
 const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5MB per file
 const MAX_FILES = 3;
 const ALLOWED_MIME_TYPES = new Set([
@@ -255,9 +257,10 @@ export async function POST(req: NextRequest) {
       diagnostic = 'AI scanner quota reached — switch to the free Import JSON tab right beside this.';
       status = 429;
     } else if (lower.includes('not found') || lower.includes('404') || lower.includes('model')) {
-      diagnostic = 'AI scanner model unavailable — switch to the free Import JSON tab right beside this.';
+      const configuredModel = process.env.GEMINI_CARD_MODEL?.trim() || 'gemini-helium';
+      diagnostic = `AI scanner model "${configuredModel}" unavailable (HTTP 404) — switch to Import JSON or update GEMINI_CARD_MODEL.`;
     } else {
-      diagnostic = 'Could not scan card right now — try the free Import JSON tab right beside this.';
+      diagnostic = 'Could not scan card right now (HTTP 502) — try the free Import JSON tab right beside this.';
     }
 
     return NextResponse.json({ error: diagnostic }, { status });

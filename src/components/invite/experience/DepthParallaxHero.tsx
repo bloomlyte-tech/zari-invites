@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useRef } from 'react';
 import Image from 'next/image';
 import { motion, useScroll, useTransform } from 'motion/react';
@@ -17,6 +18,8 @@ interface DepthParallaxHeroProps {
   primaryDateLabel?: string;
   isRtl: boolean;
   prefersReduced: boolean;
+  personalizedSlot?: ReactNode;
+  voiceSlot?: ReactNode;
 }
 
 /**
@@ -32,6 +35,8 @@ export function DepthParallaxHero({
   primaryDateLabel,
   isRtl,
   prefersReduced,
+  personalizedSlot,
+  voiceSlot,
 }: DepthParallaxHeroProps) {
   const { palette, artAssets } = theme;
   const heroRef = useRef<HTMLElement | null>(null);
@@ -89,6 +94,9 @@ export function DepthParallaxHero({
           isRtl={isRtl}
         />
 
+        {personalizedSlot}
+        {voiceSlot}
+
         {!invitation.photoOptionalMode && invitation.heroImageUrl ? (
           <div
             className="relative my-2 h-44 w-36 overflow-hidden rounded-t-full border"
@@ -128,6 +136,11 @@ export function DepthParallaxHero({
         <p className="max-w-[290px] font-serif text-base italic leading-relaxed" style={{ color: palette.inkMuted }}>
           {invitation.headline}
         </p>
+        {invitation.greetingLine && (
+          <p className="font-sans text-[10px] uppercase tracking-[0.22em]" style={{ color: palette.accent }}>
+            {invitation.greetingLine}
+          </p>
+        )}
         {primaryDateLabel && (
           <p className="mt-1 font-sans text-[10px] uppercase tracking-[0.22em]" style={{ color: palette.accent }}>
             {primaryDateLabel}

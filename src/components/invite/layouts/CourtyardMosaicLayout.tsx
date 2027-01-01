@@ -131,7 +131,6 @@ export function CourtyardMosaicLayout(props: InnerLayoutProps) {
       {/* 1. COVER — Courtyard Vignette Hero */}
       {showCover && (
         <section
-          id="chapter-cover"
           className={`relative z-10 mx-5 mt-5 border px-6 py-10 text-center ${panelMinH} ${
             isJaali || isDeccan
               ? 'rounded-t-[72px] rounded-b-lg'
@@ -239,41 +238,45 @@ export function CourtyardMosaicLayout(props: InnerLayoutProps) {
           )}
 
           <div className="flex flex-col items-center gap-4">
-            <SacredHeaderMark header={invitation.sacredHeader} color={palette.accent} />
-            <VerifiedVerseHeader verse={verse} accent={palette.accent} inkMuted={palette.inkMuted} isRtl={isRtl} />
+            {!props.hasParallaxHero && (
+              <>
+                <SacredHeaderMark header={invitation.sacredHeader} color={palette.accent} />
+                <VerifiedVerseHeader verse={verse} accent={palette.accent} inkMuted={palette.inkMuted} isRtl={isRtl} />
 
-            {capabilities.personalizedGreeting && guestToName && (
-              <PersonalizedGreetingBanner guestName={guestToName} locale={props.locale} palette={palette} />
-            )}
-            {capabilities.voiceWelcome && (invitation.voiceNoteUrl || invitation.voiceWelcomeUrl) && (
-              <VoiceWelcomePlayer url={invitation.voiceNoteUrl || invitation.voiceWelcomeUrl} palette={palette} dict={dict} />
-            )}
+                {capabilities.personalizedGreeting && guestToName && (
+                  <PersonalizedGreetingBanner guestName={guestToName} locale={props.locale} palette={palette} />
+                )}
+                {capabilities.voiceWelcome && (invitation.voiceNoteUrl || invitation.voiceWelcomeUrl) && (
+                  <VoiceWelcomePlayer url={invitation.voiceNoteUrl || invitation.voiceWelcomeUrl} palette={palette} dict={dict} />
+                )}
 
-            {!invitation.photoOptionalMode && invitation.heroImageUrl ? (
-              <div className="relative h-48 w-48 overflow-hidden rounded-full border-2 p-1" style={{ borderColor: palette.accent }}>
-                <div className="relative h-full w-full overflow-hidden rounded-full">
-                  <Image src={invitation.heroImageUrl} alt={invitation.hostNames} fill sizes="192px" className="object-cover" />
-                </div>
-              </div>
-            ) : (
-              <MonogramCrest
-                hostNames={invitation.hostNames}
-                accent={palette.accent}
-                surface={palette.surface}
-                size={136}
-                isRtl={isRtl}
-                customMonogram={invitation.customMonogram}
-                customMonogramUrl={invitation.customMonogramUrl}
-              />
-            )}
+                {!invitation.photoOptionalMode && invitation.heroImageUrl ? (
+                  <div className="relative h-48 w-48 overflow-hidden rounded-full border-2 p-1" style={{ borderColor: palette.accent }}>
+                    <div className="relative h-full w-full overflow-hidden rounded-full">
+                      <Image src={invitation.heroImageUrl} alt={invitation.hostNames} fill sizes="192px" className="object-cover" />
+                    </div>
+                  </div>
+                ) : (
+                  <MonogramCrest
+                    hostNames={invitation.hostNames}
+                    accent={palette.accent}
+                    surface={palette.surface}
+                    size={136}
+                    isRtl={isRtl}
+                    customMonogram={invitation.customMonogram}
+                    customMonogramUrl={invitation.customMonogramUrl}
+                  />
+                )}
 
-            <p className="font-sans text-[10px] font-medium uppercase tracking-[0.26em]" style={{ color: palette.accent }}>
-              {invitation.eventCategory}
-            </p>
-            <h1 className={`font-serif text-4xl font-medium ${headingLH}`}>{invitation.hostNames}</h1>
-            <p className="max-w-[270px] font-serif text-base italic leading-relaxed" style={{ color: palette.inkMuted }}>
-              {invitation.headline}
-            </p>
+                <p className="font-sans text-[10px] font-medium uppercase tracking-[0.26em]" style={{ color: palette.accent }}>
+                  {invitation.eventCategory}
+                </p>
+                <h1 className={`font-serif text-4xl font-medium ${headingLH}`}>{invitation.hostNames}</h1>
+                <p className="max-w-[270px] font-serif text-base italic leading-relaxed" style={{ color: palette.inkMuted }}>
+                  {invitation.headline}
+                </p>
+              </>
+            )}
             {(isDeccan || isGulbahar) && invitation.subEvents[0] && (
               <EditorialDateCrest
                 dateIso={invitation.subEvents[0].dateIso}

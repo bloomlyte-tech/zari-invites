@@ -793,7 +793,11 @@ function CreatorWizardInner() {
 
   const buildPayload = (
     status: Invitation['status'],
-    opts?: { allowFallbackDefaults?: boolean; paymentStatus?: Invitation['paymentStatus'] }
+    opts?: {
+      allowFallbackDefaults?: boolean;
+      paymentStatus?: Invitation['paymentStatus'];
+      ownerUidOverride?: string;
+    }
   ): Invitation => {
     const now = new Date();
     const expires = new Date(now.getTime() + 30 * 86400 * 1000);
@@ -803,7 +807,7 @@ function CreatorWizardInner() {
 
     return {
       slug: effectiveSlug.toLowerCase().trim(),
-      ownerUid: user?.uid ?? '',
+      ownerUid: opts?.ownerUidOverride ?? getFirebaseAuth()?.currentUser?.uid ?? user?.uid ?? '',
       // Security rule: client writes start at free/watermarkEnabled; admin approval unlocks paid tier.
       planTier: 'free',
       watermarkEnabled: true,
@@ -859,20 +863,26 @@ function CreatorWizardInner() {
   const handleSaveDraft = async (exitHref?: string) => {
     setErrorMsg('');
     setDraftNotice('');
+    const auth = getFirebaseAuth();
     const db = getFirebaseDb();
-    if (!db || !user) {
+    const activeUser = auth?.currentUser ?? user;
+    if (!db || !activeUser?.uid) {
       setErrorMsg('Please sign in first to save your draft.');
       void handleGoogleSignIn();
       return;
     }
 
-    const candidate = buildPayload('draft', { allowFallbackDefaults: true });
+    const candidate = buildPayload('draft', {
+      allowFallbackDefaults: true,
+      ownerUidOverride: activeUser.uid,
+    });
     const parsed = InvitationSchema.safeParse(candidate);
     if (!parsed.success) {
       setErrorMsg(parsed.error.issues[0]?.message ?? 'Please add a valid title or names to save a draft.');
       return;
     }
 
+    const targetPath = `invitations/${parsed.data.slug}`;
     setSavingDraft(true);
     try {
       const cleanData = stripUndefined(parsed.data);
@@ -880,10 +890,16 @@ function CreatorWizardInner() {
       try {
         await setDoc(docRef, cleanData);
       } catch (firstErr) {
-        // BUG-13A: Force auth token refresh once on permission/unauthenticated error
         const code = (firstErr as { code?: string })?.code ?? '';
+        console.error('[Create] Draft write failed (attempt 1):', {
+          path: targetPath,
+          uid: activeUser.uid,
+          code,
+          message: firstErr instanceof Error ? firstErr.message : String(firstErr),
+        });
+        // Force auth token refresh once on permission/unauthenticated error
         if (code === 'permission-denied' || code === 'unauthenticated') {
-          await user.getIdToken(true);
+          await activeUser.getIdToken(true);
           await setDoc(docRef, cleanData);
         } else {
           throw firstErr;
@@ -903,7 +919,14 @@ function CreatorWizardInner() {
         window.setTimeout(() => setDraftNotice(''), 3200);
       }
     } catch (err) {
-      // BUG-13A: Never lose user work — safely preserve draft locally in localStorage
+      const code = (err as { code?: string })?.code ?? '';
+      console.error('[Create] Draft write failed (final):', {
+        path: targetPath,
+        uid: activeUser.uid,
+        code,
+        message: err instanceof Error ? err.message : String(err),
+      });
+      // Never lose user work — safely preserve draft locally in localStorage
       try {
         window.localStorage.setItem(
           AUTOSAVE_KEY,
@@ -940,8 +963,12 @@ function CreatorWizardInner() {
       } catch {
         // ignore storage errors
       }
+      const permHint =
+        code === 'permission-denied'
+          ? ` (path: ${targetPath}). Try changing the URL slug in Step 4 if this link already exists on another account, or confirm latest Firestore rules are deployed.`
+          : '';
       setErrorMsg(
-        `${toUserErrorMessage(err, 'Cloud draft save failed.')} Saved safely on this device — retry after deploying updated Firestore rules.`
+        `${toUserErrorMessage(err, 'Cloud draft save failed.')}${permHint} Saved safely on this device.`
       );
     } finally {
       setSavingDraft(false);
@@ -958,15 +985,19 @@ function CreatorWizardInner() {
       return;
     }
 
+    const auth = getFirebaseAuth();
     const db = getFirebaseDb();
-    if (!db || !user) {
+    const activeUser = auth?.currentUser ?? user;
+    if (!db || !activeUser?.uid) {
       setErrorMsg('Firebase is not connected. Please sign in and try again.');
+      void handleGoogleSignIn();
       return;
     }
 
     const targetStatus: Invitation['status'] = isPaidTheme ? 'pending_payment' : 'published';
     const candidate = buildPayload(targetStatus, {
       paymentStatus: isPaidTheme ? 'unpaid' : undefined,
+      ownerUidOverride: activeUser.uid,
     });
 
     const parsed = InvitationSchema.safeParse(candidate);
@@ -975,10 +1006,28 @@ function CreatorWizardInner() {
       return;
     }
 
+    const targetPath = `invitations/${parsed.data.slug}`;
     setPublishing(true);
     try {
       const cleanData = stripUndefined(parsed.data);
-      await setDoc(doc(db, 'invitations', parsed.data.slug), cleanData);
+      const docRef = doc(db, 'invitations', parsed.data.slug);
+      try {
+        await setDoc(docRef, cleanData);
+      } catch (firstErr) {
+        const code = (firstErr as { code?: string })?.code ?? '';
+        console.error('[Create] Publish write failed (attempt 1):', {
+          path: targetPath,
+          uid: activeUser.uid,
+          code,
+          message: firstErr instanceof Error ? firstErr.message : String(firstErr),
+        });
+        if (code === 'permission-denied' || code === 'unauthenticated') {
+          await activeUser.getIdToken(true);
+          await setDoc(docRef, cleanData);
+        } else {
+          throw firstErr;
+        }
+      }
       clearAutoSave();
       if (isPaidTheme) {
         router.push(`/upgrade/${parsed.data.slug}?tier=${activeTheme.requiredTier}`);
@@ -986,7 +1035,18 @@ function CreatorWizardInner() {
         router.push(`/share/${parsed.data.slug}`);
       }
     } catch (err) {
-      setErrorMsg(toUserErrorMessage(err, 'Could not publish invitation.'));
+      const code = (err as { code?: string })?.code ?? '';
+      console.error('[Create] Publish write failed (final):', {
+        path: targetPath,
+        uid: activeUser.uid,
+        code,
+        message: err instanceof Error ? err.message : String(err),
+      });
+      const permHint =
+        code === 'permission-denied'
+          ? ` (path: ${targetPath}). Try a different URL slug or verify latest Firestore rules are deployed.`
+          : '';
+      setErrorMsg(`${toUserErrorMessage(err, 'Could not publish invitation.')}${permHint}`);
       setPublishing(false);
     }
   };
@@ -2106,7 +2166,18 @@ function CreatorWizardInner() {
 
             {step === 4 && (
               <div className="flex flex-col gap-5">
-                <h1 className="font-serif text-3xl font-medium">Review &amp; Publish</h1>
+                <div className="flex items-center justify-between gap-3">
+                  <h1 className="font-serif text-3xl font-medium">Review &amp; Publish</h1>
+                  <button
+                    type="button"
+                    onClick={openLivePreview}
+                    aria-label="Preview Invitation"
+                    className="inline-flex min-h-[40px] shrink-0 touch-manipulation items-center gap-1.5 rounded-full border border-[#C8A24A]/70 bg-[#0B0B0C] px-3.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F2D88F] transition-colors hover:border-[#F2D88F] lg:hidden"
+                  >
+                    <Play className="h-3 w-3 fill-current" aria-hidden="true" />
+                    <span>Preview</span>
+                  </button>
+                </div>
 
                 <label className="flex flex-col gap-1.5">
                   <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
@@ -2262,21 +2333,19 @@ function CreatorWizardInner() {
         </div>
       </div>
 
-      {/* Floating Gold Play Preview FAB — strictly right-pinned above NEXT (BUG-08) */}
-      <button
-        type="button"
-        dir="ltr"
-        onClick={openLivePreview}
-        aria-label="Preview Invitation"
-        title="Preview Invitation"
-        className={`zari-fab-glow fixed right-4 z-50 inline-flex h-14 w-14 touch-manipulation items-center justify-center rounded-full border bg-[#0B0B0C] text-[#F2D88F] transition-all active:scale-95 lg:hidden ${
-          step === 4
-            ? 'bottom-[calc(8.75rem+env(safe-area-inset-bottom))]'
-            : 'bottom-[calc(5.25rem+env(safe-area-inset-bottom))]'
-        }`}
-      >
-        <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" />
-      </button>
+      {/* Floating Gold Play Preview FAB — hidden on Step 4 where preview is docked in header */}
+      {step !== 4 && (
+        <button
+          type="button"
+          dir="ltr"
+          onClick={openLivePreview}
+          aria-label="Preview Invitation"
+          title="Preview Invitation"
+          className="zari-fab-glow fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-4 z-50 inline-flex h-14 w-14 touch-manipulation items-center justify-center rounded-full border bg-[#0B0B0C] text-[#F2D88F] transition-all active:scale-95 lg:hidden"
+        >
+          <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" />
+        </button>
+      )}
 
       {authToast && (
         <div

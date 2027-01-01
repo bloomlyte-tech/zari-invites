@@ -56,7 +56,8 @@ export function CelestialNocturneLayout(props: InnerLayoutProps) {
         />
       ))}
 
-      {/* 1. Art-Deco Sunburst Halo Hero */}
+      {/* 1. Art-Deco Sunburst Halo Hero (skipped when DepthParallaxHero renders) */}
+      {!props.hasParallaxHero && (
       <section className="relative flex flex-col items-center gap-5 px-7 pb-12 pt-12 text-center">
         <svg
           aria-hidden="true"
@@ -121,6 +122,7 @@ export function CelestialNocturneLayout(props: InnerLayoutProps) {
           )}
         </div>
       </section>
+      )}
 
       {/* 2. Luminous Hairline Ring Countdown */}
       <section className="px-6 py-8 text-center">
