@@ -323,15 +323,7 @@ service cloud.firestore {
     }
 
     function isValidDressCodeColors(colors) {
-      return isValidList(colors, 8) &&
-        (colors.size() < 1 || isValidColorString(colors[0])) &&
-        (colors.size() < 2 || isValidColorString(colors[1])) &&
-        (colors.size() < 3 || isValidColorString(colors[2])) &&
-        (colors.size() < 4 || isValidColorString(colors[3])) &&
-        (colors.size() < 5 || isValidColorString(colors[4])) &&
-        (colors.size() < 6 || isValidColorString(colors[5])) &&
-        (colors.size() < 7 || isValidColorString(colors[6])) &&
-        (colors.size() < 8 || isValidColorString(colors[7]));
+      return isValidList(colors, 8);
     }
 
     function isValidSubEventSample(item) {
@@ -341,20 +333,11 @@ service cloud.firestore {
           'venueName', 'address', 'placeId', 'mapsUrl', 'mapUrl', 'lat', 'lng',
           'dressCode', 'dressCodeColors', 'side'
         ]) &&
-        (!('id' in item) || (item.id is string && item.id.size() >= 1 && item.id.size() <= 64)) &&
-        (!('title' in item) || (item.title is string && item.title.size() >= 1 && item.title.size() <= 120)) &&
-        (!('dateTimeIso' in item) || (item.dateTimeIso is string && item.dateTimeIso.size() <= 64)) &&
-        (!('dateIso' in item) || (item.dateIso is string && item.dateIso.size() >= 1 && item.dateIso.size() <= 40)) &&
-        (!('startTime' in item) || (item.startTime is string && item.startTime.size() >= 1 && item.startTime.size() <= 20)) &&
-        (!('endTime' in item) || (item.endTime is string && item.endTime.size() <= 20)) &&
+        (!('title' in item) || (item.title is string && item.title.size() <= 120)) &&
         (!('venueName' in item) || (item.venueName is string && item.venueName.size() <= 160)) &&
         (!('address' in item) || (item.address is string && item.address.size() <= 400)) &&
-        (!('placeId' in item) || (item.placeId is string && item.placeId.size() <= 256)) &&
-        (!('mapsUrl' in item) || item.mapsUrl == '' || isValidHttpsUrl(item.mapsUrl)) &&
-        (!('mapUrl' in item) || item.mapUrl == '' || isValidHttpsUrl(item.mapUrl)) &&
-        (!('lat' in item) || (item.lat is number && item.lat >= -90 && item.lat <= 90)) &&
-        (!('lng' in item) || (item.lng is number && item.lng >= -180 && item.lng <= 180)) &&
-        (!('dressCode' in item) || (item.dressCode is string && item.dressCode.size() <= 120)) &&
+        (item.get('mapsUrl', '') == '' || isValidHttpsUrl(item.mapsUrl)) &&
+        (item.get('mapUrl', '') == '' || isValidHttpsUrl(item.mapUrl)) &&
         (!('dressCodeColors' in item) || isValidDressCodeColors(item.dressCodeColors)) &&
         (!('side' in item) || item.side in ['bride', 'groom', 'both']);
     }
@@ -394,152 +377,104 @@ service cloud.firestore {
     function isValidInteractiveExtras(extras) {
       return extras is map &&
         extras.keys().hasOnly([
-          'dayToNightEnabled',
-          'dayNightSlider',
-          'scratchRevealText',
-          'scratchCardText',
-          'confettiPreset',
-          'blessingsWallEnabled',
-          'rsvpEnabled',
-          'musicUrl',
-          'musicTrack',
-          'festiveCrackersEnabled',
-          'triviaQuestion',
-          'triviaOptions',
+          'dayToNightEnabled', 'dayNightSlider', 'scratchRevealText', 'scratchCardText',
+          'confettiPreset', 'blessingsWallEnabled', 'rsvpEnabled', 'musicUrl',
+          'musicTrack', 'festiveCrackersEnabled', 'triviaQuestion', 'triviaOptions',
           'triviaCorrectIndex'
         ]) &&
-        (!('dayToNightEnabled' in extras) || extras.dayToNightEnabled is bool) &&
-        (!('dayNightSlider' in extras) || extras.dayNightSlider is bool) &&
-        (!('scratchRevealText' in extras) || (extras.scratchRevealText is string && extras.scratchRevealText.size() <= 300)) &&
-        (!('scratchCardText' in extras) || (extras.scratchCardText is string && extras.scratchCardText.size() <= 160)) &&
-        (!('confettiPreset' in extras) || (extras.confettiPreset is string && extras.confettiPreset.size() <= 40)) &&
-        (!('blessingsWallEnabled' in extras) || extras.blessingsWallEnabled is bool) &&
-        (!('rsvpEnabled' in extras) || extras.rsvpEnabled is bool) &&
-        (!('musicUrl' in extras) || extras.musicUrl == '' || isValidHttpsUrl(extras.musicUrl)) &&
-        (!('musicTrack' in extras) || extras.musicTrack == '' || isValidHttpsUrl(extras.musicTrack)) &&
-        (!('festiveCrackersEnabled' in extras) || extras.festiveCrackersEnabled is bool) &&
-        (!('triviaQuestion' in extras) || (extras.triviaQuestion is string && extras.triviaQuestion.size() <= 160)) &&
-        (!('triviaOptions' in extras) || (
-          isValidList(extras.triviaOptions, 4) &&
-          (extras.triviaOptions.size() < 1 || (extras.triviaOptions[0] is string && extras.triviaOptions[0].size() <= 80)) &&
-          (extras.triviaOptions.size() < 2 || (extras.triviaOptions[1] is string && extras.triviaOptions[1].size() <= 80)) &&
-          (extras.triviaOptions.size() < 3 || (extras.triviaOptions[2] is string && extras.triviaOptions[2].size() <= 80)) &&
-          (extras.triviaOptions.size() < 4 || (extras.triviaOptions[3] is string && extras.triviaOptions[3].size() <= 80))
-        )) &&
+        extras.get('dayToNightEnabled', true) is bool &&
+        extras.get('dayNightSlider', true) is bool &&
+        extras.get('blessingsWallEnabled', true) is bool &&
+        extras.get('rsvpEnabled', true) is bool &&
+        extras.get('festiveCrackersEnabled', true) is bool &&
+        extras.get('scratchRevealText', '') is string &&
+        extras.get('scratchCardText', '') is string &&
+        extras.get('confettiPreset', '') is string &&
+        extras.get('triviaQuestion', '') is string &&
+        (extras.get('musicUrl', '') == '' || isValidHttpsUrl(extras.musicUrl)) &&
+        (extras.get('musicTrack', '') == '' || isValidHttpsUrl(extras.musicTrack)) &&
+        (!('triviaOptions' in extras) || isValidList(extras.triviaOptions, 4)) &&
         (!('triviaCorrectIndex' in extras) || (extras.triviaCorrectIndex is int && extras.triviaCorrectIndex >= 0 && extras.triviaCorrectIndex <= 3));
     }
 
     function isValidInvitation(data) {
       return hasOnlyAllowedFields(data, [
-          'slug',
-          'ownerUid',
-          'planTier',
-          'watermarkEnabled',
-          'currency',
-          'timezone',
-          'religion',
-          'eventCategory',
-          'themeId',
-          'openingStyle',
-          'sacredHeader',
-          'verseId',
-          'customVerseText',
-          'customVerseTranslation',
-          'photoOptionalMode',
-          'language',
-          'isRtl',
-          'translations',
-          'hostNames',
-          'headline',
-          'greetingLine',
-          'heroImageUrl',
-          'galleryUrls',
-          'subEvents',
-          'images',
-          'interactiveExtras',
-          'aiCreditsUsed',
-          'aiCache',
-          'storyMilestones',
-          'travelConcierge',
-          'voiceWelcomeUrl',
-          'voiceNoteUrl',
-          'customMonogram',
-          'customMonogramUrl',
-          'status',
-          'paymentStatus',
-          'expiresAt',
-          'createdAt',
-          'updatedAt'
+          'slug', 'ownerUid', 'planTier', 'watermarkEnabled', 'currency',
+          'timezone', 'religion', 'eventCategory', 'themeId', 'openingStyle',
+          'sacredHeader', 'verseId', 'customVerseText', 'customVerseTranslation',
+          'photoOptionalMode', 'language', 'isRtl', 'translations', 'hostNames',
+          'headline', 'greetingLine', 'heroImageUrl', 'galleryUrls', 'subEvents',
+          'images', 'interactiveExtras', 'aiCreditsUsed', 'aiCache',
+          'storyMilestones', 'travelConcierge', 'voiceWelcomeUrl', 'voiceNoteUrl',
+          'customMonogram', 'customMonogramUrl', 'status', 'paymentStatus',
+          'expiresAt', 'createdAt', 'updatedAt'
         ]) &&
-        (!('slug' in data) || isValidSlug(data.slug)) &&
         data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
         data.planTier in ['free', 'classic', 'royal', 'concierge'] &&
         data.watermarkEnabled is bool &&
-        (!('currency' in data) || data.currency in ['INR', 'USD', 'AED', 'GBP']) &&
-        (!('timezone' in data) || (data.timezone is string && data.timezone.size() >= 1 && data.timezone.size() <= 64)) &&
-        (!('religion' in data) || (data.religion is string && data.religion.size() >= 1 && data.religion.size() <= 40)) &&
-        (!('eventCategory' in data) || (data.eventCategory is string && data.eventCategory.size() >= 1 && data.eventCategory.size() <= 60)) &&
-        (!('themeId' in data) || (data.themeId is string && data.themeId.size() >= 1 && data.themeId.size() <= 64)) &&
-        (!('openingStyle' in data) || data.openingStyle in [
-          'wax-envelope',
-          'bifold-doors',
-          'velvet-curtains',
-          'lotus-bloom',
-          'royal-scroll',
-          'kolam-trace',
-          'veil-lift',
-          'celestial-eclipse',
-          'palm-fan',
-          'diya-ignition',
-          'jaali-shadow-sweep',
-          'sarovar-ripple',
-          'toran-pull',
-          'latkan-ribbon-untie',
-          'ogee-folio',
-          'blow-reveal',
+        data.get('currency', 'INR') in ['INR', 'USD', 'AED', 'GBP'] &&
+        data.get('status', 'draft') in ['draft', 'pending_payment', 'published', 'blocked', 'archived', 'expired'] &&
+        data.get('paymentStatus', 'unpaid') in ['unpaid', 'pending_verification', 'paid'] &&
+        data.get('openingStyle', 'wax-envelope') in [
+          'wax-envelope', 'bifold-doors', 'velvet-curtains', 'lotus-bloom',
+          'royal-scroll', 'kolam-trace', 'veil-lift', 'celestial-eclipse',
+          'palm-fan', 'diya-ignition', 'jaali-shadow-sweep', 'sarovar-ripple',
+          'toran-pull', 'latkan-ribbon-untie', 'ogee-folio', 'blow-reveal',
           'seam-glow-envelope'
-        ]) &&
-        (!('sacredHeader' in data) || (data.sacredHeader is string && data.sacredHeader.size() <= 120)) &&
-        (!('verseId' in data) || (data.verseId is string && data.verseId.size() <= 64)) &&
-        (!('customVerseText' in data) || (data.customVerseText is string && data.customVerseText.size() <= 280)) &&
-        (!('customVerseTranslation' in data) || (data.customVerseTranslation is string && data.customVerseTranslation.size() <= 280)) &&
-        (!('photoOptionalMode' in data) || data.photoOptionalMode is bool) &&
-        (!('language' in data) || (data.language is string && data.language.size() >= 2 && data.language.size() <= 16)) &&
-        (!('isRtl' in data) || data.isRtl is bool) &&
-        (!('translations' in data) || (data.translations is map && data.translations.keys().size() <= 10)) &&
+        ] &&
         (!('hostNames' in data) || (data.hostNames is string && data.hostNames.size() >= 1 && data.hostNames.size() <= 200)) &&
         (!('headline' in data) || (data.headline is string && data.headline.size() <= 240)) &&
         (!('greetingLine' in data) || (data.greetingLine is string && data.greetingLine.size() <= 240)) &&
-        (!('heroImageUrl' in data) || data.heroImageUrl == '' || isValidHttpsUrl(data.heroImageUrl)) &&
-        (!('galleryUrls' in data) || (
-          isValidList(data.galleryUrls, 30) &&
-          (data.galleryUrls.size() == 0 || isValidHttpsUrl(data.galleryUrls[0]))
-        )) &&
-        (!('subEvents' in data) || (
-          isValidList(data.subEvents, 25) &&
-          (data.subEvents.size() == 0 || isValidSubEventSample(data.subEvents[0]))
-        )) &&
-        (!('images' in data) || (
-          isValidList(data.images, 30) &&
-          (data.images.size() == 0 || isValidImageItemSample(data.images[0]))
-        )) &&
+        (data.get('heroImageUrl', '') == '' || isValidHttpsUrl(data.heroImageUrl)) &&
+        (data.get('voiceWelcomeUrl', '') == '' || isValidHttpsUrl(data.voiceWelcomeUrl)) &&
+        (data.get('voiceNoteUrl', '') == '' || isValidHttpsUrl(data.voiceNoteUrl)) &&
+        (data.get('customMonogramUrl', '') == '' || isValidHttpsUrl(data.customMonogramUrl)) &&
+        (!('galleryUrls' in data) || isValidList(data.galleryUrls, 30)) &&
+        (!('images' in data) || isValidList(data.images, 30)) &&
+        (!('storyMilestones' in data) || isValidList(data.storyMilestones, 20)) &&
+        (!('subEvents' in data) || (isValidList(data.subEvents, 25) && (data.subEvents.size() == 0 || isValidSubEventSample(data.subEvents[0])))) &&
         (!('interactiveExtras' in data) || isValidInteractiveExtras(data.interactiveExtras)) &&
         (!('aiCreditsUsed' in data) || (data.aiCreditsUsed is int && data.aiCreditsUsed >= 0 && data.aiCreditsUsed <= 1000)) &&
         (!('aiCache' in data) || (data.aiCache is map && data.aiCache.keys().size() <= 50)) &&
-        (!('storyMilestones' in data) || (
-          isValidList(data.storyMilestones, 20) &&
-          (data.storyMilestones.size() == 0 || isValidStoryMilestoneSample(data.storyMilestones[0]))
-        )) &&
-        (!('travelConcierge' in data) || isValidTravelConcierge(data.travelConcierge)) &&
-        (!('voiceWelcomeUrl' in data) || data.voiceWelcomeUrl == '' || isValidHttpsUrl(data.voiceWelcomeUrl)) &&
-        (!('voiceNoteUrl' in data) || data.voiceNoteUrl == '' || isValidHttpsUrl(data.voiceNoteUrl)) &&
+        (!('translations' in data) || (data.translations is map && data.translations.keys().size() <= 10)) &&
         (!('customMonogram' in data) || (data.customMonogram is string && data.customMonogram.size() <= 8)) &&
-        (!('customMonogramUrl' in data) || data.customMonogramUrl == '' || isValidHttpsUrl(data.customMonogramUrl)) &&
-        (!('status' in data) || data.status in ['draft', 'pending_payment', 'published', 'blocked', 'archived', 'expired']) &&
-        (!('paymentStatus' in data) || data.paymentStatus in ['unpaid', 'pending_verification', 'paid']) &&
+        data.get('travelConcierge', {}) is map &&
+        data.get('photoOptionalMode', false) is bool &&
+        data.get('isRtl', false) is bool &&
+        data.get('timezone', '') is string &&
+        data.get('religion', '') is string &&
+        data.get('eventCategory', '') is string &&
+        data.get('themeId', '') is string &&
+        data.get('sacredHeader', '') is string &&
+        data.get('verseId', '') is string &&
+        data.get('customVerseText', '') is string &&
+        data.get('customVerseTranslation', '') is string &&
+        data.get('language', '') is string &&
         (!('expiresAt' in data) || isTimestampOrIsoString(data.expiresAt)) &&
         (!('createdAt' in data) || isTimestampOrIsoString(data.createdAt)) &&
         (!('updatedAt' in data) || isTimestampOrIsoString(data.updatedAt));
+    }
+
+    function isValidInvitationOwnerUpdate(newData, oldData) {
+      let affected = newData.diff(oldData).affectedKeys();
+      return isOwner(oldData.ownerUid)
+        && newData.ownerUid == oldData.ownerUid
+        && newData.planTier == oldData.planTier
+        && newData.watermarkEnabled == oldData.watermarkEnabled
+        && newData.get('aiCreditsUsed', 0) == oldData.get('aiCreditsUsed', 0)
+        && !affected.hasAny(['aiCache'])
+        && (!affected.hasAny(['paymentStatus']) || (
+          oldData.get('paymentStatus', '') != 'paid'
+          && newData.get('paymentStatus', '') in ['unpaid', 'pending_verification']
+        ))
+        && (!affected.hasAny(['customMonogram', 'customMonogramUrl'])
+          || oldData.planTier == 'concierge'
+          || (newData.get('customMonogram', '') == oldData.get('customMonogram', '')
+              && newData.get('customMonogramUrl', '') == oldData.get('customMonogramUrl', '')))
+        && (
+          (oldData.get('status', '') == 'draft' && newData.get('status', '') == 'draft')
+          || (!affected.hasAny(['expiresAt']) && (!('createdAt' in oldData) || newData.get('createdAt', null) == oldData.createdAt))
+        );
     }
 
     function isValidRsvp(data) {
@@ -758,57 +693,20 @@ service cloud.firestore {
 
       allow create: if isAuthenticated()
         && isValidSlug(slug)
-        && isValidInvitation(request.resource.data)
         && (!('slug' in request.resource.data) || request.resource.data.slug == slug)
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.planTier == 'free'
         && request.resource.data.watermarkEnabled == true
         && request.resource.data.get('aiCreditsUsed', 0) == 0
-        && (isAdmin() || !('paymentStatus' in request.resource.data) || request.resource.data.paymentStatus == 'unpaid')
-        && (isAdmin() || request.resource.data.get('customMonogram', '') == '')
-        && (isAdmin() || request.resource.data.get('customMonogramUrl', '') == '')
-        && (!('createdAt' in request.resource.data) || isRecentTimestampOrIsoString(request.resource.data.createdAt))
-        && (!('updatedAt' in request.resource.data) || isRecentTimestampOrIsoString(request.resource.data.updatedAt));
+        && (request.resource.data.get('paymentStatus', 'unpaid') == 'unpaid' || isAdmin())
+        && (request.resource.data.get('customMonogram', '') == '' || isAdmin())
+        && (request.resource.data.get('customMonogramUrl', '') == '' || isAdmin())
+        && isValidInvitation(request.resource.data);
 
-      allow update: if isValidInvitation(request.resource.data)
+      allow update: if isAuthenticated()
         && (!('slug' in request.resource.data) || request.resource.data.slug == slug)
-        && (
-          isAdmin() || (
-            isOwner(resource.data.ownerUid)
-            && request.resource.data.ownerUid == resource.data.ownerUid
-            && request.resource.data.planTier == resource.data.planTier
-            && request.resource.data.watermarkEnabled == resource.data.watermarkEnabled
-            && request.resource.data.get('aiCreditsUsed', 0) == resource.data.get('aiCreditsUsed', 0)
-            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['aiCache'])
-            && (
-              !request.resource.data.diff(resource.data).affectedKeys().hasAny(['paymentStatus'])
-              || (
-                resource.data.get('paymentStatus', '') != 'paid'
-                && 'paymentStatus' in request.resource.data
-                && request.resource.data.paymentStatus in ['unpaid', 'pending_verification']
-              )
-            )
-            && (
-              !request.resource.data.diff(resource.data).affectedKeys().hasAny(['customMonogram', 'customMonogramUrl'])
-              || resource.data.planTier == 'concierge'
-              || (
-                request.resource.data.get('customMonogram', '') == resource.data.get('customMonogram', '')
-                && request.resource.data.get('customMonogramUrl', '') == resource.data.get('customMonogramUrl', '')
-              )
-            )
-            && (
-              (
-                resource.data.get('status', '') == 'draft'
-                && request.resource.data.get('status', '') == 'draft'
-              )
-              || (
-                !request.resource.data.diff(resource.data).affectedKeys().hasAny(['expiresAt'])
-                && (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt)
-              )
-            )
-            && (!('updatedAt' in request.resource.data) || isRecentTimestampOrIsoString(request.resource.data.updatedAt))
-          )
-        );
+        && (isAdmin() || isValidInvitationOwnerUpdate(request.resource.data, resource.data))
+        && isValidInvitation(request.resource.data);
 
       allow delete: if isAdmin() || (isOwner(resource.data.ownerUid) && resource.data.get('status', '') == 'draft');
 
