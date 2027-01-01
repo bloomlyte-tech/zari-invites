@@ -8,7 +8,7 @@ import {
   signInAnonymously,
   type User,
 } from 'firebase/auth';
-import { collection, doc, getDocs, setDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import {
   ArrowLeft,
@@ -30,6 +30,7 @@ import {
   type AppSettings,
   type Invitation,
   type OpeningStyle,
+  type PlanTier,
   type ReligionCategory,
   type SacredHeader,
   type SubEvent,
@@ -43,6 +44,8 @@ import { THEME_REGISTRY, getThemeConfig } from '@/lib/themes/registry';
 import { getDictionary, SUPPORTED_LOCALES, type LocaleCode } from '@/lib/i18n';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { getPlanCapabilities } from '@/lib/config/planFeatures';
+import { TIER_RANK } from '@/lib/config/pricingPlans';
+import { getTodayInTimezone, isEventDatePast } from '@/lib/utils/eventDate';
 import { compressImageToWebP } from '@/lib/media/compressImage';
 import { DEFAULT_APP_SETTINGS, getAppSettings } from '@/lib/config/defaultSettings';
 import { formatCurrencyPrice } from '@/lib/payments/upi';
@@ -208,13 +211,28 @@ function CreatorWizardInner() {
   const { t } = useLanguage();
   const { theme: portalTheme } = usePortalTheme();
   const initialThemeParam = searchParams.get('template') ?? searchParams.get('theme');
+  const editSlugParam = (searchParams.get('edit') ?? searchParams.get('draft') ?? '').trim().toLowerCase();
   const hasValidTemplateParam = Boolean(
     initialThemeParam && THEME_REGISTRY.some((t) => t.id === initialThemeParam)
   );
   const initialTheme = hasValidTemplateParam ? String(initialThemeParam) : 'minimal-editorial';
 
-  const [step, setStep] = useState(hasValidTemplateParam ? 2 : 1);
+  const [step, setStep] = useState(hasValidTemplateParam || editSlugParam ? 2 : 1);
   const [user, setUser] = useState<User | null>(null);
+  const [isAdminUser, setIsAdminUser] = useState(false);
+  const [editLoading, setEditLoading] = useState(false);
+  const [editLoadedSlug, setEditLoadedSlug] = useState<string | null>(null);
+  const [editingMeta, setEditingMeta] = useState<{
+    slug: string;
+    status: Invitation['status'];
+    planTier: PlanTier;
+    watermarkEnabled: boolean;
+    paymentStatus?: Invitation['paymentStatus'];
+    isPaused?: boolean;
+    publishedAt?: string;
+    createdAt: string;
+    expiresAt: string;
+  } | null>(null);
   const [authToast, setAuthToast] = useState('');
   const [pickerHighlight, setPickerHighlight] = useState(false);
   const pickerRef = useRef<HTMLDivElement | null>(null);
@@ -291,6 +309,7 @@ function CreatorWizardInner() {
   const [previousGalleryUrls, setPreviousGalleryUrls] = useState<string[] | null>(null);
   const [aiFlags, setAiFlags] = useState({ aiEnabled: false, aiStylizerEnabled: false, aiCardScannerEnabled: true });
   const [pricingConfig, setPricingConfig] = useState<AppSettings['pricing']>(DEFAULT_APP_SETTINGS.pricing);
+  const [limitsConfig, setLimitsConfig] = useState<AppSettings['limits']>(DEFAULT_APP_SETTINGS.limits);
   const [themeVisibility, setThemeVisibility] = useState<Record<string, boolean>>({});
   const [uploading, setUploading] = useState(false);
   const [uploadMsg, setUploadMsg] = useState('');
@@ -308,7 +327,32 @@ function CreatorWizardInner() {
   const [customMonogram, setCustomMonogram] = useState('');
 
   const isConciergeMode =
-    searchParams.get('tier') === 'concierge' || searchParams.get('plan') === 'concierge';
+    searchParams.get('tier') === 'concierge' ||
+    searchParams.get('plan') === 'concierge' ||
+    editingMeta?.planTier === 'concierge';
+
+  const activeTheme = useMemo(() => getThemeConfig(themeId), [themeId]);
+  const editingPublished = Boolean(editingMeta && editingMeta.status === 'published');
+  const effectiveTier: PlanTier = useMemo(() => {
+    const owned = editingMeta?.planTier ?? 'free';
+    if (TIER_RANK[owned] > TIER_RANK[activeTheme.requiredTier]) return owned;
+    return activeTheme.requiredTier;
+  }, [editingMeta?.planTier, activeTheme.requiredTier]);
+  const tierLimits = limitsConfig[effectiveTier] ?? DEFAULT_APP_SETTINGS.limits.free;
+  const tierCaps = useMemo(() => getPlanCapabilities(effectiveTier), [effectiveTier]);
+  const todayInEventTz = useMemo(() => getTodayInTimezone(timezone), [timezone]);
+  const hasPastDateEvent = useMemo(
+    () => subEvents.some((ev) => isEventDatePast(ev.dateIso, timezone)),
+    [subEvents, timezone]
+  );
+  const firstEventDate = subEvents[0]?.dateIso ?? '';
+  const hasOutOfOrderEvent = useMemo(
+    () =>
+      subEvents.some(
+        (ev, idx) => idx > 0 && firstEventDate && ev.dateIso && ev.dateIso < firstEventDate
+      ),
+    [subEvents, firstEventDate]
+  );
 
   // Local auto-save draft recovery (CR-26)
   const [pendingRestore, setPendingRestore] = useState<AutoSaveSnapshot | null>(null);
@@ -339,7 +383,6 @@ function CreatorWizardInner() {
   } | null>(null);
   const [pendingExitHref, setPendingExitHref] = useState<string | null>(null);
 
-  const activeTheme = useMemo(() => getThemeConfig(themeId), [themeId]);
   const allowedSacredHeaders = useMemo<SacredHeader[]>(
     () => RELIGION_OPTIONS.find((r) => r.id === religion)?.headers ?? ['none', 'botanical'],
     [religion]
@@ -357,6 +400,7 @@ function CreatorWizardInner() {
           aiCardScannerEnabled: s.aiCardScannerEnabled !== false,
         });
         setPricingConfig(s.pricing);
+        setLimitsConfig(s.limits);
         setThemeVisibility(s.themeVisibility ?? {});
       })
       .catch(() => {});
@@ -375,7 +419,12 @@ function CreatorWizardInner() {
     const unsub = onAuthStateChanged(auth, (current) => {
       if (current) {
         setUser(current);
+        void current
+          .getIdTokenResult()
+          .then((res) => setIsAdminUser(res.claims.admin === true))
+          .catch(() => setIsAdminUser(false));
       } else {
+        setIsAdminUser(false);
         signInAnonymously(auth).catch(() => {
           // Allow UI exploration even if Firebase env is unconfigured locally
         });
@@ -715,8 +764,10 @@ function CreatorWizardInner() {
 
   const handlePhotoUpload = async (file: File | undefined) => {
     if (!file) return;
-    if (galleryUrls.length >= 3) {
-      setUploadMsg('Free tier supports up to 3 photos. Upgrade later for up to 20.');
+    if (galleryUrls.length >= tierLimits.maxPhotos) {
+      setUploadMsg(
+        `${effectiveTier.toUpperCase()} plan supports up to ${tierLimits.maxPhotos} photos. Upgrade to add more.`
+      );
       return;
     }
     const storage = getFirebaseStorage();
@@ -841,9 +892,129 @@ function CreatorWizardInner() {
     };
   }, []);
 
-  // Check for existing auto-save on mount (skip when explicit ?draft= ID is provided)
+  // Hydrate ALL fields when editing an existing published, pending, or draft invite (BUG-21 #1)
   useEffect(() => {
-    if (searchParams.get('draft')) return;
+    if (!editSlugParam || editLoadedSlug === editSlugParam || !user) return;
+    const db = getFirebaseDb();
+    if (!db) return;
+    let active = true;
+    Promise.resolve()
+      .then(() => {
+        if (active) setEditLoading(true);
+        return getDoc(doc(db, 'invitations', editSlugParam));
+      })
+      .then((snap) => {
+        if (!active || !snap.exists()) return;
+        const d = snap.data() as Partial<Invitation> & {
+          createdAt?: unknown;
+          expiresAt?: unknown;
+          publishedAt?: unknown;
+        };
+        const toIso = (val: unknown): string | undefined => {
+          if (typeof val === 'string') return val;
+          if (
+            val &&
+            typeof val === 'object' &&
+            'toDate' in val &&
+            typeof (val as { toDate: () => Date }).toDate === 'function'
+          ) {
+            return (val as { toDate: () => Date }).toDate().toISOString();
+          }
+          return undefined;
+        };
+
+        const rawHosts = String(d.hostNames ?? '').trim();
+        if (rawHosts) {
+          const parts = rawHosts.split(/\s*&\s*/);
+          if (parts.length >= 2) {
+            setBrideName(parts[0].trim());
+            setGroomName(parts.slice(1).join(' & ').trim());
+            setGroomFirst(false);
+          } else {
+            setBrideName(rawHosts);
+            setGroomName('');
+          }
+        }
+        if (typeof d.headline === 'string') setHeadline(d.headline);
+        if (typeof d.greetingLine === 'string') setGreetingLine(d.greetingLine);
+        if (typeof d.timezone === 'string' && d.timezone.trim()) setTimezoneOverride(d.timezone.trim());
+        if (typeof d.verseId === 'string' && d.verseId.trim()) setVerseId(d.verseId.trim());
+        if (typeof d.customVerseText === 'string') setCustomVerseText(d.customVerseText);
+        if (typeof d.customVerseTranslation === 'string') setCustomVerseTranslation(d.customVerseTranslation);
+        if (typeof d.language === 'string' && ['en', 'hi', 'ur', 'kn', 'ta', 'te'].includes(d.language)) {
+          setLanguage(d.language as LocaleCode);
+        }
+        if (typeof d.themeId === 'string' && THEME_REGISTRY.some((th) => th.id === d.themeId)) {
+          setThemeId(d.themeId);
+        }
+        if (typeof d.openingStyle === 'string') setOpeningStyle(d.openingStyle as OpeningStyle);
+        if (typeof d.religion === 'string') setReligion(d.religion as ReligionCategory);
+        if (typeof d.eventCategory === 'string') setEventCategory(d.eventCategory);
+        if (typeof d.sacredHeader === 'string') setSacredHeader(d.sacredHeader as SacredHeader);
+        if (typeof d.photoOptionalMode === 'boolean') setPhotoOptionalMode(d.photoOptionalMode);
+        if (Array.isArray(d.subEvents) && d.subEvents.length > 0) {
+          setSubEvents(d.subEvents as SubEvent[]);
+        }
+        if (Array.isArray(d.galleryUrls)) setGalleryUrls(d.galleryUrls);
+        if (d.interactiveExtras) {
+          setDayNightSlider(Boolean(d.interactiveExtras.dayNightSlider));
+          setScratchCardText(d.interactiveExtras.scratchCardText ?? '');
+          setBlessingsWallEnabled(d.interactiveExtras.blessingsWallEnabled !== false);
+          setRsvpEnabled(d.interactiveExtras.rsvpEnabled !== false);
+          setFestiveCrackersEnabled(Boolean(d.interactiveExtras.festiveCrackersEnabled));
+          if (typeof d.interactiveExtras.triviaQuestion === 'string') {
+            setTriviaQuestion(d.interactiveExtras.triviaQuestion);
+          }
+          if (Array.isArray(d.interactiveExtras.triviaOptions)) {
+            setTriviaOptions([
+              d.interactiveExtras.triviaOptions[0] ?? '',
+              d.interactiveExtras.triviaOptions[1] ?? '',
+              d.interactiveExtras.triviaOptions[2] ?? '',
+            ]);
+          }
+          if (typeof d.interactiveExtras.triviaCorrectIndex === 'number') {
+            setTriviaCorrectIndex(d.interactiveExtras.triviaCorrectIndex);
+          }
+        }
+        if (typeof d.voiceNoteUrl === 'string') setVoiceNoteUrl(d.voiceNoteUrl);
+        if (typeof d.customMonogram === 'string') setCustomMonogram(d.customMonogram);
+
+        setSlug(editSlugParam);
+        setSlugTouched(true);
+        const createdIso = toIso(d.createdAt) ?? new Date().toISOString();
+        const expiresIso =
+          toIso(d.expiresAt) ?? new Date(Date.now() + 30 * 86400 * 1000).toISOString();
+        const publishedIso = toIso(d.publishedAt);
+        setSavedTimestamps({ slug: editSlugParam, createdAt: createdIso, expiresAt: expiresIso });
+        setEditingMeta({
+          slug: editSlugParam,
+          status: (d.status as Invitation['status']) ?? 'draft',
+          planTier: (d.planTier as PlanTier) ?? 'free',
+          watermarkEnabled: typeof d.watermarkEnabled === 'boolean' ? d.watermarkEnabled : true,
+          paymentStatus: d.paymentStatus,
+          isPaused: typeof d.isPaused === 'boolean' ? d.isPaused : undefined,
+          publishedAt: publishedIso,
+          createdAt: createdIso,
+          expiresAt: expiresIso,
+        });
+        setPendingRestore(null);
+        setEditLoadedSlug(editSlugParam);
+        setStep(2);
+      })
+      .catch(() => {
+        // Non-blocking: user remains on blank wizard if doc missing or unauthorized
+      })
+      .finally(() => {
+        if (active) setEditLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [editSlugParam, editLoadedSlug, user]);
+
+  // Check for existing auto-save on mount (skip when explicit ?draft= or ?edit= ID is provided)
+  useEffect(() => {
+    if (searchParams.get('draft') || searchParams.get('edit')) return;
     let active = true;
     Promise.resolve().then(() => {
       if (!active) return;
@@ -991,14 +1162,18 @@ function CreatorWizardInner() {
     const expires = new Date(now.getTime() + 30 * 86400 * 1000);
     const useFallback = Boolean(opts?.allowFallbackDefaults);
 
-    const existingTs = savedTimestamps?.slug === effectiveSlug.toLowerCase().trim() ? savedTimestamps : null;
+    const targetSlug = (editingPublished && editingMeta ? editingMeta.slug : effectiveSlug)
+      .toLowerCase()
+      .trim();
+    const existingMeta = editingMeta?.slug === targetSlug ? editingMeta : null;
+    const existingTs = savedTimestamps?.slug === targetSlug ? savedTimestamps : null;
 
     return {
-      slug: effectiveSlug.toLowerCase().trim(),
+      slug: targetSlug,
       ownerUid: opts?.ownerUidOverride ?? getFirebaseAuth()?.currentUser?.uid ?? user?.uid ?? '',
-      // Security rule: client writes start at free/watermarkEnabled; admin approval unlocks paid tier.
-      planTier: 'free',
-      watermarkEnabled: true,
+      // Preserve owned planTier/watermark when editing an existing invite; new creates start free.
+      planTier: existingMeta?.planTier ?? 'free',
+      watermarkEnabled: existingMeta ? existingMeta.watermarkEnabled : true,
       currency: 'INR',
       timezone,
       religion,
@@ -1041,10 +1216,16 @@ function CreatorWizardInner() {
       },
       aiCreditsUsed: 0,
       voiceNoteUrl: voiceNoteUrl.trim() || undefined,
-      status,
-      paymentStatus: opts?.paymentStatus,
-      createdAt: existingTs?.createdAt ?? now.toISOString(),
-      expiresAt: existingTs?.expiresAt ?? expires.toISOString(),
+      status: existingMeta?.status === 'published' ? 'published' : status,
+      paymentStatus: existingMeta?.paymentStatus ?? opts?.paymentStatus,
+      isPaused: existingMeta?.isPaused,
+      publishedAt:
+        existingMeta?.publishedAt ??
+        (status === 'published' && (!existingMeta || existingMeta.planTier === 'free')
+          ? now.toISOString()
+          : undefined),
+      createdAt: existingMeta?.createdAt ?? existingTs?.createdAt ?? now.toISOString(),
+      expiresAt: existingMeta?.expiresAt ?? existingTs?.expiresAt ?? expires.toISOString(),
     };
   };
 
@@ -1160,7 +1341,7 @@ function CreatorWizardInner() {
     }
   };
 
-  const isPaidTheme = activeTheme.requiredTier !== 'free';
+  const isPaidTheme = activeTheme.requiredTier !== 'free' && !editingPublished;
   const tierPriceInr =
     activeTheme.requiredTier === 'free'
       ? 0
@@ -1172,7 +1353,7 @@ function CreatorWizardInner() {
     setErrorHint('');
     setDraftNotice('');
 
-    if (slugCheck.state === 'taken' || slugCheck.state === 'invalid') {
+    if (!editingPublished && (slugCheck.state === 'taken' || slugCheck.state === 'invalid')) {
       setErrorMsg(
         slugCheck.state === 'taken'
           ? 'That invitation link is already taken.'
@@ -1203,12 +1384,44 @@ function CreatorWizardInner() {
       return;
     }
 
-    // Clear Free vs. Paid branching (BUG-18B):
-    // - Free (₹0): publish live directly (watermarked) → /share/[slug]
-    // - Paid (Classic / Royal / Concierge): save clean draft first → /upgrade/[slug]?tier=...
-    const targetStatus: Invitation['status'] = isPaidTheme ? 'draft' : 'published';
+    // Smart Past-Date Guard (BUG-21 #3) — client + server-side validation; admins bypass for demos/testing
+    if (hasPastDateEvent && !isAdminUser) {
+      setErrorMsg(t('pastDateBlocked'));
+      setErrorHint(`Current date in ${timezone}: ${todayInEventTz}. Go to Details to update event date(s).`);
+      return;
+    }
+
+    try {
+      const idToken = await activeUser.getIdToken();
+      const valRes = await fetch('/api/invitations/validate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
+        },
+        body: JSON.stringify({
+          timezone,
+          subEvents: subEvents.map((ev) => ({ title: ev.title, dateIso: ev.dateIso })),
+        }),
+      });
+      if (!valRes.ok) {
+        const valJson = (await valRes.json().catch(() => ({}))) as { error?: string };
+        setErrorMsg(valJson.error ?? t('pastDateBlocked'));
+        setErrorHint('Update past event dates in Step 2 (Details) and try again.');
+        return;
+      }
+    } catch {
+      // Allow client guard above to protect if validate endpoint unreachable offline
+    }
+
+    // Editing a PUBLISHED invite updates in place preserving status='published' & publishedAt (BUG-21 #1)
+    const targetStatus: Invitation['status'] = editingPublished
+      ? 'published'
+      : isPaidTheme
+        ? 'draft'
+        : 'published';
     const candidate = buildPayload(targetStatus, {
-      paymentStatus: isPaidTheme ? 'unpaid' : undefined,
+      paymentStatus: editingPublished ? editingMeta?.paymentStatus : isPaidTheme ? 'unpaid' : undefined,
       ownerUidOverride: activeUser.uid,
     });
 
@@ -1222,10 +1435,13 @@ function CreatorWizardInner() {
     const targetPath = `invitations/${parsed.data.slug}`;
     setPublishing(true);
     try {
-      const cleanData = stripUndefined(parsed.data);
+      const cleanData = stripUndefined({
+        ...parsed.data,
+        ...(editingPublished ? { updatedAt: new Date().toISOString() } : {}),
+      });
       const docRef = doc(db, 'invitations', parsed.data.slug);
       try {
-        await setDoc(docRef, cleanData);
+        await setDoc(docRef, cleanData, { merge: editingPublished });
       } catch (firstErr) {
         const code = (firstErr as { code?: string })?.code ?? '';
         console.error('[Create] Publish write failed (attempt 1):', {
@@ -1236,7 +1452,7 @@ function CreatorWizardInner() {
         });
         if (code === 'permission-denied' || code === 'unauthenticated') {
           await activeUser.getIdToken(true);
-          await setDoc(docRef, cleanData);
+          await setDoc(docRef, cleanData, { merge: editingPublished });
         } else {
           throw firstErr;
         }
@@ -1247,7 +1463,11 @@ function CreatorWizardInner() {
         expiresAt: parsed.data.expiresAt,
       });
       clearAutoSave();
-      if (isPaidTheme) {
+      if (editingPublished) {
+        setDraftNotice(t('changesSavedToast'));
+        setPublishing(false);
+        router.push('/account?tab=designs');
+      } else if (isPaidTheme) {
         router.push(`/upgrade/${parsed.data.slug}?tier=${activeTheme.requiredTier}`);
       } else {
         router.push(`/share/${parsed.data.slug}`);
@@ -1474,6 +1694,19 @@ function CreatorWizardInner() {
         </header>
 
         {/* Unsaved Auto-Save Draft Recovery Banner (CR-26) */}
+        {editLoading && (
+          <div
+            role="status"
+            className="mb-4 rounded-2xl border px-4 py-3 text-xs"
+            style={{
+              borderColor: 'var(--accent-gold)',
+              backgroundColor: 'var(--bg-surface)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            Loading saved invitation details...
+          </div>
+        )}
         {pendingRestore && (
           <div
             role="status"
@@ -1614,7 +1847,7 @@ function CreatorWizardInner() {
                     Choose Design (tier is fixed per template)
                   </span>
 
-                  {/* Religion-free Aesthetic Filter Chips */}
+                  {/* Religion-free Aesthetic Filter Chips — semantic light/dark contrast (BUG-21 #6) */}
                   <div className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     {AESTHETIC_CHIPS.map((chip) => {
                       const active = aestheticFilter === chip.id;
@@ -1627,9 +1860,9 @@ function CreatorWizardInner() {
                           }}
                           className="min-h-[38px] shrink-0 rounded-full border px-3.5 text-[10px] font-medium uppercase tracking-[0.12em] transition-colors"
                           style={{
-                            borderColor: active ? '#C8A24A' : 'rgba(200,162,74,0.28)',
-                            backgroundColor: active ? '#C8A24A' : 'transparent',
-                            color: active ? '#0B0B0C' : 'rgba(250,246,240,0.72)',
+                            borderColor: active ? '#C8A24A' : 'var(--border-subtle)',
+                            backgroundColor: active ? '#C8A24A' : 'var(--bg-elevated)',
+                            color: active ? '#0B0B0C' : 'var(--text-primary)',
                           }}
                         >
                           {chip.label}
@@ -2146,12 +2379,13 @@ function CreatorWizardInner() {
                               />
                               <input
                                 type="date"
+                                min={isAdminUser ? undefined : todayInEventTz}
                                 value={ev.dateIso}
                                 onChange={(e) => {
                                   updateSubEvent(idx, { dateIso: e.target.value });
                                   if (pendingRestore) setPendingRestore(null);
                                 }}
-                                className="min-h-[44px] border-b border-[#C8A24A]/35 bg-transparent px-0 text-sm text-[#FAF6F0] [color-scheme:dark] focus:border-[#F2D88F] focus:outline-none"
+                                className="min-h-[44px] border-b border-[#C8A24A]/35 bg-transparent px-0 text-sm text-[var(--text-primary)] [color-scheme:light] dark:[color-scheme:dark] focus:border-[var(--accent-gold)] focus:outline-none"
                               />
                               <input
                                 type="time"
@@ -2160,9 +2394,22 @@ function CreatorWizardInner() {
                                   updateSubEvent(idx, { startTime: e.target.value });
                                   if (pendingRestore) setPendingRestore(null);
                                 }}
-                                className="min-h-[44px] border-b border-[#C8A24A]/35 bg-transparent px-0 text-sm text-[#FAF6F0] [color-scheme:dark] focus:border-[#F2D88F] focus:outline-none"
+                                className="min-h-[44px] border-b border-[#C8A24A]/35 bg-transparent px-0 text-sm text-[var(--text-primary)] [color-scheme:light] dark:[color-scheme:dark] focus:border-[var(--accent-gold)] focus:outline-none"
                               />
                             </div>
+
+                            {isEventDatePast(ev.dateIso, timezone) && (
+                              <p className="text-[11px] text-amber-700 dark:text-amber-300">
+                                {isAdminUser
+                                  ? `Past date (${ev.dateIso}) — admin test bypass active.`
+                                  : `This date (${ev.dateIso}) is in the past for ${timezone}. Please choose ${todayInEventTz} or later.`}
+                              </p>
+                            )}
+                            {idx > 0 && firstEventDate && ev.dateIso && ev.dateIso < firstEventDate && (
+                              <p className="text-[11px] text-amber-700 dark:text-amber-300">
+                                {t('eventOrderWarning')}
+                              </p>
+                            )}
 
                             <div data-field={idx === 0 ? 'venueName' : undefined} className="flex flex-col gap-1">
                               <VenuePicker
@@ -2212,7 +2459,7 @@ function CreatorWizardInner() {
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-medium">Photos (WebP auto-compressed &lt;250KB)</span>
                     <span className="text-[10px] uppercase tracking-[0.14em]" style={{ color: 'var(--portal-accent)' }}>
-                      {galleryUrls.length} / 3 Free
+                      {galleryUrls.length} / {tierLimits.maxPhotos} {effectiveTier.toUpperCase()}
                     </span>
                   </div>
 
@@ -2238,7 +2485,7 @@ function CreatorWizardInner() {
                     </div>
                   )}
 
-                  {aiFlags.aiStylizerEnabled && (
+                  {aiFlags.aiStylizerEnabled && tierLimits.aiStylizer && (
                     <VenueStylizerButton
                       getIdToken={async () => (user ? user.getIdToken() : null)}
                       onStylized={handleStylizedVenue}
@@ -2254,19 +2501,22 @@ function CreatorWizardInner() {
                 <div className="flex flex-col gap-3">
                   <label
                     className={`flex min-h-[44px] items-center justify-between rounded-xl border px-4 py-3 text-sm ${
-                      activeTheme.requiredTier === 'royal' ? 'cursor-pointer' : 'opacity-55'
+                      tierCaps.dayNightSlider ? 'cursor-pointer' : 'opacity-55'
                     }`}
                     style={{ borderColor: 'var(--portal-border)' }}
                   >
                     <span>
                       Day-to-Night Ambiance Slider{' '}
-                      <span className="ms-1 rounded-full border border-[#C8A24A]/50 px-2 py-0.5 text-[9px] uppercase tracking-[0.12em] text-[#F2D88F]">
-                        {activeTheme.requiredTier === 'royal' ? 'Included' : 'Royal Only'}
+                      <span className="block text-[10px]" style={{ color: 'var(--text-secondary)' }}>
+                        Opt-in · syncs stops to your real event times
+                      </span>
+                      <span className="ms-1 rounded-full border border-[#C8A24A]/50 px-2 py-0.5 text-[9px] uppercase tracking-[0.12em] text-[#7D5E16] dark:text-[#F2D88F]">
+                        {tierCaps.dayNightSlider ? 'Included' : 'Royal Only'}
                       </span>
                     </span>
                     <input
                       type="checkbox"
-                      disabled={activeTheme.requiredTier !== 'royal'}
+                      disabled={!tierCaps.dayNightSlider}
                       checked={dayNightSlider}
                       onChange={(e) => setDayNightSlider(e.target.checked)}
                       className="h-4 w-4 accent-[#C8A24A]"
@@ -2275,20 +2525,20 @@ function CreatorWizardInner() {
 
                   <label
                     className={`flex flex-col gap-1.5 rounded-xl border p-4 text-sm ${
-                      activeTheme.requiredTier === 'royal' ? '' : 'opacity-55'
+                      tierCaps.scratchCard ? '' : 'opacity-55'
                     }`}
                     style={{ borderColor: 'var(--portal-border)' }}
                   >
                     <span>
                       Scratch-to-Reveal Note{' '}
-                      <span className="ms-1 rounded-full border border-[#C8A24A]/50 px-2 py-0.5 text-[9px] uppercase tracking-[0.12em] text-[#F2D88F]">
-                        {activeTheme.requiredTier === 'royal' ? 'Included' : 'Royal Only'}
+                      <span className="ms-1 rounded-full border border-[#C8A24A]/50 px-2 py-0.5 text-[9px] uppercase tracking-[0.12em] text-[#7D5E16] dark:text-[#F2D88F]">
+                        {tierCaps.scratchCard ? 'Included' : 'Royal Only'}
                       </span>
                     </span>
                     <input
                       type="text"
                       maxLength={160}
-                      disabled={activeTheme.requiredTier !== 'royal'}
+                      disabled={!tierCaps.scratchCard}
                       value={scratchCardText}
                       onChange={(e) => setScratchCardText(e.target.value)}
                       placeholder="e.g. #MeeraWedsArjun · Secret Venue Update"
@@ -2299,19 +2549,19 @@ function CreatorWizardInner() {
 
                   <label
                     className={`flex min-h-[44px] items-center justify-between rounded-xl border px-4 py-3 text-sm ${
-                      activeTheme.requiredTier === 'royal' ? 'cursor-pointer' : 'opacity-55'
+                      tierCaps.blessingsWall ? 'cursor-pointer' : 'opacity-55'
                     }`}
                     style={{ borderColor: 'var(--portal-border)' }}
                   >
                     <span>
                       Blessings Wall{' '}
-                      <span className="ms-1 rounded-full border border-[#C8A24A]/50 px-2 py-0.5 text-[9px] uppercase tracking-[0.12em] text-[#F2D88F]">
-                        {activeTheme.requiredTier === 'royal' ? 'Included' : 'Royal Only'}
+                      <span className="ms-1 rounded-full border border-[#C8A24A]/50 px-2 py-0.5 text-[9px] uppercase tracking-[0.12em] text-[#7D5E16] dark:text-[#F2D88F]">
+                        {tierCaps.blessingsWall ? 'Included' : 'Royal Only'}
                       </span>
                     </span>
                     <input
                       type="checkbox"
-                      disabled={activeTheme.requiredTier !== 'royal'}
+                      disabled={!tierCaps.blessingsWall}
                       checked={blessingsWallEnabled}
                       onChange={(e) => setBlessingsWallEnabled(e.target.checked)}
                       className="h-4 w-4 accent-[#C8A24A]"
@@ -2573,6 +2823,7 @@ function CreatorWizardInner() {
                     <input
                       type="text"
                       data-field="slug"
+                      disabled={editingPublished}
                       value={effectiveSlug}
                       onCompositionStart={() => { isComposingRef.current = true; }}
                       onCompositionEnd={(e) => {
@@ -2589,10 +2840,15 @@ function CreatorWizardInner() {
                             : sanitizeSlugInput(raw)
                         );
                       }}
-                      className="min-h-[42px] flex-1 bg-transparent text-sm focus:outline-none"
+                      className="min-h-[42px] flex-1 bg-transparent text-sm focus:outline-none disabled:opacity-65"
                       style={{ color: 'var(--text-primary)' }}
                     />
                   </div>
+                  {editingPublished && (
+                    <span className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                      {t('slugLockedPublished')}
+                    </span>
+                  )}
                   {slugCheck.state === 'taken' && slugCheck.suggestion && (
                     <button
                       type="button"
@@ -2654,7 +2910,14 @@ function CreatorWizardInner() {
                 )}
 
                 <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">
-                  {isPaidTheme ? (
+                  {editingPublished ? (
+                    <>
+                      <strong style={{ color: 'var(--portal-accent-strong)' }}>
+                        Published {effectiveTier.toUpperCase()} Edition:
+                      </strong>{' '}
+                      Changes update your live invitation in place with no re-payment required.
+                    </>
+                  ) : isPaidTheme ? (
                     <>
                       <strong style={{ color: 'var(--portal-accent-strong)' }}>{activeTheme.requiredTier.toUpperCase()} Edition ({tierPriceLabel}):</strong>{' '}
                       Your draft is saved first, then you complete UPI payment + UTR to unlock and publish live.
@@ -2690,9 +2953,11 @@ function CreatorWizardInner() {
                   >
                     {publishing
                       ? 'Saving...'
-                      : isPaidTheme
-                        ? 'Proceed to Payment & Publish'
-                        : 'Publish Free Invite'}
+                      : editingPublished
+                        ? t('saveChangesLabel')
+                        : isPaidTheme
+                          ? 'Proceed to Payment & Publish'
+                          : 'Publish Free Invite'}
                   </ShimmerButton>
                   <div className="grid grid-cols-2 gap-2">
                     <button

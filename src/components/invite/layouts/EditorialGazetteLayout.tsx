@@ -96,7 +96,9 @@ export function EditorialGazetteLayout(props: InnerLayoutProps) {
       {/* 2. Bold Tabular Ticker Countdown */}
       <section className="border-y px-6 py-6" style={{ borderColor: palette.ink, backgroundColor: palette.surfaceAlt }}>
         {countdown.started ? (
-          <p className="text-center font-serif text-xl italic" style={{ color: palette.accent }}>{dict.celebrationBegins}</p>
+          <p className="text-center font-serif text-xl italic" style={{ color: palette.accent }}>
+            {countdown.phase === 'past' ? dict.celebrationConcluded : dict.celebrationToday}
+          </p>
         ) : (
           <div className="grid grid-cols-4 divide-x text-center" style={{ borderColor: palette.accentSoft }}>
             {[
@@ -186,7 +188,7 @@ export function EditorialGazetteLayout(props: InnerLayoutProps) {
         (capabilities.scratchCard && invitation.interactiveExtras.scratchCardText)) && (
         <section className="flex flex-col gap-10 px-6 py-8">
           {capabilities.dayNightSlider && invitation.interactiveExtras.dayNightSlider && (
-            <DayNightSlider accent={palette.accent} ink={palette.ink} dict={dict} />
+            <DayNightSlider accent={palette.accent} ink={palette.ink} dict={dict} subEvents={invitation.subEvents} />
           )}
           {capabilities.scratchCard && invitation.interactiveExtras.scratchCardText && (
             <ScratchRevealCard revealText={invitation.interactiveExtras.scratchCardText} accent={palette.accent} surface={palette.surface} ink={palette.ink} dict={dict} />

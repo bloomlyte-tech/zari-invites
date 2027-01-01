@@ -63,6 +63,29 @@ export default async function LiveInvitationPage({
     return <OwnerPreviewGate slug={slug} />;
   }
 
+  if (loaded.invitation.isPaused) {
+    return (
+      <main
+        dir="ltr"
+        className="flex min-h-[100dvh] flex-col items-center justify-center px-6 text-center"
+        style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--text-primary)' }}
+      >
+        <div
+          className="flex w-full max-w-md flex-col items-center gap-3 rounded-2xl border p-8 shadow-lg"
+          style={{ borderColor: 'var(--accent-gold)', backgroundColor: 'var(--bg-surface)' }}
+        >
+          <p className="text-[10px] font-semibold uppercase tracking-[0.22em]" style={{ color: 'var(--portal-accent)' }}>
+            Zari Invitations
+          </p>
+          <h1 className="font-serif text-3xl font-medium">{loaded.invitation.hostNames}</h1>
+          <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+            This invitation is temporarily paused by the host. Please check back shortly or contact the family directly.
+          </p>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <InvitationExperience
       invitation={loaded.invitation}

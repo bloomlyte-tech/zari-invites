@@ -16,6 +16,7 @@ export interface CountdownState {
   mins: number;
   secs: number;
   started: boolean;
+  phase?: 'future' | 'today' | 'past';
 }
 
 export interface ResolvedVerse {

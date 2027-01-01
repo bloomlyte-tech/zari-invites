@@ -93,7 +93,9 @@ export function OrderOfServiceLayout(props: InnerLayoutProps) {
       {/* 2. Whisper-Quiet Wide-Tracked Countdown Bar (Zero Boxes) */}
       <section className="px-6 pb-10 text-center">
         {countdown.started ? (
-          <p className="font-serif text-xl italic" style={{ color: palette.accent }}>{dict.celebrationBegins}</p>
+          <p className="font-serif text-xl italic" style={{ color: palette.accent }}>
+            {countdown.phase === 'past' ? dict.celebrationConcluded : dict.celebrationToday}
+          </p>
         ) : (
           <p className="font-sans text-[11px] font-medium uppercase tracking-[0.26em] tabular-nums" style={{ color: palette.inkMuted }}>
             <strong style={{ color: palette.accent }}>{String(countdown.days).padStart(2, '0')}</strong> {dict.days}
@@ -171,7 +173,7 @@ export function OrderOfServiceLayout(props: InnerLayoutProps) {
         (capabilities.scratchCard && invitation.interactiveExtras.scratchCardText)) && (
         <section className="flex flex-col gap-10 px-7 py-8">
           {capabilities.dayNightSlider && invitation.interactiveExtras.dayNightSlider && (
-            <DayNightSlider accent={palette.accent} ink={palette.ink} dict={dict} />
+            <DayNightSlider accent={palette.accent} ink={palette.ink} dict={dict} subEvents={invitation.subEvents} />
           )}
           {capabilities.scratchCard && invitation.interactiveExtras.scratchCardText && (
             <ScratchRevealCard revealText={invitation.interactiveExtras.scratchCardText} accent={palette.accent} surface={palette.surface} ink={palette.ink} dict={dict} />

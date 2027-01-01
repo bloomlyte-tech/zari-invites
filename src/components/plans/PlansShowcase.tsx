@@ -4,75 +4,20 @@ import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { Check, Crown, Eye, MessageCircle, Sparkles } from 'lucide-react';
 import type { AppSettings, CurrencyCode, PlanTier } from '@/types/invitation';
-import { THEME_REGISTRY } from '@/lib/themes/registry';
+import { PRICING_PLANS, TOTAL_THEMES } from '@/lib/config/pricingPlans';
 import { resolveUiConfig } from '@/lib/config/uiConfig';
 import { PortalHeader } from '@/components/ui/PortalHeader';
 import { ShimmerButton } from '@/components/ui/ShimmerButton';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import type { TranslationKey } from '@/lib/i18n';
 
-const TOTAL_THEMES = THEME_REGISTRY.length;
-
-const PLAN_DETAILS: Array<{
-  tier: PlanTier;
-  name: string;
-  tagline: string;
-  demoSlug: string;
-  features: string[];
-}> = [
-  {
-    tier: 'free',
-    name: 'Free',
-    tagline: 'Timeless essentials to start creating',
-    demoSlug: 'pearl-crescent-envelope',
-    features: [
-      'Starter themes & self-serve builder',
-      'Wax, toran & palm-fan openings',
-      'Up to 2 events & 3 photos',
-      'Countdown, Maps, Calendar & 50 RSVPs',
-      'Subtle "Crafted with Zari" mark',
-    ],
-  },
-  {
-    tier: 'classic',
-    name: 'Classic',
-    tagline: 'Watermark-free with personal touches',
-    demoSlug: 'marigold-courtyard',
-    features: [
-      `Watermark-free · all ${TOTAL_THEMES} themes`,
-      'Personalized ?to= guest greeting',
-      'Elder-friendly One-Tap Blessings',
-      'Dress code fabric color swatches',
-      '5 events, 10 photos & unlimited RSVPs',
-    ],
-  },
-  {
-    tier: 'royal',
-    name: 'Royal',
-    tagline: 'Full interactive celebration suite',
-    demoSlug: 'rajputana-jharokha',
-    features: [
-      'Everything in Classic',
-      'Day-to-Night slider & touch sparkles',
-      'Scratch-to-Reveal gold foil card',
-      'Blessings Wall & Song Request',
-      'Unlimited events, 20 photos & 1 yr',
-    ],
-  },
-  {
-    tier: 'concierge',
-    name: 'Concierge Bundle',
-    tagline: 'Done-for-you by Zari Studio',
-    demoSlug: 'rajputana-jharokha',
-    features: [
-      'Everything in Royal + bespoke craft',
-      'Swipeable Our Story timeline cards',
-      'Travel & Host Desk (Call/WhatsApp)',
-      'Audio Voice Welcome Note',
-      'Priority support & 1-year validity',
-    ],
-  },
-];
+const PLAN_DETAILS = PRICING_PLANS.map((p) => ({
+  tier: p.id,
+  name: p.name,
+  tagline: p.tagline,
+  demoSlug: p.demoSlug,
+  features: p.features,
+}));
 
 const TIER_LABEL_KEY: Record<PlanTier, TranslationKey> = {
   free: 'tierFree',

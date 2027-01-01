@@ -5,8 +5,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useReducedMotion } from 'motion/react';
 import confetti from 'canvas-confetti';
-import { RotateCcw, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import { buildGoogleCalendarUrl, downloadIcsFile } from '@/lib/calendar';
+import { classifyEventPhase, getEventTimestampMs } from '@/lib/utils/eventDate';
 import { TopJumpChip } from './TopJumpChip';
 import type { Invitation, SubEvent } from '@/types/invitation';
 import type { ThemeConfig } from '@/lib/themes/registry';
@@ -18,7 +19,6 @@ import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { LivingAtmosphere } from './experience/LivingAtmosphere';
 import { ThumbGatefoldCard } from './experience/ThumbGatefoldCard';
 import { DepthParallaxHero } from './experience/DepthParallaxHero';
-import { GuestPocketDock } from './experience/GuestPocketDock';
 import { ComposableLayers } from './experience/ComposableLayers';
 import { FestiveCrackersCanvas } from './experience/FestiveCrackersCanvas';
 import { PersonalizedGreetingBanner } from './GuestInteractions';
@@ -53,36 +53,7 @@ interface ScrollStoryProps {
 }
 
 function getTargetTimestamp(ev: SubEvent, timeZone: string): number {
-  const [y, m, d] = ev.dateIso.split('-').map(Number);
-  const [hh, mm] = ev.startTime.split(':').map(Number);
-  if (!y || !m || !d) return Date.now();
-  const approxUtc = Date.UTC(y, m - 1, d, hh || 0, mm || 0, 0);
-  try {
-    const formatter = new Intl.DateTimeFormat('en-US', {
-      timeZone,
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: false,
-    });
-    const parts = Object.fromEntries(
-      formatter.formatToParts(new Date(approxUtc)).map((p) => [p.type, p.value])
-    );
-    const tzAsUtc = Date.UTC(
-      Number(parts.year),
-      Number(parts.month) - 1,
-      Number(parts.day),
-      Number(parts.hour === '24' ? '0' : parts.hour),
-      Number(parts.minute),
-      Number(parts.second)
-    );
-    return approxUtc - (tzAsUtc - approxUtc);
-  } catch {
-    return approxUtc;
-  }
+  return getEventTimestampMs(ev.dateIso, ev.startTime, timeZone);
 }
 
 function formatEventDate(dateIso: string, locale: string): string {
@@ -129,14 +100,16 @@ export function ScrollStory({
   const prefersReduced = Boolean(useReducedMotion());
 
   const [activeTab, setActiveTab] = useState(0);
-  const [countdown, setCountdown] = useState({ days: 0, hours: 0, mins: 0, secs: 0, started: false });
+  const [countdown, setCountdown] = useState<{
+    days: number;
+    hours: number;
+    mins: number;
+    secs: number;
+    started: boolean;
+    phase: 'future' | 'today' | 'past';
+  }>({ days: 0, hours: 0, mins: 0, secs: 0, started: false, phase: 'future' });
   const [blessings, setBlessings] = useState<BlessingItem[]>(initialBlessings);
   const [localCrackers, setLocalCrackers] = useState(0);
-  const supportsChapters =
-    theme.experience.navigationMode === 'chapters' ||
-    theme.requiredTier === 'royal' ||
-    invitation.planTier === 'royal' ||
-    invitation.planTier === 'concierge';
   const [activeChapter] = useState<ChapterId>('all');
 
   // RSVP form state
@@ -158,13 +131,18 @@ export function ScrollStory({
 
   useEffect(() => {
     const tick = () => {
-      if (!targetMs) {
-        setCountdown({ days: 0, hours: 0, mins: 0, secs: 0, started: true });
+      if (!targetMs || !primaryEvent) {
+        setCountdown({ days: 0, hours: 0, mins: 0, secs: 0, started: true, phase: 'today' });
         return;
       }
+      const phase = classifyEventPhase(primaryEvent.dateIso, invitation.timezone);
       const diff = targetMs - Date.now();
+      if (phase === 'past') {
+        setCountdown({ days: 0, hours: 0, mins: 0, secs: 0, started: true, phase: 'past' });
+        return;
+      }
       if (diff <= 0) {
-        setCountdown({ days: 0, hours: 0, mins: 0, secs: 0, started: true });
+        setCountdown({ days: 0, hours: 0, mins: 0, secs: 0, started: true, phase: phase === 'today' ? 'today' : 'past' });
         return;
       }
       const totalSec = Math.floor(diff / 1000);
@@ -174,12 +152,13 @@ export function ScrollStory({
         mins: Math.floor((totalSec % 3600) / 60),
         secs: totalSec % 60,
         started: false,
+        phase: 'future',
       });
     };
     tick();
     const id = window.setInterval(tick, 1000);
     return () => window.clearInterval(id);
-  }, [targetMs]);
+  }, [targetMs, primaryEvent, invitation.timezone]);
 
   const mapsApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
   const getDirectionsUrl = (ev: SubEvent) =>
@@ -408,45 +387,48 @@ export function ScrollStory({
           />
         )}
 
-        {/* Top sticky bar — strictly LTR, single Mute toggle (BUG-14B), compact Jump to chip (BUG-14A) */}
+        {/* SINGLE Unified Inner Navigation Bar — Back, Replay, Mute, JUMP TO ▾, Language (BUG-21 #4) */}
         <header
           dir="ltr"
-          className={`sticky top-0 z-30 flex items-center justify-between gap-2 py-2.5 backdrop-blur-sm ${
-            isDemo ? 'pl-14 pr-4' : 'px-4'
-          }`}
+          className="sticky top-0 z-30 flex items-center justify-between gap-1.5 px-3 py-2.5 backdrop-blur-sm"
         >
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
+            <Link
+              href={isDemo ? '/themes' : '/'}
+              aria-label="Back"
+              className="inline-flex h-9 w-9 touch-manipulation items-center justify-center rounded-full border border-amber-300/25 bg-black/50 text-amber-100 backdrop-blur-md transition-colors hover:bg-black/70"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            </Link>
             <button
               type="button"
               onClick={onReplayOpening}
               aria-label={dict.replayOpening}
-              className="inline-flex h-10 w-10 touch-manipulation items-center justify-center rounded-full border border-amber-300/25 bg-black/50 text-amber-100 backdrop-blur-md transition-colors hover:bg-black/70"
+              className="inline-flex h-9 w-9 touch-manipulation items-center justify-center rounded-full border border-amber-300/25 bg-black/50 text-amber-100 backdrop-blur-md transition-colors hover:bg-black/70"
             >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
             {isOpen && (
               <button
                 type="button"
                 onClick={onToggleSound}
                 aria-label={soundEnabled ? dict.soundOn : dict.soundOff}
-                className="inline-flex h-10 w-10 touch-manipulation items-center justify-center rounded-full border border-amber-300/25 bg-black/50 text-amber-100 backdrop-blur-md transition-colors hover:bg-black/70"
+                className="inline-flex h-9 w-9 touch-manipulation items-center justify-center rounded-full border border-amber-300/25 bg-black/50 text-amber-100 backdrop-blur-md transition-colors hover:bg-black/70"
               >
-                {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+                {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
               </button>
             )}
           </div>
 
-          {supportsChapters && (
-            <TopJumpChip
-              jumpLabel={dict.jumpTo || 'Jump to'}
-              sections={[
-                { id: 'cover' as const, label: dict.chapterCover },
-                { id: 'events' as const, label: dict.chapterEvents },
-                ...(hasExtras ? [{ id: 'extras' as const, label: dict.chapterExtras }] : []),
-                { id: 'rsvp' as const, label: dict.chapterRsvp },
-              ]}
-            />
-          )}
+          <TopJumpChip
+            jumpLabel={dict.jumpTo || 'Jump to'}
+            sections={[
+              { id: 'cover' as const, label: dict.chapterCover },
+              { id: 'events' as const, label: dict.chapterEvents },
+              ...(hasExtras ? [{ id: 'extras' as const, label: dict.chapterExtras }] : []),
+              { id: 'rsvp' as const, label: dict.chapterRsvp },
+            ]}
+          />
 
           <LanguageSwitcher
             value={locale}
@@ -557,17 +539,7 @@ export function ScrollStory({
           </section>
         )}
 
-        {/* Opt-in Auto-Dimming Guest Pocket Dock (hidden on demo routes where unified bottom bar renders) */}
-        {!isDemo && theme.experience.pocketDockStyle !== 'none' && (
-          <GuestPocketDock
-            styleVariant={theme.experience.pocketDockStyle}
-            soundEnabled={soundEnabled}
-            onToggleSound={onToggleSound}
-            locale={locale}
-            onLocaleChange={onLocaleChange}
-            dict={dict}
-          />
-        )}
+        {/* Bottom GuestPocketDock permanently removed (BUG-21 #4 — single unified top nav bar) */}
 
         {/* Free-Tier Watermark Ribbon */}
         {(isDemo ? capabilities.watermarkEnabled : invitation.watermarkEnabled) && (

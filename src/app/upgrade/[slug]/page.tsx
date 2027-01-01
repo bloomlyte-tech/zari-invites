@@ -58,8 +58,22 @@ export default async function UpgradePage({
     }
   }
 
+  const tierOrder: Array<Exclude<PlanTier, 'free'>> = ['classic', 'royal', 'concierge'];
+  const currentRank =
+    currentTier === 'concierge' ? 3 : currentTier === 'royal' ? 2 : currentTier === 'classic' ? 1 : 0;
+  const firstHigher =
+    tierOrder.find((cand) => {
+      const r = cand === 'concierge' ? 3 : cand === 'royal' ? 2 : 1;
+      return r > currentRank;
+    }) ?? 'concierge';
+
+  const requestedTier: Exclude<PlanTier, 'free'> | null =
+    tier === 'royal' || tier === 'concierge' || tier === 'classic' ? tier : null;
+  const requestedRank =
+    requestedTier === 'concierge' ? 3 : requestedTier === 'royal' ? 2 : requestedTier === 'classic' ? 1 : -1;
+
   const initialTier: Exclude<PlanTier, 'free'> =
-    tier === 'royal' || tier === 'concierge' || tier === 'classic' ? tier : 'classic';
+    requestedTier && requestedRank > currentRank ? requestedTier : firstHigher;
 
   return (
     <UpgradeCheckoutClient

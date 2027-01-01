@@ -28,6 +28,10 @@ import { stripUndefined } from '@/lib/firebase/sanitize';
 import { toFriendlyError } from '@/lib/utils/error-message';
 import { compressImageToWebP } from '@/lib/media/compressImage';
 import {
+  TIER_RANK,
+  getUpgradeDifferentialAmount,
+} from '@/lib/config/pricingPlans';
+import {
   UPGRADE_TIERS,
   buildUpiIntentUrl,
   formatCurrencyPrice,
@@ -84,17 +88,29 @@ export function UpgradeCheckoutClient({
   }, []);
 
   const pricing = settings.pricing[currency];
-  const amount = pricing[selectedTier];
+  const currentRank = TIER_RANK[currentTier] ?? 0;
+  const isTopTier = currentTier === 'concierge';
+  const eligibleTiers = useMemo(
+    () => UPGRADE_TIERS.filter((t) => TIER_RANK[t.id] >= currentRank),
+    [currentRank]
+  );
+  const fullTargetPrice = pricing[selectedTier];
+  const currentTierPrice = pricing[currentTier] ?? 0;
+  const amount = getUpgradeDifferentialAmount(currentTier, selectedTier, pricing);
+  const isUpgradeFromPaid = currentRank > 0 && TIER_RANK[selectedTier] > currentRank;
+  const canPaySelected = TIER_RANK[selectedTier] > currentRank && amount > 0;
   const formattedPrice = formatCurrencyPrice(amount, currency, pricing.symbol);
+  const formattedFullPrice = formatCurrencyPrice(fullTargetPrice, currency, pricing.symbol);
+  const formattedCurrentPrice = formatCurrencyPrice(currentTierPrice, currency, pricing.symbol);
   const { pa, pn, mc } = settings.upiConfig;
   const hasConfiguredUpi = Boolean(pa && isValidUpiVpa(pa));
   const isUpiInr = currency === 'INR' && settings.paymentMode === 'upi_direct';
   const displayHost = getDisplayHost();
 
   const upiUri = useMemo(() => {
-    if (!isUpiInr || !hasConfiguredUpi) return null;
+    if (!isUpiInr || !hasConfiguredUpi || !canPaySelected) return null;
     return buildUpiIntentUrl({ pa, pn, amount, slug, mc });
-  }, [isUpiInr, hasConfiguredUpi, pa, pn, amount, slug, mc]);
+  }, [isUpiInr, hasConfiguredUpi, canPaySelected, pa, pn, amount, slug, mc]);
 
   const qrMatrix = useMemo(() => {
     if (!upiUri) return null;
@@ -177,8 +193,17 @@ export function UpgradeCheckoutClient({
     setSubmitting(true);
     try {
       const nowIso = new Date().toISOString();
-      // Canonical price always read from server-loaded AppSettings (BUG-18B)
-      const canonicalAmount = settings.pricing[currency][selectedTier];
+      // Canonical differential price always read from server-loaded AppSettings (BUG-21 #2)
+      const canonicalAmount = getUpgradeDifferentialAmount(
+        currentTier,
+        selectedTier,
+        settings.pricing[currency]
+      );
+      if (canonicalAmount <= 0) {
+        setErrorMsg('You already own this tier or higher.');
+        setSubmitting(false);
+        return;
+      }
       const orderPayload = stripUndefined({
         slug,
         ownerUid: activeUser.uid,
@@ -261,8 +286,17 @@ export function UpgradeCheckoutClient({
           >
             <ArrowLeft className="h-4 w-4" /> Share Hub
           </Link>
-          <span className="rounded-full border border-[#C8A24A]/35 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#F2D88F]/85">
-            {formattedPrice} · {selectedTier.toUpperCase()}
+          <span
+            className="rounded-full border px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.16em]"
+            style={{
+              borderColor: 'var(--accent-gold)',
+              backgroundColor: 'var(--bg-surface)',
+              color: 'var(--portal-accent-strong)',
+            }}
+          >
+            {isTopTier || !canPaySelected
+              ? `${currentTier.toUpperCase()} · ${t('currentPlanBadge')}`
+              : `${formattedPrice} · ${selectedTier.toUpperCase()}`}
           </span>
         </header>
 
@@ -368,41 +402,76 @@ export function UpgradeCheckoutClient({
           </section>
         ) : (
           <>
-            {/* Selectable Upgrade Tier Cards */}
+            {/* Selectable Upgrade Tier Cards — hides lower tiers, disables CURRENT PLAN (BUG-21 #2) */}
             <div className="flex flex-col gap-3">
-              {UPGRADE_TIERS.map((tier) => {
-                const active = selectedTier === tier.id;
-                const priceLabel = formatCurrencyPrice(pricing[tier.id], currency, pricing.symbol);
+              {eligibleTiers.map((tier) => {
+                const isCurrent = tier.id === currentTier;
+                const active = selectedTier === tier.id && !isCurrent;
+                const diffPrice = getUpgradeDifferentialAmount(currentTier, tier.id, pricing);
+                const fullPrice = pricing[tier.id];
+                const priceLabel = isCurrent
+                  ? t('currentPlanBadge')
+                  : formatCurrencyPrice(diffPrice, currency, pricing.symbol);
                 return (
                   <button
                     key={tier.id}
                     type="button"
-                    onClick={() => setSelectedTier(tier.id)}
-                    className="flex w-full flex-col gap-2 rounded-2xl border p-4 text-left transition"
+                    disabled={isCurrent}
+                    onClick={() => {
+                      if (!isCurrent) setSelectedTier(tier.id);
+                    }}
+                    className={`flex w-full flex-col gap-2 rounded-2xl border p-4 text-left transition ${
+                      isCurrent ? 'cursor-default opacity-80' : ''
+                    }`}
                     style={{
                       backgroundColor: 'var(--portal-surface)',
-                      borderColor: active ? 'var(--portal-accent)' : 'var(--portal-border)',
+                      borderColor: active
+                        ? 'var(--portal-accent)'
+                        : isCurrent
+                          ? 'var(--accent-gold)'
+                          : 'var(--portal-border)',
                       boxShadow: active ? '0 0 0 1px var(--portal-accent)' : undefined,
                     }}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           {tier.id !== 'classic' && (
                             <Crown className="h-3.5 w-3.5" style={{ color: 'var(--portal-accent)' }} />
                           )}
                           <span className="font-serif text-xl font-medium">{tier.name}</span>
+                          {isCurrent && (
+                            <span
+                              className="rounded-full border px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em]"
+                              style={{
+                                borderColor: 'var(--accent-gold)',
+                                color: 'var(--portal-accent-strong)',
+                              }}
+                            >
+                              {t('currentPlanBadge')}
+                            </span>
+                          )}
                         </div>
                         <p className="text-[11px]" style={{ color: 'var(--portal-ink-muted)' }}>
                           {tier.tagline}
                         </p>
                       </div>
-                      <span
-                        className="font-serif text-2xl font-semibold"
-                        style={{ color: 'var(--portal-accent-strong)' }}
-                      >
-                        {priceLabel}
-                      </span>
+                      <div className="shrink-0 text-right">
+                        <span
+                          className={`font-serif font-semibold ${isCurrent ? 'text-xs uppercase tracking-[0.12em]' : 'text-2xl'}`}
+                          style={{ color: 'var(--portal-accent-strong)' }}
+                        >
+                          {priceLabel}
+                        </span>
+                        {!isCurrent && currentRank > 0 && fullPrice > diffPrice && (
+                          <p className="text-[10px]" style={{ color: 'var(--portal-ink-muted)' }}>
+                            <span className="line-through">
+                              {formatCurrencyPrice(fullPrice, currency, pricing.symbol)}
+                            </span>{' '}
+                            diff
+                          </p>
+                        )}
+                      </div>
                     </div>
                     <ul className="flex flex-col gap-1 pt-1 text-[11px]" style={{ color: 'var(--portal-ink-muted)' }}>
                       {tier.highlights.map((h) => (
@@ -417,8 +486,27 @@ export function UpgradeCheckoutClient({
               })}
             </div>
 
-            {/* INR Direct UPI Checkout */}
-            {isUpiInr ? (
+            {isTopTier || !canPaySelected ? (
+              <section
+                className="flex flex-col items-center gap-3 rounded-2xl border p-5 text-center"
+                style={{
+                  backgroundColor: 'var(--portal-surface)',
+                  borderColor: 'var(--portal-accent)',
+                }}
+              >
+                <Crown className="h-8 w-8" style={{ color: 'var(--portal-accent)' }} />
+                <h2 className="font-serif text-2xl font-medium">You Own Our Highest Plan</h2>
+                <p className="text-xs leading-relaxed" style={{ color: 'var(--portal-ink-muted)' }}>
+                  Your invitation is already unlocked on <strong className="uppercase">{currentTier}</strong> with all features active.
+                </p>
+                <Link
+                  href="/account?tab=designs"
+                  className="zari-btn-secondary inline-flex min-h-[42px] items-center justify-center rounded-full border px-5 text-xs font-medium uppercase tracking-[0.14em]"
+                >
+                  Back to My Designs
+                </Link>
+              </section>
+            ) : isUpiInr ? (
               <section
                 className="flex flex-col gap-4 rounded-2xl border p-5"
                 style={{
@@ -434,6 +522,13 @@ export function UpgradeCheckoutClient({
                     Step 1 · Business UPI Payment
                   </p>
                   <h2 className="mt-0.5 font-serif text-xl font-medium">Pay {formattedPrice}</h2>
+                  {isUpgradeFromPaid && (
+                    <p className="mt-1 text-[11px]" style={{ color: 'var(--portal-ink-muted)' }}>
+                      {t('upgradeDiffNote')}: {selectedTier.toUpperCase()} ({formattedFullPrice}) −{' '}
+                      {currentTier.toUpperCase()} ({formattedCurrentPrice}) ={' '}
+                      <strong style={{ color: 'var(--portal-accent-strong)' }}>{formattedPrice}</strong>
+                    </p>
+                  )}
                 </div>
 
                 {upiUri && qrMatrix ? (

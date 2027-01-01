@@ -1,13 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Sun, Moon } from 'lucide-react';
+import type { SubEvent } from '@/types/invitation';
 import type { Dictionary } from '@/lib/i18n';
+import { formatEventClock, parseEventMinutes } from '@/lib/utils/eventDate';
 
 interface DayNightSliderProps {
   accent: string;
   ink: string;
   dict: Dictionary;
+  subEvents?: SubEvent[];
 }
 
 const STARS = [
@@ -25,28 +28,66 @@ const STARS = [
 
 const FAIRY_LIGHTS = [26, 62, 102, 144, 180, 218, 258, 298, 334];
 
-export function DayNightSlider({ accent, ink, dict }: DayNightSliderProps) {
+export function DayNightSlider({ accent, ink, dict, subEvents = [] }: DayNightSliderProps) {
   const [value, setValue] = useState(40); // 0 = daylight, 50 = sunset, 100 = starry twilight
   const t = value / 100;
   const sunsetOpacity = Math.max(0, 1 - Math.abs(t - 0.5) * 2.2);
   const nightOpacity = Math.max(0, (t - 0.25) / 0.75);
   const glowOpacity = 0.14 + nightOpacity * 0.86;
 
+  // Derive slider stops from actual event times & titles when available (BUG-21 #14)
+  const stops = useMemo(() => {
+    const valid = subEvents
+      .filter((ev) => ev.title?.trim())
+      .map((ev) => ({
+        title: ev.title.trim(),
+        timeLabel: formatEventClock(ev.startTime),
+        minutes: parseEventMinutes(ev.startTime),
+      }))
+      .sort((a, b) => a.minutes - b.minutes);
+    if (valid.length === 0) return null;
+    return valid.map((ev, idx) => ({
+      ...ev,
+      pos: valid.length === 1 ? 50 : Math.round((idx / (valid.length - 1)) * 100),
+      mood: ev.minutes < 16 * 60 ? dict.dayView : ev.minutes < 19 * 60 ? 'Sunset' : dict.nightView,
+    }));
+  }, [subEvents, dict.dayView, dict.nightView]);
+
+  const activeStop = useMemo(() => {
+    if (!stops || stops.length === 0) return null;
+    return stops.reduce((best, cur) =>
+      Math.abs(cur.pos - value) < Math.abs(best.pos - value) ? cur : best
+    );
+  }, [stops, value]);
+
+  const startLabel = stops?.[0] ? `${stops[0].timeLabel} · ${stops[0].title}` : dict.dayView;
+  const endLabel =
+    stops && stops.length > 1
+      ? `${stops[stops.length - 1].timeLabel} · ${stops[stops.length - 1].title}`
+      : dict.nightView;
+
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.18em]">
-        <span className="inline-flex items-center gap-1.5" style={{ color: ink }}>
-          <Sun className="h-3.5 w-3.5" style={{ color: accent }} aria-hidden="true" />
-          {dict.dayView}
+      <div className="flex items-center justify-between gap-2 text-[10px] font-medium uppercase tracking-[0.14em]">
+        <span className="inline-flex min-w-0 items-center gap-1 truncate" style={{ color: ink }}>
+          <Sun className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} aria-hidden="true" />
+          <span className="truncate">{startLabel}</span>
         </span>
-        <span className="opacity-75" style={{ color: ink }}>
-          {dict.dayToNight}
-        </span>
-        <span className="inline-flex items-center gap-1.5" style={{ color: ink }}>
-          {dict.nightView}
-          <Moon className="h-3.5 w-3.5" style={{ color: accent }} aria-hidden="true" />
+        <span className="inline-flex min-w-0 items-center gap-1 truncate text-right" style={{ color: ink }}>
+          <span className="truncate">{endLabel}</span>
+          <Moon className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} aria-hidden="true" />
         </span>
       </div>
+
+      {activeStop && (
+        <div
+          className="text-center font-serif text-sm italic"
+          style={{ color: accent }}
+          aria-live="polite"
+        >
+          {activeStop.timeLabel} {activeStop.title} · {activeStop.mood}
+        </div>
+      )}
 
       <div
         className="relative h-44 w-full overflow-hidden rounded-xl border shadow-inner"

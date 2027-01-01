@@ -16,9 +16,11 @@ import {
   getDocs,
   query,
   setDoc,
+  updateDoc,
   where,
 } from 'firebase/firestore';
 import {
+  Copy,
   CreditCard,
   ExternalLink,
   Eye,
@@ -26,10 +28,13 @@ import {
   LayoutDashboard,
   LogOut,
   MessageCircle,
+  Pause,
   Pencil,
+  Play,
   Receipt,
   Save,
   Settings,
+  Share2,
   Sparkles,
   Trash2,
   User as UserIcon,
@@ -38,6 +43,7 @@ import {
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase/client';
 import { completeGoogleRedirect, signInWithGoogleSmart } from '@/lib/firebase/googleAuth';
 import { getThemeConfig } from '@/lib/themes/registry';
+import { getDisplayOrigin } from '@/lib/siteUrl';
 import { toFriendlyError } from '@/lib/utils/error-message';
 import { SUPPORTED_LOCALES, resolveLocale, type LocaleCode } from '@/lib/i18n';
 import { useLanguage } from '@/components/providers/LanguageProvider';
@@ -70,6 +76,7 @@ interface OwnedInviteRow {
   status: string;
   planTier?: string;
   paymentStatus?: string;
+  isPaused?: boolean;
   updatedAt?: string;
   createdAt?: string;
   latestOrder?: PendingOrderInfo;
@@ -154,7 +161,10 @@ function AccountHubInner() {
   const [designsLoading, setDesignsLoading] = useState(false);
   const [designFilter, setDesignFilter] = useState<DesignFilter>('all');
   const [confirmDeleteSlug, setConfirmDeleteSlug] = useState<string | null>(null);
+  const [confirmDeletePublished, setConfirmDeletePublished] = useState(false);
   const [deletingSlug, setDeletingSlug] = useState<string | null>(null);
+  const [pausingSlug, setPausingSlug] = useState<string | null>(null);
+  const [shareModal, setShareModal] = useState<OwnedInviteRow | null>(null);
   const [receiptModal, setReceiptModal] = useState<{ design: OwnedInviteRow; order?: PendingOrderInfo } | null>(null);
 
   // Settings form state
@@ -230,6 +240,7 @@ function AccountHubInner() {
         const rows: OwnedInviteRow[] = [];
         invitesSnap.forEach((docSnap) => {
           const d = docSnap.data();
+          if (d.status === 'archived') return;
           const latestOrder = ordersBySlug[docSnap.id];
           rows.push({
             slug: docSnap.id,
@@ -239,6 +250,7 @@ function AccountHubInner() {
             status: String(d.status ?? 'draft'),
             planTier: d.planTier ? String(d.planTier) : undefined,
             paymentStatus: d.paymentStatus ? String(d.paymentStatus) : undefined,
+            isPaused: Boolean(d.isPaused),
             updatedAt: d.updatedAt ? String(d.updatedAt) : undefined,
             createdAt: d.createdAt ? String(d.createdAt) : undefined,
             latestOrder,
@@ -274,9 +286,16 @@ function AccountHubInner() {
   }, [user, setLang]);
 
   const counts = useMemo(() => {
-    const drafts = designs.filter((d) => d.status === 'draft').length;
-    const published = designs.filter((d) => d.status === 'published').length;
-    return { total: designs.length, drafts, published };
+    let drafts = 0;
+    let pending = 0;
+    let published = 0;
+    for (const d of designs) {
+      const s = deriveDisplayStatus(d);
+      if (s === 'PUBLISHED') published += 1;
+      else if (s === 'PENDING_PAYMENT' || s === 'UNDER_VERIFICATION') pending += 1;
+      else drafts += 1;
+    }
+    return { total: designs.length, drafts, pending, published };
   }, [designs]);
 
   const filteredDesigns = useMemo(() => {
@@ -314,18 +333,75 @@ function AccountHubInner() {
     router.push('/');
   }
 
-  async function handleDeleteDraft(slug: string) {
+  async function handleTogglePause(design: OwnedInviteRow) {
+    const db = getFirebaseDb();
+    if (!db || !user) return;
+    setPausingSlug(design.slug);
+    setErrorMsg('');
+    const nextPaused = !design.isPaused;
+    try {
+      await updateDoc(doc(db, 'invitations', design.slug), {
+        isPaused: nextPaused,
+        updatedAt: new Date().toISOString(),
+      });
+      setDesigns((prev) =>
+        prev.map((d) => (d.slug === design.slug ? { ...d, isPaused: nextPaused } : d))
+      );
+      showToast(nextPaused ? t('invitePausedToast') : t('inviteResumedToast'));
+    } catch (err) {
+      setErrorMsg(toFriendlyError(err, 'Could not update invitation pause status.').message);
+    } finally {
+      setPausingSlug(null);
+    }
+  }
+
+  async function handleShareCard(design: OwnedInviteRow) {
+    const liveUrl = `${getDisplayOrigin()}/i/${encodeURIComponent(design.slug)}`;
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: design.hostNames,
+          text: `You are warmly invited — ${design.hostNames}`,
+          url: liveUrl,
+        });
+        return;
+      } catch {
+        // Fallback to in-app share modal when cancelled or unsupported
+      }
+    }
+    setShareModal(design);
+  }
+
+  async function handleDeleteOrArchive(slug: string, isPublished: boolean) {
     const db = getFirebaseDb();
     if (!db || !user) return;
     setDeletingSlug(slug);
     setErrorMsg('');
     try {
-      await deleteDoc(doc(db, 'invitations', slug));
-      setDesigns((prev) => prev.filter((d) => d.slug !== slug));
-      setConfirmDeleteSlug(null);
-      showToast('Draft deleted.');
+      if (isPublished) {
+        const nowIso = new Date().toISOString();
+        await updateDoc(doc(db, 'invitations', slug), {
+          status: 'archived',
+          archivedAt: nowIso,
+          updatedAt: nowIso,
+        });
+        setDesigns((prev) => prev.filter((d) => d.slug !== slug));
+        setConfirmDeleteSlug(null);
+        setConfirmDeletePublished(false);
+        showToast(t('inviteArchivedToast'));
+      } else {
+        await deleteDoc(doc(db, 'invitations', slug));
+        setDesigns((prev) => prev.filter((d) => d.slug !== slug));
+        setConfirmDeleteSlug(null);
+        setConfirmDeletePublished(false);
+        showToast('Draft deleted.');
+      }
     } catch {
-      setErrorMsg('Only unpublished drafts you own can be deleted.');
+      setErrorMsg(
+        isPublished
+          ? 'Could not archive this published invitation right now.'
+          : 'Only unpublished drafts you own can be deleted.'
+      );
     } finally {
       setDeletingSlug(null);
     }
@@ -472,10 +548,11 @@ function AccountHubInner() {
                   </button>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3 border-t pt-5" style={{ borderColor: 'var(--portal-border)' }}>
+                <div className="grid grid-cols-2 gap-3 border-t pt-5 sm:grid-cols-4" style={{ borderColor: 'var(--portal-border)' }}>
                   {[
                     { label: t('totalDesigns'), val: counts.total },
                     { label: t('draftsLabel'), val: counts.drafts },
+                    { label: t('pendingLabel'), val: counts.pending },
                     { label: t('publishedLabel'), val: counts.published },
                   ].map((stat) => (
                     <div
@@ -555,7 +632,9 @@ function AccountHubInner() {
                       const isLight = portalTheme === 'light';
                       const isVerifying = derived === 'UNDER_VERIFICATION';
                       const needsPayment = derived === 'PENDING_PAYMENT';
-                      const canDelete = derived === 'DRAFT' || derived === 'PENDING_PAYMENT';
+                      const isPublishedCard = derived === 'PUBLISHED';
+                      const canDelete =
+                        derived === 'DRAFT' || derived === 'PENDING_PAYMENT' || isPublishedCard;
                       const upgradeTier =
                         theme.requiredTier !== 'free' ? theme.requiredTier : 'classic';
                       const statusLabel =
@@ -574,12 +653,26 @@ function AccountHubInner() {
                         >
                           <div className="flex flex-col gap-1.5">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span
-                                className="rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em]"
-                                style={getStatusBadgeStyle(derived, isLight)}
-                              >
-                                {statusLabel}
-                              </span>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span
+                                  className="rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em]"
+                                  style={getStatusBadgeStyle(derived, isLight)}
+                                >
+                                  {statusLabel}
+                                </span>
+                                {isPublishedCard && d.isPaused && (
+                                  <span
+                                    className="rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em]"
+                                    style={
+                                      isLight
+                                        ? { backgroundColor: '#FEF3C7', color: '#92400E', borderColor: '#FCD34D' }
+                                        : { backgroundColor: 'rgba(245,158,11,0.18)', color: '#FDE68A', borderColor: 'rgba(251,191,36,0.45)' }
+                                    }
+                                  >
+                                    {t('pausedBadge')}
+                                  </span>
+                                )}
+                              </div>
                               <span className="text-[10px]" style={{ color: 'var(--text-secondary)' }}>
                                 {formatDate(d.updatedAt ?? d.createdAt)}
                               </span>
@@ -625,39 +718,65 @@ function AccountHubInner() {
                             )}
 
                             <Link
-                              href={`/create?theme=${d.themeId}&draft=${encodeURIComponent(d.slug)}`}
+                              href={`/create?edit=${encodeURIComponent(d.slug)}&theme=${encodeURIComponent(d.themeId)}`}
                               className="zari-btn-secondary inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3 text-[10px] font-medium uppercase tracking-[0.1em]"
                             >
                               <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                               Edit
                             </Link>
 
-                            {derived === 'PUBLISHED' && (
-                              <Link
-                                href={`/dashboard/${d.slug}`}
-                                className="zari-btn-secondary inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3 text-[10px] font-medium uppercase tracking-[0.1em]"
-                              >
-                                <LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" />
-                                RSVPs
-                              </Link>
-                            )}
+                            {isPublishedCard && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => void handleShareCard(d)}
+                                  className="zari-btn-secondary inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3 text-[10px] font-medium uppercase tracking-[0.1em]"
+                                >
+                                  <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                  {t('shareLabel')}
+                                </button>
 
-                            {derived === 'PUBLISHED' && (
-                              <a
-                                href={`/i/${d.slug}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="zari-btn-secondary inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3 text-[10px] font-medium uppercase tracking-[0.1em]"
-                              >
-                                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                                Live
-                              </a>
+                                <button
+                                  type="button"
+                                  disabled={pausingSlug === d.slug}
+                                  onClick={() => void handleTogglePause(d)}
+                                  className="zari-btn-secondary inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3 text-[10px] font-medium uppercase tracking-[0.1em] disabled:opacity-50"
+                                >
+                                  {d.isPaused ? (
+                                    <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                                  ) : (
+                                    <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                                  )}
+                                  {d.isPaused ? t('resumeLabel') : t('pauseLabel')}
+                                </button>
+
+                                <Link
+                                  href={`/dashboard/${d.slug}`}
+                                  className="zari-btn-secondary inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3 text-[10px] font-medium uppercase tracking-[0.1em]"
+                                >
+                                  <LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" />
+                                  RSVPs
+                                </Link>
+
+                                <a
+                                  href={`/i/${d.slug}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="zari-btn-secondary inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3 text-[10px] font-medium uppercase tracking-[0.1em]"
+                                >
+                                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                                  Live
+                                </a>
+                              </>
                             )}
 
                             {canDelete && (
                               <button
                                 type="button"
-                                onClick={() => setConfirmDeleteSlug(d.slug)}
+                                onClick={() => {
+                                  setConfirmDeletePublished(isPublishedCard);
+                                  setConfirmDeleteSlug(d.slug);
+                                }}
                                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-rose-500/45 px-3 text-[10px] font-medium uppercase tracking-[0.1em] text-rose-700 hover:bg-rose-500/10 dark:text-rose-300"
                               >
                                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -760,27 +879,116 @@ function AccountHubInner() {
               color: 'var(--text-primary)',
             }}
           >
-            <h2 className="font-serif text-2xl font-medium">Delete Draft?</h2>
+            <h2 className="font-serif text-2xl font-medium">
+              {confirmDeletePublished ? 'Archive Published Invitation?' : 'Delete Draft?'}
+            </h2>
             <p className="mt-2 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-              This will permanently remove <code className="font-semibold">/i/{confirmDeleteSlug}</code>. This action cannot be undone.
+              {confirmDeletePublished ? (
+                <>
+                  This will remove <code className="font-semibold">/i/{confirmDeleteSlug}</code> from live view and archive it from your dashboard while safely preserving payment and RSVP history.
+                </>
+              ) : (
+                <>
+                  This will permanently remove <code className="font-semibold">/i/{confirmDeleteSlug}</code>. This action cannot be undone.
+                </>
+              )}
             </p>
             <div className="mt-5 flex flex-col gap-2">
               <button
                 type="button"
                 disabled={deletingSlug === confirmDeleteSlug}
-                onClick={() => void handleDeleteDraft(confirmDeleteSlug)}
+                onClick={() => void handleDeleteOrArchive(confirmDeleteSlug, confirmDeletePublished)}
                 className="min-h-[44px] w-full rounded-full bg-rose-700 px-4 text-xs font-semibold uppercase tracking-[0.14em] text-white disabled:opacity-55"
               >
-                {deletingSlug === confirmDeleteSlug ? 'Deleting...' : 'Delete Permanently'}
+                {deletingSlug === confirmDeleteSlug
+                  ? confirmDeletePublished
+                    ? 'Archiving...'
+                    : 'Deleting...'
+                  : confirmDeletePublished
+                    ? 'Archive & Remove'
+                    : 'Delete Permanently'}
               </button>
               <button
                 type="button"
                 disabled={deletingSlug === confirmDeleteSlug}
-                onClick={() => setConfirmDeleteSlug(null)}
+                onClick={() => {
+                  setConfirmDeleteSlug(null);
+                  setConfirmDeletePublished(false);
+                }}
                 className="zari-btn-secondary min-h-[42px] w-full rounded-full border px-4 text-xs font-medium uppercase tracking-[0.14em]"
               >
                 Cancel
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Share Sheet Fallback Modal for Published Cards (BUG-21 #5) */}
+      {shareModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Share invitation"
+          dir="ltr"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
+        >
+          <div
+            className="relative w-full max-w-sm rounded-2xl border p-6 shadow-2xl"
+            style={{
+              borderColor: 'var(--accent-gold)',
+              backgroundColor: 'var(--bg-elevated)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setShareModal(null)}
+              aria-label="Close"
+              className="absolute end-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-full border"
+              style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <h2 className="font-serif text-2xl font-medium">{shareModal.hostNames}</h2>
+            <p className="mt-1 break-all text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+              {getDisplayOrigin()}/i/{shareModal.slug}
+            </p>
+            <div className="mt-5 flex flex-col gap-2">
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(
+                  `You are warmly invited — ${shareModal.hostNames}\n${getDisplayOrigin()}/i/${shareModal.slug}`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#1F8A4C] px-4 text-xs font-semibold uppercase tracking-[0.14em] text-white"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                Share on WhatsApp
+              </a>
+              <button
+                type="button"
+                onClick={async () => {
+                  const url = `${getDisplayOrigin()}/i/${shareModal.slug}`;
+                  try {
+                    await navigator.clipboard.writeText(url);
+                    showToast(t('copiedLabel'));
+                    setShareModal(null);
+                  } catch {
+                    // ignore clipboard error
+                  }
+                }}
+                className="zari-btn-secondary inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full border px-4 text-xs font-medium uppercase tracking-[0.14em]"
+              >
+                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                Copy Link
+              </button>
+              <Link
+                href={`/share/${encodeURIComponent(shareModal.slug)}`}
+                className="zari-btn-secondary inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full border px-4 text-xs font-medium uppercase tracking-[0.14em]"
+              >
+                Open Share Hub
+              </Link>
             </div>
           </div>
         </div>

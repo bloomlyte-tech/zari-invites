@@ -293,7 +293,9 @@ export function CourtyardMosaicLayout(props: InnerLayoutProps) {
           {/* Circular Double-Bordered Medallion Countdown Dials */}
           <div className="mt-8 text-center">
             {countdown.started ? (
-              <p className="font-serif text-2xl italic" style={{ color: palette.accent }}>{dict.celebrationBegins}</p>
+              <p className="font-serif text-2xl italic" style={{ color: palette.accent }}>
+                {countdown.phase === 'past' ? dict.celebrationConcluded : dict.celebrationToday}
+              </p>
             ) : (
               <div className="grid grid-cols-4 gap-2">
                 {[
@@ -425,7 +427,7 @@ export function CourtyardMosaicLayout(props: InnerLayoutProps) {
             (capabilities.scratchCard && invitation.interactiveExtras.scratchCardText)) && (
             <section className="flex flex-col gap-10 px-6 py-8">
               {capabilities.dayNightSlider && invitation.interactiveExtras.dayNightSlider && (
-                <DayNightSlider accent={palette.accent} ink={palette.ink} dict={dict} />
+                <DayNightSlider accent={palette.accent} ink={palette.ink} dict={dict} subEvents={invitation.subEvents} />
               )}
               {capabilities.scratchCard && invitation.interactiveExtras.scratchCardText && (
                 <ScratchRevealCard revealText={invitation.interactiveExtras.scratchCardText} accent={palette.accent} surface={palette.surface} ink={palette.ink} dict={dict} />

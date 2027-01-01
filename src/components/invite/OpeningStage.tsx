@@ -7,6 +7,7 @@ import { ArrowDown, MoveHorizontal, RotateCw, Volume2, VolumeX, Wind } from 'luc
 import type { OpeningStyle, SacredHeader } from '@/types/invitation';
 import type { ThemeConfig } from '@/lib/themes/registry';
 import type { Dictionary } from '@/lib/i18n';
+import { getOpeningHintLabel, getOpeningInteraction } from '@/lib/themes/openingInteraction';
 import { MonogramCrest } from './MonogramCrest';
 import { SacredHeaderMark } from './SacredHeaderMark';
 import { DiyaIgnition } from './rituals/DiyaIgnition';
@@ -235,35 +236,11 @@ export function OpeningStage({
   const [holdProgress, setHoldProgress] = useState(0); // 0..1 (450ms press-and-hold)
   const didDragRef = useRef(false);
 
-  const gestureHint = (() => {
-    if (openingStyle === 'bifold-doors' || openingStyle === 'velvet-curtains') {
-      return { kind: 'swipe' as const, label: dict.gestureSwipeOpen || 'Slide Apart or Tap to Open' };
-    }
-    if (openingStyle === 'jaali-shadow-sweep') {
-      return { kind: 'rotate' as const, label: dict.gestureRotateRing || 'Rotate or Tap to Open' };
-    }
-    if (openingStyle === 'toran-pull') {
-      return { kind: 'pull' as const, label: dict.gesturePullDown || 'Pull Down' };
-    }
-    if (openingStyle === 'latkan-ribbon-untie') {
-      return { kind: 'swipe' as const, label: dict.gestureSwipeUntie || 'Swipe to Untie' };
-    }
-    if (openingStyle === 'royal-scroll') {
-      return { kind: 'unroll' as const, label: dict.gestureUnroll || 'Pull Down to Unroll' };
-    }
-    if (
-      openingStyle === 'wax-envelope' ||
-      openingStyle === 'ogee-folio' ||
-      openingStyle === 'seam-glow-envelope' ||
-      openingStyle === 'celestial-eclipse'
-    ) {
-      return { kind: 'hold' as const, label: dict.holdOrTapToOpen || 'Hold or Tap to Open' };
-    }
-    if (openingStyle === 'blow-reveal') {
-      return { kind: 'blow' as const, label: dict.gestureBlowSwipe || 'Blow or Wipe to Reveal' };
-    }
-    return { kind: 'swipe' as const, label: dict.gestureSwipeOpen || 'Slide Apart or Tap to Open' };
-  })();
+  const interaction = getOpeningInteraction(openingStyle);
+  const gestureHint = {
+    kind: interaction,
+    label: getOpeningHintLabel(interaction, dict),
+  };
 
   const cancelHold = useCallback(() => {
     if (holdRafRef.current) {
@@ -344,7 +321,7 @@ export function OpeningStage({
     const dy = e.clientY - dragStartRef.current.y;
     const dist = Math.hypot(dx, dy);
 
-    if (gestureHint.kind === 'swipe') {
+    if (gestureHint.kind === 'slide') {
       const progress = Math.min(1, dx / 140);
       if (progress > 0.04) didDragRef.current = true;
       setDoorDrag(progress);
@@ -355,7 +332,7 @@ export function OpeningStage({
       return;
     }
 
-    if (gestureHint.kind === 'rotate') {
+    if (openingStyle === 'jaali-shadow-sweep') {
       const deg = Math.min(90, dist * 1.15);
       if (deg > 6) didDragRef.current = true;
       setDialAngle(deg);
@@ -366,7 +343,7 @@ export function OpeningStage({
       return;
     }
 
-    if (gestureHint.kind === 'pull' || gestureHint.kind === 'unroll') {
+    if (gestureHint.kind === 'pull') {
       const px = Math.max(0, Math.min(90, dy));
       if (px > 6) didDragRef.current = true;
       setPullPx(px);
@@ -1118,8 +1095,8 @@ export function OpeningStage({
                         : {
                             scale: 1,
                             opacity: 1,
-                            rotate: gestureHint.kind === 'rotate' ? dialAngle : 0,
-                            y: gestureHint.kind === 'pull' || gestureHint.kind === 'unroll' ? pullPx : 0,
+                            rotate: openingStyle === 'jaali-shadow-sweep' ? dialAngle : 0,
+                            y: gestureHint.kind === 'pull' ? pullPx : 0,
                           }
                     }
                     transition={
@@ -1212,7 +1189,7 @@ export function OpeningStage({
                 </motion.div>
               )}
 
-            {/* High-Contrast Frosted Pill Gesture Hint (BUG-13C — legible over bright doors & dark velvet) */}
+            {/* Single High-Contrast Frosted Pill Gesture Hint (BUG-21 #10 — strictly synced to openingInteraction) */}
             <motion.span
               aria-hidden="true"
               animate={animating ? { opacity: 0 } : undefined}
@@ -1221,12 +1198,10 @@ export function OpeningStage({
                 !animating ? 'zari-whisper-hint' : ''
               }`}
             >
-              {gestureHint.kind === 'swipe' && <MoveHorizontal className="h-3.5 w-3.5 shrink-0" />}
-              {(gestureHint.kind === 'pull' || gestureHint.kind === 'unroll') && (
-                <ArrowDown className="h-3.5 w-3.5 shrink-0" />
-              )}
-              {gestureHint.kind === 'blow' && <Wind className="h-3.5 w-3.5 shrink-0" />}
-              {gestureHint.kind === 'rotate' && <RotateCw className="h-3.5 w-3.5 shrink-0" />}
+              {gestureHint.kind === 'slide' && <MoveHorizontal className="h-3.5 w-3.5 shrink-0" />}
+              {gestureHint.kind === 'pull' && <ArrowDown className="h-3.5 w-3.5 shrink-0" />}
+              {openingStyle === 'blow-reveal' && <Wind className="h-3.5 w-3.5 shrink-0" />}
+              {openingStyle === 'jaali-shadow-sweep' && <RotateCw className="h-3.5 w-3.5 shrink-0" />}
               <span>{gestureHint.label}</span>
             </motion.span>
             {/* Opt-in Skip Opening Pill — unmount immediately once opening starts exiting (CR-22) */}

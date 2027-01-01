@@ -106,7 +106,9 @@ export function ArchSanctuaryLayout(props: InnerLayoutProps) {
       <section className="px-6 py-8 text-center">
         <GoldDiamondDivider color={palette.accent} className="mb-7 mt-0" />
         {countdown.started ? (
-          <p className="font-serif text-2xl italic" style={{ color: palette.accent }}>{dict.celebrationBegins}</p>
+          <p className="font-serif text-2xl italic" style={{ color: palette.accent }}>
+            {countdown.phase === 'past' ? dict.celebrationConcluded : dict.celebrationToday}
+          </p>
         ) : (
           <div className="flex items-center justify-center gap-2.5">
             {[
@@ -216,7 +218,7 @@ export function ArchSanctuaryLayout(props: InnerLayoutProps) {
         (capabilities.scratchCard && invitation.interactiveExtras.scratchCardText)) && (
         <section className="flex flex-col gap-10 px-6 py-8">
           {capabilities.dayNightSlider && invitation.interactiveExtras.dayNightSlider && (
-            <DayNightSlider accent={palette.accent} ink={palette.ink} dict={dict} />
+            <DayNightSlider accent={palette.accent} ink={palette.ink} dict={dict} subEvents={invitation.subEvents} />
           )}
           {capabilities.scratchCard && invitation.interactiveExtras.scratchCardText && (
             <ScratchRevealCard revealText={invitation.interactiveExtras.scratchCardText} accent={palette.accent} surface={palette.surface} ink={palette.ink} dict={dict} />

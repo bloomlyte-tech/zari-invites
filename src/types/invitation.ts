@@ -212,6 +212,7 @@ export const InvitationStatusSchema = z.enum([
   'pending_payment',
   'published',
   'blocked',
+  'archived',
 ]);
 export type InvitationStatus = z.infer<typeof InvitationStatusSchema>;
 
@@ -300,6 +301,9 @@ export const InvitationSchema = z.object({
     .optional(),
   status: InvitationStatusSchema.default('draft'),
   paymentStatus: PaymentStatusSchema.optional(),
+  isPaused: z.boolean().optional(),
+  publishedAt: z.string().datetime().optional(),
+  archivedAt: z.string().datetime().optional(),
   createdAt: z.string().datetime(),
   expiresAt: z.string().datetime(),
 });

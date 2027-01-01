@@ -248,9 +248,75 @@ export default function DashboardPage() {
               </div>
             )}
 
-            {/* Guest Table */}
+            {/* Mobile Stacked RSVP Cards (< md — prevents clipped column headers, BUG-21 #13) */}
+            <div className="flex flex-col gap-3 md:hidden">
+              {rsvps.length === 0 ? (
+                <div
+                  className="rounded-2xl border px-4 py-10 text-center text-xs"
+                  style={{ backgroundColor: 'var(--portal-surface)', borderColor: 'var(--portal-border)', color: 'var(--portal-ink-muted)' }}
+                >
+                  No RSVPs recorded yet. Share your link to start receiving responses.
+                </div>
+              ) : (
+                rsvps.map((r) => (
+                  <article
+                    key={r.id}
+                    className="flex flex-col gap-2.5 rounded-2xl border p-4 text-xs"
+                    style={{ backgroundColor: 'var(--portal-surface)', borderColor: 'var(--portal-border)' }}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="font-serif text-lg font-medium">{r.guestName}</p>
+                        <p className="text-[11px]" style={{ color: 'var(--portal-ink-muted)' }}>
+                          {r.attending ? `${r.guestCount} guest${r.guestCount === 1 ? '' : 's'}` : 'Sending blessings'}
+                        </p>
+                      </div>
+                      <span
+                        className="rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em]"
+                        style={{
+                          borderColor: r.attending ? 'rgba(52,211,153,0.45)' : 'var(--portal-border)',
+                          color: r.attending ? '#10B981' : 'var(--portal-ink-muted)',
+                        }}
+                      >
+                        {r.attending ? 'Attending' : 'Declined'}
+                      </span>
+                    </div>
+                    {(r.dietaryNotes || r.songRequest || r.blessingMessage) && (
+                      <dl className="flex flex-col gap-1.5 border-t pt-2.5" style={{ borderColor: 'var(--portal-border)' }}>
+                        {r.dietaryNotes && (
+                          <div>
+                            <dt className="text-[10px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--portal-accent)' }}>
+                              Dietary
+                            </dt>
+                            <dd className="mt-0.5 break-words">{r.dietaryNotes}</dd>
+                          </div>
+                        )}
+                        {r.songRequest && (
+                          <div>
+                            <dt className="text-[10px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--portal-accent)' }}>
+                              Song Request
+                            </dt>
+                            <dd className="mt-0.5 break-words">{r.songRequest}</dd>
+                          </div>
+                        )}
+                        {r.blessingMessage && (
+                          <div>
+                            <dt className="text-[10px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--portal-accent)' }}>
+                              Blessing
+                            </dt>
+                            <dd className="mt-0.5 break-words leading-relaxed">{r.blessingMessage}</dd>
+                          </div>
+                        )}
+                      </dl>
+                    )}
+                  </article>
+                ))
+              )}
+            </div>
+
+            {/* Desktop Guest Table (md+) */}
             <div
-              className="overflow-x-auto rounded-2xl border"
+              className="hidden overflow-x-auto rounded-2xl border md:block"
               style={{ backgroundColor: 'var(--portal-surface)', borderColor: 'var(--portal-border)' }}
             >
               <table className="w-full min-w-[680px] text-start text-xs">

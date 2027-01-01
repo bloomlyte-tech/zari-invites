@@ -129,11 +129,6 @@ export function LatkanRibbonUntie({
               </g>
             ))}
           </svg>
-          <span
-            className="rounded-full border border-[#F2D88F]/50 bg-[#0B0B0C]/65 px-3 py-1 font-sans text-[9px] font-medium uppercase tracking-[0.2em] text-[#F2D88F] backdrop-blur-sm"
-          >
-            Tug ↓ or Tap Knot
-          </span>
         </motion.div>
       )}
     </div>

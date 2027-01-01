@@ -41,7 +41,7 @@ export const REVEAL_SHOWCASE_MAP: Record<string, RevealShowcaseConfig> = {
   'rajputana-jharokha': {
     dateReveal: 'lantern-tassel',
     eventsMode: 'tint-carousel',
-    showSpotlightFinale: true,
+    showSpotlightFinale: false,
     showMiniRoute: true,
   },
   'cathedral-stained-glass': {
