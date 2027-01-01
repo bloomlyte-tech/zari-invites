@@ -1,25 +1,17 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { Check, Crown, Eye, MessageCircle, Sparkles } from 'lucide-react';
+import { Check, ChevronDown, Crown, Eye, MessageCircle, Sparkles } from 'lucide-react';
 import type { AppSettings, CurrencyCode, PlanTier } from '@/types/invitation';
-import { PRICING_PLANS, REGULAR_INR_PRICING, TOTAL_THEMES } from '@/lib/config/pricingPlans';
+import { PRICING_PLANS, REGULAR_INR_PRICING, type PricingPlanDefinition } from '@/lib/config/pricingPlans';
 import { trackStudioFunnelEvent } from '@/lib/analytics/studioFunnel';
-import { resolveUiConfig } from '@/lib/config/uiConfig';
+import { resolveUiConfig, type PortalUiConfig } from '@/lib/config/uiConfig';
 import { PortalHeader } from '@/components/ui/PortalHeader';
 import { ShimmerButton } from '@/components/ui/ShimmerButton';
 import { useLanguage } from '@/components/providers/LanguageProvider';
+import { usePortalTheme } from '@/components/providers/ThemeProvider';
 import type { TranslationKey } from '@/lib/i18n';
-
-const PLAN_DETAILS = PRICING_PLANS.map((p) => ({
-  tier: p.id,
-  name: p.name,
-  tagline: p.tagline,
-  launchBadge: p.launchBadge,
-  demoSlug: p.demoSlug,
-  features: p.features,
-}));
 
 const TIER_LABEL_KEY: Record<PlanTier, TranslationKey> = {
   signature: 'tierSignature',
@@ -27,293 +19,442 @@ const TIER_LABEL_KEY: Record<PlanTier, TranslationKey> = {
   concierge: 'tierConcierge',
 };
 
+const SHORT_TAB_LABEL: Record<PlanTier, string> = {
+  signature: 'Signature',
+  royal: 'Royal',
+  concierge: 'Concierge',
+};
+
 function formatPlanPrice(currency: CurrencyCode, symbol: string, amount: number): string {
   if (currency === 'AED') return `AED ${amount}`;
   return `${symbol}${amount}`;
 }
 
+interface GlassPlanCardProps {
+  plan: PricingPlanDefinition;
+  currency: CurrencyCode;
+  symbol: string;
+  amount: number;
+  isLight: boolean;
+  isHighlighted: boolean;
+  cta: PortalUiConfig['cta'];
+  whatsappHref: string;
+  tierLabel: string;
+  whatsappConsentNote: string;
+}
+
+function GlassPlanCard({
+  plan,
+  currency,
+  symbol,
+  amount,
+  isLight,
+  isHighlighted,
+  cta,
+  whatsappHref,
+  tierLabel,
+  whatsappConsentNote,
+}: GlassPlanCardProps) {
+  const [expanded, setExpanded] = useState(false);
+  const isConcierge = plan.id === 'concierge';
+  const regularInr = currency === 'INR' ? REGULAR_INR_PRICING[plan.id] : null;
+  const showStrike = regularInr !== null && regularInr > amount;
+
+  const surfaceStyle = isLight
+    ? {
+        backgroundColor: isHighlighted ? 'rgba(255, 253, 249, 0.84)' : 'rgba(255, 253, 249, 0.74)',
+        borderColor: isHighlighted
+          ? 'rgba(154, 118, 34, 0.65)'
+          : isConcierge
+            ? 'rgba(59, 13, 25, 0.35)'
+            : 'rgba(154, 118, 34, 0.28)',
+        boxShadow: isHighlighted
+          ? 'inset 0 1px 0 rgba(255,255,255,0.9), 0 16px 40px rgba(154,118,34,0.16)'
+          : 'inset 0 1px 0 rgba(255,255,255,0.85), 0 10px 30px rgba(30,24,21,0.08)',
+      }
+    : {
+        backgroundColor: isHighlighted ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.04)',
+        borderColor: isHighlighted
+          ? 'rgba(200, 162, 74, 0.62)'
+          : isConcierge
+            ? 'rgba(200, 162, 74, 0.42)'
+            : 'rgba(200, 162, 74, 0.24)',
+        boxShadow: isHighlighted
+          ? 'inset 0 1px 0 rgba(255,255,255,0.16), 0 18px 48px rgba(200,162,74,0.12)'
+          : 'inset 0 1px 0 rgba(255,255,255,0.10), 0 14px 36px rgba(0,0,0,0.42)',
+      };
+
+  return (
+    <article
+      className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border p-5 backdrop-blur-xl transition-all duration-300 lg:p-6"
+      style={surfaceStyle}
+    >
+      {/* Top subtle specular hairline */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-8 top-0 h-px"
+        style={{
+          background:
+            'linear-gradient(90deg, transparent 0%, rgba(242,216,143,0.6) 50%, transparent 100%)',
+        }}
+      />
+
+      <div>
+        {/* Title + Badge */}
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-serif text-2xl font-medium" style={{ color: 'var(--text-primary)' }}>
+            {isConcierge ? 'Concierge' : tierLabel}
+          </h2>
+          {isConcierge ? (
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#C8A24A]/65 bg-[#3B0D19] px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-[#F2D88F]">
+              <Crown className="h-2.5 w-2.5" aria-hidden="true" /> DFY Studio
+            </span>
+          ) : isHighlighted ? (
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#C8A24A] px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-[#0B0B0C]">
+              <Sparkles className="h-2.5 w-2.5" aria-hidden="true" /> Popular
+            </span>
+          ) : showStrike && plan.launchBadge ? (
+            <span
+              className="rounded-full border px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.1em]"
+              style={{
+                borderColor: isLight ? 'rgba(21,128,61,0.4)' : 'rgba(52,211,153,0.45)',
+                backgroundColor: isLight ? 'rgba(21,128,61,0.08)' : 'rgba(16,185,129,0.12)',
+                color: isLight ? '#166534' : '#6EE7B7',
+              }}
+            >
+              {plan.launchBadge}
+            </span>
+          ) : null}
+        </div>
+
+        {/* Price Row */}
+        <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
+          {showStrike && (
+            <span
+              dir="ltr"
+              className="font-serif text-lg line-through opacity-55"
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              {formatPlanPrice(currency, symbol, regularInr)}
+            </span>
+          )}
+          <span
+            dir="ltr"
+            className="font-serif text-[2.35rem] font-semibold leading-none tabular-nums"
+            style={{ color: 'var(--portal-accent-strong)' }}
+          >
+            {formatPlanPrice(currency, symbol, amount)}
+          </span>
+          <span className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+            · 1 yr
+          </span>
+          {showStrike && plan.launchBadge && (isHighlighted || isConcierge) && (
+            <span
+              className="rounded-full border px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.08em]"
+              style={{
+                borderColor: isLight ? 'rgba(21,128,61,0.4)' : 'rgba(52,211,153,0.45)',
+                backgroundColor: isLight ? 'rgba(21,128,61,0.08)' : 'rgba(16,185,129,0.12)',
+                color: isLight ? '#166534' : '#6EE7B7',
+              }}
+            >
+              {plan.launchBadge}
+            </span>
+          )}
+        </div>
+
+        <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
+          {plan.tagline}
+        </p>
+
+        {/* Gold Divider */}
+        <div
+          className="my-3.5 h-px w-full"
+          style={{
+            backgroundColor: isLight ? 'rgba(154,118,34,0.22)' : 'rgba(200,162,74,0.26)',
+          }}
+        />
+
+        {/* 4 Crisp Single-Line Perks */}
+        <ul className="space-y-2.5 text-[13.5px] leading-snug" style={{ color: 'var(--text-primary)' }}>
+          {plan.features.map((feat) => (
+            <li key={feat} className="flex items-start gap-2.5">
+              <Check
+                className="mt-0.5 h-4 w-4 shrink-0"
+                style={{
+                  color: isConcierge ? (isLight ? '#15803D' : '#34D399') : 'var(--accent-gold)',
+                }}
+                aria-hidden="true"
+              />
+              <span>{feat}</span>
+            </li>
+          ))}
+        </ul>
+
+        {/* Expandable Secondary Details */}
+        <button
+          type="button"
+          onClick={() => setExpanded((p) => !p)}
+          aria-expanded={expanded}
+          className="mt-3 inline-flex min-h-[28px] items-center gap-1 text-[11px] font-medium transition-opacity hover:opacity-100"
+          style={{ color: 'var(--portal-accent-strong)', opacity: 0.9 }}
+        >
+          <span>{expanded ? 'Hide details' : '+ More details'}</span>
+          <ChevronDown
+            className={`h-3.5 w-3.5 transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
+            aria-hidden="true"
+          />
+        </button>
+
+        {expanded && (
+          <ul
+            className="mt-2 space-y-1.5 rounded-xl border px-3 py-2.5 text-[11px] leading-relaxed"
+            style={{
+              borderColor: isLight ? 'rgba(154,118,34,0.2)' : 'rgba(200,162,74,0.2)',
+              backgroundColor: isLight ? 'rgba(241,236,227,0.6)' : 'rgba(11,11,12,0.45)',
+              color: 'var(--text-secondary)',
+            }}
+          >
+            {plan.extraDetails.map((detail) => (
+              <li key={detail}>• {detail}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {/* Compact Action Footer (always visible above fold on 390×844) */}
+      <div className="mt-4 flex flex-col gap-2 pt-1">
+        {isConcierge ? (
+          <>
+            <div className="grid grid-cols-2 gap-2">
+              <Link
+                href="/themes?tier=royal"
+                className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-full border border-[#C8A24A]/65 bg-[#3B0D19] px-2.5 text-[9.5px] font-semibold uppercase tracking-[0.09em] text-[#F2D88F] transition-colors hover:border-[#F2D88F]"
+              >
+                <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                Studio Editions
+              </Link>
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  trackStudioFunnelEvent('studio_dfy_whatsapp_started', {
+                    templateId: plan.demoSlug,
+                    currentTier: 'browse',
+                    targetTier: 'concierge',
+                  })
+                }
+                className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-full border border-emerald-500/55 px-2.5 text-[9.5px] font-semibold uppercase tracking-[0.09em] transition-colors"
+                style={{
+                  backgroundColor: isLight ? 'rgba(21,128,61,0.1)' : 'rgba(6,78,59,0.55)',
+                  color: isLight ? '#14532D' : '#A7F3D0',
+                }}
+              >
+                <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                WhatsApp
+              </a>
+            </div>
+            <ShimmerButton
+              href="/concierge"
+              cta={cta}
+              className="min-h-[44px] w-full text-[10.5px]"
+            >
+              Book Done-For-You
+            </ShimmerButton>
+            <p className="text-center text-[9.5px] leading-snug" style={{ color: 'var(--text-secondary)' }}>
+              {whatsappConsentNote}
+            </p>
+          </>
+        ) : (
+          <div className="grid grid-cols-2 gap-2">
+            <Link
+              href={`/demo/${plan.demoSlug}?to=Sharma%20Family`}
+              className="zari-btn-secondary inline-flex min-h-[44px] items-center justify-center gap-1 rounded-full border px-2.5 text-[9.5px] font-semibold uppercase tracking-[0.1em]"
+            >
+              <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              Live Preview
+            </Link>
+            <ShimmerButton
+              href="/create"
+              cta={cta}
+              className="min-h-[44px] w-full px-2.5 text-[9.5px]"
+            >
+              Start Creating
+            </ShimmerButton>
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}
+
 export function PlansShowcase({ settings }: { settings: AppSettings }) {
   const { t } = useLanguage();
+  const { theme: portalTheme } = usePortalTheme();
+  const isLight = portalTheme === 'light';
   const uiConfig = resolveUiConfig(settings);
   const currencies = uiConfig.plans.currencies as CurrencyCode[];
   const [currency, setCurrency] = useState<CurrencyCode>(currencies[0] ?? 'INR');
-  const [activeSlide, setActiveSlide] = useState(0);
-  const scrollRef = useRef<HTMLDivElement | null>(null);
-  const rafRef = useRef<number | null>(null);
+  const [activeTier, setActiveTier] = useState<PlanTier>('royal');
   const priceMap = settings.pricing[currency];
 
-  const handleCarouselScroll = () => {
-    if (rafRef.current) return;
-    rafRef.current = window.requestAnimationFrame(() => {
-      rafRef.current = null;
-      const el = scrollRef.current;
-      if (!el) return;
-      const center = el.scrollLeft + el.clientWidth / 2;
-      let bestIdx = 0;
-      let bestDist = Number.POSITIVE_INFINITY;
-      Array.from(el.children).forEach((child, idx) => {
-        const card = child as HTMLElement;
-        const cardCenter = card.offsetLeft + card.offsetWidth / 2;
-        const dist = Math.abs(cardCenter - center);
-        if (dist < bestDist) {
-          bestDist = dist;
-          bestIdx = idx;
-        }
-      });
-      setActiveSlide(bestIdx);
-    });
-  };
-
-  const scrollToPlan = (idx: number) => {
-    const el = scrollRef.current;
-    const card = el?.children[idx] as HTMLElement | undefined;
-    if (el && card) {
-      el.scrollTo({
-        left: card.offsetLeft - (el.clientWidth - card.offsetWidth) / 2,
-        behavior: 'smooth',
-      });
-      setActiveSlide(idx);
-    }
-  };
-
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(
-    'Hi Zari Studio! I would like to book the Concierge Bundle (White-Glove VIP) for my invitation.'
+    'Hi Zari Studio! I would like to book the Concierge Bundle (Done-For-You) for my invitation.'
   )}`;
+
+  const activePlan = PRICING_PLANS.find((p) => p.id === activeTier) ?? PRICING_PLANS[1];
 
   return (
     <main
       dir="ltr"
-      className="flex min-h-[100dvh] flex-col overflow-x-clip"
+      className="relative flex min-h-[100dvh] flex-col overflow-x-clip"
       style={{ backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
     >
       <PortalHeader uiConfig={uiConfig} />
 
-      <div className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col justify-between px-4 pb-2 pt-2.5 sm:px-8 lg:justify-start lg:py-8">
-        {/* Compact Header & Currency Switcher */}
-        <section className="shrink-0 pb-2 text-center lg:pb-0">
-          <p
-            className="text-[10px] font-medium uppercase tracking-[0.24em]"
-            style={{ color: 'var(--portal-accent)' }}
-          >
-            Transparent Pricing
-          </p>
-          <h1 className="font-serif text-2xl font-medium leading-tight sm:text-4xl lg:text-5xl">
-            Plans &amp; Live Previews
-          </h1>
-          <p
-            className="mx-auto mt-1.5 max-w-2xl rounded-full border border-[#C8A24A]/35 bg-[#C8A24A]/10 px-4 py-1.5 text-xs font-medium leading-snug sm:text-sm"
-            style={{ color: 'var(--portal-accent-strong)' }}
-          >
-            {t('buildPreviewFreeBanner')}
-          </p>
-          <p
-            className="mx-auto mt-1.5 hidden max-w-xl text-xs leading-relaxed sm:block"
-            style={{ color: 'var(--portal-ink-muted)' }}
-          >
-            Preview every guest interaction live across all {TOTAL_THEMES} designs before you publish.
-          </p>
+      {/* Subtle Ambient Radial Glow Blobs (pure CSS, pointer-events-none) */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        <div
+          className="absolute -left-24 top-20 h-72 w-72 rounded-full blur-[110px]"
+          style={{
+            backgroundColor: isLight ? 'rgba(200,162,74,0.22)' : 'rgba(200,162,74,0.16)',
+          }}
+        />
+        <div
+          className="absolute -right-20 top-48 h-80 w-80 rounded-full blur-[120px]"
+          style={{
+            backgroundColor: isLight ? 'rgba(59,13,25,0.12)' : 'rgba(104,22,44,0.34)',
+          }}
+        />
+      </div>
 
-          {uiConfig.plans.showCurrencySwitcher && (
-            <div
-              dir="ltr"
-              className="mt-2 inline-flex rounded-full border p-0.5 lg:mt-5 lg:p-1"
-              style={{ borderColor: 'var(--portal-border)' }}
-            >
-              {currencies.map((cur) => {
-                const active = currency === cur;
-                return (
-                  <button
-                    key={cur}
-                    type="button"
-                    onClick={() => setCurrency(cur)}
-                    className={`min-h-[34px] rounded-full px-3.5 text-[11px] font-medium tracking-[0.12em] transition-colors lg:min-h-[40px] lg:px-4 ${
-                      active ? 'border border-[#C8A24A]/65 bg-[#0B0B0C] text-[#FAF6F0]' : ''
-                    }`}
-                    style={!active ? { color: 'var(--portal-ink-muted)' } : undefined}
-                  >
-                    {cur}
-                  </button>
-                );
-              })}
-            </div>
-          )}
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-10 pt-3 sm:px-8 lg:py-8">
+        {/* Compact Merged Header + Currency Bar (CR-51a) */}
+        <section className="flex flex-col items-center gap-2 text-center lg:mb-6 lg:gap-2.5">
+          <div className="flex w-full items-center justify-between gap-2 lg:flex-col lg:justify-center">
+            <h1 className="font-serif text-2xl font-medium leading-tight sm:text-4xl lg:text-5xl">
+              Plans &amp; Pricing
+            </h1>
+
+            {uiConfig.plans.showCurrencySwitcher && (
+              <div
+                dir="ltr"
+                className="inline-flex shrink-0 rounded-full border p-0.5 backdrop-blur-md"
+                style={{
+                  borderColor: isLight ? 'rgba(154,118,34,0.3)' : 'rgba(200,162,74,0.3)',
+                  backgroundColor: isLight ? 'rgba(255,253,249,0.7)' : 'rgba(255,255,255,0.04)',
+                }}
+              >
+                {currencies.map((cur) => {
+                  const active = currency === cur;
+                  return (
+                    <button
+                      key={cur}
+                      type="button"
+                      onClick={() => setCurrency(cur)}
+                      className={`min-h-[30px] rounded-full px-2.5 text-[10px] font-semibold tracking-[0.08em] transition-colors sm:px-3.5 ${
+                        active ? 'bg-[#C8A24A] text-[#0B0B0C]' : ''
+                      }`}
+                      style={!active ? { color: 'var(--portal-ink-muted)' } : undefined}
+                    >
+                      {cur}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Single-Line Launch Offer Pill */}
+          <p
+            className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[10.5px] font-medium backdrop-blur-md sm:text-xs"
+            style={{
+              borderColor: isLight ? 'rgba(154,118,34,0.35)' : 'rgba(200,162,74,0.32)',
+              backgroundColor: isLight ? 'rgba(200,162,74,0.12)' : 'rgba(200,162,74,0.1)',
+              color: 'var(--portal-accent-strong)',
+            }}
+          >
+            <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
+            Launch Offer · Build &amp; preview free
+          </p>
         </section>
 
-        {/* Horizontal snap-scroll carousel with zero vertical clipping (BUG-23 #1 + CR-48 3-plan ladder) */}
-        <div
-          ref={scrollRef}
-          onScroll={handleCarouselScroll}
-          className="-mx-4 my-1 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto px-4 py-2 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:my-8 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-0 lg:py-0"
-        >
-          {PLAN_DETAILS.map((plan, idx) => {
-            const amount = priceMap[plan.tier];
-            const regularInr = currency === 'INR' ? REGULAR_INR_PRICING[plan.tier] : null;
-            const showStrike = regularInr !== null && regularInr > amount;
-            const isHighlighted = uiConfig.plans.highlightedTier === plan.tier;
-            const isConcierge = plan.tier === 'concierge';
-            const isActiveMobile = activeSlide === idx;
-            const outerTrailClass =
-              plan.tier === 'concierge'
-                ? 'zari-trail-outer-concierge'
-                : plan.tier === 'royal'
-                  ? 'zari-trail-outer-royal'
-                  : 'zari-trail-outer-free';
-
-            return (
-              <div
-                key={plan.tier}
-                className={`w-[85vw] max-w-[340px] shrink-0 snap-center rounded-2xl p-[1.5px] transition-transform duration-300 lg:w-auto lg:max-w-none lg:shrink lg:scale-100 lg:opacity-100 lg:hover:-translate-y-0.5 ${outerTrailClass} ${
-                  isActiveMobile ? 'scale-100 opacity-100' : 'scale-[0.96] opacity-90'
-                }`}
-              >
-                {/* Solid opaque theme-aware inner card — ZERO glow bleed behind text */}
-                <div
-                  className="relative z-10 flex h-full w-full flex-col justify-between rounded-[calc(1rem-1.5px)] p-5 lg:p-6"
-                  style={{ backgroundColor: 'var(--bg-elevated)', color: 'var(--text-primary)' }}
-                >
-                  <div>
-                    <div className="mb-1.5 flex items-center justify-between gap-2">
-                      <h2 className="font-serif text-2xl font-medium" style={{ color: 'var(--text-primary)' }}>
-                        {isConcierge ? plan.name : t(TIER_LABEL_KEY[plan.tier])}
-                      </h2>
-                      {isConcierge ? (
-                        <span className="zari-vip-badge inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-[#0B0B0C]">
-                          <Crown className="h-2.5 w-2.5" aria-hidden="true" /> WHITE-GLOVE VIP
-                        </span>
-                      ) : isHighlighted ? (
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#C8A24A] px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#0B0B0C]">
-                          <Sparkles className="h-2.5 w-2.5" aria-hidden="true" /> Popular
-                        </span>
-                      ) : null}
-                    </div>
-
-                    <div className="flex flex-wrap items-baseline gap-2">
-                      {showStrike && (
-                        <span
-                          dir="ltr"
-                          className="font-serif text-lg line-through opacity-55"
-                          style={{ color: 'var(--text-secondary)' }}
-                        >
-                          {formatPlanPrice(currency, priceMap.symbol, regularInr)}
-                        </span>
-                      )}
-                      <p
-                        dir="ltr"
-                        className="inline-block font-serif text-4xl font-semibold tabular-nums"
-                        style={{ color: 'var(--portal-accent-strong)' }}
-                      >
-                        {formatPlanPrice(currency, priceMap.symbol, amount)}
-                      </p>
-                      {showStrike && plan.launchBadge && (
-                        <span className="rounded-full border border-emerald-400/50 bg-emerald-500/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.1em] text-emerald-300">
-                          {plan.launchBadge}
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-0.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
-                      {plan.tagline}
-                    </p>
-
-                    {isConcierge && (
-                      <div className="mt-2.5 rounded-lg border border-emerald-500/40 bg-emerald-950/65 px-2.5 py-1.5 text-center text-[11px] font-medium tracking-[0.04em] text-emerald-100">
-                        24h Priority Delivery · 2 Free Revisions
-                      </div>
-                    )}
-
-                    {/* Antique-gold hairline divider */}
-                    <div className="my-3.5 h-px w-full bg-[#C8A24A]/35" aria-hidden="true" />
-
-                    <ul className="space-y-2.5 text-[15px] leading-snug lg:space-y-3 lg:text-[14px]" style={{ color: 'var(--text-primary)' }}>
-                      {plan.features.map((feat) => (
-                        <li key={feat} className="flex items-start gap-2.5">
-                          <Check
-                            className="mt-1 h-4 w-4 shrink-0"
-                            style={{ color: isConcierge ? '#10B981' : 'var(--accent-gold)' }}
-                            aria-hidden="true"
-                          />
-                          <span>{feat}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="mt-4 flex shrink-0 flex-col gap-1.5 pt-2">
-                    {isConcierge ? (
-                      <>
-                      <Link
-                        href="/themes?tier=royal"
-                        className="zari-btn-secondary inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full border border-[#C8A24A]/65 bg-[#3B0D19] px-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F2D88F] transition-colors hover:border-[#F2D88F]"
-                      >
-                        <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        Explore Studio Editions
-                      </Link>
-                      <a
-                        href={whatsappHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() =>
-                          trackStudioFunnelEvent('studio_dfy_whatsapp_started', {
-                            templateId: plan.demoSlug,
-                            currentTier: 'browse',
-                            targetTier: 'concierge',
-                          })
+        {/* Mobile (< lg): Glassmorphic Segmented Plan Tab Bar + Single Focused Card */}
+        <div className="mt-3.5 flex flex-col gap-3.5 lg:hidden">
+          <div
+            role="tablist"
+            aria-label="Select invitation plan"
+            className="grid grid-cols-3 gap-1 rounded-2xl border p-1 backdrop-blur-xl"
+            style={{
+              borderColor: isLight ? 'rgba(154,118,34,0.28)' : 'rgba(200,162,74,0.26)',
+              backgroundColor: isLight ? 'rgba(255,253,249,0.68)' : 'rgba(255,255,255,0.04)',
+            }}
+          >
+            {PRICING_PLANS.map((plan) => {
+              const active = activeTier === plan.id;
+              const priceText = formatPlanPrice(currency, priceMap.symbol, priceMap[plan.id]);
+              return (
+                <button
+                  key={plan.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveTier(plan.id)}
+                  className={`flex min-h-[46px] flex-col items-center justify-center rounded-xl px-1.5 py-1 text-center transition-all duration-200 ${
+                    active ? 'shadow-md' : 'opacity-75 hover:opacity-100'
+                  }`}
+                  style={
+                    active
+                      ? {
+                          backgroundColor: isLight ? '#1E1815' : '#C8A24A',
+                          color: isLight ? '#FAF7F2' : '#0B0B0C',
                         }
-                        className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border border-emerald-400/55 bg-emerald-950/55 px-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-200 transition-colors hover:border-emerald-300"
-                      >
-                        <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        Chat with Zari Studio (WhatsApp)
-                      </a>
-                      <p className="px-1 text-center text-[9px] leading-snug" style={{ color: 'var(--text-secondary)' }}>
-                        {t('whatsappConsentNote')}
-                      </p>
-                    </>
-                    ) : (
-                      <Link
-                        href={`/demo/${plan.demoSlug}?to=Sharma%20Family`}
-                        className="zari-btn-secondary inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border px-4 text-[10px] font-medium uppercase tracking-[0.14em]"
-                      >
-                        <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        Try Live Preview
-                      </Link>
-                    )}
+                      : { color: 'var(--text-primary)' }
+                  }
+                >
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.08em]">
+                    {SHORT_TAB_LABEL[plan.id]}
+                  </span>
+                  <span className="font-serif text-[13px] font-semibold tabular-nums leading-tight">
+                    {priceText}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
-                    <ShimmerButton
-                      href={isConcierge ? '/concierge' : '/create'}
-                      cta={uiConfig.cta}
-                      className="min-h-[40px] text-[10px]"
-                    >
-                      {isConcierge ? 'Book Done-For-You' : 'Start Creating'}
-                    </ShimmerButton>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+          <GlassPlanCard
+            key={activePlan.id}
+            plan={activePlan}
+            currency={currency}
+            symbol={priceMap.symbol}
+            amount={priceMap[activePlan.id]}
+            isLight={isLight}
+            isHighlighted={uiConfig.plans.highlightedTier === activePlan.id || activePlan.id === 'royal'}
+            cta={uiConfig.cta}
+            whatsappHref={whatsappHref}
+            tierLabel={t(TIER_LABEL_KEY[activePlan.id])}
+            whatsappConsentNote={t('whatsappConsentNote')}
+          />
         </div>
 
-        {/* Gold Pagination Dots anchored cleanly at bottom (mobile only) */}
-        <div
-          className="flex shrink-0 items-center justify-center gap-2 pt-1 lg:hidden"
-          role="tablist"
-          aria-label="Select plan"
-          style={{ paddingBottom: 'max(0.25rem, env(safe-area-inset-bottom))' }}
-        >
-          {PLAN_DETAILS.map((plan, idx) => {
-            const active = activeSlide === idx;
-            return (
-              <button
-                key={plan.tier}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                aria-label={`View ${plan.name} plan`}
-                onClick={() => scrollToPlan(idx)}
-                className={`h-2 rounded-full transition-all duration-200 ${
-                  active ? 'w-6 bg-[#F2D88F]' : 'w-2 bg-[#C8A24A]/35 hover:bg-[#C8A24A]/65'
-                }`}
-              />
-            );
-          })}
+        {/* Desktop (lg+): Clean 3-Column Glass Card Grid */}
+        <div className="hidden lg:grid lg:grid-cols-3 lg:gap-6">
+          {PRICING_PLANS.map((plan) => (
+            <GlassPlanCard
+              key={plan.id}
+              plan={plan}
+              currency={currency}
+              symbol={priceMap.symbol}
+              amount={priceMap[plan.id]}
+              isLight={isLight}
+              isHighlighted={uiConfig.plans.highlightedTier === plan.id || plan.id === 'royal'}
+              cta={uiConfig.cta}
+              whatsappHref={whatsappHref}
+              tierLabel={t(TIER_LABEL_KEY[plan.id])}
+              whatsappConsentNote={t('whatsappConsentNote')}
+            />
+          ))}
         </div>
       </div>
     </main>

@@ -23,19 +23,19 @@ export const REVEAL_SHOWCASE_MAP: Record<string, RevealShowcaseConfig> = {
   'noor-e-deccan-pavilion': {
     dateReveal: 'astrolabe-dial',
     eventsMode: 'thread-spine',
-    showSpotlightFinale: true,
+    showSpotlightFinale: false,
     showMiniRoute: true,
   },
   'gulbahar-velvet-seal': {
     dateReveal: 'silk-bow',
     eventsMode: 'tint-carousel',
-    showSpotlightFinale: true,
+    showSpotlightFinale: false,
     showMiniRoute: true,
   },
   'velvet-noir-soiree': {
     dateReveal: 'split-flap',
     eventsMode: 'tint-carousel',
-    showSpotlightFinale: true,
+    showSpotlightFinale: false,
     showMiniRoute: true,
   },
   'rajputana-jharokha': {
@@ -47,13 +47,13 @@ export const REVEAL_SHOWCASE_MAP: Record<string, RevealShowcaseConfig> = {
   'cathedral-stained-glass': {
     dateReveal: 'silk-bow',
     eventsMode: 'thread-spine',
-    showSpotlightFinale: true,
+    showSpotlightFinale: false,
     showMiniRoute: true,
   },
   'golden-phulkari': {
     dateReveal: 'gold-foil-scratch',
     eventsMode: 'tint-carousel',
-    showSpotlightFinale: true,
+    showSpotlightFinale: false,
     showMiniRoute: true,
   },
 

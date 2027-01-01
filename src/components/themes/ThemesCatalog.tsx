@@ -24,22 +24,31 @@ export type AestheticFilterId =
   | 'silk-velvet'
   | 'minimal-modern'
   | 'coastal-garden'
-  | 'festive-royal';
+  | 'studio-editions';
 
 type SortMode = 'featured' | 'newest' | 'ritual';
 
-const AESTHETIC_TABS: Array<{ id: AestheticFilterId; labelKey: TranslationKey }> = [
-  { id: 'all', labelKey: 'filterAll' },
+const STUDIO_EDITION_IDS = new Set([
+  'courtyard-lantern-atelier',
+  'grand-premiere-gala',
+  'story-reel-premiere',
+  'monograph-spread-folio',
+  'destination-passport-pass',
+  'vinyl-voice-postcard',
+]);
+
+// CR-51b: No duplicate `All` chip in vibe row (All lives in Tier segmented bar above)
+const STYLE_CHIPS: Array<{ id: Exclude<AestheticFilterId, 'all'>; labelKey?: TranslationKey; label?: string }> = [
+  { id: 'studio-editions', label: 'Studio Editions' },
   { id: 'heritage-arch', labelKey: 'filterHeritageArch' },
   { id: 'botanical-floral', labelKey: 'filterBotanicalFloral' },
   { id: 'silk-velvet', labelKey: 'filterSilkVelvet' },
   { id: 'minimal-modern', labelKey: 'filterMinimalModern' },
   { id: 'coastal-garden', labelKey: 'filterCoastalGarden' },
-  { id: 'festive-royal', labelKey: 'filterFestiveRoyal' },
 ];
 
-const VALID_STYLES = new Set<string>(AESTHETIC_TABS.map((t) => t.id));
 const HAS_CONCIERGE_TEMPLATES = THEME_REGISTRY.some((t) => t.requiredTier === 'concierge');
+const VALID_STYLES = new Set<string>(['all', ...STYLE_CHIPS.map((c) => c.id)]);
 const VALID_TIERS = new Set<string>(
   HAS_CONCIERGE_TEMPLATES ? ['all', 'signature', 'royal', 'concierge'] : ['all', 'signature', 'royal']
 );
@@ -49,6 +58,9 @@ function getAestheticTags(theme: ThemeConfig): AestheticFilterId[] {
   const tags = new Set<AestheticFilterId>();
   const hay = `${theme.id} ${theme.name} ${theme.subtitle} ${theme.motifLabel}`.toLowerCase();
 
+  if (STUDIO_EDITION_IDS.has(theme.id)) {
+    tags.add('studio-editions');
+  }
   if (/arch|jharokha|jaali|cathedral|temple|sanctuary|stupa|courtyard/.test(hay)) {
     tags.add('heritage-arch');
   }
@@ -63,12 +75,6 @@ function getAestheticTags(theme: ThemeConfig): AestheticFilterId[] {
   }
   if (/coastal|goan|amalfi|garden|villa|terracotta|desert/.test(hay)) {
     tags.add('coastal-garden');
-  }
-  if (
-    theme.requiredTier === 'royal' ||
-    /royal|festive|soiree|gala|gold|saffron|marigold|champagne/.test(hay)
-  ) {
-    tags.add('festive-royal');
   }
   if (tags.size === 0) tags.add('minimal-modern');
   return Array.from(tags);
@@ -113,6 +119,7 @@ export function ThemesCatalog({
 }: ThemesCatalogProps) {
   const { t } = useLanguage();
   const { theme: portalTheme } = usePortalTheme();
+  const isLight = portalTheme === 'light';
   const { likedIds } = useTemplateLikes();
   const router = useRouter();
   const pathname = usePathname() ?? '/themes';
@@ -186,6 +193,18 @@ export function ThemesCatalog({
     return filtered;
   }, [query, styleFilter, tierFilter, sortMode, savedOnly, likedIds]);
 
+  const hasActiveFilter =
+    savedOnly || tierFilter !== 'all' || styleFilter !== 'all' || query.trim().length > 0;
+
+  const resetAll = () => {
+    setSavedOnly(false);
+    setStyleFilter('all');
+    setTierFilter('all');
+    setQuery('');
+    setSortMode('featured');
+    syncUrl({ style: 'all', tier: 'all', q: '', sort: 'featured' });
+  };
+
   const tierLabel = (tier: TemplateTier): string =>
     tier === 'signature'
       ? t('tierSignature')
@@ -193,30 +212,41 @@ export function ThemesCatalog({
         ? t('tierConcierge')
         : t('tierRoyal');
 
+  const tierOptions: Array<'all' | TemplateTier> = HAS_CONCIERGE_TEMPLATES
+    ? ['all', 'signature', 'royal', 'concierge']
+    : ['all', 'signature', 'royal'];
+
   return (
     <div dir="ltr" className="w-full pb-16">
-      {/* Intro Heading */}
-      <section className="mx-auto max-w-6xl px-4 pb-4 pt-6 text-center sm:px-8 sm:pt-8">
-        <p className="text-[10px] font-medium uppercase tracking-[0.24em]" style={{ color: 'var(--accent-gold)' }}>
-          {t('curatedCollection')}
-        </p>
-        <h1 className="mt-1 font-serif text-3xl font-medium sm:text-5xl" style={{ color: 'var(--text-primary)' }}>
+      {/* Compact Title Row with inline count pill (CR-51b) */}
+      <section className="mx-auto flex max-w-6xl items-center justify-center gap-2.5 px-4 pb-3 pt-4 text-center sm:px-8 sm:pt-6">
+        <h1 className="font-serif text-2xl font-medium sm:text-4xl" style={{ color: 'var(--text-primary)' }}>
           {t('craftedForEveryAesthetic')}
         </h1>
+        <span
+          className="inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums"
+          style={{
+            borderColor: 'var(--accent-gold)',
+            backgroundColor: isLight ? 'rgba(200,162,74,0.12)' : 'rgba(200,162,74,0.1)',
+            color: 'var(--portal-accent-strong)',
+          }}
+        >
+          {results.length}
+        </span>
       </section>
 
-      {/* Sticky Compact Filter, Search & Sort Bar (BUG-24 #1: z-40 + solid opaque bg) */}
+      {/* Sticky Compact 3-Row Filter Bar (BUG-24 z-40 opaque backdrop preserved) */}
       <div
-        className="sticky top-[65px] z-40 border-y px-4 py-3 transition-colors sm:px-8"
+        className="sticky top-[65px] z-40 border-y px-3.5 py-2.5 transition-colors sm:px-8"
         style={{
           borderColor: 'var(--border-subtle)',
-          backgroundColor: portalTheme === 'light' ? '#FAF7F2' : '#0B0B0C',
+          backgroundColor: isLight ? '#FAF7F2' : '#0B0B0C',
         }}
       >
-        <div className="mx-auto flex max-w-6xl flex-col gap-2.5">
-          {/* Row 1: Search + Live Count + Sort */}
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="relative flex min-w-[190px] flex-1 items-center">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2">
+          {/* Row 1: Search + Compact Sort on ONE single row */}
+          <div className="flex items-center gap-2">
+            <label className="relative flex min-w-0 flex-1 items-center">
               <Search
                 className="pointer-events-none absolute start-3 h-3.5 w-3.5"
                 style={{ color: 'var(--accent-gold)' }}
@@ -231,7 +261,7 @@ export function ThemesCatalog({
                   syncUrl({ q: v });
                 }}
                 placeholder={t('searchThemesPlaceholder')}
-                className="min-h-[42px] w-full rounded-full border pe-8 ps-9 text-xs focus:outline-none"
+                className="min-h-[38px] w-full rounded-full border pe-8 ps-9 text-xs focus:outline-none"
                 style={{
                   borderColor: 'var(--border-subtle)',
                   backgroundColor: 'var(--bg-elevated)',
@@ -246,7 +276,7 @@ export function ThemesCatalog({
                     setQuery('');
                     syncUrl({ q: '' });
                   }}
-                  className="absolute end-2.5 inline-flex h-6 w-6 items-center justify-center rounded-full opacity-70 hover:opacity-100"
+                  className="absolute end-2 inline-flex h-6 w-6 items-center justify-center rounded-full opacity-70 hover:opacity-100"
                   style={{ color: 'var(--text-primary)' }}
                 >
                   <X className="h-3.5 w-3.5" />
@@ -254,18 +284,7 @@ export function ThemesCatalog({
               )}
             </label>
 
-            <span
-              className="shrink-0 rounded-full border px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] tabular-nums"
-              style={{
-                borderColor: 'var(--border-subtle)',
-                backgroundColor: 'var(--bg-elevated)',
-                color: 'var(--portal-accent-strong)',
-              }}
-            >
-              {results.length} {t('editionsLabel')}
-            </span>
-
-            <div className="w-[152px] shrink-0">
+            <div className="w-[116px] shrink-0 sm:w-[136px]">
               <ZariSelect
                 compact
                 tone={portalTheme}
@@ -285,83 +304,38 @@ export function ThemesCatalog({
             </div>
           </div>
 
-          {/* Active Search Match Pill (CR-42B) */}
-          {query.trim().length > 0 && (
-            <div className="flex items-center">
-              <button
-                type="button"
-                onClick={() => {
-                  setQuery('');
-                  syncUrl({ q: '' });
-                }}
-                className="inline-flex min-h-[28px] items-center gap-1.5 rounded-full border px-3 text-[10px] font-medium"
-                style={{
-                  borderColor: 'var(--accent-gold)',
-                  backgroundColor: 'var(--bg-surface)',
-                  color: 'var(--portal-accent-strong)',
-                }}
-              >
-                <span>
-                  {results.length} {t('matchesForLabel')} &lsquo;{query.trim()}&rsquo;
-                </span>
-                <X className="h-3 w-3" aria-hidden="true" />
-              </button>
-            </div>
-          )}
-
-          {/* Row 2: Aesthetic Filter Pills (strictly religion-free) */}
+          {/* Row 2: Unified Glass Tier Segmented Bar (All | Signature | Royal | ♥ Saved) */}
           <div
             role="tablist"
-            aria-label="Filter by aesthetic"
-            className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            aria-label="Filter by plan tier"
+            className="flex items-center gap-1 rounded-full border p-0.5 backdrop-blur-md"
+            style={{
+              borderColor: isLight ? 'rgba(154,118,34,0.28)' : 'rgba(200,162,74,0.25)',
+              backgroundColor: isLight ? 'rgba(255,253,249,0.75)' : 'rgba(255,255,255,0.03)',
+            }}
           >
-            {AESTHETIC_TABS.map((tab) => {
-              const active = styleFilter === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => {
-                    setStyleFilter(tab.id);
-                    syncUrl({ style: tab.id });
-                  }}
-                  className="min-h-[38px] shrink-0 touch-manipulation whitespace-nowrap rounded-full border px-3.5 text-[10px] font-medium tracking-[0.06em] transition-colors"
-                  style={{
-                    borderColor: active ? 'var(--accent-gold)' : 'var(--border-subtle)',
-                    backgroundColor: active ? 'var(--bg-surface)' : 'transparent',
-                    color: active ? 'var(--portal-accent-strong)' : 'var(--text-secondary)',
-                  }}
-                >
-                  {t(tab.labelKey)}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Row 3: Tier Filter Pills + ♥ Saved Pill (CR-50: hide empty Concierge pill when 0 templates) */}
-          <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {(HAS_CONCIERGE_TEMPLATES
-              ? (['all', 'signature', 'royal', 'concierge'] as const)
-              : (['all', 'signature', 'royal'] as const)
-            ).map((tier) => {
+            {tierOptions.map((tier) => {
               const active = !savedOnly && tierFilter === tier;
               return (
                 <button
                   key={tier}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
                   onClick={() => {
                     setSavedOnly(false);
                     setTierFilter(tier);
                     syncUrl({ tier });
                   }}
-                  className="min-h-[34px] shrink-0 touch-manipulation rounded-full border px-3.5 text-[10px] font-medium tracking-[0.08em] transition-colors"
-                  style={{
-                    borderColor: active ? 'var(--accent-gold)' : 'var(--border-subtle)',
-                    backgroundColor: active ? 'var(--accent-gold)' : 'transparent',
-                    color: active ? (portalTheme === 'light' ? '#FAF7F2' : '#0B0B0C') : 'var(--text-secondary)',
-                  }}
+                  className="min-h-[32px] flex-1 touch-manipulation whitespace-nowrap rounded-full px-2 text-[10px] font-semibold tracking-[0.04em] transition-all"
+                  style={
+                    active
+                      ? {
+                          backgroundColor: isLight ? '#1E1815' : '#C8A24A',
+                          color: isLight ? '#FAF7F2' : '#0B0B0C',
+                        }
+                      : { color: 'var(--text-secondary)' }
+                  }
                 >
                   {tier === 'all' ? t('filterAll') : tierLabel(tier)}
                 </button>
@@ -370,26 +344,80 @@ export function ThemesCatalog({
 
             <button
               type="button"
+              role="tab"
+              aria-selected={savedOnly}
               onClick={() => setSavedOnly((p) => !p)}
-              className="inline-flex min-h-[34px] shrink-0 touch-manipulation items-center gap-1 rounded-full border px-3.5 text-[10px] font-medium tracking-[0.08em] transition-colors"
-              style={{
-                borderColor: savedOnly ? 'rgba(232,121,149,0.75)' : 'var(--border-subtle)',
-                backgroundColor: savedOnly ? 'rgba(232,121,149,0.16)' : 'transparent',
-                color: savedOnly ? (portalTheme === 'light' ? '#9F1239' : '#FECDD3') : 'var(--text-secondary)',
-              }}
+              className="inline-flex min-h-[32px] shrink-0 touch-manipulation items-center justify-center gap-1 rounded-full px-2.5 text-[10px] font-semibold tracking-[0.04em] transition-all"
+              style={
+                savedOnly
+                  ? {
+                      backgroundColor: 'rgba(232,121,149,0.22)',
+                      color: isLight ? '#9F1239' : '#FECDD3',
+                    }
+                  : { color: 'var(--text-secondary)' }
+              }
             >
               <Heart className={`h-3 w-3 ${savedOnly ? 'fill-current' : ''}`} aria-hidden="true" />
-              <span>
+              <span className="tabular-nums">
                 {t('savedLabel')}
                 {likedIds.size > 0 ? ` (${likedIds.size})` : ''}
               </span>
             </button>
           </div>
+
+          {/* Row 3: Scrollable Vibe / Style Chips (zero duplicate `All`; tap active to toggle off) */}
+          <div
+            className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            aria-label="Filter by aesthetic style"
+          >
+            {STYLE_CHIPS.map((chip) => {
+              const active = styleFilter === chip.id;
+              return (
+                <button
+                  key={chip.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    const next: AestheticFilterId = active ? 'all' : chip.id;
+                    setStyleFilter(next);
+                    syncUrl({ style: next });
+                  }}
+                  className="min-h-[30px] shrink-0 touch-manipulation whitespace-nowrap rounded-full border px-3 text-[10px] font-medium tracking-[0.05em] transition-colors"
+                  style={{
+                    borderColor: active ? 'var(--accent-gold)' : 'var(--border-subtle)',
+                    backgroundColor: active
+                      ? isLight
+                        ? 'rgba(200,162,74,0.16)'
+                        : 'rgba(200,162,74,0.18)'
+                      : 'transparent',
+                    color: active ? 'var(--portal-accent-strong)' : 'var(--text-secondary)',
+                  }}
+                >
+                  {chip.label ?? (chip.labelKey ? t(chip.labelKey) : chip.id)}
+                </button>
+              );
+            })}
+
+            {hasActiveFilter && (
+              <button
+                type="button"
+                onClick={resetAll}
+                className="inline-flex min-h-[30px] shrink-0 touch-manipulation items-center gap-1 rounded-full border px-2.5 text-[10px] font-semibold"
+                style={{
+                  borderColor: 'var(--accent-gold)',
+                  color: 'var(--portal-accent-strong)',
+                }}
+              >
+                <X className="h-3 w-3" aria-hidden="true" />
+                Clear
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
       {/* Results Grid (2-col mobile / 3–4 col desktop) */}
-      <section className="mx-auto max-w-6xl px-3.5 pt-6 sm:px-8">
+      <section className="mx-auto max-w-6xl px-3.5 pt-5 sm:px-8">
         {results.length === 0 ? (
           <div
             className="flex flex-col items-center gap-3 rounded-2xl border px-6 py-14 text-center"
@@ -408,14 +436,7 @@ export function ThemesCatalog({
             </p>
             <button
               type="button"
-              onClick={() => {
-                setSavedOnly(false);
-                setStyleFilter('all');
-                setTierFilter('all');
-                setQuery('');
-                setSortMode('featured');
-                syncUrl({ style: 'all', tier: 'all', q: '', sort: 'featured' });
-              }}
+              onClick={resetAll}
               className="mt-1 min-h-[42px] rounded-full border px-5 text-[10px] font-semibold uppercase tracking-[0.14em]"
               style={{
                 borderColor: 'var(--accent-gold)',
@@ -472,7 +493,7 @@ export function ThemesCatalog({
                       )}
                     </Link>
 
-                    {/* Top-left glowing Heart like button (CR-42C, scoped to card via relative isolate) */}
+                    {/* Top-left glowing Heart like button (scoped strictly to card via relative isolate) */}
                     <div className="absolute start-2 top-2 z-10">
                       <TemplateLikeButton templateId={theme.id} templateName={theme.name} />
                     </div>

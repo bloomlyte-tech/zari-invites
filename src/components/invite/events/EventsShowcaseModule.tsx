@@ -72,17 +72,6 @@ export function EventsShowcaseModule({
               onDownloadIcs={onDownloadIcs}
             />
           )}
-
-          {config.showSpotlightFinale && finaleEvent && (
-            <SpotlightFinaleCard
-              event={finaleEvent}
-              palette={palette}
-              dict={dict}
-              formatDate={formatDate}
-              getGoogleCalendarUrl={getGoogleCalendarUrl}
-              onDownloadIcs={onDownloadIcs}
-            />
-          )}
         </>
       )}
 

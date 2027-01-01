@@ -34,12 +34,15 @@ export interface PricingPlanDefinition {
   upgradeTagline: string;
   launchBadge?: string;
   demoSlug: string;
+  /** 4 crisp single-line perks shown immediately above the fold (CR-51a) */
   features: string[];
+  /** Secondary SLA / policy notes toggled under `+ More details` */
+  extraDetails: string[];
   upgradeHighlights: string[];
 }
 
 /**
- * Single source of truth for plan pricing copy across `/`, `/plans`, and `/upgrade/[slug]` (CR-50).
+ * Single source of truth for plan pricing copy across `/`, `/plans`, and `/upgrade/[slug]` (CR-51).
  */
 export const PRICING_PLANS: PricingPlanDefinition[] = [
   {
@@ -47,14 +50,18 @@ export const PRICING_PLANS: PricingPlanDefinition[] = [
     name: 'Signature',
     tagline: 'Minimalist starter · 15 curated themes',
     upgradeTagline: '15 minimalist themes · 1-year validity',
-    launchBadge: '100% Off Launch',
+    launchBadge: '100% Off',
     demoSlug: 'sandalwood-sanctuary',
     features: [
-      '15 minimalist curated themes · 1-yr validity',
-      'Draft with all 3 prefill modes · publish Manual only',
-      'Stationery RSVP, calendar export & WhatsApp sharing',
+      '15 minimalist themes · 1-year validity',
+      'Stationery RSVP & calendar export',
+      'WhatsApp sharing in 6 languages',
       'Subtle "Crafted with Zari" mark',
-      'Grandfathered forever for early publishers',
+    ],
+    extraDetails: [
+      'Draft with all 3 prefill modes; publish with Manual entry only.',
+      'Grandfathered forever at ₹0 for early launch publishers.',
+      'Upgrade to Royal or Concierge anytime from your account.',
     ],
     upgradeHighlights: [
       '15 minimalist curated themes',
@@ -67,14 +74,18 @@ export const PRICING_PLANS: PricingPlanDefinition[] = [
     name: 'Royal',
     tagline: 'Top self-serve tier · all 50 themes',
     upgradeTagline: 'Watermark-free · all 50 themes & 6 Studio Editions',
-    launchBadge: 'Launch Price',
+    launchBadge: 'Launch',
     demoSlug: 'story-reel-premiere',
     features: [
-      'All 50 themes (incl. 6 Studio Editions with bespoke openings: Clapperboard, Flipbook, Passport, Vinyl, Lantern)',
-      'All 3 prefill modes (Scan Card, Paste JSON, Manual)',
-      'Day-to-Night slider, Scratch card & touch sparkles',
-      '?to= guest greeting, Blessings Wall & Song Request',
-      'Unlimited events, 20 photos, 10 AI credits & 1-yr Keepsake',
+      'All 50 themes incl. 6 Studio Editions',
+      'Watermark-free · 1-year live link',
+      'Personalized guest-name greeting links',
+      'Scan Card, Paste JSON & 10 AI credits',
+    ],
+    extraDetails: [
+      'Includes Clapperboard, Flipbook, Passport, Vinyl & Lantern openings.',
+      'Day-to-Night slider, Scratch card, Blessings Wall & Song Request.',
+      'Unlimited events, 20 photos & Post-Event Keepsake mode.',
     ],
     upgradeHighlights: [
       'Watermark-free · all 50 themes incl. 6 Studio Editions',
@@ -87,16 +98,21 @@ export const PRICING_PLANS: PricingPlanDefinition[] = [
   {
     id: 'concierge',
     name: 'Concierge Bundle',
-    tagline: 'Done-For-You Zari Studio service tier',
+    tagline: 'Done-For-You Zari Studio service',
     upgradeTagline: 'Everything in Royal + Done-For-You Zari Studio setup',
-    launchBadge: '50% Off Launch',
+    launchBadge: '50% Off',
     demoSlug: 'courtyard-lantern-atelier',
     features: [
-      'Everything in Royal (all 50 themes & 6 Studio Editions)',
-      'Done-For-You Zari Studio setup & bespoke styling',
-      'First draft typically within 24h after brief confirmation',
-      '2 consolidated feedback rounds · Ops-managed pause while awaiting host reply',
-      'Voice Welcome Note, Custom Monogram & External Photo Album · 1-yr validity',
+      'Everything in Royal (all 50 themes)',
+      'Done-For-You Zari Studio setup',
+      '24h first draft · 2 feedback rounds',
+      'Voice Note & custom monogram',
+    ],
+    extraDetails: [
+      'First draft typically within 24h after brief confirmation.',
+      'Ops-managed pause while awaiting host reply.',
+      'External photo album link · refundable prior to first content pass.',
+      '1-year validity included (no auto-renewal).',
     ],
     upgradeHighlights: [
       'Everything in Royal + Done-For-You Zari Studio setup',
