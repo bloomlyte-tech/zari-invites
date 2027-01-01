@@ -7,9 +7,9 @@ import { SiteFooter } from '@/components/SiteFooter';
 import { ZariLoader } from '@/components/brand/ZariLoader';
 
 export const metadata = {
-  title: '38 Multicultural Templates — Zari',
+  title: '44 Multicultural Templates — Zari',
   description:
-    'Explore Zari’s 38 bespoke digital invitation templates across Hindu, Islamic, Christian, Sikh, Jain, Buddhist, and Modern traditions.',
+    'Explore Zari’s 44 bespoke digital invitation templates across Hindu, Islamic, Christian, Sikh, Jain, Buddhist, and Modern traditions.',
 };
 
 export default async function TemplatesCatalogPage() {

@@ -124,7 +124,7 @@ export const DEFAULT_PORTAL_UI_CONFIG: PortalUiConfig = {
   hero: {
     eyebrow: 'Bloomlite Technologies · Digital Heirloom',
     headlineKey: 'heroTagline',
-    subtitle: '38 handcrafted interactive editions with tactile opening rituals, RTL multi-script & instant WhatsApp sharing.',
+    subtitle: '44 handcrafted interactive editions with tactile opening rituals, RTL multi-script & instant WhatsApp sharing.',
     actions: [
       { id: 'explore', labelKey: 'exploreThemes', href: '/themes', variant: 'outline' },
       { id: 'plans', labelKey: 'viewPlans', href: '/plans', variant: 'outline' },

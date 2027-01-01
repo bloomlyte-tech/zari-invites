@@ -199,6 +199,9 @@ export const InteractiveExtrasSchema = z.object({
   blessingsWallEnabled: z.boolean().default(true),
   rsvpEnabled: z.boolean().default(true),
   festiveCrackersEnabled: z.boolean().default(false).optional(),
+  triviaQuestion: z.string().trim().max(160).optional(),
+  triviaOptions: z.array(z.string().trim().max(80)).max(4).optional(),
+  triviaCorrectIndex: z.number().int().min(0).max(3).optional(),
   musicTrack: httpsUrlSchema.optional(),
 });
 export type InteractiveExtras = z.infer<typeof InteractiveExtrasSchema>;

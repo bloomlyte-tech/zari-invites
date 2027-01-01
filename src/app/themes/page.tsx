@@ -7,9 +7,9 @@ import { SiteFooter } from '@/components/SiteFooter';
 import { ZariLoader } from '@/components/brand/ZariLoader';
 
 export const metadata = {
-  title: 'All 38 Themes & Editions — Zari',
+  title: 'All 44 Themes & Editions — Zari',
   description:
-    'Browse, search, and filter Zari’s 38 bespoke interactive digital invitation themes across heritage, botanical, silk, coastal, and modern aesthetics.',
+    'Browse, search, and filter Zari’s 44 bespoke interactive digital invitation themes across heritage, botanical, silk, coastal, and modern aesthetics.',
 };
 
 export default async function ThemesPage() {

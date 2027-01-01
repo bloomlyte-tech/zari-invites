@@ -33,6 +33,7 @@ import {
 } from '@/types/invitation';
 import { getFirebaseAuth, getFirebaseDb, getFirebaseStorage } from '@/lib/firebase/client';
 import { completeGoogleRedirect, signInWithGoogleSmart } from '@/lib/firebase/googleAuth';
+import { isTriviaTheme } from '@/lib/themes/miniGames';
 import { stripUndefined } from '@/lib/firebase/sanitize';
 import { toUserErrorMessage } from '@/lib/utils/error-message';
 import { THEME_REGISTRY, getThemeConfig } from '@/lib/themes/registry';
@@ -276,6 +277,9 @@ function CreatorWizardInner() {
   const [blessingsWallEnabled, setBlessingsWallEnabled] = useState(true);
   const [rsvpEnabled, setRsvpEnabled] = useState(true);
   const [festiveCrackersEnabled, setFestiveCrackersEnabled] = useState(false);
+  const [triviaQuestion, setTriviaQuestion] = useState('');
+  const [triviaOptions, setTriviaOptions] = useState<[string, string, string]>(['', '', '']);
+  const [triviaCorrectIndex, setTriviaCorrectIndex] = useState<number>(1);
   const [voiceNoteUrl, setVoiceNoteUrl] = useState('');
   const [voiceUploading, setVoiceUploading] = useState(false);
   const [voiceMsg, setVoiceMsg] = useState('');
@@ -801,6 +805,13 @@ function CreatorWizardInner() {
         blessingsWallEnabled,
         rsvpEnabled,
         festiveCrackersEnabled: showCrackersOption ? festiveCrackersEnabled : false,
+        triviaQuestion: isTriviaTheme(themeId) ? triviaQuestion.trim() || undefined : undefined,
+        triviaOptions: isTriviaTheme(themeId)
+          ? triviaOptions.map((o) => o.trim()).filter(Boolean).length >= 2
+            ? triviaOptions.map((o) => o.trim()).filter(Boolean)
+            : undefined
+          : undefined,
+        triviaCorrectIndex: isTriviaTheme(themeId) ? triviaCorrectIndex : undefined,
       },
       aiCreditsUsed: 0,
       voiceNoteUrl: voiceNoteUrl.trim() || undefined,
@@ -938,6 +949,13 @@ function CreatorWizardInner() {
         blessingsWallEnabled,
         rsvpEnabled,
         festiveCrackersEnabled: showCrackersOption ? festiveCrackersEnabled : false,
+        triviaQuestion: isTriviaTheme(themeId) ? triviaQuestion.trim() || undefined : undefined,
+        triviaOptions: isTriviaTheme(themeId)
+          ? triviaOptions.map((o) => o.trim()).filter(Boolean).length >= 2
+            ? triviaOptions.map((o) => o.trim()).filter(Boolean)
+            : undefined
+          : undefined,
+        triviaCorrectIndex: isTriviaTheme(themeId) ? triviaCorrectIndex : undefined,
       },
       aiCreditsUsed: 0,
       voiceNoteUrl: voiceNoteUrl.trim() || undefined,
@@ -973,6 +991,9 @@ function CreatorWizardInner() {
     rsvpEnabled,
     festiveCrackersEnabled,
     showCrackersOption,
+    triviaQuestion,
+    triviaOptions,
+    triviaCorrectIndex,
     voiceNoteUrl,
     customMonogram,
   ]);
@@ -1824,6 +1845,65 @@ function CreatorWizardInner() {
                     <span>Envelope RSVP Form</span>
                     <input type="checkbox" checked={rsvpEnabled} onChange={(e) => setRsvpEnabled(e.target.checked)} className="h-4 w-4 accent-[#C8A24A]" />
                   </label>
+
+                  {isTriviaTheme(themeId) && (
+                    <div
+                      className="flex flex-col gap-2.5 rounded-xl border p-4"
+                      style={{ borderColor: 'rgba(200,162,74,0.45)', backgroundColor: 'var(--portal-bg)' }}
+                    >
+                      <span className="text-xs font-medium text-[#F2D88F]">
+                        Playful Trivia Mini-Game (Optional)
+                      </span>
+                      <input
+                        type="text"
+                        maxLength={160}
+                        value={triviaQuestion}
+                        onChange={(e) => setTriviaQuestion(e.target.value)}
+                        placeholder="Where did we first meet?"
+                        className="min-h-[42px] rounded-lg border px-3 text-sm"
+                        style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
+                      />
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                        {([0, 1, 2] as const).map((idx) => (
+                          <input
+                            key={idx}
+                            type="text"
+                            maxLength={80}
+                            value={triviaOptions[idx]}
+                            onChange={(e) => {
+                              const next: [string, string, string] = [...triviaOptions] as [string, string, string];
+                              next[idx] = e.target.value;
+                              setTriviaOptions(next);
+                            }}
+                            placeholder={`Choice ${idx + 1}`}
+                            className="min-h-[40px] rounded-lg border px-3 text-xs"
+                            style={{
+                              borderColor: triviaCorrectIndex === idx ? '#C8A24A' : 'var(--portal-border)',
+                              backgroundColor: 'var(--portal-surface)',
+                              color: 'var(--portal-ink)',
+                            }}
+                          />
+                        ))}
+                      </div>
+                      <div className="flex items-center gap-2 text-[11px]" style={{ color: 'var(--portal-ink-muted)' }}>
+                        <span>Correct answer:</span>
+                        {([0, 1, 2] as const).map((idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => setTriviaCorrectIndex(idx)}
+                            className="min-h-[32px] rounded-full border px-2.5 text-[10px] font-medium"
+                            style={{
+                              borderColor: triviaCorrectIndex === idx ? '#C8A24A' : 'var(--portal-border)',
+                              color: triviaCorrectIndex === idx ? '#F2D88F' : 'var(--portal-ink-muted)',
+                            }}
+                          >
+                            #{idx + 1}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   {showCrackersOption && (
                     <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border px-4 py-3 text-sm" style={{ borderColor: 'rgba(200,162,74,0.45)' }}>

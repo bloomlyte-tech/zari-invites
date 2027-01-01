@@ -60,7 +60,9 @@ rules_version = '2';
 //   - images: list (optional, max 30 items) - { url, caption?, role? } maps
 //   - interactiveExtras: map (optional) - dayToNightEnabled, scratchRevealText,
 //       blessingsWallEnabled, musicUrl, dayNightSlider, scratchCardText,
-//       confettiPreset, rsvpEnabled, musicTrack
+//       confettiPreset, rsvpEnabled, musicTrack, festiveCrackersEnabled,
+//       triviaQuestion (<=160), triviaOptions (max 4, <=80 each),
+//       triviaCorrectIndex (int 0..3)
 //   - storyMilestones: list (optional, max 20 items) - { title, date?, note } maps
 //       (zod enforces max 10)
 //   - travelConcierge: map (optional) - nearestTransit, stayNote,
@@ -367,7 +369,11 @@ service cloud.firestore {
           'blessingsWallEnabled',
           'rsvpEnabled',
           'musicUrl',
-          'musicTrack'
+          'musicTrack',
+          'festiveCrackersEnabled',
+          'triviaQuestion',
+          'triviaOptions',
+          'triviaCorrectIndex'
         ]) &&
         (!('dayToNightEnabled' in extras) || extras.dayToNightEnabled is bool) &&
         (!('dayNightSlider' in extras) || extras.dayNightSlider is bool) &&
@@ -377,7 +383,17 @@ service cloud.firestore {
         (!('blessingsWallEnabled' in extras) || extras.blessingsWallEnabled is bool) &&
         (!('rsvpEnabled' in extras) || extras.rsvpEnabled is bool) &&
         (!('musicUrl' in extras) || extras.musicUrl == '' || isValidHttpsUrl(extras.musicUrl)) &&
-        (!('musicTrack' in extras) || extras.musicTrack == '' || isValidHttpsUrl(extras.musicTrack));
+        (!('musicTrack' in extras) || extras.musicTrack == '' || isValidHttpsUrl(extras.musicTrack)) &&
+        (!('festiveCrackersEnabled' in extras) || extras.festiveCrackersEnabled is bool) &&
+        (!('triviaQuestion' in extras) || (extras.triviaQuestion is string && extras.triviaQuestion.size() <= 160)) &&
+        (!('triviaOptions' in extras) || (
+          isValidList(extras.triviaOptions, 4) &&
+          (extras.triviaOptions.size() < 1 || (extras.triviaOptions[0] is string && extras.triviaOptions[0].size() <= 80)) &&
+          (extras.triviaOptions.size() < 2 || (extras.triviaOptions[1] is string && extras.triviaOptions[1].size() <= 80)) &&
+          (extras.triviaOptions.size() < 3 || (extras.triviaOptions[2] is string && extras.triviaOptions[2].size() <= 80)) &&
+          (extras.triviaOptions.size() < 4 || (extras.triviaOptions[3] is string && extras.triviaOptions[3].size() <= 80))
+        )) &&
+        (!('triviaCorrectIndex' in extras) || (extras.triviaCorrectIndex is int && extras.triviaCorrectIndex >= 0 && extras.triviaCorrectIndex <= 3));
     }
 
     function isValidInvitation(data) {

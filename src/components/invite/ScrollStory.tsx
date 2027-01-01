@@ -20,8 +20,10 @@ import { GuestPocketDock } from './experience/GuestPocketDock';
 import { ComposableLayers } from './experience/ComposableLayers';
 import { FestiveCrackersCanvas } from './experience/FestiveCrackersCanvas';
 import { getRevealShowcaseConfig } from '@/lib/themes/revealShowcase';
+import { getMiniGameConfig } from '@/lib/themes/miniGames';
 import { DateRevealModule } from './reveals/DateRevealModule';
 import { EventsShowcaseModule } from './events/EventsShowcaseModule';
+import { MiniGameModule } from './games/MiniGameModule';
 import { ArchSanctuaryLayout } from './layouts/ArchSanctuaryLayout';
 import { SilkFolioLayout } from './layouts/SilkFolioLayout';
 import { CourtyardMosaicLayout } from './layouts/CourtyardMosaicLayout';
@@ -288,6 +290,7 @@ export function ScrollStory({
 
   const { localized: displayInvite, translating } = useLocalizedInvite(invitation, locale);
   const showcaseConfig = useMemo(() => getRevealShowcaseConfig(theme.id), [theme.id]);
+  const miniGameConfig = useMemo(() => getMiniGameConfig(theme.id), [theme.id]);
 
   const layoutProps: InnerLayoutProps = {
     invitation: displayInvite,
@@ -432,6 +435,30 @@ export function ScrollStory({
           {theme.innerLayout === 'order-of-service' && <OrderOfServiceLayout {...layoutProps} />}
           {theme.innerLayout === 'editorial-gazette' && <EditorialGazetteLayout {...layoutProps} />}
           {theme.innerLayout === 'celestial-nocturne' && <CelestialNocturneLayout {...layoutProps} />}
+
+          {/* Opt-in CR-35 Reusable Mini-Game Module (6 new templates only) */}
+          {miniGameConfig && (
+            <MiniGameModule
+              kind={miniGameConfig.kind}
+              slug={invitation.slug}
+              hostNames={displayInvite.hostNames}
+              primaryEvent={primaryEvent}
+              subEvents={displayInvite.subEvents}
+              palette={palette}
+              dict={dict}
+              prefersReduced={prefersReduced}
+              formatDate={(dateIso) => formatEventDate(dateIso, locale)}
+              getDirectionsUrl={getDirectionsUrl}
+              storyHighlight={displayInvite.storyMilestones?.[0]?.note}
+              secretHint={displayInvite.interactiveExtras.scratchCardText}
+              trivia={{
+                question: displayInvite.interactiveExtras.triviaQuestion,
+                options: displayInvite.interactiveExtras.triviaOptions,
+                correctIndex: displayInvite.interactiveExtras.triviaCorrectIndex,
+              }}
+              customMonogram={displayInvite.customMonogram}
+            />
+          )}
 
           {/* Opt-in CR-34 Tactile Date Reveal (6 Royal + 4 Classic templates only) */}
           {showcaseConfig && primaryEvent && (
