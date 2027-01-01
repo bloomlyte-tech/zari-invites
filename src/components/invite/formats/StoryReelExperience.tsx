@@ -248,7 +248,7 @@ export function StoryReelExperience({
         {/* Full-Viewport Chapter Stage (touch tap zones act strictly as enhancement) */}
         <div
           dir={dir}
-          className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-6 py-4"
+          className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-6 pb-24 pt-4"
         >
           {/* Subtle left/right touch-tap enhancement zones (never intercept buttons/forms) */}
           {current.kind !== 'rsvp' && (
@@ -355,23 +355,81 @@ export function StoryReelExperience({
             )}
 
             {current.kind === 'blessings' && (
-              <section className="flex flex-col gap-3">
-                <p className="flex items-center justify-center gap-2 font-sans text-[10px] font-semibold uppercase tracking-[0.24em]" style={{ color: palette.accent }}>
-                  <Heart className="h-3.5 w-3.5" aria-hidden="true" />
-                  {dict.blessingsWall}
-                </p>
-                {blessings.map((b) => (
-                  <blockquote
-                    key={b.id}
-                    className="rounded-xl border px-4 py-3 text-center"
-                    style={{ borderColor: palette.accentSoft, backgroundColor: palette.surfaceAlt }}
+              <section
+                className="relative flex flex-col items-center gap-4 rounded-2xl border px-5 py-7 text-center shadow-xl"
+                style={{
+                  borderColor: palette.accent,
+                  background: `radial-gradient(circle at 50% 0%, ${palette.surfaceAlt} 0%, ${palette.surface} 100%)`,
+                }}
+              >
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-2.5 rounded-xl border border-dashed"
+                  style={{ borderColor: palette.accentSoft }}
+                />
+                <div className="relative z-10 flex flex-col items-center gap-2">
+                  <MonogramCrest
+                    hostNames={invitation.hostNames}
+                    accent={palette.accent}
+                    surface={palette.surface}
+                    size={56}
+                    isRtl={dir === 'rtl'}
+                    customMonogram={invitation.customMonogram}
+                  />
+                  <p
+                    className="flex items-center justify-center gap-2 font-sans text-[10px] font-semibold uppercase tracking-[0.26em]"
+                    style={{ color: palette.accent }}
                   >
-                    <p className="font-serif text-lg italic">&ldquo;{b.message}&rdquo;</p>
-                    <footer className="mt-1 font-sans text-[10px] uppercase tracking-[0.16em]" style={{ color: palette.accent }}>
-                      — {b.guestName}
-                    </footer>
-                  </blockquote>
-                ))}
+                    <Heart className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                    {dict.blessingsWall}
+                    <Heart className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                  </p>
+                  <p className="font-sans text-[10px] tracking-[0.12em]" style={{ color: palette.inkMuted }}>
+                    {invitation.hostNames} · {blessings.length} {blessings.length === 1 ? 'Note' : 'Notes'}
+                  </p>
+                </div>
+
+                <div className="relative z-10 flex w-full flex-col gap-3">
+                  {blessings.slice(0, 6).map((b, idx) => (
+                    <blockquote
+                      key={b.id}
+                      className="rounded-xl border px-4 py-4 text-center"
+                      style={{
+                        borderColor: palette.accentSoft,
+                        backgroundColor: 'rgba(18, 17, 20, 0.55)',
+                      }}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="block font-serif text-2xl leading-none opacity-65"
+                        style={{ color: palette.accent }}
+                      >
+                        &ldquo;
+                      </span>
+                      <p className="mt-1 font-serif text-lg italic leading-relaxed" style={{ color: palette.ink }}>
+                        {b.message}
+                      </p>
+                      <footer
+                        className="mt-2.5 flex items-center justify-center gap-2 font-sans text-[10px] font-medium uppercase tracking-[0.18em]"
+                        style={{ color: palette.accent }}
+                      >
+                        <span className="h-px w-5" style={{ backgroundColor: palette.accentSoft }} />
+                        <span>{b.guestName}</span>
+                        <span className="h-px w-5" style={{ backgroundColor: palette.accentSoft }} />
+                      </footer>
+                      {idx < Math.min(blessings.length, 6) - 1 && (
+                        <div className="sr-only">—</div>
+                      )}
+                    </blockquote>
+                  ))}
+                </div>
+
+                <p
+                  className="relative z-10 pt-1 font-sans text-[10px] uppercase tracking-[0.18em]"
+                  style={{ color: palette.inkMuted }}
+                >
+                  {dict.tapToOpen === 'Tap to Open' ? 'Add your wish on the RSVP chapter' : dict.chapterRsvp}
+                </p>
               </section>
             )}
 

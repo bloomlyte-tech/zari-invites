@@ -124,7 +124,7 @@ export function PassportPassExperience({
   return (
     <div dir="ltr" lang={locale} className="min-h-[100dvh] w-full" style={{ backgroundColor: '#0C1524' }}>
       <article
-        className="relative mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col overflow-x-clip pb-12 shadow-2xl"
+        className="relative mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col overflow-x-clip pb-24 shadow-2xl"
         style={{
           backgroundColor: navy,
           color: vellum,

@@ -121,7 +121,9 @@ export function InvitationExperience({
           theme={theme}
           hostNames={invitation.hostNames}
           eventYear={invitation.subEvents[0]?.dateIso?.slice(0, 4)}
-          storyChapterCount={invitation.subEvents.length + 2}
+          storyChapterCount={
+            invitation.subEvents.length + 2 + (initialBlessings.length > 0 ? 1 : 0)
+          }
           dict={dict}
           isOpen={effectivelyOpen}
           onOpen={() => setIsOpen(true)}

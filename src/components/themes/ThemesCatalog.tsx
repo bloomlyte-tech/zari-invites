@@ -202,15 +202,12 @@ export function ThemesCatalog({
         </h1>
       </section>
 
-      {/* Sticky Compact Filter, Search & Sort Bar */}
+      {/* Sticky Compact Filter, Search & Sort Bar (BUG-24 #1: z-40 + solid opaque bg) */}
       <div
-        className="sticky top-[65px] z-20 border-y px-4 py-3 backdrop-blur-md transition-colors sm:px-8"
+        className="sticky top-[65px] z-40 border-y px-4 py-3 transition-colors sm:px-8"
         style={{
           borderColor: 'var(--border-subtle)',
-          backgroundColor:
-            portalTheme === 'light'
-              ? 'rgba(250, 247, 242, 0.94)'
-              : 'rgba(11, 11, 12, 0.94)',
+          backgroundColor: portalTheme === 'light' ? '#FAF7F2' : '#0B0B0C',
         }}
       >
         <div className="mx-auto flex max-w-6xl flex-col gap-2.5">
@@ -441,7 +438,7 @@ export function ThemesCatalog({
               return (
                 <article
                   key={theme.id}
-                  className={`group flex flex-col overflow-hidden rounded-2xl border transition-transform duration-300 hover:-translate-y-0.5 ${glowClass}`}
+                  className={`group relative isolate flex flex-col overflow-hidden rounded-2xl border transition-transform duration-300 hover:-translate-y-0.5 ${glowClass}`}
                   style={{
                     backgroundColor: 'var(--bg-surface)',
                     ...(isConciergeCard
@@ -469,8 +466,8 @@ export function ThemesCatalog({
                       )}
                     </Link>
 
-                    {/* Top-left glowing Heart like button (CR-42C) */}
-                    <div className="absolute start-2 top-2 z-20">
+                    {/* Top-left glowing Heart like button (CR-42C, scoped to card via relative isolate) */}
+                    <div className="absolute start-2 top-2 z-10">
                       <TemplateLikeButton templateId={theme.id} templateName={theme.name} />
                     </div>
 
