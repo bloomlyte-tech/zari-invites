@@ -178,5 +178,13 @@
   "footerCompliance": "இணக்கம் & மொழி",
   "legalDataRights": "தரவு உரிமைகள் / என் தரவை நீக்கு",
   "legalAccessibility": "அணுகல்தன்மை அறிக்கை",
-  "cookiePreferences": "குக்கீ விருப்பங்கள்"
+  "cookiePreferences": "குக்கீ விருப்பங்கள்",
+  "dragToUntie": "அவிழ்க்க இழுக்கவும்",
+  "pullToReveal": "பார்க்க இழுக்கவும்",
+  "scratchForDate": "தேதியை அறிய சுரண்டவும்",
+  "rotateToAlign": "பொருத்த சுழற்றவும்",
+  "copyAddress": "முகவரியை நகலெடு",
+  "copiedLabel": "நகலெடுக்கப்பட்டது!",
+  "bridesSide": "மணமகள் தரப்பு",
+  "groomsSide": "மணமகன் தரப்பு"
 }

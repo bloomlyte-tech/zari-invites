@@ -178,5 +178,13 @@
   "footerCompliance": "ಅನುಸರಣೆ ಮತ್ತು ಭಾಷೆ",
   "legalDataRights": "ಡೇಟಾ ಹಕ್ಕುಗಳು / ನನ್ನ ಡೇಟಾ ಅಳಿಸಿ",
   "legalAccessibility": "ಪ್ರವೇಶಸಾಧ್ಯತೆ ಹೇಳಿಕೆ",
-  "cookiePreferences": "ಕುಕೀ ಆದ್ಯತೆಗಳು"
+  "cookiePreferences": "ಕುಕೀ ಆದ್ಯತೆಗಳು",
+  "dragToUntie": "ಬಿಚ್ಚಲು ಎಳೆಯಿರಿ",
+  "pullToReveal": "ನೋಡಲು ಎಳೆಯಿರಿ",
+  "scratchForDate": "ದಿನಾಂಕಕ್ಕಾಗಿ ಸ್ಕ್ರಾಚ್ ಮಾಡಿ",
+  "rotateToAlign": "ಹೊಂದಿಸಲು ತಿರುಗಿಸಿ",
+  "copyAddress": "ವಿಳಾಸ ಕಾಪಿ ಮಾಡಿ",
+  "copiedLabel": "ಕಾಪಿ ಆಯಿತು!",
+  "bridesSide": "ವಧುವಿನ ಕಡೆ",
+  "groomsSide": "ವರನ ಕಡೆ"
 }

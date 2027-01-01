@@ -172,6 +172,7 @@ export const SubEventSchema = z.object({
     .array(z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Hex color required'))
     .max(6)
     .optional(),
+  side: z.enum(['bride', 'groom', 'both']).optional(),
 });
 export type SubEvent = z.infer<typeof SubEventSchema>;
 

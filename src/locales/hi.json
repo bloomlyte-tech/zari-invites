@@ -178,5 +178,13 @@
   "footerCompliance": "अनुपालन और भाषा",
   "legalDataRights": "डेटा अधिकार / मेरा डेटा हटाएँ",
   "legalAccessibility": "सुलभता विवरण",
-  "cookiePreferences": "कुकी प्राथमिकताएँ"
+  "cookiePreferences": "कुकी प्राथमिकताएँ",
+  "dragToUntie": "खोलने के लिए खींचें",
+  "pullToReveal": "देखने के लिए खींचें",
+  "scratchForDate": "तारीख के लिए खुरचें",
+  "rotateToAlign": "मिलाने के लिए घुमाएँ",
+  "copyAddress": "पता कॉपी करें",
+  "copiedLabel": "कॉपी हो गया!",
+  "bridesSide": "वधू पक्ष",
+  "groomsSide": "वर पक्ष"
 }

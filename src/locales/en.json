@@ -178,5 +178,13 @@
   "footerCompliance": "Compliance & Locale",
   "legalDataRights": "Data Rights / Delete My Data",
   "legalAccessibility": "Accessibility Statement",
-  "cookiePreferences": "Cookie Preferences"
+  "cookiePreferences": "Cookie Preferences",
+  "dragToUntie": "Drag to untie",
+  "pullToReveal": "Pull to reveal",
+  "scratchForDate": "Scratch for the date",
+  "rotateToAlign": "Rotate to align",
+  "copyAddress": "Copy Address",
+  "copiedLabel": "Copied!",
+  "bridesSide": "Bride's Side",
+  "groomsSide": "Groom's Side"
 }

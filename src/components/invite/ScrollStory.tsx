@@ -19,6 +19,9 @@ import { DepthParallaxHero } from './experience/DepthParallaxHero';
 import { GuestPocketDock } from './experience/GuestPocketDock';
 import { ComposableLayers } from './experience/ComposableLayers';
 import { FestiveCrackersCanvas } from './experience/FestiveCrackersCanvas';
+import { getRevealShowcaseConfig } from '@/lib/themes/revealShowcase';
+import { DateRevealModule } from './reveals/DateRevealModule';
+import { EventsShowcaseModule } from './events/EventsShowcaseModule';
 import { ArchSanctuaryLayout } from './layouts/ArchSanctuaryLayout';
 import { SilkFolioLayout } from './layouts/SilkFolioLayout';
 import { CourtyardMosaicLayout } from './layouts/CourtyardMosaicLayout';
@@ -284,6 +287,7 @@ export function ScrollStory({
   );
 
   const { localized: displayInvite, translating } = useLocalizedInvite(invitation, locale);
+  const showcaseConfig = useMemo(() => getRevealShowcaseConfig(theme.id), [theme.id]);
 
   const layoutProps: InnerLayoutProps = {
     invitation: displayInvite,
@@ -428,6 +432,34 @@ export function ScrollStory({
           {theme.innerLayout === 'order-of-service' && <OrderOfServiceLayout {...layoutProps} />}
           {theme.innerLayout === 'editorial-gazette' && <EditorialGazetteLayout {...layoutProps} />}
           {theme.innerLayout === 'celestial-nocturne' && <CelestialNocturneLayout {...layoutProps} />}
+
+          {/* Opt-in CR-34 Tactile Date Reveal (6 Royal + 4 Classic templates only) */}
+          {showcaseConfig && primaryEvent && (
+            <DateRevealModule
+              kind={showcaseConfig.dateReveal}
+              dateIso={primaryEvent.dateIso}
+              formattedDate={formatEventDate(primaryEvent.dateIso, locale)}
+              startTime={primaryEvent.startTime}
+              palette={palette}
+              dict={dict}
+              prefersReduced={prefersReduced}
+              onAddToCalendar={() => downloadIcs(invitation, primaryEvent)}
+            />
+          )}
+
+          {/* Opt-in CR-34 Events Showcase, Spotlight Finale & Mini Route Card */}
+          {showcaseConfig && (
+            <EventsShowcaseModule
+              config={showcaseConfig}
+              subEvents={displayInvite.subEvents}
+              palette={palette}
+              dict={dict}
+              prefersReduced={prefersReduced}
+              formatDate={(dateIso) => formatEventDate(dateIso, locale)}
+              getDirectionsUrl={getDirectionsUrl}
+              onDownloadIcs={(ev) => downloadIcs(invitation, ev)}
+            />
+          )}
 
           {/* Opt-in 3D Keepsake Gatefold Card (placed cleanly after main layout to avoid duplicate hero names) */}
           {theme.experience.innerGatefold && (

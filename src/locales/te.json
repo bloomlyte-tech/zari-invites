@@ -178,5 +178,13 @@
   "footerCompliance": "సమ్మతి & భాష",
   "legalDataRights": "డేటా హక్కులు / నా డేటా తొలగించండి",
   "legalAccessibility": "ప్రాప్యత ప్రకటన",
-  "cookiePreferences": "కుకీ ప్రాధాన్యతలు"
+  "cookiePreferences": "కుకీ ప్రాధాన్యతలు",
+  "dragToUntie": "విప్పడానికి లాగండి",
+  "pullToReveal": "చూడడానికి లాగండి",
+  "scratchForDate": "తేదీ కోసం స్క్రాచ్ చేయండి",
+  "rotateToAlign": "సరిపోల్చడానికి తిప్పండి",
+  "copyAddress": "చిరునామా కాపీ చేయండి",
+  "copiedLabel": "కాపీ అయింది!",
+  "bridesSide": "వధువు వైపు",
+  "groomsSide": "వరుడి వైపు"
 }
