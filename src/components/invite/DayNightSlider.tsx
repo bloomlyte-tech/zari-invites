@@ -53,12 +53,22 @@ export function DayNightSlider({ accent, ink, dict, subEvents = [] }: DayNightSl
     }));
   }, [subEvents, dict.dayView, dict.nightView]);
 
-  const activeStop = useMemo(() => {
-    if (!stops || stops.length === 0) return null;
-    return stops.reduce((best, cur) =>
-      Math.abs(cur.pos - value) < Math.abs(best.pos - value) ? cur : best
-    );
+  const activeStopIndex = useMemo(() => {
+    if (!stops || stops.length === 0) return -1;
+    if (stops.length === 1) return 0;
+    let bestIdx = 0;
+    let bestDist = Math.abs(stops[0].pos - value);
+    for (let i = 1; i < stops.length; i += 1) {
+      const dist = Math.abs(stops[i].pos - value);
+      if (dist <= bestDist) {
+        bestDist = dist;
+        bestIdx = i;
+      }
+    }
+    return bestIdx;
   }, [stops, value]);
+
+  const activeStop = stops && activeStopIndex >= 0 ? stops[activeStopIndex] : null;
 
   const startLabel = stops?.[0] ? `${stops[0].timeLabel} · ${stops[0].title}` : dict.dayView;
   const endLabel =

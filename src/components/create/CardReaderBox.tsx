@@ -104,6 +104,7 @@ interface CardReaderBoxProps {
   aiScannerEnabled?: boolean;
   controlledMode?: 'scan' | 'json';
   hideModeTabs?: boolean;
+  inviteSlug?: string;
   getIdToken: () => Promise<string | null>;
   onSignInPrompt: () => Promise<void>;
   onApply: (data: ParsedCardData) => void;
@@ -157,6 +158,7 @@ export function CardReaderBox({
   aiScannerEnabled = true,
   controlledMode,
   hideModeTabs = false,
+  inviteSlug,
   getIdToken,
   onSignInPrompt,
   onApply,
@@ -225,6 +227,9 @@ export function CardReaderBox({
     setLoading(true);
     try {
       const fd = new FormData();
+      if (inviteSlug && /^[a-z0-9-]{3,48}$/.test(inviteSlug)) {
+        fd.append('slug', inviteSlug);
+      }
       for (const item of queued) {
         const ready = await compressImageForVercel(item.file);
         fd.append('files', ready);

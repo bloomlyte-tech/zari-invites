@@ -515,10 +515,11 @@ export function ScrollStory({
           enabled={Boolean(invitation.interactiveExtras.festiveCrackersEnabled)}
         />
 
-        {/* Closing Demo Conversion Card (CR-37A) */}
+        {/* Closing Demo Conversion Card (CR-37A / BUG-22 #2 target for IntersectionObserver) */}
         {isDemo && (
           <section
             dir="ltr"
+            data-inline-demo-cta="true"
             className="relative z-10 mx-5 mt-4 rounded-2xl border p-6 text-center"
             style={{ borderColor: palette.accentSoft, backgroundColor: palette.surfaceAlt }}
           >

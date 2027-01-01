@@ -18,6 +18,7 @@ import {
   ChevronUp,
   Eye,
   Home,
+  Lock,
   MessageCircle,
   Play,
   Plus,
@@ -146,12 +147,14 @@ const AESTHETIC_CHIPS = [
   { id: 'minimal-modern', label: 'Minimal' },
   { id: 'coastal-garden', label: 'Coastal' },
   { id: 'festive-royal', label: 'Royal' },
+  { id: 'concierge', label: 'Concierge' },
 ] as const;
 
 type CreateAestheticId = (typeof AESTHETIC_CHIPS)[number]['id'];
 
 function matchCreateAesthetic(t: ReturnType<typeof getThemeConfig>, id: CreateAestheticId): boolean {
   if (id === 'all') return true;
+  if (id === 'concierge') return t.requiredTier === 'concierge';
   const hay = `${t.id} ${t.name} ${t.subtitle} ${t.motifLabel}`.toLowerCase();
   if (id === 'heritage-arch') return /arch|jharokha|jaali|cathedral|temple|sanctuary|stupa|courtyard/.test(hay);
   if (id === 'botanical-floral') return /floral|flower|marigold|lotus|botanical|rose|olive|blossom/.test(hay);
@@ -264,7 +267,7 @@ function CreatorWizardInner() {
   const [brideName, setBrideName] = useState('');
   const [groomName, setGroomName] = useState('');
   const [groomFirst, setGroomFirst] = useState(false);
-  const [showVersePicker, setShowVersePicker] = useState(false);
+  const [lockedPrefillNotice, setLockedPrefillNotice] = useState<'classic' | 'royal' | null>(null);
   const isNonWedding = NON_WEDDING_EVENTS.has(eventCategory);
   const hostNames = useMemo(() => {
     const a = brideName.trim();
@@ -345,6 +348,10 @@ function CreatorWizardInner() {
     if (TIER_RANK[owned] > TIER_RANK[activeTheme.requiredTier]) return owned;
     return activeTheme.requiredTier;
   }, [editingMeta?.planTier, activeTheme.requiredTier]);
+  // Authoritative owned tier for Auto-Fill unlocks (BUG-22 #1 — never caches a prior paid session)
+  const ownedPrefillTier: PlanTier = editingMeta?.planTier ?? 'free';
+  const canPasteJson = isAdminUser || TIER_RANK[ownedPrefillTier] >= TIER_RANK.classic;
+  const canScanCard = isAdminUser || TIER_RANK[ownedPrefillTier] >= TIER_RANK.royal;
   const tierLimits = limitsConfig[effectiveTier] ?? DEFAULT_APP_SETTINGS.limits.free;
   const tierCaps = useMemo(() => getPlanCapabilities(effectiveTier), [effectiveTier]);
   const todayInEventTz = useMemo(() => getTodayInTimezone(timezone), [timezone]);
@@ -2014,7 +2021,7 @@ function CreatorWizardInner() {
 
                 <div className="flex flex-col gap-1.5">
                   <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
-                    Opt-In Sacred Header (strictly tradition-isolated)
+                    Opt-In Sacred Header
                   </span>
                   <ZariSelect
                     value={sacredHeader}
@@ -2109,45 +2116,87 @@ function CreatorWizardInner() {
                       >
                         {(
                           [
-                            { id: 'scan', label: t('autoFillScanCard') },
-                            { id: 'json', label: t('autoFillPasteJson') },
-                            { id: 'manual', label: t('autoFillManual') },
+                            { id: 'scan', label: t('autoFillScanCard'), unlocked: canScanCard, reqTier: 'royal' as const },
+                            { id: 'json', label: t('autoFillPasteJson'), unlocked: canPasteJson, reqTier: 'classic' as const },
+                            { id: 'manual', label: t('autoFillManual'), unlocked: true, reqTier: 'free' as const },
                           ] as const
                         ).map((opt) => {
-                          const active = autoFillMode === opt.id;
+                          const active = autoFillMode === opt.id && opt.unlocked;
                           return (
                             <button
                               key={opt.id}
                               type="button"
                               onClick={() => {
+                                if (!opt.unlocked) {
+                                  setLockedPrefillNotice(opt.reqTier === 'royal' ? 'royal' : 'classic');
+                                  return;
+                                }
+                                setLockedPrefillNotice(null);
                                 setAutoFillMode(opt.id);
                                 if (pendingRestore && opt.id !== 'manual') setPendingRestore(null);
                               }}
-                              className="min-h-[34px] rounded-full px-3 text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors"
+                              className={`inline-flex min-h-[34px] items-center gap-1 rounded-full px-3 text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors ${
+                                opt.unlocked ? '' : 'opacity-65'
+                              }`}
                               style={
                                 active
                                   ? { backgroundColor: '#C8A24A', color: '#0B0B0C' }
                                   : { color: 'var(--text-secondary)' }
                               }
                             >
-                              {opt.label}
+                              {!opt.unlocked && <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />}
+                              <span>{opt.label}</span>
                             </button>
                           );
                         })}
                       </div>
                     </div>
 
-                    {autoFillMode !== 'manual' && (
+                    {lockedPrefillNotice && (
+                      <div
+                        role="status"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-[11px]"
+                        style={{
+                          borderColor: 'var(--accent-gold)',
+                          backgroundColor: 'var(--bg-elevated)',
+                          color: 'var(--text-primary)',
+                        }}
+                      >
+                        <span>
+                          {lockedPrefillNotice === 'royal'
+                            ? 'AI Card Scanner is unlocked on Royal and Concierge plans.'
+                            : 'Paste JSON (Any AI App) is unlocked on Classic, Royal, and Concierge plans.'}
+                        </span>
+                        <a
+                          href={
+                            editingMeta?.slug
+                              ? `/upgrade/${encodeURIComponent(editingMeta.slug)}?tier=${lockedPrefillNotice}`
+                              : '/plans'
+                          }
+                          className="shrink-0 font-semibold uppercase tracking-[0.12em] underline underline-offset-4"
+                          style={{ color: 'var(--portal-accent-strong)' }}
+                        >
+                          Upgrade →
+                        </a>
+                      </div>
+                    )}
+
+                    {autoFillMode !== 'manual' &&
+                      ((autoFillMode === 'scan' && canScanCard) ||
+                        (autoFillMode === 'json' && canPasteJson)) && (
                       <div className="flex flex-col gap-2 pt-1">
                         <CardReaderBox
                           aiScannerEnabled={aiFlags.aiCardScannerEnabled}
                           controlledMode={autoFillMode}
                           hideModeTabs
+                          inviteSlug={editingMeta?.slug}
                           getIdToken={async () => (user ? user.getIdToken() : null)}
                           onSignInPrompt={handleGoogleSignIn}
                           onApply={applyParsedCard}
                         />
-                        {aiFlags.aiEnabled && <PasteToFillDrawer onApply={applyExtractedInvite} />}
+                        {aiFlags.aiEnabled && autoFillMode === 'scan' && (
+                          <PasteToFillDrawer onApply={applyExtractedInvite} />
+                        )}
                       </div>
                     )}
                   </div>
@@ -2265,7 +2314,7 @@ function CreatorWizardInner() {
                               if (pendingRestore) setPendingRestore(null);
                               clearFieldErrorIfFixed('headline', { headline: val });
                             }}
-                            className="border-b bg-transparent px-0 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none"
+                            className="resize-none border-b bg-transparent px-0 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none"
                             style={{ borderColor: touchedFields.headline && fieldErrors.headline ? '#FBBF24' : 'rgba(200,162,74,0.35)' }}
                           />
                           {touchedFields.headline && fieldErrors.headline && (
@@ -2301,57 +2350,51 @@ function CreatorWizardInner() {
                               ariaLabel="Timezone"
                               options={Array.from(new Set([detectedTimezone, ...COMMON_TIMEZONES])).map((tz) => ({
                                 value: tz,
-                                label: tz,
+                                label: tz === 'Asia/Calcutta' ? 'Asia/Kolkata' : tz,
                               }))}
                             />
                           </div>
                         </div>
 
-                        <div className="pt-1">
-                          <button
-                            type="button"
-                            onClick={() => setShowVersePicker((p) => !p)}
-                            className="flex min-h-[38px] w-full items-center justify-between text-start text-[10px] font-medium uppercase tracking-[0.14em]"
+                        {/* Flattened Optional Verse section — no nested accordion chevron (BUG-22 #6) */}
+                        <div className="flex flex-col gap-2.5 pt-2">
+                          <span
+                            className="text-[10px] font-medium uppercase tracking-[0.16em]"
                             style={{ color: 'var(--portal-accent)' }}
                           >
-                            <span>Optional Sacred / Poetic Verse ({verseId === 'none' ? 'None' : 'Selected'})</span>
-                            {showVersePicker ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                          </button>
-                          {showVersePicker && (
-                            <div className="mt-2.5 flex flex-col gap-2.5 pb-1">
-                              <ZariSelect
-                                value={verseId}
-                                onChange={setVerseId}
-                                ariaLabel="Opt-In Sacred or Poetic Verse"
-                                options={[
-                                  { value: 'none', label: 'None / Minimal' },
-                                  ...getVersesForReligion(religion).map((v) => ({
-                                    value: v.id,
-                                    label: v.label,
-                                    sublabel: v.tradition === 'universal' ? 'Universal Poetic' : undefined,
-                                  })),
-                                ]}
-                              />
-                              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                <input
-                                  type="text"
-                                  maxLength={280}
-                                  value={customVerseText}
-                                  onChange={(e) => setCustomVerseText(e.target.value)}
-                                  placeholder="Optional custom verse / quote override"
-                                  className="min-h-[40px] border-b border-[#C8A24A]/35 bg-transparent px-0 text-xs text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none"
-                                />
-                                <input
-                                  type="text"
-                                  maxLength={280}
-                                  value={customVerseTranslation}
-                                  onChange={(e) => setCustomVerseTranslation(e.target.value)}
-                                  placeholder="Optional English translation"
-                                  className="min-h-[40px] border-b border-[#C8A24A]/35 bg-transparent px-0 text-xs text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none"
-                                />
-                              </div>
-                            </div>
-                          )}
+                            Optional Sacred / Poetic Verse
+                          </span>
+                          <ZariSelect
+                            value={verseId}
+                            onChange={setVerseId}
+                            ariaLabel="Opt-In Sacred or Poetic Verse"
+                            options={[
+                              { value: 'none', label: 'None / Minimal' },
+                              ...getVersesForReligion(religion).map((v) => ({
+                                value: v.id,
+                                label: v.label,
+                                sublabel: v.tradition === 'universal' ? 'Universal Poetic' : undefined,
+                              })),
+                            ]}
+                          />
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <input
+                              type="text"
+                              maxLength={280}
+                              value={customVerseText}
+                              onChange={(e) => setCustomVerseText(e.target.value)}
+                              placeholder="Optional custom verse / quote override"
+                              className="min-h-[40px] border-b border-[#C8A24A]/35 bg-transparent px-0 text-xs text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none"
+                            />
+                            <input
+                              type="text"
+                              maxLength={280}
+                              value={customVerseTranslation}
+                              onChange={(e) => setCustomVerseTranslation(e.target.value)}
+                              placeholder="Optional English translation"
+                              className="min-h-[40px] border-b border-[#C8A24A]/35 bg-transparent px-0 text-xs text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none"
+                            />
+                          </div>
                         </div>
                       </div>
                     )}

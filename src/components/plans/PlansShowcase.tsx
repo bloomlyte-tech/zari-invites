@@ -218,6 +218,13 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
                   <div className="mt-4 flex shrink-0 flex-col gap-1.5 pt-2">
                     {isConcierge ? (
                       <>
+                      <Link
+                        href="/themes?tier=concierge"
+                        className="zari-btn-secondary inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-full border border-[#C8A24A]/65 bg-[#3B0D19] px-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F2D88F] transition-colors hover:border-[#F2D88F]"
+                      >
+                        <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        Explore Concierge Editions
+                      </Link>
                       <a
                         href={whatsappHref}
                         target="_blank"

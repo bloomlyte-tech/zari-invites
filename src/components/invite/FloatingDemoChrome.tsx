@@ -19,19 +19,47 @@ export function FloatingDemoChrome({ templateId }: FloatingDemoChromeProps) {
 
   useEffect(() => {
     let idleTimer: number | null = null;
+    let inlineCtaVisible = false;
+
+    const inlineEl = document.querySelector('[data-inline-demo-cta="true"]');
+    const isShortPage = () =>
+      document.documentElement.scrollHeight <= window.innerHeight + 120;
+
+    let observer: IntersectionObserver | null = null;
+    if (inlineEl && typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          inlineCtaVisible = entries.some((entry) => entry.isIntersecting);
+          if (inlineCtaVisible) {
+            setHidden(true);
+          } else {
+            setHidden(false);
+          }
+        },
+        { threshold: 0.05 }
+      );
+      observer.observe(inlineEl);
+    } else if (isShortPage()) {
+      inlineCtaVisible = true;
+      const frameId = window.requestAnimationFrame(() => setHidden(true));
+      return () => window.cancelAnimationFrame(frameId);
+    }
+
     const onScroll = () => {
-      const nearBottom =
-        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 220;
-      if (nearBottom) {
-        setHidden(false);
+      if (inlineCtaVisible || isShortPage()) {
+        setHidden(true);
         return;
       }
       setHidden(true);
       if (idleTimer !== null) window.clearTimeout(idleTimer);
-      idleTimer = window.setTimeout(() => setHidden(false), 950);
+      idleTimer = window.setTimeout(() => {
+        if (!inlineCtaVisible) setHidden(false);
+      }, 950);
     };
+
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
+      observer?.disconnect();
       window.removeEventListener('scroll', onScroll);
       if (idleTimer !== null) window.clearTimeout(idleTimer);
     };
