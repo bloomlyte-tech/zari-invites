@@ -1988,7 +1988,7 @@ function CreatorWizardInner() {
               <button
                 type="button"
                 onClick={() =>
-                  step === 1 ? requestExit('/#themes') : setStep((s) => Math.max(1, s - 1))
+                  step === 1 ? requestExit('/themes') : setStep((s) => Math.max(1, s - 1))
                 }
                 className="zari-btn-secondary inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-4 text-xs font-medium uppercase tracking-[0.14em]"
               >

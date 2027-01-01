@@ -1,12 +1,15 @@
+import { Suspense } from 'react';
 import { getAppSettings } from '@/lib/config/defaultSettings';
 import { resolveUiConfig } from '@/lib/config/uiConfig';
 import { PortalHeader } from '@/components/ui/PortalHeader';
-import { LandingGallery } from '@/components/home/LandingGallery';
+import { ThemesCatalog } from '@/components/themes/ThemesCatalog';
+import { SiteFooter } from '@/components/SiteFooter';
+import { ZariLoader } from '@/components/brand/ZariLoader';
 
 export const metadata = {
-  title: '35 Multicultural Templates — Zari',
+  title: '38 Multicultural Templates — Zari',
   description:
-    'Explore Zari’s 35 bespoke digital invitation templates across Hindu, Islamic, Christian, Sikh, Jain, Buddhist, and Modern traditions.',
+    'Explore Zari’s 38 bespoke digital invitation templates across Hindu, Islamic, Christian, Sikh, Jain, Buddhist, and Modern traditions.',
 };
 
 export default async function TemplatesCatalogPage() {
@@ -14,14 +17,14 @@ export default async function TemplatesCatalogPage() {
   const uiConfig = resolveUiConfig(settings);
 
   return (
-    <div
-      className="min-h-[100dvh]"
-      style={{ backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
-    >
+    <div className="min-h-[100dvh] bg-[#0B0B0C] text-[#FAF6F0]">
       <PortalHeader uiConfig={uiConfig} />
-      <main className="pt-8">
-        <LandingGallery galleryConfig={uiConfig.gallery} ctaConfig={uiConfig.cta} />
+      <main>
+        <Suspense fallback={<ZariLoader fullscreen label="Loading Themes" />}>
+          <ThemesCatalog galleryConfig={uiConfig.gallery} ctaConfig={uiConfig.cta} />
+        </Suspense>
       </main>
+      <SiteFooter />
     </div>
   );
 }

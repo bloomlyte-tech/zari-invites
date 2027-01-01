@@ -116,7 +116,7 @@ export const DEFAULT_PORTAL_UI_CONFIG: PortalUiConfig = {
     showLanguageSwitcher: true,
     showThemeToggle: false,
     navItems: [
-      { id: 'themes', label: 'Themes', href: '/templates' },
+      { id: 'themes', label: 'Themes', href: '/themes' },
       { id: 'plans', label: 'Plans', href: '/plans' },
       { id: 'create', label: 'Create', href: '/create' },
     ],
@@ -126,7 +126,7 @@ export const DEFAULT_PORTAL_UI_CONFIG: PortalUiConfig = {
     headlineKey: 'heroTagline',
     subtitle: '38 handcrafted interactive editions with tactile opening rituals, RTL multi-script & instant WhatsApp sharing.',
     actions: [
-      { id: 'explore', labelKey: 'exploreThemes', href: '#themes', variant: 'outline' },
+      { id: 'explore', labelKey: 'exploreThemes', href: '/themes', variant: 'outline' },
       { id: 'plans', labelKey: 'viewPlans', href: '/plans', variant: 'outline' },
       { id: 'create', labelKey: 'createInvitation', href: '/create', variant: 'obsidian-shimmer' },
     ],

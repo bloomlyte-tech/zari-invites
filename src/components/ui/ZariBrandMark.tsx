@@ -78,6 +78,9 @@ export function ZariBrandMark({
         <rect width="100%" height="100%" filter="url(#zariVelvetGrain)" />
       </svg>
 
+      {/* Soft diagonal satin sheen sweep (~9s, GPU-only, reduced-motion safe) */}
+      <span aria-hidden="true" className="zari-plaque-sheen pointer-events-none z-20" />
+
       {/* 3-Layer Counter-Rotating Concentric Crest */}
       <span className="relative z-10 -mb-1 flex h-[126px] w-[126px] items-center justify-center sm:h-[136px] sm:w-[136px]">
         {/* Layer 1: Outer Lotus Mandala Ring — slow clockwise */}

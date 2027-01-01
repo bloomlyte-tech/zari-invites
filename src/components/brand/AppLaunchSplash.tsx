@@ -26,8 +26,9 @@ function getShouldSkipSplash(): boolean {
 }
 
 /**
- * Branded Matte Deep Burgundy (#3B0D19) & Antique Gold App Launch Splash (CR-31).
- * Seamless visual continuation from the burgundy OS launch icon into the hero plaque.
+ * Branded Seamless Matte Deep Burgundy (#3B0D19) App Launch Splash (BUG-11).
+ * Zero bg/shadow/border/radial-gradient wrapper around the crest so the
+ * mandala sits directly on the exact flat #3B0D19 canvas matching manifest.ts.
  */
 export function AppLaunchSplash() {
   const pathname = usePathname() ?? '/';
@@ -60,39 +61,23 @@ export function AppLaunchSplash() {
       initial={{ opacity: 1 }}
       animate={{ opacity: phase === 'fading' ? 0 : 1 }}
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      style={{
-        backgroundColor: '#3B0D19',
-        backgroundImage:
-          'radial-gradient(circle at 50% 42%, #471120 0%, #3B0D19 54%, #290710 100%)',
-      }}
+      style={{ backgroundColor: '#3B0D19' }}
       className={`fixed inset-0 z-[9999] flex h-[100dvh] flex-col items-center justify-center gap-3 px-6 ${
         phase === 'fading' ? 'pointer-events-none' : 'cursor-pointer'
       }`}
     >
-      {/* Pure-SVG subtle matte velvet micro-grain */}
-      <svg
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.07] mix-blend-soft-light"
-      >
-        <filter id="zariSplashGrain">
-          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
-          <feColorMatrix type="saturate" values="0" />
-        </filter>
-        <rect width="100%" height="100%" filter="url(#zariSplashGrain)" />
-      </svg>
-
-      {/* Counter-rotating outer lotus & inner filigree crest around stationary Z */}
-      <div className="relative z-10 flex h-36 w-36 items-center justify-center sm:h-40 sm:w-40">
+      {/* Frameless counter-rotating crest sitting directly on flat #3B0D19 canvas */}
+      <div className="relative flex h-36 w-36 items-center justify-center sm:h-40 sm:w-40">
         <ZariCrestOuterRingSvg className="absolute inset-0 h-full w-full motion-safe:animate-[spin_28s_linear_infinite]" />
         <ZariCrestInnerRingSvg className="absolute inset-0 h-full w-full motion-safe:animate-[spin_18s_linear_infinite_reverse]" />
         <ZariCrestMonogramSvg className="relative z-10 h-full w-full" />
       </div>
 
-      <span className="zari-wordmark-glow relative z-10 select-none font-serif text-[32px] font-medium leading-none tracking-[0.26em]">
+      <span className="zari-wordmark-glow relative select-none font-serif text-[32px] font-medium leading-none tracking-[0.26em]">
         ZARI
       </span>
 
-      <div className="relative z-10 mt-2 h-[1.5px] w-32 overflow-hidden rounded-full bg-[#C8A24A]/22">
+      <div className="relative mt-2 h-[1.5px] w-32 overflow-hidden rounded-full bg-[#C8A24A]/22">
         <motion.div
           className="h-full w-full origin-left bg-gradient-to-r from-[#8F6B24] via-[#F2D88F] to-[#C8A24A]"
           initial={{ scaleX: 0 }}

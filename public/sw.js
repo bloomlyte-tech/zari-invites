@@ -1,5 +1,5 @@
-/* Zari Safe Network-First Service Worker (CR-18 / CR-31) */
-const CACHE_NAME = 'zari-v3';
+/* Zari Safe Network-First Service Worker (CR-18 / BUG-11) */
+const CACHE_NAME = 'zari-v4';
 const PRECACHE_ASSETS = ['/icons/icon-192.png', '/brand/zari-crest.svg'];
 
 const BYPASS_HOSTS = ['firestore.googleapis.com', 'identitytoolkit.googleapis.com'];

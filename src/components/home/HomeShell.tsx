@@ -2,15 +2,17 @@
 
 import { useSyncExternalStore } from 'react';
 import Link from 'next/link';
+import { ArrowRight, Crown, Palette, Share2, Sparkles } from 'lucide-react';
 import { type TranslationKey } from '@/lib/i18n';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { DEFAULT_PORTAL_UI_CONFIG, type PortalUiConfig } from '@/lib/config/uiConfig';
 import { PortalHeader } from '@/components/ui/PortalHeader';
 import { ZariBrandMark } from '@/components/ui/ZariBrandMark';
-import { ShimmerButton } from '@/components/ui/ShimmerButton';
-import { LandingGallery } from '@/components/home/LandingGallery';
-import { SHOWCASE_DEMOS } from '@/lib/demos/showcase-demos';
-import { THEME_REGISTRY } from '@/lib/themes/registry';
+import { TemplateCardPreview } from '@/components/themes/TemplateCardPreview';
+import { ReshamScrollDivider } from '@/components/home/ReshamScrollDivider';
+import { SiteFooter } from '@/components/SiteFooter';
+import { SHOWCASE_DEMO_BY_THEME_ID, SHOWCASE_DEMOS } from '@/lib/demos/showcase-demos';
+import { THEME_MAP, THEME_REGISTRY, type TemplateTier } from '@/lib/themes/registry';
 
 interface HomeShellProps {
   uiConfig?: PortalUiConfig;
@@ -27,6 +29,30 @@ const TAGLINE_KEYS: readonly TranslationKey[] = [
   'tagline8',
   'tagline9',
   'tagline10',
+];
+
+/** 5 Signature Edition cards spanning Islamic, Christian, Hindu, Sikh & Modern */
+const SIGNATURE_THEME_IDS = [
+  'gulbahar-velvet-seal',
+  'cathedral-stained-glass',
+  'rajputana-jharokha',
+  'golden-phulkari',
+  'velvet-noir-soiree',
+] as const;
+
+/** Sparse upward-drifting micro-sparkles strictly behind the hero plaque (CR-33A) */
+const HERO_SPARKLES = [
+  { left: '16%', top: '34%', size: 2.5, dur: '6.2s', delay: '0s' },
+  { left: '26%', top: '62%', size: 2, dur: '7.4s', delay: '1.2s' },
+  { left: '34%', top: '28%', size: 3, dur: '6.8s', delay: '2.1s' },
+  { left: '42%', top: '70%', size: 2, dur: '5.8s', delay: '0.6s' },
+  { left: '54%', top: '22%', size: 2.5, dur: '7.1s', delay: '1.8s' },
+  { left: '62%', top: '64%', size: 2, dur: '6.4s', delay: '0.9s' },
+  { left: '70%', top: '30%', size: 3, dur: '7.6s', delay: '2.4s' },
+  { left: '78%', top: '58%', size: 2, dur: '6.0s', delay: '1.5s' },
+  { left: '84%', top: '38%', size: 2.5, dur: '6.9s', delay: '0.3s' },
+  { left: '22%', top: '48%', size: 1.8, dur: '8.0s', delay: '2.8s' },
+  { left: '74%', top: '46%', size: 1.8, dur: '7.2s', delay: '1.1s' },
 ];
 
 const TAGLINE_STORAGE_KEY = 'zari_tagline_idx';
@@ -51,26 +77,53 @@ function getVisitTaglineIndex(): number {
   }
 }
 
+function getTierDotColor(tier: TemplateTier): string {
+  if (tier === 'royal') return '#C8A24A';
+  if (tier === 'classic') return '#F2D88F';
+  return '#FAF6F0';
+}
+
 export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProps) {
-  const { dict, dir, t } = useLanguage();
-  const { brand, cta, hero, gallery } = uiConfig;
+  const { dir, t } = useLanguage();
+  const { brand } = uiConfig;
   const taglineIdx = useSyncExternalStore(subscribeNoop, getVisitTaglineIndex, () => 0);
 
-  const lookupLabel = (key: string): string => {
-    const k = key as TranslationKey;
-    return k in dict ? dict[k] : key;
-  };
+  const signatureThemes = SIGNATURE_THEME_IDS.map((id) => THEME_MAP[id]).filter(Boolean);
+  const totalCount = THEME_REGISTRY.length;
+
+  const tierLabel = (tier: TemplateTier): string =>
+    tier === 'free' ? t('tierFree') : tier === 'classic' ? t('tierClassic') : t('tierRoyal');
 
   return (
-    <div
-      dir="ltr"
-      className="min-h-[100dvh] bg-[#0B0B0C] text-[#FAF6F0]"
-    >
+    <div dir="ltr" className="min-h-[100dvh] bg-[#0B0B0C] text-[#FAF6F0]">
       <PortalHeader uiConfig={uiConfig} />
 
-      {/* Above-the-fold Luxury Hero — burgundy plaque flows directly into rotating tagline */}
-      <section className="relative flex flex-col items-center justify-center px-5 pb-10 pt-10 text-center sm:pt-14">
-        <div className="flex w-full max-w-2xl flex-col items-center gap-4">
+      {/* ── Above-the-Fold Luxury Hero ─────────────────────────────────────── */}
+      <section className="relative flex flex-col items-center justify-center overflow-hidden px-5 pb-8 pt-10 text-center sm:pt-14">
+        {/* Sparse upward-drifting micro-sparkles strictly behind plaque */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-0 mx-auto h-72 max-w-2xl overflow-hidden"
+        >
+          {HERO_SPARKLES.map((s, i) => (
+            <span
+              key={i}
+              className="zari-sparkle-dot absolute rounded-full bg-[#F2D88F]"
+              style={
+                {
+                  left: s.left,
+                  top: s.top,
+                  width: s.size,
+                  height: s.size,
+                  '--sparkle-dur': s.dur,
+                  '--sparkle-delay': s.delay,
+                } as React.CSSProperties
+              }
+            />
+          ))}
+        </div>
+
+        <div className="relative z-10 flex w-full max-w-2xl flex-col items-center gap-4">
           <ZariBrandMark brand={brand} variant="hero" />
 
           <h1
@@ -81,66 +134,192 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
           </h1>
 
           <p dir={dir} className="max-w-xl text-sm leading-relaxed text-[#FAF6F0]/72">
-            {t('heroSubtitle').replace(/\b\d+\b/, String(THEME_REGISTRY.length))}
+            {t('heroSubtitle').replace(/\b\d+\b/, String(totalCount))}
           </p>
 
+          {/* CR-33A CTA Hierarchy: Solid Antique Gold primary + quiet outlined secondary */}
           <nav
             aria-label="Primary actions"
-            className="flex flex-wrap items-center justify-center gap-2.5 pt-1"
+            className="flex flex-wrap items-center justify-center gap-2.5 pt-2"
           >
-            {hero.actions.map((action) =>
-              action.variant === 'obsidian-shimmer' ? (
-                <ShimmerButton key={action.id} href={action.href} cta={cta}>
-                  {lookupLabel(action.labelKey)}
-                </ShimmerButton>
-              ) : (
-                <a
-                  key={action.id}
-                  href={action.href}
-                  className="zari-btn-secondary inline-flex min-h-[44px] items-center justify-center rounded-full border px-5 text-[11px] font-medium uppercase tracking-[0.16em] transition-transform duration-150 active:scale-[0.98]"
-                >
-                  {lookupLabel(action.labelKey)}
-                </a>
-              )
-            )}
+            <Link
+              href="/create"
+              className="zari-gold-cta inline-flex min-h-[46px] touch-manipulation items-center justify-center gap-1.5 rounded-full px-6 text-[11px] font-semibold uppercase tracking-[0.16em] active:scale-[0.98]"
+            >
+              <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{t('createInvitation')}</span>
+            </Link>
+            <Link
+              href="/themes"
+              className="inline-flex min-h-[44px] touch-manipulation items-center justify-center rounded-full border border-[#C8A24A]/45 bg-transparent px-5 text-[11px] font-medium uppercase tracking-[0.15em] text-[#FAF6F0]/88 transition-colors hover:border-[#F2D88F] hover:text-[#F2D88F]"
+            >
+              {t('exploreThemes')}
+            </Link>
+            <Link
+              href="/plans"
+              className="inline-flex min-h-[44px] touch-manipulation items-center justify-center rounded-full border border-white/18 bg-transparent px-5 text-[11px] font-medium uppercase tracking-[0.15em] text-[#FAF6F0]/75 transition-colors hover:border-[#C8A24A]/60 hover:text-[#F2D88F]"
+            >
+              {t('viewPlans')}
+            </Link>
           </nav>
         </div>
       </section>
 
-      {/* Compact "Try a Live Demo" Strip (aesthetic city labels — religion-free) */}
-      <section aria-label="Try a live demo" className="mx-auto w-full max-w-6xl px-4 pb-4 sm:px-8">
-        <div className="mb-2.5 text-center">
-          <span
-            className="text-[10px] font-semibold uppercase tracking-[0.24em]"
-            style={{ color: 'var(--portal-accent)' }}
-          >
-            {lookupLabel('tryLiveDemo')}
+      {/* ── Jewel-Accented Live Demo Chips ────────────────────────────────── */}
+      <section aria-label="Try a live demo" className="mx-auto w-full max-w-6xl px-4 pb-2 pt-3 sm:px-8">
+        <div className="mb-3 text-center">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#C8A24A]">
+            {t('tryLiveDemo')}
           </span>
         </div>
-        <div className="flex gap-2 overflow-x-auto pb-2 sm:flex-wrap sm:justify-center">
-          {SHOWCASE_DEMOS.map((demo) => (
-            <Link
-              key={demo.slug}
-              href={`/demo/${demo.slug}`}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border border-[#C8A24A]/40 bg-[#141311] px-4 text-[11px] font-medium text-[#FAF6F0] transition-colors hover:border-[#F2D88F]"
-            >
-              <span className="text-[#C8A24A]">{demo.city}</span>
-              <span className="opacity-40">·</span>
-              <span>{demo.label}</span>
-            </Link>
-          ))}
+        <div className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] sm:flex-wrap sm:justify-center [&::-webkit-scrollbar]:hidden">
+          {SHOWCASE_DEMOS.map((demo) => {
+            const tmplTier = THEME_MAP[demo.templateId]?.requiredTier ?? 'royal';
+            return (
+              <Link
+                key={demo.slug}
+                href={`/demo/${demo.slug}`}
+                className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-full border border-[#C8A24A]/35 bg-gradient-to-b from-[#171513] to-[#11100F] px-3.5 text-[11px] font-medium text-[#FAF6F0] shadow-[inset_0_1px_0_rgba(242,216,143,0.12)] transition-colors hover:border-[#F2D88F]/80"
+              >
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 shrink-0 rounded-full shadow-[0_0_8px_rgba(200,162,74,0.65)]"
+                  style={{ backgroundColor: getTierDotColor(tmplTier) }}
+                />
+                <span className="text-[#E8C97A]">{demo.city}</span>
+                <span className="opacity-35">·</span>
+                <span>{demo.label}</span>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
-      {/* Compact 2-Column Aesthetic Gallery */}
-      <LandingGallery galleryConfig={gallery} ctaConfig={cta} />
+      <ReshamScrollDivider />
 
-      <footer
-        className="border-t px-6 py-8 text-center text-[10px] uppercase tracking-[0.2em]"
-        style={{ borderColor: 'var(--portal-border)', color: 'var(--portal-ink-muted)' }}
-      >
-        {brand.parentCompany} · zari.bloomlite.com · {brand.instagramHandle}
-      </footer>
+      {/* ── 1. Signature Editions Teaser (5 Flagship Cards + Browse All) ──── */}
+      <section className="mx-auto w-full max-w-6xl px-4 pb-4 sm:px-8">
+        <div className="mb-6 flex flex-col items-center gap-1.5 text-center">
+          <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-[#C8A24A]">
+            {t('curatedCollection')}
+          </p>
+          <h2 className="zari-stitch-underline font-serif text-2xl font-medium text-[#FAF6F0] sm:text-4xl">
+            {t('signatureEditions')}
+          </h2>
+        </div>
+
+        <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] lg:grid lg:grid-cols-6 lg:overflow-visible [&::-webkit-scrollbar]:hidden">
+          {signatureThemes.map((theme) => {
+            const demoSlug = SHOWCASE_DEMO_BY_THEME_ID[theme.id]?.slug ?? theme.id;
+            return (
+              <Link
+                key={theme.id}
+                href={`/demo/${demoSlug}`}
+                className="group flex w-[68vw] max-w-[240px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-[#C8A24A]/35 bg-[#111113] transition-transform duration-300 hover:-translate-y-0.5 hover:border-[#F2D88F]/75 lg:w-auto lg:max-w-none"
+              >
+                <div className="relative aspect-[3/4] w-full overflow-hidden">
+                  <TemplateCardPreview theme={theme} compact />
+                  <span className="absolute end-2 top-2 z-10 inline-flex items-center gap-0.5 rounded-full bg-[#C8A24A] px-2 py-0.5 text-[8px] font-semibold uppercase tracking-[0.12em] text-[#0B0B0C]">
+                    <Crown className="h-2.5 w-2.5" aria-hidden="true" />
+                    {tierLabel(theme.requiredTier)}
+                  </span>
+                </div>
+                <div className="border-t border-[#C8A24A]/20 bg-[#111113] px-3 py-2.5 text-start">
+                  <p className="truncate text-[9px] font-medium uppercase tracking-[0.14em] text-[#F2D88F]">
+                    {theme.motifLabel}
+                  </p>
+                  <h3 className="mt-0.5 line-clamp-1 font-serif text-sm font-medium text-[#FAF6F0]">
+                    {theme.name}
+                  </h3>
+                </div>
+              </Link>
+            );
+          })}
+
+          {/* Ending Card: Browse All 38 Themes -> */}
+          <Link
+            href="/themes"
+            className="group flex w-[56vw] max-w-[210px] shrink-0 snap-start flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-[#C8A24A]/55 bg-gradient-to-b from-[#3B0D19]/75 to-[#141311] p-6 text-center transition-colors hover:border-[#F2D88F] lg:w-auto lg:max-w-none"
+          >
+            <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#C8A24A]/60 bg-[#0B0B0C]/60 text-[#F2D88F] transition-transform group-hover:translate-x-0.5">
+              <ArrowRight className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <p className="font-serif text-lg font-medium leading-snug text-[#F2D88F]">
+              {t('browseAllThemes').replace(/\b\d+\b/, String(totalCount))}
+            </p>
+            <span className="text-[10px] uppercase tracking-[0.16em] text-[#FAF6F0]/65">
+              {t('tierFree')} · {t('tierClassic')} · {t('tierRoyal')}
+            </span>
+          </Link>
+        </div>
+      </section>
+
+      <ReshamScrollDivider />
+
+      {/* ── 2. How Zari Works (Compact 3-Step Strip) ──────────────────────── */}
+      <section className="mx-auto w-full max-w-5xl px-4 pb-4 sm:px-8">
+        <div className="mb-6 text-center">
+          <h2 className="zari-stitch-underline font-serif text-2xl font-medium text-[#FAF6F0] sm:text-3xl">
+            {t('howZariWorks')}
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+          {[
+            {
+              icon: Palette,
+              step: '01',
+              title: t('step1Title'),
+              desc: t('step1Desc'),
+            },
+            {
+              icon: Sparkles,
+              step: '02',
+              title: t('step2Title'),
+              desc: t('step2Desc'),
+            },
+            {
+              icon: Share2,
+              step: '03',
+              title: t('step3Title'),
+              desc: t('step3Desc'),
+            },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.step}
+                className="flex flex-col gap-2 rounded-2xl border border-[#C8A24A]/25 bg-[#121110] p-5 text-start"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#C8A24A]/45 bg-[#3B0D19]/70 text-[#F2D88F]">
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <span className="font-serif text-xl italic text-[#C8A24A]/65">
+                    {item.step}
+                  </span>
+                </div>
+                <h3 className="mt-1 font-serif text-lg font-medium text-[#FAF6F0]">
+                  {item.title}
+                </h3>
+                <p className="text-xs leading-relaxed text-[#FAF6F0]/68">
+                  {item.desc}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ── 3. Subtle Brand Promise Bar ───────────────────────────────────── */}
+      <div className="mx-auto mt-6 w-full max-w-5xl px-4 pb-10 pt-4 text-center sm:px-8">
+        <p className="text-[11px] font-medium tracking-[0.08em] text-[#E8C97A]/80">
+          {t('brandPromiseLine')}
+        </p>
+      </div>
+
+      {/* ── International-Standard 4-Column Legal & Brand Footer ──────────── */}
+      <SiteFooter />
     </div>
   );
 }
