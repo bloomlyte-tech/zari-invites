@@ -223,5 +223,9 @@
   "errRateLimited": "زیادہ کوششیں ہو گئیں — کچھ دیر بعد کوشش کریں۔",
   "errPayloadTooLarge": "فائلیں بڑی ہیں — کم صفحات لگائیں یا JSON پیسٹ کریں۔",
   "savedLabel": "محفوظ شدہ",
-  "matchesForLabel": "نتائج"
+  "matchesForLabel": "نتائج",
+  "previewNotPublicBanner": "صرف پیش منظر — یہ دعوت نامہ ابھی عوامی نہیں ہے",
+  "statusPendingPayment": "ادائیگی باقی ہے",
+  "viewReceipt": "رسید دیکھیں",
+  "deleteLabel": "حذف کریں"
 }

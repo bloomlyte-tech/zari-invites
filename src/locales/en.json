@@ -223,5 +223,9 @@
   "errRateLimited": "Too many attempts — pause a moment and retry.",
   "errPayloadTooLarge": "Files are too large together — try fewer pages or Paste JSON.",
   "savedLabel": "Saved",
-  "matchesForLabel": "matches for"
+  "matchesForLabel": "matches for",
+  "previewNotPublicBanner": "Preview Only — This invitation is not public yet",
+  "statusPendingPayment": "Pending Payment",
+  "viewReceipt": "View Receipt",
+  "deleteLabel": "Delete"
 }

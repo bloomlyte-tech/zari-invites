@@ -31,8 +31,10 @@ import {
   UPGRADE_TIERS,
   buildUpiIntentUrl,
   formatCurrencyPrice,
+  isValidUpiVpa,
   isValidUtrNumber,
 } from '@/lib/payments/upi';
+import { getDisplayHost } from '@/lib/siteUrl';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 
 interface UpgradeCheckoutClientProps {
@@ -85,12 +87,14 @@ export function UpgradeCheckoutClient({
   const amount = pricing[selectedTier];
   const formattedPrice = formatCurrencyPrice(amount, currency, pricing.symbol);
   const { pa, pn, mc } = settings.upiConfig;
+  const hasConfiguredUpi = Boolean(pa && isValidUpiVpa(pa));
   const isUpiInr = currency === 'INR' && settings.paymentMode === 'upi_direct';
+  const displayHost = getDisplayHost();
 
   const upiUri = useMemo(() => {
-    if (!isUpiInr || !pa) return null;
+    if (!isUpiInr || !hasConfiguredUpi) return null;
     return buildUpiIntentUrl({ pa, pn, amount, slug, mc });
-  }, [isUpiInr, pa, pn, amount, slug, mc]);
+  }, [isUpiInr, hasConfiguredUpi, pa, pn, amount, slug, mc]);
 
   const qrMatrix = useMemo(() => {
     if (!upiUri) return null;
@@ -154,10 +158,10 @@ export function UpgradeCheckoutClient({
     setErrorMsg('');
     setErrorHint('');
 
-    const cleanUtr = utrNumber.trim();
+    const cleanUtr = utrNumber.replace(/\D/g, '').trim();
     if (!isValidUtrNumber(cleanUtr)) {
-      setErrorMsg('Enter a valid 6–32 character UTR / Transaction Reference number.');
-      setErrorHint('You can find this reference inside your GPay, PhonePe, or Paytm payment receipt.');
+      setErrorMsg('Enter the 12-digit UPI UTR / Reference number from your payment app.');
+      setErrorHint('Open your GPay, PhonePe, or Paytm receipt and copy the exact 12-digit numeric UTR.');
       return;
     }
 
@@ -201,11 +205,23 @@ export function UpgradeCheckoutClient({
         }
       }
 
-      // Reflect pending verification on the invitation (non-blocking if rules/doc differ)
-      await updateDoc(doc(db, 'invitations', slug), {
+      // Sync parent invitation status to pending_verification immediately (retry once on token refresh)
+      const invRef = doc(db, 'invitations', slug);
+      const statusPatch = {
+        status: 'pending_payment',
         paymentStatus: 'pending_verification',
         updatedAt: nowIso,
-      }).catch(() => {});
+      };
+      try {
+        await updateDoc(invRef, statusPatch);
+      } catch {
+        try {
+          await activeUser.getIdToken(true);
+          await updateDoc(invRef, statusPatch);
+        } catch {
+          // Order doc itself is already saved; /account also derives UNDER_VERIFICATION from orders
+        }
+      }
 
       setSubmittedUtr(cleanUtr);
       setSubmittedOrderId(orderRef.id);
@@ -263,7 +279,7 @@ export function UpgradeCheckoutClient({
             <strong className="uppercase" style={{ color: 'var(--portal-accent-strong)' }}>
               {currentTier}
             </strong>{' '}
-            · /i/{slug}
+            · {displayHost}/i/{slug}
           </p>
         </div>
 
@@ -466,24 +482,33 @@ export function UpgradeCheckoutClient({
                   </>
                 ) : (
                   <div
-                    className="rounded-xl border border-dashed p-4 text-center text-xs leading-relaxed"
-                    style={{ borderColor: 'var(--portal-accent)', color: 'var(--portal-ink-muted)' }}
+                    className="rounded-xl border border-dashed p-5 text-center text-xs leading-relaxed"
+                    style={{
+                      borderColor: 'var(--accent-gold)',
+                      backgroundColor: 'var(--bg-elevated)',
+                      color: 'var(--text-secondary)',
+                    }}
                   >
-                    Business UPI ID is being configured by the admin team. You can also complete your
-                    upgrade via WhatsApp below.
+                    <p className="font-serif text-lg font-medium" style={{ color: 'var(--text-primary)' }}>
+                      Direct UPI Checkout Is Almost Ready
+                    </p>
+                    <p className="mt-1.5">
+                      Our Business UPI ID is being finalized in studio settings. Message our Concierge desk on WhatsApp for a verified payment link and immediate unlock.
+                    </p>
                     <a
                       href={globalWhatsAppUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#1F8A4C] px-4 text-xs font-semibold uppercase tracking-[0.14em] text-white"
+                      className="mt-3.5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#1F8A4C] px-4 text-xs font-semibold uppercase tracking-[0.14em] text-white"
                     >
                       <MessageCircle className="h-4 w-4" />
-                      Pay via WhatsApp
+                      WhatsApp Concierge Assistance
                     </a>
                   </div>
                 )}
 
-                {/* Step 2: UTR Confirmation Form */}
+                {/* Step 2: UTR Confirmation Form (shown only when UPI is configured) */}
+                {upiUri && qrMatrix && (
                 <form
                   onSubmit={handleSubmitOrder}
                   className="flex flex-col gap-3 border-t pt-4"
@@ -512,17 +537,25 @@ export function UpgradeCheckoutClient({
                     </span>
                     <input
                       type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]{12}"
                       required
-                      minLength={6}
-                      maxLength={32}
+                      minLength={12}
+                      maxLength={12}
                       value={utrNumber}
-                      onChange={(e) => setUtrNumber(e.target.value)}
-                      placeholder="e.g. 436512349876"
-                      className="min-h-[44px] rounded-lg border px-3 text-sm"
+                      onChange={(e) => {
+                        setUtrNumber(e.target.value.replace(/\D/g, '').slice(0, 12));
+                        if (errorMsg) {
+                          setErrorMsg('');
+                          setErrorHint('');
+                        }
+                      }}
+                      placeholder="12-digit numeric UTR (e.g. 436512349876)"
+                      className="min-h-[44px] rounded-lg border px-3 font-mono text-sm tracking-wider"
                       style={{
                         borderColor: 'var(--portal-border)',
-                        backgroundColor: 'var(--portal-bg)',
-                        color: 'var(--portal-ink)',
+                        backgroundColor: 'var(--bg-elevated)',
+                        color: 'var(--text-primary)',
                       }}
                     />
                   </label>
@@ -558,6 +591,7 @@ export function UpgradeCheckoutClient({
                     {submitting ? 'Submitting...' : t('submitUtr')}
                   </button>
                 </form>
+                )}
               </section>
             ) : (
               /* Non-INR Global Fallback */

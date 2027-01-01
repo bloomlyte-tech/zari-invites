@@ -70,7 +70,7 @@ export function formatCurrencyPrice(
 
 export function isValidUtrNumber(utr: string): boolean {
   const cleaned = utr.trim();
-  return /^[a-zA-Z0-9-]{6,32}$/.test(cleaned);
+  return /^\d{12}$/.test(cleaned);
 }
 
 export const UPGRADE_TIERS: Array<{

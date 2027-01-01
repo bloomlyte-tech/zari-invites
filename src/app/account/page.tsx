@@ -21,15 +21,19 @@ import {
 import {
   CreditCard,
   ExternalLink,
+  Eye,
   FolderOpen,
   LayoutDashboard,
   LogOut,
+  MessageCircle,
   Pencil,
+  Receipt,
   Save,
   Settings,
   Sparkles,
   Trash2,
   User as UserIcon,
+  X,
 } from 'lucide-react';
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase/client';
 import { completeGoogleRedirect, signInWithGoogleSmart } from '@/lib/firebase/googleAuth';
@@ -45,6 +49,18 @@ import { ZariSelect } from '@/components/ui/ZariSelect';
 
 type AccountTab = 'account' | 'designs' | 'settings';
 type DesignFilter = 'all' | 'draft' | 'pending_payment' | 'published';
+type DerivedStatus = 'DRAFT' | 'PENDING_PAYMENT' | 'UNDER_VERIFICATION' | 'PUBLISHED';
+
+interface PendingOrderInfo {
+  id: string;
+  slug: string;
+  utrNumber?: string;
+  planTier?: string;
+  amount?: number;
+  currency?: string;
+  status: string;
+  createdAt?: string;
+}
 
 interface OwnedInviteRow {
   slug: string;
@@ -56,6 +72,47 @@ interface OwnedInviteRow {
   paymentStatus?: string;
   updatedAt?: string;
   createdAt?: string;
+  latestOrder?: PendingOrderInfo;
+}
+
+function deriveDisplayStatus(d: OwnedInviteRow): DerivedStatus {
+  if (d.status === 'published') return 'PUBLISHED';
+  if (
+    d.paymentStatus === 'pending_verification' ||
+    d.latestOrder?.status === 'pending_verification'
+  ) {
+    return 'UNDER_VERIFICATION';
+  }
+  const theme = getThemeConfig(d.themeId);
+  if (
+    d.status === 'pending_payment' ||
+    d.paymentStatus === 'unpaid' ||
+    theme.requiredTier !== 'free'
+  ) {
+    return 'PENDING_PAYMENT';
+  }
+  return 'DRAFT';
+}
+
+function getStatusBadgeStyle(status: DerivedStatus, isLight: boolean): React.CSSProperties {
+  if (status === 'PUBLISHED') {
+    return isLight
+      ? { backgroundColor: '#DCFCE7', color: '#14532D', borderColor: '#86EFAC' }
+      : { backgroundColor: 'rgba(16, 185, 129, 0.18)', color: '#A7F3D0', borderColor: 'rgba(52, 211, 153, 0.45)' };
+  }
+  if (status === 'UNDER_VERIFICATION') {
+    return isLight
+      ? { backgroundColor: '#F7E6EA', color: '#3B0D19', borderColor: '#D9A7B2' }
+      : { backgroundColor: 'rgba(139, 38, 53, 0.36)', color: '#F9D6DF', borderColor: 'rgba(232, 160, 178, 0.5)' };
+  }
+  if (status === 'PENDING_PAYMENT') {
+    return isLight
+      ? { backgroundColor: '#FEF3C7', color: '#92400E', borderColor: '#FCD34D' }
+      : { backgroundColor: 'rgba(245, 158, 11, 0.18)', color: '#FDE68A', borderColor: 'rgba(251, 191, 36, 0.45)' };
+  }
+  return isLight
+    ? { backgroundColor: '#ECE8E1', color: '#334155', borderColor: '#CBD5E1' }
+    : { backgroundColor: 'rgba(148, 163, 184, 0.16)', color: '#E2E8F0', borderColor: 'rgba(148, 163, 184, 0.38)' };
 }
 
 function normalizeTab(raw: string | null): AccountTab {
@@ -98,6 +155,7 @@ function AccountHubInner() {
   const [designFilter, setDesignFilter] = useState<DesignFilter>('all');
   const [confirmDeleteSlug, setConfirmDeleteSlug] = useState<string | null>(null);
   const [deletingSlug, setDeletingSlug] = useState<string | null>(null);
+  const [receiptModal, setReceiptModal] = useState<{ design: OwnedInviteRow; order?: PendingOrderInfo } | null>(null);
 
   // Settings form state
   const [defaultHostName, setDefaultHostName] = useState('');
@@ -139,13 +197,40 @@ function AccountHubInner() {
         return Promise.all([
           getDocs(query(collection(db, 'invitations'), where('ownerUid', '==', user.uid))),
           getDoc(doc(db, 'users', user.uid)),
+          getDocs(query(collection(db, 'orders'), where('ownerUid', '==', user.uid))).catch(() => null),
         ]);
       })
-      .then(([invitesSnap, profileSnap]) => {
+      .then(([invitesSnap, profileSnap, ordersSnap]) => {
         if (!active) return;
+        const ordersBySlug: Record<string, PendingOrderInfo> = {};
+        if (ordersSnap) {
+          ordersSnap.forEach((oSnap) => {
+            const o = oSnap.data();
+            const oSlug = typeof o.slug === 'string' ? o.slug : '';
+            if (!oSlug) return;
+            const info: PendingOrderInfo = {
+              id: oSnap.id,
+              slug: oSlug,
+              utrNumber: o.utrNumber ? String(o.utrNumber) : undefined,
+              planTier: o.planTier ? String(o.planTier) : undefined,
+              amount: typeof o.amount === 'number' ? o.amount : undefined,
+              currency: o.currency ? String(o.currency) : undefined,
+              status: String(o.status ?? 'pending_verification'),
+              createdAt: o.createdAt ? String(o.createdAt) : undefined,
+            };
+            const prev = ordersBySlug[oSlug];
+            const prevTs = Date.parse(prev?.createdAt ?? '') || 0;
+            const curTs = Date.parse(info.createdAt ?? '') || 0;
+            if (!prev || curTs >= prevTs) {
+              ordersBySlug[oSlug] = info;
+            }
+          });
+        }
+
         const rows: OwnedInviteRow[] = [];
         invitesSnap.forEach((docSnap) => {
           const d = docSnap.data();
+          const latestOrder = ordersBySlug[docSnap.id];
           rows.push({
             slug: docSnap.id,
             hostNames: String(d.hostNames ?? docSnap.id),
@@ -156,6 +241,7 @@ function AccountHubInner() {
             paymentStatus: d.paymentStatus ? String(d.paymentStatus) : undefined,
             updatedAt: d.updatedAt ? String(d.updatedAt) : undefined,
             createdAt: d.createdAt ? String(d.createdAt) : undefined,
+            latestOrder,
           });
         });
         rows.sort((a, b) => {
@@ -196,14 +282,15 @@ function AccountHubInner() {
   const filteredDesigns = useMemo(() => {
     if (designFilter === 'all') return designs;
     if (designFilter === 'pending_payment') {
-      return designs.filter(
-        (d) =>
-          d.status === 'pending_payment' ||
-          d.paymentStatus === 'pending_verification' ||
-          d.paymentStatus === 'unpaid'
-      );
+      return designs.filter((d) => {
+        const s = deriveDisplayStatus(d);
+        return s === 'PENDING_PAYMENT' || s === 'UNDER_VERIFICATION';
+      });
     }
-    return designs.filter((d) => d.status === designFilter);
+    if (designFilter === 'draft') {
+      return designs.filter((d) => deriveDisplayStatus(d) === 'DRAFT');
+    }
+    return designs.filter((d) => deriveDisplayStatus(d) === 'PUBLISHED');
   }, [designs, designFilter]);
 
   const switchTab = (next: AccountTab) => {
@@ -464,111 +551,118 @@ function AccountHubInner() {
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {filteredDesigns.map((d) => {
                       const theme = getThemeConfig(d.themeId);
-                      const isDraft = d.status === 'draft';
-                      const isVerifying = d.paymentStatus === 'pending_verification';
-                      const needsPayment =
-                        d.status !== 'published' &&
-                        !isVerifying &&
-                        (d.status === 'pending_payment' ||
-                          d.paymentStatus === 'unpaid' ||
-                          theme.requiredTier !== 'free');
+                      const derived = deriveDisplayStatus(d);
+                      const isLight = portalTheme === 'light';
+                      const isVerifying = derived === 'UNDER_VERIFICATION';
+                      const needsPayment = derived === 'PENDING_PAYMENT';
+                      const canDelete = derived === 'DRAFT' || derived === 'PENDING_PAYMENT';
                       const upgradeTier =
                         theme.requiredTier !== 'free' ? theme.requiredTier : 'classic';
+                      const statusLabel =
+                        derived === 'UNDER_VERIFICATION'
+                          ? t('underVerification')
+                          : derived === 'PENDING_PAYMENT'
+                            ? t('statusPendingPayment')
+                            : derived === 'PUBLISHED'
+                              ? t('publishedLabel')
+                              : t('draftsLabel');
                       return (
                         <article
                           key={d.slug}
                           className="flex flex-col justify-between gap-4 rounded-2xl border p-5"
-                          style={{ backgroundColor: 'var(--portal-surface)', borderColor: 'var(--portal-border)' }}
+                          style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
                         >
                           <div className="flex flex-col gap-1.5">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <span
-                                  className="rounded-full border px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em]"
-                                  style={{
-                                    borderColor: isDraft ? 'var(--portal-border)' : '#C8A24A',
-                                    color: isDraft ? 'var(--portal-ink-muted)' : 'var(--portal-accent-strong)',
-                                  }}
-                                >
-                                  {d.status.replace('_', ' ')}
-                                </span>
-                                {isVerifying && (
-                                  <span className="rounded-full border border-amber-400/50 bg-amber-500/10 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-amber-200">
-                                    {t('underVerification')}
-                                  </span>
-                                )}
-                                {needsPayment && (
-                                  <span className="rounded-full border border-[#C8A24A]/65 bg-[#C8A24A]/15 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#F2D88F]">
-                                    {t('resumePayment')}
-                                  </span>
-                                )}
-                              </div>
-                              <span className="text-[10px]" style={{ color: 'var(--portal-ink-muted)' }}>
+                              <span
+                                className="rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em]"
+                                style={getStatusBadgeStyle(derived, isLight)}
+                              >
+                                {statusLabel}
+                              </span>
+                              <span className="text-[10px]" style={{ color: 'var(--text-secondary)' }}>
                                 {formatDate(d.updatedAt ?? d.createdAt)}
                               </span>
                             </div>
-                            <h2 className="font-serif text-2xl font-medium">{d.hostNames}</h2>
-                            <p className="text-xs" style={{ color: 'var(--portal-ink-muted)' }}>
+                            <h2 className="font-serif text-2xl font-medium" style={{ color: 'var(--text-primary)' }}>
+                              {d.hostNames}
+                            </h2>
+                            <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
                               {theme.name} · <span className="capitalize">{d.religion}</span>
                             </p>
                           </div>
 
-                          <div className="flex flex-wrap gap-2 border-t pt-4" style={{ borderColor: 'var(--portal-border)' }}>
-                            {(needsPayment || isVerifying) && (
+                          <div className="flex flex-wrap gap-2 border-t pt-4" style={{ borderColor: 'var(--border-subtle)' }}>
+                            {/* Preview button on EVERY card regardless of status (BUG-19 #2) */}
+                            <Link
+                              href={`/i/${encodeURIComponent(d.slug)}`}
+                              className="zari-btn-secondary inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3 text-[10px] font-medium uppercase tracking-[0.1em]"
+                            >
+                              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                              {t('previewLabel')}
+                            </Link>
+
+                            {needsPayment && (
                               <Link
                                 href={`/upgrade/${encodeURIComponent(d.slug)}?tier=${upgradeTier}`}
-                                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#C8A24A] px-3.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0B0B0C]"
+                                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#C8A24A] px-3.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#0B0B0C]"
                               >
                                 <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
-                                {isVerifying ? t('submitUtr') : t('resumePayment')}
+                                {t('resumePayment')}
                               </Link>
                             )}
+
+                            {isVerifying && (
+                              <button
+                                type="button"
+                                onClick={() => setReceiptModal({ design: d, order: d.latestOrder })}
+                                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3 text-[10px] font-semibold uppercase tracking-[0.1em]"
+                                style={getStatusBadgeStyle('UNDER_VERIFICATION', isLight)}
+                              >
+                                <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
+                                {t('viewReceipt')}
+                              </button>
+                            )}
+
                             <Link
                               href={`/create?theme=${d.themeId}&draft=${encodeURIComponent(d.slug)}`}
-                              className="zari-btn-secondary inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-[10px] font-medium uppercase tracking-[0.12em]"
+                              className="zari-btn-secondary inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3 text-[10px] font-medium uppercase tracking-[0.1em]"
                             >
                               <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                               Edit
                             </Link>
-                            <Link
-                              href={`/dashboard/${d.slug}`}
-                              className="zari-btn-secondary inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-[10px] font-medium uppercase tracking-[0.12em]"
-                            >
-                              <LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" />
-                              RSVPs
-                            </Link>
-                            {d.status === 'published' && (
+
+                            {derived === 'PUBLISHED' && (
+                              <Link
+                                href={`/dashboard/${d.slug}`}
+                                className="zari-btn-secondary inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3 text-[10px] font-medium uppercase tracking-[0.1em]"
+                              >
+                                <LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" />
+                                RSVPs
+                              </Link>
+                            )}
+
+                            {derived === 'PUBLISHED' && (
                               <a
                                 href={`/i/${d.slug}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="zari-btn-secondary inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-[10px] font-medium uppercase tracking-[0.12em]"
+                                className="zari-btn-secondary inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3 text-[10px] font-medium uppercase tracking-[0.1em]"
                               >
                                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                                 Live
                               </a>
                             )}
-                            {isDraft && (
-                              confirmDeleteSlug === d.slug ? (
-                                <button
-                                  type="button"
-                                  disabled={deletingSlug === d.slug}
-                                  onClick={() => void handleDeleteDraft(d.slug)}
-                                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-red-600 px-3.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-white disabled:opacity-50"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                                  Confirm Delete
-                                </button>
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={() => setConfirmDeleteSlug(d.slug)}
-                                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-red-500/45 px-3.5 text-[10px] font-medium uppercase tracking-[0.12em] text-red-400 hover:bg-red-500/10"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                                  Delete
-                                </button>
-                              )
+
+                            {canDelete && (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteSlug(d.slug)}
+                                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-rose-500/45 px-3 text-[10px] font-medium uppercase tracking-[0.1em] text-rose-700 hover:bg-rose-500/10 dark:text-rose-300"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                {t('deleteLabel')}
+                              </button>
                             )}
                           </div>
                         </article>
@@ -648,6 +742,113 @@ function AccountHubInner() {
           </>
         )}
       </main>
+
+      {/* In-app Delete Draft Confirmation Modal (BUG-19 #11 — never window.confirm) */}
+      {confirmDeleteSlug && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Confirm delete draft"
+          dir="ltr"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl border p-6 text-center shadow-2xl"
+            style={{
+              borderColor: 'var(--border-subtle)',
+              backgroundColor: 'var(--bg-elevated)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            <h2 className="font-serif text-2xl font-medium">Delete Draft?</h2>
+            <p className="mt-2 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+              This will permanently remove <code className="font-semibold">/i/{confirmDeleteSlug}</code>. This action cannot be undone.
+            </p>
+            <div className="mt-5 flex flex-col gap-2">
+              <button
+                type="button"
+                disabled={deletingSlug === confirmDeleteSlug}
+                onClick={() => void handleDeleteDraft(confirmDeleteSlug)}
+                className="min-h-[44px] w-full rounded-full bg-rose-700 px-4 text-xs font-semibold uppercase tracking-[0.14em] text-white disabled:opacity-55"
+              >
+                {deletingSlug === confirmDeleteSlug ? 'Deleting...' : 'Delete Permanently'}
+              </button>
+              <button
+                type="button"
+                disabled={deletingSlug === confirmDeleteSlug}
+                onClick={() => setConfirmDeleteSlug(null)}
+                className="zari-btn-secondary min-h-[42px] w-full rounded-full border px-4 text-xs font-medium uppercase tracking-[0.14em]"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* View Receipt Modal for Under-Verification Invitations (BUG-19 #6) */}
+      {receiptModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Payment receipt details"
+          dir="ltr"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
+        >
+          <div
+            className="relative w-full max-w-sm rounded-2xl border p-6 shadow-2xl"
+            style={{
+              borderColor: 'var(--accent-gold)',
+              backgroundColor: 'var(--bg-elevated)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setReceiptModal(null)}
+              aria-label="Close"
+              className="absolute end-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-full border"
+              style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <span
+              className="inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em]"
+              style={getStatusBadgeStyle('UNDER_VERIFICATION', portalTheme === 'light')}
+            >
+              {t('underVerification')}
+            </span>
+            <h2 className="mt-2 font-serif text-2xl font-medium">{receiptModal.design.hostNames}</h2>
+            <dl className="mt-4 flex flex-col gap-2 text-xs">
+              <div className="flex justify-between gap-2 border-b pb-2" style={{ borderColor: 'var(--border-subtle)' }}>
+                <dt style={{ color: 'var(--text-secondary)' }}>Order ID</dt>
+                <dd className="font-mono text-[11px] font-semibold">{receiptModal.order?.id ?? 'Recorded'}</dd>
+              </div>
+              {receiptModal.order?.utrNumber && (
+                <div className="flex justify-between gap-2 border-b pb-2" style={{ borderColor: 'var(--border-subtle)' }}>
+                  <dt style={{ color: 'var(--text-secondary)' }}>Submitted UTR</dt>
+                  <dd className="font-mono text-[11px]">{receiptModal.order.utrNumber}</dd>
+                </div>
+              )}
+              <div className="flex justify-between gap-2">
+                <dt style={{ color: 'var(--text-secondary)' }}>Edition</dt>
+                <dd className="uppercase">{receiptModal.order?.planTier ?? getThemeConfig(receiptModal.design.themeId).requiredTier}</dd>
+              </div>
+            </dl>
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(
+                `Hi Zari Support, checking verification status for /i/${receiptModal.design.slug}. Order ID: ${receiptModal.order?.id ?? 'N/A'} · UTR: ${receiptModal.order?.utrNumber ?? 'N/A'}.`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#1F8A4C] px-4 text-xs font-semibold uppercase tracking-[0.14em] text-white"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              WhatsApp Support
+            </a>
+          </div>
+        </div>
+      )}
 
       {toast && (
         <div

@@ -1,7 +1,8 @@
-import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { InvitationExperience } from '@/components/invite/InvitationExperience';
+import { OwnerPreviewGate } from '@/components/invite/OwnerPreviewGate';
 import { formatPrimaryEventSummary, loadPublishedInvitation } from '@/lib/invite/loadPublished';
+import { getSiteUrl } from '@/lib/siteUrl';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,17 +15,14 @@ export async function generateMetadata({
   const loaded = await loadPublishedInvitation(slug, { includeBlessings: false });
   if (!loaded) {
     return {
-      title: 'Invitation Not Found — Zari',
+      title: 'Invitation Preview — Zari',
     };
   }
 
   const { invitation } = loaded;
   const { description } = formatPrimaryEventSummary(invitation);
   const title = `${invitation.hostNames} — ${invitation.eventCategory} | Zari`;
-  const siteBase = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://zari.bloomlite.com').replace(
-    /\/+$/,
-    ''
-  );
+  const siteBase = getSiteUrl();
   const ogImageUrl = `${siteBase}/i/${encodeURIComponent(slug)}/opengraph-image`;
 
   return {
@@ -60,7 +58,10 @@ export default async function LiveInvitationPage({
 }) {
   const { slug } = await params;
   const loaded = await loadPublishedInvitation(slug, { includeBlessings: true });
-  if (!loaded) notFound();
+  if (!loaded) {
+    // Client-hydrated owner check allows hosts to preview unpublished drafts/pending invites (BUG-19)
+    return <OwnerPreviewGate slug={slug} />;
+  }
 
   return (
     <InvitationExperience

@@ -223,5 +223,9 @@
   "errRateLimited": "ತುಂಬಾ ಪ್ರಯತ್ನಗಳು — ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
   "errPayloadTooLarge": "ಫೈಲ್‌ಗಳು ದೊಡ್ಡದಾಗಿವೆ — ಕಡಿಮೆ ಪುಟಗಳನ್ನು ಬಳಸಿ ಅಥವಾ JSON ಪೇಸ್ಟ್ ಮಾಡಿ.",
   "savedLabel": "ಉಳಿಸಿದವು",
-  "matchesForLabel": "ಫಲಿತಾಂಶಗಳು"
+  "matchesForLabel": "ಫಲಿತಾಂಶಗಳು",
+  "previewNotPublicBanner": "ಪೂರ್ವವೀಕ್ಷಣೆ ಮಾತ್ರ — ಈ ಆಮಂತ್ರಣ ಇನ್ನೂ ಸಾರ್ವಜನಿಕವಾಗಿಲ್ಲ",
+  "statusPendingPayment": "ಪಾವತಿ ಬಾಕಿ",
+  "viewReceipt": "ರಸೀದಿ ನೋಡಿ",
+  "deleteLabel": "ಅಳಿಸಿ"
 }

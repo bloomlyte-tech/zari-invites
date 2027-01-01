@@ -223,5 +223,9 @@
   "errRateLimited": "அதிக முயற்சிகள் — சிறிது நேரம் கழித்து முயற்சிக்கவும்.",
   "errPayloadTooLarge": "கோப்புகள் பெரியவை — குறைந்த பக்கங்களை சேர்க்கவும் அல்லது JSON ஒட்டவும்.",
   "savedLabel": "சேமித்தவை",
-  "matchesForLabel": "முடிவுகள்"
+  "matchesForLabel": "முடிவுகள்",
+  "previewNotPublicBanner": "முன்னோட்டம் மட்டுமே — இந்த அழைப்பிதழ் இன்னும் பொதுவில் இல்லை",
+  "statusPendingPayment": "கட்டணம் நிலுவை",
+  "viewReceipt": "ரசீதைப் பார்க்க",
+  "deleteLabel": "நீக்கு"
 }

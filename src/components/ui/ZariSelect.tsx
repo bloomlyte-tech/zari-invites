@@ -175,9 +175,7 @@ export function ZariSelect({
           {options.length > 5 && (
             <div
               aria-hidden="true"
-              className={`pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t ${
-                tone === 'light' ? 'from-[#FFFDF8] to-transparent' : 'from-[#121110] to-transparent'
-              }`}
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-[var(--bg-elevated)] to-transparent"
             />
           )}
         </div>

@@ -22,6 +22,7 @@ import {
 } from '@/lib/captions/templates';
 import { PortalThemeToggle } from '@/components/providers/ThemeProvider';
 import { QrCodeCard } from '@/components/share/QrCodeCard';
+import { getSiteUrl } from '@/lib/siteUrl';
 import type { PlanTier } from '@/types/invitation';
 
 interface ShareHubClientProps {
@@ -58,7 +59,7 @@ export function ShareHubClient({
   const siteBase = useSyncExternalStore(
     () => () => {},
     () => window.location.origin,
-    () => (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://zari.bloomlite.com').replace(/\/+$/, '')
+    () => getSiteUrl()
   );
 
   const [guestName, setGuestName] = useState('');

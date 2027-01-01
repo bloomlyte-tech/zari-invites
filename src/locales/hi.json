@@ -223,5 +223,9 @@
   "errRateLimited": "बहुत अधिक प्रयास — थोड़ी देर बाद पुनः प्रयास करें।",
   "errPayloadTooLarge": "फ़ाइलें बहुत बड़ी हैं — कम पृष्ठ जोड़ें या JSON पेस्ट करें।",
   "savedLabel": "सहेजे गए",
-  "matchesForLabel": "परिणाम"
+  "matchesForLabel": "परिणाम",
+  "previewNotPublicBanner": "केवल पूर्वावलोकन — यह निमंत्रण अभी सार्वजनिक नहीं है",
+  "statusPendingPayment": "भुगतान शेष",
+  "viewReceipt": "रसीद देखें",
+  "deleteLabel": "हटाएँ"
 }

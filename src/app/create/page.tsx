@@ -46,6 +46,7 @@ import { getPlanCapabilities } from '@/lib/config/planFeatures';
 import { compressImageToWebP } from '@/lib/media/compressImage';
 import { DEFAULT_APP_SETTINGS, getAppSettings } from '@/lib/config/defaultSettings';
 import { formatCurrencyPrice } from '@/lib/payments/upi';
+import { getDisplayHost } from '@/lib/siteUrl';
 import { getVersesForReligion } from '@/lib/verses/registry';
 import { VenuePicker } from '@/components/create/VenuePicker';
 import {
@@ -183,12 +184,19 @@ const SACRED_LABELS: Record<SacredHeader, string> = {
   lotus: 'Lotus Emblem',
 };
 
-function slugifyHostNames(names: string, firstEventDateIso?: string): string {
-  const base = names
+function sanitizeSlugInput(raw: string): string {
+  return raw
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/-+/g, '-')
     .replace(/^-+|-+$/g, '')
-    .slice(0, 32);
+    .slice(0, 48);
+}
+
+function slugifyHostNames(names: string, firstEventDateIso?: string): string {
+  const base = sanitizeSlugInput(names).slice(0, 32).replace(/-+$/g, '');
   const yearMatch = /^(\d{4})/.exec((firstEventDateIso ?? '').trim());
   const year = yearMatch ? yearMatch[1] : String(new Date().getFullYear());
   return `${base || 'celebration'}-${year}`;
@@ -315,6 +323,8 @@ function CreatorWizardInner() {
   // Step 4
   const [slug, setSlug] = useState('');
   const [slugTouched, setSlugTouched] = useState(false);
+  const isComposingRef = useRef(false);
+  const displayHost = getDisplayHost();
   const [confirmed, setConfirmed] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [savingDraft, setSavingDraft] = useState(false);
@@ -1429,7 +1439,10 @@ function CreatorWizardInner() {
 
           <div className="flex items-center gap-2">
             {savedLocallyAt && (
-              <span className="hidden rounded-full border border-[#C8A24A]/35 px-2.5 py-1 text-[9px] uppercase tracking-[0.14em] text-[#F2D88F]/80 sm:inline-block">
+              <span
+                className="hidden rounded-full border px-2.5 py-1 text-[9px] uppercase tracking-[0.14em] sm:inline-block"
+                style={{ borderColor: 'var(--border-subtle)', color: 'var(--portal-accent-strong)' }}
+              >
                 Saved locally
               </span>
             )}
@@ -1465,10 +1478,15 @@ function CreatorWizardInner() {
           <div
             role="status"
             dir="ltr"
-            className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#C8A24A]/60 bg-[#141311] px-4 py-3 text-xs text-[#FAF6F0]"
+            className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs"
+            style={{
+              borderColor: 'var(--accent-gold)',
+              backgroundColor: 'var(--bg-surface)',
+              color: 'var(--text-primary)',
+            }}
           >
             <span>
-              <strong className="text-[#F2D88F]">Unsaved draft found</strong>
+              <strong style={{ color: 'var(--portal-accent-strong)' }}>Unsaved draft found</strong>
               {pendingRestore.brideName || pendingRestore.groomName
                 ? ` · ${[pendingRestore.brideName, pendingRestore.groomName].filter(Boolean).join(' & ')}`
                 : ''}
@@ -1484,7 +1502,8 @@ function CreatorWizardInner() {
               <button
                 type="button"
                 onClick={clearAutoSave}
-                className="min-h-[36px] rounded-full border border-white/20 px-3.5 text-[10px] font-medium uppercase tracking-[0.14em] text-stone-300"
+                className="min-h-[36px] rounded-full border px-3.5 text-[10px] font-medium uppercase tracking-[0.14em]"
+                style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
               >
                 Discard
               </button>
@@ -1496,7 +1515,7 @@ function CreatorWizardInner() {
         <div
           dir="ltr"
           className="mb-4 flex items-center justify-between gap-3 rounded-2xl border px-3 py-2"
-          style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)' }}
+          style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-surface)' }}
         >
           <div className="flex min-w-0 items-center gap-3">
             <div className="relative h-12 w-10 shrink-0 overflow-hidden rounded-lg border border-[#C8A24A]/35">
@@ -1504,7 +1523,7 @@ function CreatorWizardInner() {
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <p className="truncate font-serif text-sm font-medium text-[#FAF6F0]">
+                <p className="truncate font-serif text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
                   {activeTheme.name}
                 </p>
                 <span
@@ -1512,14 +1531,14 @@ function CreatorWizardInner() {
                     activeTheme.requiredTier === 'royal'
                       ? 'bg-[#C8A24A] text-[#0B0B0C]'
                       : activeTheme.requiredTier === 'classic'
-                        ? 'border border-[#F2D88F]/70 bg-[#0B0B0C] text-[#F2D88F]'
-                        : 'border border-white/25 bg-black/50 text-[#FAF6F0]'
+                        ? 'border border-[#9A7622]/60 bg-[#FAF7F2] text-[#7D5E16] dark:border-[#F2D88F]/70 dark:bg-[#0B0B0C] dark:text-[#F2D88F]'
+                        : 'border border-slate-400/50 bg-slate-200/70 text-slate-800 dark:border-white/25 dark:bg-black/50 dark:text-[#FAF6F0]'
                   }`}
                 >
                   {activeTheme.requiredTier}
                 </span>
               </div>
-              <p className="truncate text-[10px] uppercase tracking-[0.12em] text-[#FAF6F0]/60">
+              <p className="truncate text-[10px] uppercase tracking-[0.12em]" style={{ color: 'var(--text-secondary)' }}>
                 {activeTheme.motifLabel}
               </p>
             </div>
@@ -1528,7 +1547,8 @@ function CreatorWizardInner() {
           <button
             type="button"
             onClick={handleChangeDesign}
-            className="min-h-[38px] shrink-0 touch-manipulation rounded-full border border-[#C8A24A]/50 px-3.5 text-[10px] font-medium uppercase tracking-[0.14em] text-[#F2D88F] transition-colors hover:border-[#F2D88F]"
+            className="min-h-[38px] shrink-0 touch-manipulation rounded-full border px-3.5 text-[10px] font-medium uppercase tracking-[0.14em] transition-colors hover:opacity-85"
+            style={{ borderColor: 'var(--accent-gold)', color: 'var(--portal-accent-strong)' }}
           >
             Change
           </button>
@@ -1625,7 +1645,7 @@ function CreatorWizardInner() {
                     return (
                       <>
                         {matching.length > 4 && (
-                          <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.16em] text-[#F2D88F]/75">
+                          <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--accent-gold)' }}>
                             <span>{matching.length} designs</span>
                             <span>Swipe →</span>
                           </div>
@@ -1778,11 +1798,12 @@ function CreatorWizardInner() {
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <span
-                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold ${
+                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold"
+                        style={
                           done
-                            ? 'border-[#C8A24A] bg-[#C8A24A] text-[#0B0B0C]'
-                            : 'border-[#C8A24A]/45 text-[#F2D88F]'
-                        }`}
+                            ? { borderColor: '#C8A24A', backgroundColor: '#C8A24A', color: '#0B0B0C' }
+                            : { borderColor: 'var(--accent-gold)', color: 'var(--portal-accent-strong)' }
+                        }
                       >
                         {done ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : stepNum}
                       </span>
@@ -1809,10 +1830,13 @@ function CreatorWizardInner() {
 
                     {/* Slim 1-line Auto-Fill selector (CR-41A) */}
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#C8A24A]/85">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.18em]" style={{ color: 'var(--accent-gold)' }}>
                         Auto-Fill
                       </span>
-                      <div className="inline-flex rounded-full border border-[#C8A24A]/30 bg-[#0B0B0C] p-0.5">
+                      <div
+                        className="inline-flex rounded-full border p-0.5"
+                        style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-elevated)' }}
+                      >
                         {(
                           [
                             { id: 'scan', label: t('autoFillScanCard') },
@@ -1829,9 +1853,12 @@ function CreatorWizardInner() {
                                 setAutoFillMode(opt.id);
                                 if (pendingRestore && opt.id !== 'manual') setPendingRestore(null);
                               }}
-                              className={`min-h-[34px] rounded-full px-3 text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors ${
-                                active ? 'bg-[#C8A24A] text-[#0B0B0C]' : 'text-[#FAF6F0]/70 hover:text-[#F2D88F]'
-                              }`}
+                              className="min-h-[34px] rounded-full px-3 text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors"
+                              style={
+                                active
+                                  ? { backgroundColor: '#C8A24A', color: '#0B0B0C' }
+                                  : { color: 'var(--text-secondary)' }
+                              }
                             >
                               {opt.label}
                             </button>
@@ -1878,11 +1905,16 @@ function CreatorWizardInner() {
                               maxLength={80}
                               value={brideName}
                               onBlur={() => handleFieldBlur('brideName')}
+                              onCompositionStart={() => { isComposingRef.current = true; }}
+                              onCompositionEnd={(e) => {
+                                isComposingRef.current = false;
+                                setBrideName(e.currentTarget.value);
+                              }}
                               onChange={(e) => {
                                 const val = e.target.value;
                                 setBrideName(val);
                                 if (pendingRestore) setPendingRestore(null);
-                                clearFieldErrorIfFixed('brideName', { bride: val });
+                                if (!isComposingRef.current) clearFieldErrorIfFixed('brideName', { bride: val });
                               }}
                               placeholder={isNonWedding ? 'e.g. Sharma Family' : 'e.g. Meera'}
                               className="min-h-[44px] border-b bg-transparent px-0 text-sm text-[var(--text-primary)] placeholder:opacity-45 focus:border-[var(--accent-gold)] focus:outline-none"
@@ -1903,11 +1935,16 @@ function CreatorWizardInner() {
                               maxLength={80}
                               value={groomName}
                               onBlur={() => handleFieldBlur('groomName')}
+                              onCompositionStart={() => { isComposingRef.current = true; }}
+                              onCompositionEnd={(e) => {
+                                isComposingRef.current = false;
+                                setGroomName(e.currentTarget.value);
+                              }}
                               onChange={(e) => {
                                 const val = e.target.value;
                                 setGroomName(val);
                                 if (pendingRestore) setPendingRestore(null);
-                                clearFieldErrorIfFixed('groomName', { groom: val });
+                                if (!isComposingRef.current) clearFieldErrorIfFixed('groomName', { groom: val });
                               }}
                               placeholder={isNonWedding ? 'e.g. Baby Aarav' : 'e.g. Arjun'}
                               className="min-h-[44px] border-b bg-transparent px-0 text-sm text-[var(--text-primary)] placeholder:opacity-45 focus:border-[var(--accent-gold)] focus:outline-none"
@@ -2032,7 +2069,7 @@ function CreatorWizardInner() {
                                   value={customVerseText}
                                   onChange={(e) => setCustomVerseText(e.target.value)}
                                   placeholder="Optional custom verse / quote override"
-                                  className="min-h-[40px] border-b border-[#C8A24A]/35 bg-transparent px-0 text-xs text-[#FAF6F0] focus:border-[#F2D88F] focus:outline-none"
+                                  className="min-h-[40px] border-b border-[#C8A24A]/35 bg-transparent px-0 text-xs text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none"
                                 />
                                 <input
                                   type="text"
@@ -2040,7 +2077,7 @@ function CreatorWizardInner() {
                                   value={customVerseTranslation}
                                   onChange={(e) => setCustomVerseTranslation(e.target.value)}
                                   placeholder="Optional English translation"
-                                  className="min-h-[40px] border-b border-[#C8A24A]/35 bg-transparent px-0 text-xs text-[#FAF6F0] focus:border-[#F2D88F] focus:outline-none"
+                                  className="min-h-[40px] border-b border-[#C8A24A]/35 bg-transparent px-0 text-xs text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none"
                                 />
                               </div>
                             </div>
@@ -2436,20 +2473,34 @@ function CreatorWizardInner() {
               <div className="flex flex-col gap-5">
                 <h1 className="font-serif text-3xl font-medium">Review &amp; Launch</h1>
 
-                {/* Editorial Miniature Summary Card (CR-41A) */}
-                <div className="flex flex-col gap-4 rounded-2xl border border-[#C8A24A]/45 bg-[#0E0D0C] p-5 text-center text-[#FAF6F0]">
+                {/* Editorial Miniature Summary Card (theme-aware) */}
+                <div
+                  className="flex flex-col gap-4 rounded-2xl border p-5 text-center"
+                  style={{
+                    borderColor: 'var(--border-subtle)',
+                    backgroundColor: 'var(--bg-elevated)',
+                    color: 'var(--text-primary)',
+                  }}
+                >
                   <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.18em]">
-                    <span className="text-[#C8A24A]/85">{activeTheme.name}</span>
-                    <span className="rounded-full border border-[#C8A24A]/55 bg-[#C8A24A]/12 px-2.5 py-0.5 text-[#F2D88F]">
+                    <span style={{ color: 'var(--accent-gold)' }}>{activeTheme.name}</span>
+                    <span
+                      className="rounded-full border px-2.5 py-0.5"
+                      style={{
+                        borderColor: 'var(--accent-gold)',
+                        color: 'var(--portal-accent-strong)',
+                        backgroundColor: 'var(--bg-surface)',
+                      }}
+                    >
                       {activeTheme.requiredTier.toUpperCase()} · {tierPriceLabel}
                     </span>
                   </div>
 
-                  <div className="border-y border-[#C8A24A]/20 py-4">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#FAF6F0]/50">
+                  <div className="border-y py-4" style={{ borderColor: 'var(--border-subtle)' }}>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em]" style={{ color: 'var(--text-secondary)' }}>
                       {isNonWedding ? 'Host Names' : 'Bride & Groom'}
                     </p>
-                    <p className="mt-1 font-serif text-3xl font-semibold tracking-wide text-[#FAF6F0]">
+                    <p className="mt-1 font-serif text-3xl font-semibold tracking-wide" style={{ color: 'var(--text-primary)' }}>
                       {hostNames || (
                         <button
                           type="button"
@@ -2457,7 +2508,8 @@ function CreatorWizardInner() {
                             setStep(2);
                             setOpenAccordion('names');
                           }}
-                          className="text-xl font-medium text-[#F2D88F] underline underline-offset-4"
+                          className="text-xl font-medium underline underline-offset-4"
+                          style={{ color: 'var(--portal-accent-strong)' }}
                         >
                           Add names in Details
                         </button>
@@ -2465,43 +2517,43 @@ function CreatorWizardInner() {
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 text-[11px] text-[#FAF6F0]/75">
+                  <div className="grid grid-cols-3 gap-2 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
                     <div>
-                      <span className="block text-[9px] uppercase tracking-[0.14em] text-[#C8A24A]/80">Ritual</span>
+                      <span className="block text-[9px] uppercase tracking-[0.14em]" style={{ color: 'var(--accent-gold)' }}>Ritual</span>
                       <span className="line-clamp-1">{OPENINGS.find((o) => o.id === openingStyle)?.label ?? openingStyle}</span>
                     </div>
                     <div>
-                      <span className="block text-[9px] uppercase tracking-[0.14em] text-[#C8A24A]/80">Events</span>
+                      <span className="block text-[9px] uppercase tracking-[0.14em]" style={{ color: 'var(--accent-gold)' }}>Events</span>
                       <span>{subEvents.length} function{subEvents.length > 1 ? 's' : ''}</span>
                     </div>
                     <div>
-                      <span className="block text-[9px] uppercase tracking-[0.14em] text-[#C8A24A]/80">Header</span>
+                      <span className="block text-[9px] uppercase tracking-[0.14em]" style={{ color: 'var(--accent-gold)' }}>Header</span>
                       <span className="line-clamp-1">{SACRED_LABELS[sacredHeader]}</span>
                     </div>
                   </div>
                 </div>
 
-                {/* Live Slug Input + Inline Availability Badge (BUG-18A) */}
+                {/* Live Slug Input + Inline Availability Badge (BUG-18A + BUG-19 #5/#10) */}
                 <div className="flex flex-col gap-1.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
+                    <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--text-secondary)' }}>
                       Custom Invitation URL
                     </span>
                     {slugCheck.state === 'checking' && (
-                      <span className="text-[10px] text-[#FAF6F0]/55">Checking...</span>
+                      <span className="text-[10px]" style={{ color: 'var(--text-secondary)' }}>Checking...</span>
                     )}
                     {slugCheck.state === 'available' && (
-                      <span className="rounded-full border border-emerald-400/40 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-medium text-emerald-300">
+                      <span className="rounded-full border border-emerald-500/45 bg-emerald-100 px-2.5 py-0.5 text-[10px] font-medium text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-300">
                         {t('slugAvailable')}
                       </span>
                     )}
                     {slugCheck.state === 'owned' && (
-                      <span className="rounded-full border border-[#C8A24A]/50 bg-[#C8A24A]/15 px-2.5 py-0.5 text-[10px] font-medium text-[#F2D88F]">
+                      <span className="rounded-full border border-[#9A7622]/45 bg-[#FEF3C7] px-2.5 py-0.5 text-[10px] font-medium text-[#7D5E16] dark:border-[#C8A24A]/50 dark:bg-[#C8A24A]/15 dark:text-[#F2D88F]">
                         {t('slugOwnedByYou')}
                       </span>
                     )}
                     {slugCheck.state === 'taken' && (
-                      <span className="rounded-full border border-amber-400/45 bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-medium text-amber-200">
+                      <span className="rounded-full border border-amber-500/50 bg-amber-100 px-2.5 py-0.5 text-[10px] font-medium text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
                         {t('slugTaken')}
                       </span>
                     )}
@@ -2511,22 +2563,34 @@ function CreatorWizardInner() {
                     style={{
                       borderColor:
                         slugCheck.state === 'taken' || slugCheck.state === 'invalid'
-                          ? '#FBBF24'
+                          ? '#D97706'
                           : slugCheck.state === 'available' || slugCheck.state === 'owned'
-                            ? '#34D399'
-                            : 'rgba(200,162,74,0.45)',
+                            ? '#059669'
+                            : 'var(--border-subtle)',
                     }}
                   >
-                    <span className="pe-1 text-xs text-[var(--text-secondary)]">zari.bloomlite.com/i/</span>
+                    <span className="pe-1 text-xs" style={{ color: 'var(--text-secondary)' }}>{displayHost}/i/</span>
                     <input
                       type="text"
                       data-field="slug"
                       value={effectiveSlug}
+                      onCompositionStart={() => { isComposingRef.current = true; }}
+                      onCompositionEnd={(e) => {
+                        isComposingRef.current = false;
+                        setSlugTouched(true);
+                        setSlug(sanitizeSlugInput(e.currentTarget.value));
+                      }}
                       onChange={(e) => {
                         setSlugTouched(true);
-                        setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''));
+                        const raw = e.target.value;
+                        setSlug(
+                          isComposingRef.current
+                            ? raw.toLowerCase().replace(/[^a-z0-9-]/g, '')
+                            : sanitizeSlugInput(raw)
+                        );
                       }}
-                      className="min-h-[42px] flex-1 bg-transparent text-sm text-[var(--text-primary)] focus:outline-none"
+                      className="min-h-[42px] flex-1 bg-transparent text-sm focus:outline-none"
+                      style={{ color: 'var(--text-primary)' }}
                     />
                   </div>
                   {slugCheck.state === 'taken' && slugCheck.suggestion && (
@@ -2565,14 +2629,14 @@ function CreatorWizardInner() {
                 )}
 
                 {errorMsg && (
-                  <div className="flex flex-col gap-2.5 rounded-xl border border-amber-400/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-100">
-                    <p className="font-medium text-amber-200">{errorMsg}</p>
-                    {errorHint && <p className="text-[11px] leading-relaxed text-amber-100/80">{errorHint}</p>}
+                  <div className="flex flex-col gap-2.5 rounded-xl border border-amber-500/45 bg-amber-50 px-4 py-3 text-xs text-amber-950 dark:border-amber-400/35 dark:bg-amber-500/10 dark:text-amber-100">
+                    <p className="font-medium text-amber-900 dark:text-amber-200">{errorMsg}</p>
+                    {errorHint && <p className="text-[11px] leading-relaxed text-amber-900/80 dark:text-amber-100/80">{errorHint}</p>}
                     <div className="flex flex-wrap gap-2 pt-0.5">
                       <button
                         type="button"
                         onClick={() => void handleSaveDraft()}
-                        className="min-h-[36px] rounded-full border border-[#C8A24A]/60 px-3.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F2D88F]"
+                        className="min-h-[36px] rounded-full border border-[#9A7622] px-3.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7D5E16] dark:border-[#C8A24A]/60 dark:text-[#F2D88F]"
                       >
                         Retry Save
                       </button>
@@ -2580,7 +2644,7 @@ function CreatorWizardInner() {
                         href={`https://wa.me/?text=${encodeURIComponent(`Hi Zari Support, I need help saving/publishing /i/${effectiveSlug} (${hostNames}).`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-emerald-400/45 px-3.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-300"
+                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-emerald-600/50 px-3.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-800 dark:border-emerald-400/45 dark:text-emerald-300"
                       >
                         <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                         Support
@@ -2712,12 +2776,19 @@ function CreatorWizardInner() {
           dir="ltr"
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
         >
-          <div className="w-full max-w-sm rounded-2xl border border-[#C8A24A]/65 bg-[#111113] p-6 text-center text-[#FAF6F0] shadow-2xl">
-            <h2 className="font-serif text-2xl font-medium text-[#F2D88F]">Save as Draft?</h2>
-            <p className="mt-2 text-xs leading-relaxed text-stone-300">
+          <div
+            className="w-full max-w-sm rounded-2xl border p-6 text-center shadow-2xl"
+            style={{
+              borderColor: 'var(--accent-gold)',
+              backgroundColor: 'var(--bg-elevated)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            <h2 className="font-serif text-2xl font-medium" style={{ color: 'var(--portal-accent-strong)' }}>Save as Draft?</h2>
+            <p className="mt-2 text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
               You have unsaved invitation details. Save them as a draft so you can finish later from My Designs.
             </p>
-            {errorMsg && <p className="mt-2 text-xs text-red-400">{errorMsg}</p>}
+            {errorMsg && <p className="mt-2 text-xs text-rose-700 dark:text-rose-300">{errorMsg}</p>}
             <div className="mt-5 flex flex-col gap-2">
               <button
                 type="button"
@@ -2735,7 +2806,7 @@ function CreatorWizardInner() {
                   setPendingExitHref(null);
                   router.push(target);
                 }}
-                className="min-h-[44px] w-full rounded-full border border-red-400/45 px-4 text-xs font-medium uppercase tracking-[0.14em] text-red-300 hover:bg-red-500/10"
+                className="min-h-[44px] w-full rounded-full border border-rose-500/45 px-4 text-xs font-medium uppercase tracking-[0.14em] text-rose-700 hover:bg-rose-500/10 dark:text-rose-300"
               >
                 Discard &amp; Exit
               </button>
@@ -2743,7 +2814,8 @@ function CreatorWizardInner() {
                 type="button"
                 disabled={savingDraft}
                 onClick={() => setPendingExitHref(null)}
-                className="min-h-[40px] w-full rounded-full px-4 text-xs font-medium uppercase tracking-[0.14em] text-stone-300 hover:text-[#F2D88F]"
+                className="min-h-[40px] w-full rounded-full px-4 text-xs font-medium uppercase tracking-[0.14em]"
+                style={{ color: 'var(--text-secondary)' }}
               >
                 Keep Editing
               </button>

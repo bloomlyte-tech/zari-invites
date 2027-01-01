@@ -106,7 +106,7 @@ rules_version = '2';
 //   - amount: number (optional, > 0 and <= 1000000)
 //   - currency: string (optional) - 'INR' | 'USD' | 'AED' | 'GBP'
 //   - paymentMethod: string (optional) - 'upi_direct' | 'razorpay' | 'stripe'
-//   - utrNumber: string (optional, 6..32, alphanumeric/hyphen)
+//   - utrNumber: string (optional, strictly 12-digit numeric)
 //   - receiptUrl: string (optional, https:// only, max 2048)
 //   - reviewedBy: string (optional, admin only, 1..128)
 //   - createdAt: timestamp | ISO string (optional, immutable)
@@ -526,7 +526,7 @@ service cloud.firestore {
         (!('paymentMethod' in data) || data.paymentMethod in ['upi_direct', 'razorpay', 'stripe']) &&
         (!('utrNumber' in data) || (
           data.utrNumber is string &&
-          data.utrNumber.matches('^[A-Za-z0-9-]{6,32}$')
+          data.utrNumber.matches('^\\d{12}$')
         )) &&
         (!('receiptUrl' in data) || isValidHttpsUrl(data.receiptUrl)) &&
         (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() >= 1 && data.reviewedBy.size() <= 128)) &&
@@ -708,7 +708,11 @@ service cloud.firestore {
         && (isAdmin() || isValidInvitationOwnerUpdate(request.resource.data, resource.data))
         && isValidInvitation(request.resource.data);
 
-      allow delete: if isAdmin() || (isOwner(resource.data.ownerUid) && resource.data.get('status', '') == 'draft');
+      allow delete: if isAdmin() || (
+        isOwner(resource.data.ownerUid)
+        && resource.data.get('status', '') in ['draft', 'pending_payment']
+        && !(resource.data.get('paymentStatus', 'unpaid') in ['pending_verification', 'paid'])
+      );
 
       // Guest RSVPs: public create on published invitations; immutable; owner/admin read & delete.
       match /rsvps/{rsvpId} {
