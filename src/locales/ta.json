@@ -269,5 +269,14 @@
   "nextLabel": "அடுத்த",
   "jumpToRsvp": "RSVP-க்குச் செல்",
   "chapterProgressAnnouncement": "அத்தியாயம் {current} / {total}",
-  "monographPageLabel": "பக்கம்"
+  "monographPageLabel": "பக்கம்",
+  "passportLabel": "பாஸ்போர்ட் & பாஸ்",
+  "passportIssuedTo": "விருந்தினர்",
+  "distinguishedGuest": "சிறப்பு விருந்தினர்",
+  "visaStampsTitle": "நிகழ்வு விசா முத்திரைகள்",
+  "gateDirections": "நுழைவு வழி",
+  "boardingPassRsvp": "போர்டிங் பாஸ் RSVP",
+  "welcomeNoteNotAdded": "வரவேற்பு ஆடியோ சேர்க்கப்படவில்லை",
+  "linerNotesTitle": "லைனர் குறிப்புகள்",
+  "trackLabel": "டிராக்"
 }

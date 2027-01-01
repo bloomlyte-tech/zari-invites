@@ -14,6 +14,8 @@ import { ScrollStory } from './ScrollStory';
 import { PostEventView } from './PostEventView';
 import { StoryReelExperience } from './formats/StoryReelExperience';
 import { MonographFlipbookExperience } from './formats/MonographFlipbookExperience';
+import { PassportPassExperience } from './formats/PassportPassExperience';
+import { VinylPostcardExperience } from './formats/VinylPostcardExperience';
 import { FloatingDemoChrome } from './FloatingDemoChrome';
 import { sanitizeGuestName } from './GuestInteractions';
 import { RoyalTouchSparkles } from './experience/RoyalTouchSparkles';
@@ -153,6 +155,26 @@ export function InvitationExperience({
             dict={dict}
             prefersReduced={prefersReduced}
             initialBlessings={initialBlessings}
+            isDemo={isDemo}
+          />
+        ) : theme.id === 'destination-passport-pass' ? (
+          <PassportPassExperience
+            invitation={invitation}
+            theme={theme}
+            guestToName={guestToName}
+            locale={locale}
+            onLocaleChange={handleLocaleChange}
+            dict={dict}
+            isDemo={isDemo}
+          />
+        ) : theme.id === 'vinyl-voice-postcard' ? (
+          <VinylPostcardExperience
+            invitation={invitation}
+            theme={theme}
+            locale={locale}
+            onLocaleChange={handleLocaleChange}
+            dict={dict}
+            prefersReduced={prefersReduced}
             isDemo={isDemo}
           />
         ) : (

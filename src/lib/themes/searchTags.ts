@@ -210,6 +210,14 @@ export const TEMPLATE_SEARCH_TAGS: Record<string, string[]> = {
     'book', 'flipbook', 'monograph', 'editorial', 'magazine', 'christian',
     'catholic', 'minimal', 'secular only', 'concierge',
   ],
+  'destination-passport-pass': [
+    'destination', 'passport', 'boarding pass', 'travel', 'modern',
+    'secular only', 'concierge',
+  ],
+  'vinyl-voice-postcard': [
+    'audio', 'voice note', 'vinyl', 'music', 'postcard', 'vintage',
+    'modern', 'secular only', 'concierge',
+  ],
 };
 
 export function getTemplateSearchTags(themeId: string): string[] {

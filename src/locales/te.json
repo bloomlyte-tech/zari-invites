@@ -269,5 +269,14 @@
   "nextLabel": "తర్వాత",
   "jumpToRsvp": "RSVPకి వెళ్లండి",
   "chapterProgressAnnouncement": "అధ్యాయం {current} / {total}",
-  "monographPageLabel": "పేజీ"
+  "monographPageLabel": "పేజీ",
+  "passportLabel": "పాస్‌పోర్ట్ & పాస్",
+  "passportIssuedTo": "అతిథి",
+  "distinguishedGuest": "గౌరవ అతిథి",
+  "visaStampsTitle": "ఈవెంట్ వీసా స్టాంపులు",
+  "gateDirections": "గేట్ మార్గం",
+  "boardingPassRsvp": "బోర్డింగ్ పాస్ RSVP",
+  "welcomeNoteNotAdded": "స్వాగత ఆడియో జోడించలేదు",
+  "linerNotesTitle": "లైనర్ నోట్స్",
+  "trackLabel": "ట్రాక్"
 }

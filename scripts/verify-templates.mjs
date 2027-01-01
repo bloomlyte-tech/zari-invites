@@ -2,8 +2,8 @@
 /**
  * CR-44a: Automated Template Catalog & Visibility Verification Script.
  * Verifies: unique IDs, valid openingInteraction ('tap'|'hold'|'pull'|'slide'),
- * exact tier counts (FREE=11, CLASSIC=16, ROYAL=17, CONCIERGE=4, TOTAL=48),
- * DEFAULT_APP_SETTINGS.themeVisibility completeness (48/48), and absence of
+ * exact tier counts (FREE=11, CLASSIC=16, ROYAL=17, CONCIERGE=6, TOTAL=50),
+ * DEFAULT_APP_SETTINGS.themeVisibility completeness (50/50), and absence of
  * superseded palette-swap Concierge draft IDs.
  */
 import fs from 'node:fs';
@@ -12,7 +12,7 @@ import path from 'node:path';
 const ROOT = process.cwd();
 const VALID_TIERS = new Set(['free', 'classic', 'royal', 'concierge']);
 const VALID_INTERACTIONS = new Set(['tap', 'hold', 'pull', 'slide']);
-const EXPECTED = { free: 11, classic: 16, royal: 17, concierge: 4, total: 48 };
+const EXPECTED = { free: 11, classic: 16, royal: 17, concierge: 6, total: 50 };
 const SUPERSEDED_IDS = [
   'royal-darbar-concierge',
   'emerald-nikah-concierge',

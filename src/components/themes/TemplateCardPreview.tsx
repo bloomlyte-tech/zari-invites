@@ -315,6 +315,84 @@ export function TemplateCardPreview({
     );
   }
 
+  if (theme.id === 'destination-passport-pass') {
+    return (
+      <div
+        className="relative flex h-full w-full items-center justify-center overflow-hidden"
+        style={{
+          background: 'linear-gradient(160deg, #1B2D47 0%, #142136 58%, #0C1524 100%)',
+        }}
+      >
+        <svg viewBox="0 0 240 320" className="h-full w-full" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+          {/* Passport foil cover border */}
+          <rect x="20" y="18" width="200" height="284" rx="10" fill="none" stroke="#C8A24A" strokeWidth="1.4" opacity="0.85" />
+          <rect x="28" y="26" width="184" height="268" rx="6" fill="none" stroke="#C8A24A" strokeWidth="0.6" strokeDasharray="3 3" opacity="0.48" />
+          <text x="120" y="58" textAnchor="middle" fill="#C8A24A" fontSize="9.5" letterSpacing="4" fontFamily="sans-serif" fontWeight="700">
+            PASSPORT
+          </text>
+          {/* Geometric compass grid */}
+          <g transform="translate(120 132)" fill="none" stroke="#C8A24A">
+            <circle r="44" strokeWidth="1.2" opacity="0.85" />
+            <circle r="34" strokeWidth="0.7" strokeDasharray="2 3" opacity="0.55" />
+            <line x1="-44" y1="0" x2="44" y2="0" strokeWidth="0.6" opacity="0.4" />
+            <line x1="0" y1="-44" x2="0" y2="44" strokeWidth="0.6" opacity="0.4" />
+            <path d="M0 -34 L5 -5 L34 0 L5 5 L0 34 L-5 5 L-34 0 L-5 -5 Z" strokeWidth="1.1" fill="rgba(200,162,74,0.16)" />
+            <circle r="4" fill="#C8A24A" />
+          </g>
+          {/* Diagonal visa-stamp boarding stub */}
+          <g transform="translate(120 232) rotate(-7)">
+            <rect x="-74" y="-26" width="148" height="52" rx="4" fill="#F6F0E4" stroke="#9E4A36" strokeWidth="1.4" strokeDasharray="4 3" />
+            <text x="0" y="-6" textAnchor="middle" fill="#9E4A36" fontSize="7.5" letterSpacing="2.4" fontFamily="sans-serif" fontWeight="700">
+              BOARDING PASS
+            </text>
+            <text x="0" y="10" textAnchor="middle" fill="#142136" fontSize="11" letterSpacing="2" fontFamily="Georgia, serif">
+              RSVP · VISA
+            </text>
+          </g>
+        </svg>
+      </div>
+    );
+  }
+
+  if (theme.id === 'vinyl-voice-postcard') {
+    return (
+      <div
+        className="relative flex h-full w-full items-center justify-center overflow-hidden"
+        style={{
+          background: 'radial-gradient(circle at 60% 36%, #2B211E 0%, #1B1614 58%, #100D0C 100%)',
+        }}
+      >
+        <svg viewBox="0 0 240 320" className="h-full w-full" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+          {/* Brass disc peeking out from right of burgundy linen sleeve */}
+          <g transform="translate(162 152)">
+            <circle r="76" fill="#1B1614" stroke="#C8A24A" strokeWidth="1.6" />
+            <circle r="62" fill="none" stroke="#C8A24A" strokeWidth="0.6" opacity="0.28" />
+            <circle r="50" fill="none" stroke="#C8A24A" strokeWidth="0.6" opacity="0.28" />
+            <circle r="38" fill="none" stroke="#C8A24A" strokeWidth="0.6" opacity="0.34" />
+            <circle r="24" fill="#C8A24A" stroke="#F4ECE0" strokeWidth="0.9" />
+            <circle r="6" fill="#1B1614" />
+          </g>
+          {/* Matte deep burgundy sleeve */}
+          <rect x="20" y="64" width="142" height="176" rx="4" fill="#3B0D19" stroke="#C8A24A" strokeWidth="1.2" />
+          <rect x="28" y="72" width="126" height="160" rx="2" fill="none" stroke="#C8A24A" strokeWidth="0.6" opacity="0.45" />
+          <text x="91" y="106" textAnchor="middle" fill="#C8A24A" fontSize="7.5" letterSpacing="2.4" fontFamily="sans-serif" fontWeight="700">
+            SIDE A · 45 RPM
+          </text>
+          <text x="91" y="148" textAnchor="middle" fill="#F4ECE0" fontSize="14" letterSpacing="2.5" fontFamily="Georgia, serif">
+            LINER
+          </text>
+          <text x="91" y="168" textAnchor="middle" fill="#F4ECE0" fontSize="14" letterSpacing="2.5" fontFamily="Georgia, serif">
+            NOTES
+          </text>
+          <line x1="54" y1="190" x2="128" y2="190" stroke="#C8A24A" strokeWidth="0.8" opacity="0.6" />
+          <text x="91" y="210" textAnchor="middle" fill="#F2D88F" fontSize="7" letterSpacing="2" fontFamily="sans-serif">
+            VOICE POSTCARD
+          </text>
+        </svg>
+      </div>
+    );
+  }
+
   if (heroPlate) {
     return (
       <>

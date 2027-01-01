@@ -269,5 +269,14 @@
   "nextLabel": "ಮುಂದೆ",
   "jumpToRsvp": "RSVP ಗೆ ಹೋಗಿ",
   "chapterProgressAnnouncement": "ಅಧ್ಯಾಯ {current} / {total}",
-  "monographPageLabel": "ಪುಟ"
+  "monographPageLabel": "ಪುಟ",
+  "passportLabel": "ಪಾಸ್‌ಪೋರ್ಟ್ ಮತ್ತು ಪಾಸ್",
+  "passportIssuedTo": "ಅತಿಥಿ",
+  "distinguishedGuest": "ಗೌರವಾನ್ವಿತ ಅತಿಥಿ",
+  "visaStampsTitle": "ಕಾರ್ಯಕ್ರಮ ವೀಸಾ ಸ್ಟ್ಯಾಂಪ್‌ಗಳು",
+  "gateDirections": "ಗೇಟ್ ಮಾರ್ಗ",
+  "boardingPassRsvp": "ಬೋರ್ಡಿಂಗ್ ಪಾಸ್ RSVP",
+  "welcomeNoteNotAdded": "ಸ್ವಾಗತ ಆಡಿಯೋ ಸೇರಿಸಲಾಗಿಲ್ಲ",
+  "linerNotesTitle": "ಲೈನರ್ ನೋಟ್ಸ್",
+  "trackLabel": "ಟ್ರ್ಯಾಕ್"
 }

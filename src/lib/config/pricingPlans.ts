@@ -88,14 +88,14 @@ export const PRICING_PLANS: PricingPlanDefinition[] = [
     upgradeTagline: 'Done-For-You styling & Concierge Studio Editions',
     demoSlug: 'courtyard-lantern-atelier',
     features: [
-      'Everything in Royal + Concierge Studio Editions',
+      '44 base + 6 Concierge Studio Editions = 50 templates',
       'First draft typically within 24h after brief confirmation',
       '2 consolidated feedback rounds · Ops-managed pause while awaiting host reply',
       'Voice Welcome Note, Custom Monogram & External Photo Album',
       'Refundable prior to first content pass · 1-year validity',
     ],
     upgradeHighlights: [
-      'Everything in Royal + Concierge Studio Editions',
+      '44 base + 6 Concierge Studio Editions = 50 templates',
       'First draft typically within 24h after brief confirmation',
       '2 consolidated feedback rounds',
       'Ops-managed pause while awaiting host reply',

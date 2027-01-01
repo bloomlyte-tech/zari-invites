@@ -269,5 +269,14 @@
   "nextLabel": "اگلا",
   "jumpToRsvp": "RSVP پر جائیں",
   "chapterProgressAnnouncement": "باب {current} از {total}",
-  "monographPageLabel": "صفحہ"
+  "monographPageLabel": "صفحہ",
+  "passportLabel": "پاسپورٹ اور پاس",
+  "passportIssuedTo": "مہمان",
+  "distinguishedGuest": "معزز مہمان",
+  "visaStampsTitle": "تقریب ویزا اسٹیمپس",
+  "gateDirections": "گیٹ کا راستہ",
+  "boardingPassRsvp": "بورڈنگ پاس RSVP",
+  "welcomeNoteNotAdded": "خوش آمدید آڈیو شامل نہیں",
+  "linerNotesTitle": "لائنر نوٹس",
+  "trackLabel": "ٹریک"
 }

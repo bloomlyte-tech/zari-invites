@@ -269,5 +269,14 @@
   "nextLabel": "अगला",
   "jumpToRsvp": "RSVP पर जाएँ",
   "chapterProgressAnnouncement": "अध्याय {current} / {total}",
-  "monographPageLabel": "पृष्ठ"
+  "monographPageLabel": "पृष्ठ",
+  "passportLabel": "पासपोर्ट व पास",
+  "passportIssuedTo": "अतिथि",
+  "distinguishedGuest": "सम्मानित अतिथि",
+  "visaStampsTitle": "कार्यक्रम वीज़ा स्टैम्प",
+  "gateDirections": "गेट मार्ग",
+  "boardingPassRsvp": "बोर्डिंग पास RSVP",
+  "welcomeNoteNotAdded": "स्वागत ऑडियो जोड़ा नहीं गया",
+  "linerNotesTitle": "लाइनर नोट्स",
+  "trackLabel": "ट्रैक"
 }

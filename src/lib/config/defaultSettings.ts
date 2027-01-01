@@ -123,6 +123,8 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
     'grand-premiere-gala': true,
     'story-reel-premiere': true,
     'monograph-spread-folio': true,
+    'destination-passport-pass': true,
+    'vinyl-voice-postcard': true,
   },
   upiConfig: {
     pa: '',

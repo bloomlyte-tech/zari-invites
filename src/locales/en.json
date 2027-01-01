@@ -269,5 +269,14 @@
   "nextLabel": "Next",
   "jumpToRsvp": "Jump to RSVP",
   "chapterProgressAnnouncement": "Chapter {current} of {total}",
-  "monographPageLabel": "Page"
+  "monographPageLabel": "Page",
+  "passportLabel": "Passport & Pass",
+  "passportIssuedTo": "Issued To",
+  "distinguishedGuest": "Distinguished Guest",
+  "visaStampsTitle": "Event Visa Stamps",
+  "gateDirections": "Gate Directions",
+  "boardingPassRsvp": "Boarding Pass RSVP",
+  "welcomeNoteNotAdded": "Welcome note not added",
+  "linerNotesTitle": "Liner Notes",
+  "trackLabel": "Track"
 }
