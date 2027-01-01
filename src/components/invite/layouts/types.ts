@@ -1,4 +1,4 @@
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import type { Invitation, SubEvent } from '@/types/invitation';
 import type { ThemeConfig } from '@/lib/themes/registry';
 import type { PlanCapabilities } from '@/lib/config/planFeatures';
@@ -65,6 +65,7 @@ export interface InnerLayoutProps {
   getGoogleCalendarUrl: (ev: SubEvent) => string;
   onDownloadIcs: (ev: SubEvent) => void;
   skipInlineEvents?: boolean;
+  afterCountdownSlot?: ReactNode;
   formatDate: (dateIso: string) => string;
   blessings: BlessingItem[];
   isDemo: boolean;

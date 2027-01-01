@@ -198,5 +198,12 @@
   "triviaWarmWrong": "దగ్గరలోనే! ఏదేమైనా అది మనల్ని ఇక్కడికి తెచ్చింది.",
   "triviaRight": "మీకు మా గురించి బాగా తెలుసు!",
   "gestureSwipeUntie": "విప్పడానికి స్వైప్ చేయండి",
-  "gestureTapUnseal": "తెరవడానికి ట్యాప్ చేయండి"
+  "gestureTapUnseal": "తెరవడానికి ట్యాప్ చేయండి",
+  "holdOrTapToOpen": "నొక్కి పట్టుకోండి లేదా ట్యాప్ చేయండి",
+  "jumpTo": "వెళ్ళండి",
+  "autoFillPrintedCard": "ముద్రిత కార్డ్ నుండి ఆటో-ఫిల్",
+  "importJson": "JSON దిగుమతి",
+  "copyAiPrompt": "AI ప్రాంప్ట్ కాపీ చేయండి",
+  "applyAllDetails": "అన్ని వివరాలు వర్తింపజేయండి",
+  "aiCardScanner": "AI కార్డ్ స్కానర్"
 }

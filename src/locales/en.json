@@ -198,5 +198,12 @@
   "triviaWarmWrong": "Close! Either way, it led us here.",
   "triviaRight": "You know us well!",
   "gestureSwipeUntie": "Swipe to Untie",
-  "gestureTapUnseal": "Tap to Unseal"
+  "gestureTapUnseal": "Tap to Unseal",
+  "holdOrTapToOpen": "Hold or Tap to Open",
+  "jumpTo": "Jump to",
+  "autoFillPrintedCard": "Auto-Fill from Printed Card",
+  "importJson": "Import JSON",
+  "copyAiPrompt": "Copy AI Prompt",
+  "applyAllDetails": "Apply All Details",
+  "aiCardScanner": "AI Card Scanner"
 }

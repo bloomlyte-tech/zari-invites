@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion, AnimatePresence } from 'motion/react';
 import confetti from 'canvas-confetti';
-import { ArrowDown, ArrowUp, MoveHorizontal, RotateCw, Volume2, VolumeX, Wind } from 'lucide-react';
+import { ArrowDown, MoveHorizontal, RotateCw, Volume2, VolumeX, Wind } from 'lucide-react';
 import type { OpeningStyle, SacredHeader } from '@/types/invitation';
 import type { ThemeConfig } from '@/lib/themes/registry';
 import type { Dictionary } from '@/lib/i18n';
@@ -251,11 +251,8 @@ export function OpeningStage({
     if (openingStyle === 'royal-scroll') {
       return { kind: 'unroll' as const, label: dict.gestureUnroll || 'Pull Down to Unroll' };
     }
-    if (openingStyle === 'wax-envelope') {
-      return { kind: 'hold' as const, label: dict.gestureHoldSeal || 'Press & Hold or Tap to Break Seal' };
-    }
-    if (openingStyle === 'ogee-folio' || openingStyle === 'seam-glow-envelope') {
-      return { kind: 'hold' as const, label: dict.gestureTapUnseal || 'Tap to Unseal' };
+    if (openingStyle === 'wax-envelope' || openingStyle === 'ogee-folio' || openingStyle === 'seam-glow-envelope') {
+      return { kind: 'hold' as const, label: dict.holdOrTapToOpen || 'Hold or Tap to Open' };
     }
     if (openingStyle === 'blow-reveal') {
       return { kind: 'blow' as const, label: dict.gestureBlowSwipe || 'Blow or Wipe to Reveal' };
@@ -405,19 +402,20 @@ export function OpeningStage({
           className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden"
           style={{ backgroundColor: animating ? 'transparent' : palette.backdrop }}
         >
-          {/* Ambient chime toggle */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleSound();
-            }}
-            aria-label={soundEnabled ? dict.soundOn : dict.soundOff}
-            className="absolute right-4 top-4 z-50 inline-flex min-h-[44px] min-w-[44px] touch-manipulation items-center justify-center gap-1.5 rounded-full border border-amber-300/20 bg-black/45 px-3 text-[10px] uppercase tracking-[0.16em] text-amber-200 backdrop-blur-md transition-colors hover:bg-black/60"
-          >
-            {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-            <span className="hidden sm:inline">{soundEnabled ? dict.soundOn : dict.soundOff}</span>
-          </button>
+          {/* Ambient chime toggle — strictly hidden once opening starts so only 1 mute toggle exists (BUG-14B) */}
+          {!animating && !isOpen && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleSound();
+              }}
+              aria-label={soundEnabled ? dict.soundOn : dict.soundOff}
+              className="absolute right-4 top-4 z-50 inline-flex h-10 w-10 touch-manipulation items-center justify-center rounded-full border border-amber-300/25 bg-black/50 text-amber-100 backdrop-blur-md transition-colors hover:bg-black/70"
+            >
+              {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+            </button>
+          )}
 
           {/* Centered mobile-first 3D perspective stage — tactile gesture + tap fallback (CR-25) */}
           <div

@@ -154,8 +154,9 @@ export function CelestialNocturneLayout(props: InnerLayoutProps) {
       </section>
 
       {/* 3. Alternating Left/Right Constellation Timeline (hidden when CR-34 deck renders) */}
+      {props.afterCountdownSlot}
       {!props.skipInlineEvents && (
-      <section id="chapter-events" className="px-5 py-12">
+      <section id="chapter-events" className="scroll-mt-20 px-5 py-12">
         <p className="mb-8 text-center font-sans text-[10px] font-semibold uppercase tracking-[0.28em]" style={{ color: palette.accent }}>
           {dict.events}
         </p>
@@ -218,7 +219,7 @@ export function CelestialNocturneLayout(props: InnerLayoutProps) {
       </section>
       )}
 
-      {capabilities.oneTapBlessings && <OneTapBlessings slug={invitation.slug} isDemo={isDemo} palette={palette} dict={dict} />}
+      {capabilities.oneTapBlessings && <OneTapBlessings slug={invitation.slug} isDemo={isDemo} palette={palette} dict={dict} tradition={theme.tradition} />}
       {capabilities.storyTimeline && <StoryTimeline milestones={invitation.storyMilestones} palette={palette} dict={dict} />}
 
       {((capabilities.dayNightSlider && invitation.interactiveExtras.dayNightSlider) ||

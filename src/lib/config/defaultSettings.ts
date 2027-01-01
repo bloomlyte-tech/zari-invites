@@ -12,6 +12,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   },
   aiEnabled: false,
   aiStylizerEnabled: false,
+  aiCardScannerEnabled: true,
   placesAutocompleteEnabled: true,
   pricing: {
     INR: { symbol: '₹', free: 0, classic: 399, royal: 599, concierge: 999 },

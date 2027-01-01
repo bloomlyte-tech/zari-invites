@@ -7,7 +7,7 @@ import { useReducedMotion } from 'motion/react';
 import confetti from 'canvas-confetti';
 import { RotateCcw, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import { buildGoogleCalendarUrl, downloadIcsFile } from '@/lib/calendar';
-import { RightProgressRail } from './RightProgressRail';
+import { TopJumpChip } from './TopJumpChip';
 import type { Invitation, SubEvent } from '@/types/invitation';
 import type { ThemeConfig } from '@/lib/themes/registry';
 import type { PlanCapabilities } from '@/lib/config/planFeatures';
@@ -46,6 +46,7 @@ interface ScrollStoryProps {
   onToggleSound: () => void;
   initialBlessings?: BlessingItem[];
   isDemo?: boolean;
+  isOpen?: boolean;
   crackersTrigger?: number;
 }
 
@@ -115,6 +116,7 @@ export function ScrollStory({
   onToggleSound,
   initialBlessings = [],
   isDemo = false,
+  isOpen = true,
   crackersTrigger = 0,
 }: ScrollStoryProps) {
   const { palette } = theme;
@@ -265,6 +267,61 @@ export function ScrollStory({
   const showcaseConfig = useMemo(() => getRevealShowcaseConfig(theme.id), [theme.id]);
   const miniGameConfig = useMemo(() => getMiniGameConfig(theme.id), [theme.id]);
 
+  const afterCountdownSlot =
+    miniGameConfig || (showcaseConfig && primaryEvent) || showcaseConfig ? (
+      <>
+        {miniGameConfig && (
+          <MiniGameModule
+            kind={miniGameConfig.kind}
+            slug={invitation.slug}
+            hostNames={displayInvite.hostNames}
+            primaryEvent={primaryEvent}
+            subEvents={displayInvite.subEvents}
+            palette={palette}
+            dict={dict}
+            prefersReduced={prefersReduced}
+            formatDate={(dateIso) => formatEventDate(dateIso, locale)}
+            getDirectionsUrl={getDirectionsUrl}
+            storyHighlight={displayInvite.storyMilestones?.[0]?.note}
+            secretHint={displayInvite.interactiveExtras.scratchCardText}
+            trivia={{
+              question: displayInvite.interactiveExtras.triviaQuestion,
+              options: displayInvite.interactiveExtras.triviaOptions,
+              correctIndex: displayInvite.interactiveExtras.triviaCorrectIndex,
+            }}
+            customMonogram={displayInvite.customMonogram}
+          />
+        )}
+        {showcaseConfig && primaryEvent && (
+          <DateRevealModule
+            kind={showcaseConfig.dateReveal}
+            dateIso={primaryEvent.dateIso}
+            formattedDate={formatEventDate(primaryEvent.dateIso, locale)}
+            startTime={primaryEvent.startTime}
+            palette={palette}
+            dict={dict}
+            prefersReduced={prefersReduced}
+            onAddToCalendar={() =>
+              window.open(buildGoogleCalendarUrl(invitation, primaryEvent), '_blank', 'noopener,noreferrer')
+            }
+          />
+        )}
+        {showcaseConfig && (
+          <EventsShowcaseModule
+            config={showcaseConfig}
+            subEvents={displayInvite.subEvents}
+            palette={palette}
+            dict={dict}
+            prefersReduced={prefersReduced}
+            formatDate={(dateIso) => formatEventDate(dateIso, locale)}
+            getDirectionsUrl={getDirectionsUrl}
+            getGoogleCalendarUrl={(ev) => buildGoogleCalendarUrl(invitation, ev)}
+            onDownloadIcs={(ev) => downloadIcs(invitation, ev)}
+          />
+        )}
+      </>
+    ) : undefined;
+
   const layoutProps: InnerLayoutProps = {
     invitation: displayInvite,
     theme,
@@ -283,6 +340,7 @@ export function ScrollStory({
     getGoogleCalendarUrl: (ev) => buildGoogleCalendarUrl(invitation, ev),
     onDownloadIcs: (ev) => downloadIcs(invitation, ev),
     skipInlineEvents: Boolean(showcaseConfig),
+    afterCountdownSlot,
     formatDate: (dateIso) => formatEventDate(dateIso, locale),
     blessings,
     isDemo,
@@ -337,8 +395,13 @@ export function ScrollStory({
           />
         )}
 
-        {/* Top utility controls — strictly LTR chrome; clears top-left demo back chevron cleanly (BUG-13B) */}
-        <header dir="ltr" className={`relative z-20 flex items-center justify-between gap-2 pt-3 ${isDemo ? 'pl-14 pr-4' : 'px-5 pt-5'}`}>
+        {/* Top sticky bar — strictly LTR, single Mute toggle (BUG-14B), compact Jump to chip (BUG-14A) */}
+        <header
+          dir="ltr"
+          className={`sticky top-0 z-30 flex items-center justify-between gap-2 py-2.5 backdrop-blur-sm ${
+            isDemo ? 'pl-14 pr-4' : 'px-4'
+          }`}
+        >
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -348,15 +411,29 @@ export function ScrollStory({
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
             </button>
-            <button
-              type="button"
-              onClick={onToggleSound}
-              aria-label={soundEnabled ? dict.soundOn : dict.soundOff}
-              className="inline-flex h-10 w-10 touch-manipulation items-center justify-center rounded-full border border-amber-300/25 bg-black/50 text-amber-100 backdrop-blur-md transition-colors hover:bg-black/70"
-            >
-              {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-            </button>
+            {isOpen && (
+              <button
+                type="button"
+                onClick={onToggleSound}
+                aria-label={soundEnabled ? dict.soundOn : dict.soundOff}
+                className="inline-flex h-10 w-10 touch-manipulation items-center justify-center rounded-full border border-amber-300/25 bg-black/50 text-amber-100 backdrop-blur-md transition-colors hover:bg-black/70"
+              >
+                {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+              </button>
+            )}
           </div>
+
+          {supportsChapters && (
+            <TopJumpChip
+              jumpLabel={dict.jumpTo || 'Jump to'}
+              sections={[
+                { id: 'cover', label: dict.chapterCover },
+                { id: 'events', label: dict.chapterEvents },
+                { id: 'extras', label: dict.chapterExtras },
+                { id: 'rsvp', label: dict.chapterRsvp },
+              ]}
+            />
+          )}
 
           <LanguageSwitcher
             value={locale}
@@ -388,7 +465,7 @@ export function ScrollStory({
         )}
 
         {/* Translated invitation content flows RTL for Urdu while chrome remains LTR */}
-        <div id="chapter-cover" dir={dir}>
+        <div id="chapter-cover" className="scroll-mt-20" dir={dir}>
           {/* Opt-in 2.5D Full-Bleed Depth Parallax Hero */}
           {theme.experience.heroMode === 'fullbleed-parallax' && (
             <DepthParallaxHero
@@ -401,62 +478,7 @@ export function ScrollStory({
             />
           )}
 
-          {/* Opt-in CR-35 Mini-Game Module — placed in Cover / Date reveal slot (CR-37C) */}
-          {miniGameConfig && (
-            <MiniGameModule
-              kind={miniGameConfig.kind}
-              slug={invitation.slug}
-              hostNames={displayInvite.hostNames}
-              primaryEvent={primaryEvent}
-              subEvents={displayInvite.subEvents}
-              palette={palette}
-              dict={dict}
-              prefersReduced={prefersReduced}
-              formatDate={(dateIso) => formatEventDate(dateIso, locale)}
-              getDirectionsUrl={getDirectionsUrl}
-              storyHighlight={displayInvite.storyMilestones?.[0]?.note}
-              secretHint={displayInvite.interactiveExtras.scratchCardText}
-              trivia={{
-                question: displayInvite.interactiveExtras.triviaQuestion,
-                options: displayInvite.interactiveExtras.triviaOptions,
-                correctIndex: displayInvite.interactiveExtras.triviaCorrectIndex,
-              }}
-              customMonogram={displayInvite.customMonogram}
-            />
-          )}
-
-          {/* Opt-in CR-34 Tactile Date Reveal (6 Royal + 4 Classic templates only) */}
-          {showcaseConfig && primaryEvent && (
-            <DateRevealModule
-              kind={showcaseConfig.dateReveal}
-              dateIso={primaryEvent.dateIso}
-              formattedDate={formatEventDate(primaryEvent.dateIso, locale)}
-              startTime={primaryEvent.startTime}
-              palette={palette}
-              dict={dict}
-              prefersReduced={prefersReduced}
-              onAddToCalendar={() =>
-                window.open(buildGoogleCalendarUrl(invitation, primaryEvent), '_blank', 'noopener,noreferrer')
-              }
-            />
-          )}
-
-          {/* Opt-in CR-34 Events Showcase, Spotlight Finale & Mini Route Card */}
-          {showcaseConfig && (
-            <EventsShowcaseModule
-              config={showcaseConfig}
-              subEvents={displayInvite.subEvents}
-              palette={palette}
-              dict={dict}
-              prefersReduced={prefersReduced}
-              formatDate={(dateIso) => formatEventDate(dateIso, locale)}
-              getDirectionsUrl={getDirectionsUrl}
-              getGoogleCalendarUrl={(ev) => buildGoogleCalendarUrl(invitation, ev)}
-              onDownloadIcs={(ev) => downloadIcs(invitation, ev)}
-            />
-          )}
-
-          {/* Dispatched Inner Layout Archetype (6 distinct editorial architectures) */}
+          {/* Dispatched Inner Layout Archetype — Hero + Countdown ALWAYS first, then afterCountdownSlot */}
           {theme.innerLayout === 'arch-sanctuary' && <ArchSanctuaryLayout {...layoutProps} />}
           {theme.innerLayout === 'silk-folio' && <SilkFolioLayout {...layoutProps} />}
           {theme.innerLayout === 'courtyard-mosaic' && <CourtyardMosaicLayout {...layoutProps} />}
@@ -483,19 +505,6 @@ export function ScrollStory({
           triggerKey={crackersTrigger + localCrackers}
           enabled={Boolean(invitation.interactiveExtras.festiveCrackersEnabled)}
         />
-
-        {/* Minimalist right-edge progress rail replacing bottom Chapter Dock (CR-37B) */}
-        {supportsChapters && (
-          <RightProgressRail
-            accentColor={palette.accent}
-            sections={[
-              { id: 'cover', label: dict.chapterCover },
-              { id: 'events', label: dict.chapterEvents },
-              { id: 'extras', label: dict.chapterExtras },
-              { id: 'rsvp', label: dict.chapterRsvp },
-            ]}
-          />
-        )}
 
         {/* Closing Demo Conversion Card (CR-37A) */}
         {isDemo && (

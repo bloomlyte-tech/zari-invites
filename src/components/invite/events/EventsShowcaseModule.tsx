@@ -34,39 +34,56 @@ export function EventsShowcaseModule({
 }: EventsShowcaseModuleProps) {
   if (!subEvents.length) return null;
   const finaleEvent = subEvents[subEvents.length - 1];
+  const isSingleEvent = subEvents.length === 1;
 
   return (
-    <div id="chapter-showcase" className="relative z-10 pb-2">
-      {config.eventsMode === 'tint-carousel' ? (
-        <TintCarouselEvents
-          subEvents={subEvents}
-          palette={palette}
-          dict={dict}
-          formatDate={formatDate}
-          getGoogleCalendarUrl={getGoogleCalendarUrl}
-          onDownloadIcs={onDownloadIcs}
-        />
+    <div id="chapter-showcase" className="relative z-10 scroll-mt-20 pb-2">
+      {/* BUG-14B: For single-event invites, render only the spotlight card once (never duplicate in carousel) */}
+      {isSingleEvent && finaleEvent ? (
+        <div id="chapter-events" className="scroll-mt-20">
+          <SpotlightFinaleCard
+            event={finaleEvent}
+            palette={palette}
+            dict={dict}
+            formatDate={formatDate}
+            getGoogleCalendarUrl={getGoogleCalendarUrl}
+            onDownloadIcs={onDownloadIcs}
+          />
+        </div>
       ) : (
-        <ThreadSpineEvents
-          subEvents={subEvents}
-          palette={palette}
-          dict={dict}
-          prefersReduced={prefersReduced}
-          formatDate={formatDate}
-          getGoogleCalendarUrl={getGoogleCalendarUrl}
-          onDownloadIcs={onDownloadIcs}
-        />
-      )}
+        <>
+          {config.eventsMode === 'tint-carousel' ? (
+            <TintCarouselEvents
+              subEvents={subEvents}
+              palette={palette}
+              dict={dict}
+              formatDate={formatDate}
+              getGoogleCalendarUrl={getGoogleCalendarUrl}
+              onDownloadIcs={onDownloadIcs}
+            />
+          ) : (
+            <ThreadSpineEvents
+              subEvents={subEvents}
+              palette={palette}
+              dict={dict}
+              prefersReduced={prefersReduced}
+              formatDate={formatDate}
+              getGoogleCalendarUrl={getGoogleCalendarUrl}
+              onDownloadIcs={onDownloadIcs}
+            />
+          )}
 
-      {config.showSpotlightFinale && finaleEvent && (
-        <SpotlightFinaleCard
-          event={finaleEvent}
-          palette={palette}
-          dict={dict}
-          formatDate={formatDate}
-          getGoogleCalendarUrl={getGoogleCalendarUrl}
-          onDownloadIcs={onDownloadIcs}
-        />
+          {config.showSpotlightFinale && finaleEvent && (
+            <SpotlightFinaleCard
+              event={finaleEvent}
+              palette={palette}
+              dict={dict}
+              formatDate={formatDate}
+              getGoogleCalendarUrl={getGoogleCalendarUrl}
+              onDownloadIcs={onDownloadIcs}
+            />
+          )}
+        </>
       )}
 
       {config.showMiniRoute && finaleEvent && (

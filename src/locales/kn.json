@@ -198,5 +198,12 @@
   "triviaWarmWrong": "ಹತ್ತಿರದಲ್ಲಿ! ಏನೇ ಆಗಲಿ, ಅದು ನಮ್ಮನ್ನು ಇಲ್ಲಿಗೆ ಕರೆತಂದಿತು.",
   "triviaRight": "ನಿಮಗೆ ನಾವು ಚೆನ್ನಾಗಿ ಗೊತ್ತು!",
   "gestureSwipeUntie": "ಬಿಚ್ಚಲು ಸ್ವೈಪ್ ಮಾಡಿ",
-  "gestureTapUnseal": "ತೆರೆಯಲು ಟ್ಯಾಪ್ ಮಾಡಿ"
+  "gestureTapUnseal": "ತೆರೆಯಲು ಟ್ಯಾಪ್ ಮಾಡಿ",
+  "holdOrTapToOpen": "ಒತ್ತಿ ಹಿಡಿಯಿರಿ ಅಥವಾ ಟ್ಯಾಪ್ ಮಾಡಿ",
+  "jumpTo": "ಹೋಗಿ",
+  "autoFillPrintedCard": "ಮುದ್ರಿತ ಕಾರ್ಡ್‌ನಿಂದ ಸ್ವಯಂ ಭರ್ತಿ",
+  "importJson": "JSON ಆಮದು ಮಾಡಿ",
+  "copyAiPrompt": "AI ಪ್ರಾಂಪ್ಟ್ ಕಾಪಿ ಮಾಡಿ",
+  "applyAllDetails": "ಎಲ್ಲಾ ವಿವರಗಳನ್ನು ಅನ್ವಯಿಸಿ",
+  "aiCardScanner": "AI ಕಾರ್ಡ್ ಸ್ಕ್ಯಾನರ್"
 }

@@ -198,5 +198,12 @@
   "triviaWarmWrong": "قریب تھے! خیر، ہر راستہ ہمیں یہیں لایا۔",
   "triviaRight": "آپ ہمیں خوب جانتے ہیں!",
   "gestureSwipeUntie": "کھولنے کے لیے سوائپ کریں",
-  "gestureTapUnseal": "کھولنے کے لیے ٹیپ کریں"
+  "gestureTapUnseal": "کھولنے کے لیے ٹیپ کریں",
+  "holdOrTapToOpen": "دبا کر رکھیں یا ٹیپ کریں",
+  "jumpTo": "جائیں",
+  "autoFillPrintedCard": "مطبوعہ کارڈ سے خودکار بھریں",
+  "importJson": "JSON درآمد کریں",
+  "copyAiPrompt": "AI پرامپٹ کاپی کریں",
+  "applyAllDetails": "تمام تفصیلات لاگو کریں",
+  "aiCardScanner": "AI کارڈ اسکینر"
 }

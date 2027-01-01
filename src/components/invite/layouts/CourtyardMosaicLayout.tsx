@@ -324,6 +324,7 @@ export function CourtyardMosaicLayout(props: InnerLayoutProps) {
       )}
 
       {/* 2. EVENTS — Scalloped Mughal Arch Cards / Postcard Stack (hidden when CR-34 deck renders) */}
+      {props.afterCountdownSlot}
       {showEvents && !props.skipInlineEvents && (
         <section id="chapter-events" className={`relative z-10 flex flex-col gap-5 px-5 py-8 ${panelMinH}`}>
           <p className="text-center font-sans text-[10px] font-semibold uppercase tracking-[0.26em]" style={{ color: palette.accent }}>
@@ -414,7 +415,7 @@ export function CourtyardMosaicLayout(props: InnerLayoutProps) {
       {/* 3. EXTRAS — Blessings, Story, Ambience, Scratch, Gallery */}
       {showExtras && (
         <div id="chapter-extras" className={`relative z-10 flex flex-col ${panelMinH}`}>
-          {capabilities.oneTapBlessings && <OneTapBlessings slug={invitation.slug} isDemo={isDemo} palette={palette} dict={dict} />}
+          {capabilities.oneTapBlessings && <OneTapBlessings slug={invitation.slug} isDemo={isDemo} palette={palette} dict={dict} tradition={theme.tradition} />}
           {capabilities.storyTimeline && <StoryTimeline milestones={invitation.storyMilestones} palette={palette} dict={dict} />}
 
           {((capabilities.dayNightSlider && invitation.interactiveExtras.dayNightSlider) ||

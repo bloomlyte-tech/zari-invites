@@ -110,6 +110,7 @@ export function InvitationExperience({
           onToggleSound={() => setSoundEnabled((prev) => !prev)}
           initialBlessings={initialBlessings}
           isDemo={isDemo}
+          isOpen={isOpen}
           crackersTrigger={crackersTrigger}
         />
       </div>

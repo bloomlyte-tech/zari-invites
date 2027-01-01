@@ -1,7 +1,8 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { Check, FileUp, Sparkles, X } from 'lucide-react';
+import { z } from 'zod';
+import { Check, Copy, ExternalLink, FileJson, FileUp, Sparkles, Upload, X } from 'lucide-react';
 import { ZariLoader } from '@/components/brand/ZariLoader';
 
 export interface ParsedCardData {
@@ -10,66 +11,212 @@ export interface ParsedCardData {
   eventType?: string;
   headline?: string;
   city?: string;
+  timezone?: string;
   venue?: string;
   date?: string;
   time?: string;
+  scratchNote?: string;
+  rsvpNote?: string;
   events?: Array<{
     title?: string;
     date?: string;
     time?: string;
+    venueName?: string;
     venue?: string;
+    address?: string;
+    dressCode?: string;
   }>;
 }
 
+const optStr = (max: number) =>
+  z.preprocess(
+    (v) => (v === null || v === undefined ? '' : String(v).trim()),
+    z.string().max(max)
+  );
+
+const ImportJsonSchema = z.object({
+  brideName: optStr(100).optional().default(''),
+  groomName: optStr(100).optional().default(''),
+  eventType: optStr(80).optional().default(''),
+  headline: optStr(240).optional().default(''),
+  city: optStr(120).optional().default(''),
+  timezone: optStr(64).optional().default(''),
+  venue: optStr(180).optional().default(''),
+  date: optStr(40).optional().default(''),
+  time: optStr(24).optional().default(''),
+  scratchNote: optStr(180).optional().default(''),
+  rsvpNote: optStr(240).optional().default(''),
+  events: z
+    .array(
+      z.object({
+        title: optStr(120).optional().default(''),
+        date: optStr(40).optional().default(''),
+        time: optStr(24).optional().default(''),
+        venueName: optStr(180).optional().default(''),
+        venue: optStr(180).optional().default(''),
+        address: optStr(300).optional().default(''),
+        dressCode: optStr(120).optional().default(''),
+      })
+    )
+    .max(12)
+    .optional()
+    .default([]),
+});
+
+const EXTERNAL_AI_PROMPT = `Inspect the uploaded wedding / celebration invitation card photo(s) and output ONLY valid JSON (no markdown, no explanation) matching this exact schema:
+{
+  "brideName": "",
+  "groomName": "",
+  "headline": "",
+  "city": "",
+  "timezone": "Asia/Kolkata",
+  "events": [
+    {
+      "title": "",
+      "date": "YYYY-MM-DD",
+      "time": "HH:MM",
+      "venueName": "",
+      "address": "",
+      "dressCode": ""
+    }
+  ],
+  "scratchNote": "",
+  "rsvpNote": ""
+}
+Use "" for any field not clearly printed. Do not invent verses or missing facts.`;
+
+const EXTERNAL_APPS = [
+  { id: 'gemini', name: 'Gemini', url: 'https://gemini.google.com/app' },
+  { id: 'chatgpt', name: 'ChatGPT', url: 'https://chatgpt.com/' },
+  { id: 'claude', name: 'Claude', url: 'https://claude.ai/new' },
+] as const;
+
+const MAX_FILES = 3;
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+
 interface CardReaderBoxProps {
+  aiScannerEnabled?: boolean;
   getIdToken: () => Promise<string | null>;
   onSignInPrompt: () => Promise<void>;
   onApply: (data: ParsedCardData) => void;
 }
 
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
-const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+interface QueuedFile {
+  id: string;
+  file: File;
+  previewUrl: string | null;
+}
+
+async function compressImageForVercel(file: File): Promise<File> {
+  if (file.type === 'application/pdf' || file.size < 700 * 1024) return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const maxDim = 1440;
+    const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+    const w = Math.max(1, Math.round(bitmap.width * scale));
+    const h = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return file;
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, 'image/webp', 0.82)
+    );
+    if (!blob) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, '.webp'), {
+      type: 'image/webp',
+    });
+  } catch {
+    return file;
+  }
+}
+
+function stripMarkdownFences(raw: string): string {
+  const trimmed = raw.trim();
+  const m = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(trimmed);
+  return m ? m[1].trim() : trimmed;
+}
 
 /**
- * 5MB Printed Marriage Card AI Reader Dropzone (CR-20).
- * Validates JPG/PNG/WebP/PDF <= 5MB client-side + server-side via `/api/parse-card`.
- * Never silently overwrites existing user edits — shows Review chips + Apply / Dismiss.
+ * CR-38A + CR-38B:
+ * - Tab 1: Multi-image AI Card Scanner (up to 3 × 5MB, client-compressed under Vercel body limit, admin kill switch aware)
+ * - Tab 2: Zero-API "Import JSON (Use Any AI App)" with 1-click prompt copy, Gemini/ChatGPT/Claude launchers, paste/upload JSON, Zod validation & preview.
  */
-export function CardReaderBox({ getIdToken, onSignInPrompt, onApply }: CardReaderBoxProps) {
-  const inputRef = useRef<HTMLInputElement>(null);
+export function CardReaderBox({
+  aiScannerEnabled = true,
+  getIdToken,
+  onSignInPrompt,
+  onApply,
+}: CardReaderBoxProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const jsonInputRef = useRef<HTMLInputElement>(null);
+  const [mode, setMode] = useState<'scan' | 'json'>(aiScannerEnabled ? 'scan' : 'json');
+  const [queued, setQueued] = useState<QueuedFile[]>([]);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [needsSignIn, setNeedsSignIn] = useState(false);
   const [extracted, setExtracted] = useState<ParsedCardData | null>(null);
-  const [fileName, setFileName] = useState('');
+  const [jsonText, setJsonText] = useState('');
+  const [copiedPrompt, setCopiedPrompt] = useState(false);
 
-  async function processFile(file: File | undefined) {
-    if (!file) return;
+  const handleSelectFiles = (list: FileList | null) => {
+    if (!list) return;
+    setErrorMsg('');
+    const next: QueuedFile[] = [...queued];
+    for (const file of Array.from(list)) {
+      if (next.length >= MAX_FILES) {
+        setErrorMsg(`You can attach up to ${MAX_FILES} card files per scan.`);
+        break;
+      }
+      if (!ACCEPTED_TYPES.includes(file.type)) {
+        setErrorMsg('Only JPG, PNG, WebP, or PDF files are supported.');
+        continue;
+      }
+      if (file.size > MAX_FILE_BYTES) {
+        setErrorMsg(`"${file.name}" exceeds the 5MB limit.`);
+        continue;
+      }
+      next.push({
+        id: `${file.name}-${file.size}-${Date.now()}-${Math.random()}`,
+        file,
+        previewUrl: file.type.startsWith('image/') ? URL.createObjectURL(file) : null,
+      });
+    }
+    setQueued(next);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const removeFile = (id: string) => {
+    setQueued((prev) => {
+      const target = prev.find((p) => p.id === id);
+      if (target?.previewUrl) URL.revokeObjectURL(target.previewUrl);
+      return prev.filter((p) => p.id !== id);
+    });
+  };
+
+  async function scanQueuedFiles() {
+    if (queued.length === 0) return;
     setErrorMsg('');
     setNeedsSignIn(false);
     setExtracted(null);
 
-    if (!ACCEPTED_TYPES.includes(file.type)) {
-      setErrorMsg('Please select a JPG, PNG, WebP, or PDF file.');
-      return;
-    }
-    if (file.size > MAX_FILE_BYTES) {
-      setErrorMsg('File exceeds 5MB limit. Please choose a smaller card image or PDF.');
-      return;
-    }
-
-    setFileName(file.name);
     const token = await getIdToken();
     if (!token) {
       setNeedsSignIn(true);
-      setErrorMsg('Please sign in to scan a printed invitation card.');
+      setErrorMsg('Please sign in to scan printed invitation cards.');
       return;
     }
 
     setLoading(true);
     try {
       const fd = new FormData();
-      fd.append('file', file);
+      for (const item of queued) {
+        const ready = await compressImageForVercel(item.file);
+        fd.append('files', ready);
+      }
 
       const res = await fetch('/api/parse-card', {
         method: 'POST',
@@ -77,142 +224,307 @@ export function CardReaderBox({ getIdToken, onSignInPrompt, onApply }: CardReade
         body: fd,
       });
 
-      const json = (await res.json()) as { data?: ParsedCardData; error?: string };
+      const json = (await res.json()) as {
+        data?: ParsedCardData;
+        error?: string;
+        message?: string;
+      };
       if (res.status === 401) {
         setNeedsSignIn(true);
-        setErrorMsg(json.error ?? 'Please sign in to use the card reader.');
+        setErrorMsg(json.error ?? 'Please sign in to scan cards.');
         return;
       }
       if (!res.ok || !json.data) {
-        setErrorMsg(json.error ?? 'Could not read card details. Please enter them manually.');
+        setErrorMsg(json.message ?? json.error ?? 'Could not read details from these cards.');
         return;
       }
-
       setExtracted(json.data);
     } catch {
-      setErrorMsg('Network issue while reading card. Please fill details manually.');
+      setErrorMsg('Network issue while scanning cards. Try "Import JSON (Any AI App)" right beside this tab.');
     } finally {
       setLoading(false);
-      if (inputRef.current) inputRef.current.value = '';
     }
   }
+
+  const copyAiPrompt = async () => {
+    try {
+      await navigator.clipboard.writeText(EXTERNAL_AI_PROMPT);
+      setCopiedPrompt(true);
+      window.setTimeout(() => setCopiedPrompt(false), 2400);
+    } catch {
+      setErrorMsg('Clipboard blocked — please copy the prompt manually.');
+    }
+  };
+
+  const parseExternalJson = (rawInput: string) => {
+    setErrorMsg('');
+    setExtracted(null);
+    const cleaned = stripMarkdownFences(rawInput);
+    if (!cleaned) return;
+    let obj: unknown;
+    try {
+      obj = JSON.parse(cleaned);
+    } catch {
+      setErrorMsg('Invalid JSON syntax. Paste the JSON block returned by Gemini / ChatGPT / Claude.');
+      return;
+    }
+    const parsed = ImportJsonSchema.safeParse(obj);
+    if (!parsed.success) {
+      setErrorMsg(`JSON schema mismatch: ${parsed.error.issues[0]?.message ?? 'check fields'}`);
+      return;
+    }
+    setExtracted(parsed.data);
+  };
 
   const summaryChips: string[] = [];
   if (extracted) {
     if (extracted.brideName) summaryChips.push(`Bride: ${extracted.brideName}`);
     if (extracted.groomName) summaryChips.push(`Groom: ${extracted.groomName}`);
-    if (extracted.eventType) summaryChips.push(extracted.eventType);
-    if (extracted.date) summaryChips.push(extracted.date);
     if (extracted.city) summaryChips.push(extracted.city);
-    if (extracted.venue) summaryChips.push(extracted.venue);
+    if (extracted.timezone) summaryChips.push(extracted.timezone);
     if (extracted.events && extracted.events.length > 0) {
       summaryChips.push(`${extracted.events.length} event(s)`);
     }
   }
 
   return (
-    <div className="rounded-2xl border border-[#C8A24A]/45 bg-[#121110] p-4">
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 shrink-0 text-[#C8A24A]" aria-hidden="true" />
-            <span className="text-xs font-medium text-[#F2D88F]">
-              Read Details from Your Printed Card (Optional)
-            </span>
-          </div>
-          <span className="text-[10px] uppercase tracking-[0.12em] text-[#FAF6F0]/55">
-            Max 5MB
+    <div className="flex flex-col gap-3 rounded-2xl border border-[#C8A24A]/45 bg-[#121110] p-4">
+      {/* Mode Switcher Tabs */}
+      <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[#C8A24A]/25 bg-[#0B0B0C] p-1">
+        <button
+          type="button"
+          onClick={() => {
+            setMode('scan');
+            setErrorMsg('');
+          }}
+          className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-2 text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors ${
+            mode === 'scan' ? 'bg-[#C8A24A] text-[#0B0B0C]' : 'text-[#FAF6F0]/75 hover:text-[#F2D88F]'
+          }`}
+        >
+          <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>AI Card Scan</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setMode('json');
+            setErrorMsg('');
+          }}
+          className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-2 text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors ${
+            mode === 'json' ? 'bg-[#C8A24A] text-[#0B0B0C]' : 'text-[#FAF6F0]/75 hover:text-[#F2D88F]'
+          }`}
+        >
+          <FileJson className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>Import JSON</span>
+        </button>
+      </div>
+
+      {/* Extracted Preview & Apply All Details */}
+      {extracted ? (
+        <div className="flex flex-col gap-3 rounded-xl border border-[#C8A24A]/45 bg-[#0B0B0C] p-3.5">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#F2D88F]">
+            Extracted Preview
           </span>
-        </div>
-
-        {loading ? (
-          <div className="flex items-center justify-center rounded-xl border border-[#C8A24A]/25 bg-[#0B0B0C] py-5">
-            <ZariLoader size="sm" label="Reading card details..." />
-          </div>
-        ) : extracted ? (
-          <div className="flex flex-col gap-3 rounded-xl border border-[#C8A24A]/40 bg-[#0B0B0C] p-3.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#F2D88F]">
-                Review Extracted Details
-              </span>
-              <span className="truncate text-[10px] text-[#FAF6F0]/55">{fileName}</span>
-            </div>
-
-            {summaryChips.length > 0 ? (
-              <div className="flex flex-wrap gap-1.5">
-                {summaryChips.map((chip) => (
-                  <span
-                    key={chip}
-                    className="rounded-full border border-[#C8A24A]/35 bg-[#181714] px-2.5 py-1 text-[11px] text-[#FAF6F0]"
-                  >
-                    {chip}
-                  </span>
-                ))}
-              </div>
-            ) : (
-              <p className="text-xs text-[#FAF6F0]/65">
-                No clear fields detected — please fill the form below.
-              </p>
-            )}
-
-            <div className="flex flex-wrap gap-2">
-              {summaryChips.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onApply(extracted);
-                    setExtracted(null);
-                  }}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#C8A24A] px-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0B0B0C]"
+          {summaryChips.length > 0 ? (
+            <div className="flex flex-wrap gap-1.5">
+              {summaryChips.map((chip) => (
+                <span
+                  key={chip}
+                  className="rounded-full border border-[#C8A24A]/35 bg-[#181714] px-2.5 py-1 text-[11px] text-[#FAF6F0]"
                 >
-                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                  Apply to Form
-                </button>
-              )}
+                  {chip}
+                </span>
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs text-[#FAF6F0]/65">No fields found — try another scan or edit manually.</p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            {summaryChips.length > 0 && (
               <button
                 type="button"
-                onClick={() => setExtracted(null)}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#C8A24A]/35 px-4 text-[10px] font-medium uppercase tracking-[0.14em] text-[#FAF6F0]/80"
+                onClick={() => {
+                  onApply(extracted);
+                  setExtracted(null);
+                  setQueued([]);
+                  setJsonText('');
+                }}
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-[#C8A24A] px-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0B0B0C]"
               >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-                Dismiss
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                Apply All Details
               </button>
-            </div>
+            )}
+            <button
+              type="button"
+              onClick={() => setExtracted(null)}
+              className="inline-flex min-h-[42px] items-center gap-1 rounded-full border border-[#C8A24A]/35 px-4 text-[10px] uppercase tracking-[0.14em] text-[#FAF6F0]/80"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              Dismiss
+            </button>
+          </div>
+        </div>
+      ) : mode === 'scan' ? (
+        !aiScannerEnabled ? (
+          <div className="rounded-xl border border-[#C8A24A]/30 bg-[#0B0B0C] p-4 text-center text-xs text-[#FAF6F0]/80">
+            <p className="font-medium text-[#F2D88F]">AI Card Scanner is currently paused</p>
+            <p className="mt-1 text-[11px] text-[#FAF6F0]/65">
+              Use the free <strong>Import JSON</strong> tab to extract your card with Gemini, ChatGPT, or Claude with 100% accuracy.
+            </p>
+            <button
+              type="button"
+              onClick={() => setMode('json')}
+              className="mt-3 inline-flex min-h-[38px] items-center rounded-full bg-[#C8A24A] px-4 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0B0B0C]"
+            >
+              Switch to Import JSON →
+            </button>
+          </div>
+        ) : loading ? (
+          <div className="flex items-center justify-center rounded-xl border border-[#C8A24A]/25 bg-[#0B0B0C] py-5">
+            <ZariLoader size="sm" label={`Scanning ${queued.length} card page(s)...`} />
           </div>
         ) : (
-          <label className="flex min-h-[60px] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[#C8A24A]/45 bg-[#0B0B0C] px-4 py-3 text-center transition-colors hover:border-[#F2D88F]">
-            <div className="flex items-center gap-2 text-xs font-medium text-[#FAF6F0]">
-              <FileUp className="h-4 w-4 text-[#C8A24A]" aria-hidden="true" />
-              <span>Upload Card Photo or PDF</span>
-            </div>
-            <span className="text-[10px] text-[#FAF6F0]/55">
-              JPG, PNG, WebP, or PDF · up to 5MB
-            </span>
-            <input
-              ref={inputRef}
-              type="file"
-              accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"
-              onChange={(e) => void processFile(e.target.files?.[0])}
-              className="hidden"
-            />
-          </label>
-        )}
+          <div className="flex flex-col gap-3">
+            {queued.length > 0 && (
+              <div className="grid grid-cols-3 gap-2">
+                {queued.map((item) => (
+                  <div
+                    key={item.id}
+                    className="relative flex aspect-[3/4] items-center justify-center overflow-hidden rounded-xl border border-[#C8A24A]/35 bg-[#0B0B0C]"
+                  >
+                    {item.previewUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={item.previewUrl} alt={item.file.name} className="h-full w-full object-cover" />
+                    ) : (
+                      <span className="px-2 text-center text-[10px] text-[#F2D88F]">PDF</span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => removeFile(item.id)}
+                      aria-label={`Remove ${item.file.name}`}
+                      className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/80 text-white"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
 
-        {errorMsg && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-500/35 bg-red-500/10 px-3 py-2 text-[11px] text-red-300">
-            <span>{errorMsg}</span>
-            {needsSignIn && (
+            {queued.length < MAX_FILES && (
+              <label className="flex min-h-[58px] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[#C8A24A]/45 bg-[#0B0B0C] px-4 py-3 text-center hover:border-[#F2D88F]">
+                <div className="flex items-center gap-2 text-xs font-medium text-[#FAF6F0]">
+                  <FileUp className="h-4 w-4 text-[#C8A24A]" aria-hidden="true" />
+                  <span>Add Card Page ({queued.length}/{MAX_FILES})</span>
+                </div>
+                <span className="text-[10px] text-[#FAF6F0]/55">JPG, PNG, WebP, or PDF · max 5MB each</span>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  multiple
+                  accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"
+                  onChange={(e) => handleSelectFiles(e.target.files)}
+                  className="hidden"
+                />
+              </label>
+            )}
+
+            {queued.length > 0 && (
               <button
                 type="button"
-                onClick={() => void onSignInPrompt()}
-                className="rounded-full border border-[#C8A24A] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F2D88F]"
+                onClick={() => void scanQueuedFiles()}
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full bg-[#C8A24A] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0B0B0C]"
               >
-                Sign In
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                Scan {queued.length} Card Page{queued.length > 1 ? 's' : ''}
               </button>
             )}
           </div>
-        )}
-      </div>
+        )
+      ) : (
+        /* CR-38B: Zero-API External AI → JSON Import Flow */
+        <div className="flex flex-col gap-3">
+          <p className="text-[11px] leading-relaxed text-[#FAF6F0]/75">
+            Upload your card photo(s) in any AI app, paste our prompt, then paste or upload the JSON reply below.
+          </p>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => void copyAiPrompt()}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#C8A24A] px-4 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0B0B0C]"
+            >
+              {copiedPrompt ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              {copiedPrompt ? 'Copied Prompt!' : 'Copy AI Prompt'}
+            </button>
+            {EXTERNAL_APPS.map((app) => (
+              <a
+                key={app.id}
+                href={app.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-[#C8A24A]/40 px-3 text-[10px] font-medium uppercase tracking-[0.1em] text-[#F2D88F] hover:border-[#F2D88F]"
+              >
+                {app.name}
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            ))}
+          </div>
+
+          <textarea
+            rows={5}
+            value={jsonText}
+            onChange={(e) => setJsonText(e.target.value)}
+            placeholder='Paste JSON reply here (e.g. { "brideName": "...", "events": [...] })'
+            className="w-full rounded-xl border border-[#C8A24A]/35 bg-[#0B0B0C] p-3 font-mono text-[11px] text-[#FAF6F0]"
+          />
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => parseExternalJson(jsonText)}
+              className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#C8A24A] px-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0B0B0C]"
+            >
+              <Check className="h-3.5 w-3.5" />
+              Preview Extracted JSON
+            </button>
+            <label className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-full border border-[#C8A24A]/40 px-3.5 text-[10px] font-medium uppercase tracking-[0.12em] text-[#F2D88F]">
+              <Upload className="h-3.5 w-3.5" />
+              .json
+              <input
+                ref={jsonInputRef}
+                type="file"
+                accept=".json,application/json"
+                onChange={async (e) => {
+                  const f = e.target.files?.[0];
+                  if (!f) return;
+                  const text = await f.text();
+                  setJsonText(text);
+                  parseExternalJson(text);
+                  if (jsonInputRef.current) jsonInputRef.current.value = '';
+                }}
+                className="hidden"
+              />
+            </label>
+          </div>
+        </div>
+      )}
+
+      {errorMsg && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-500/35 bg-red-500/10 px-3 py-2 text-[11px] text-red-300">
+          <span>{errorMsg}</span>
+          {needsSignIn && (
+            <button
+              type="button"
+              onClick={() => void onSignInPrompt()}
+              className="rounded-full border border-[#C8A24A] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F2D88F]"
+            >
+              Sign In
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

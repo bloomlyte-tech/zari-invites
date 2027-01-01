@@ -12,6 +12,7 @@ rules_version = '2';
 //       blessingsWallEnabled, dayToNightEnabled, scratchRevealEnabled
 //   - aiEnabled: bool (optional) - global Gemini kill switch
 //   - aiStylizerEnabled: bool (optional) - venue watercolor stylizer switch
+//   - aiCardScannerEnabled: bool (optional) - printed card scanner switch
 //   - placesAutocompleteEnabled: bool (optional) - Places API toggle
 //   - pricing: map (optional) - keyed by INR | USD | AED | GBP
 //   - limits: map (optional, max 10 keys) - per-tier limits
@@ -278,6 +279,7 @@ service cloud.firestore {
           'featureFlags',
           'aiEnabled',
           'aiStylizerEnabled',
+          'aiCardScannerEnabled',
           'placesAutocompleteEnabled',
           'pricing',
           'limits',
@@ -291,6 +293,7 @@ service cloud.firestore {
         (!('featureFlags' in data) || isValidFeatureFlags(data.featureFlags)) &&
         (!('aiEnabled' in data) || data.aiEnabled is bool) &&
         (!('aiStylizerEnabled' in data) || data.aiStylizerEnabled is bool) &&
+        (!('aiCardScannerEnabled' in data) || data.aiCardScannerEnabled is bool) &&
         (!('placesAutocompleteEnabled' in data) || data.placesAutocompleteEnabled is bool) &&
         (!('pricing' in data) || (
           data.pricing is map &&

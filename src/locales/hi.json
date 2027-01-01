@@ -198,5 +198,12 @@
   "triviaWarmWrong": "करीब थे! किसी भी तरह, यही रास्ता हमें यहाँ लाया।",
   "triviaRight": "आप हमें खूब जानते हैं!",
   "gestureSwipeUntie": "खोलने के लिए स्वाइप करें",
-  "gestureTapUnseal": "खोलने के लिए टैप करें"
+  "gestureTapUnseal": "खोलने के लिए टैप करें",
+  "holdOrTapToOpen": "दबाकर रखें या टैप करें",
+  "jumpTo": "जाएँ",
+  "autoFillPrintedCard": "छपे कार्ड से स्वतः भरें",
+  "importJson": "JSON आयात करें",
+  "copyAiPrompt": "AI प्रॉम्प्ट कॉपी करें",
+  "applyAllDetails": "सभी विवरण लागू करें",
+  "aiCardScanner": "AI कार्ड स्कैनर"
 }

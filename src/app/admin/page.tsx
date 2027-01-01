@@ -561,6 +561,7 @@ export default function AdminConsolePage() {
                     [
                       ['aiEnabled', 'AI Caption Writer (Global Kill Switch)'],
                       ['aiStylizerEnabled', 'AI Venue Watercolor Stylizer'],
+                      ['aiCardScannerEnabled', 'AI Card Scanner (Image/PDF Auto-Fill)'],
                       ['placesAutocompleteEnabled', 'Google Places Autocomplete'],
                     ] as const
                   ).map(([key, label]) => (
@@ -572,7 +573,7 @@ export default function AdminConsolePage() {
                       <span>{label}</span>
                       <input
                         type="checkbox"
-                        checked={settings[key]}
+                        checked={key === 'aiCardScannerEnabled' ? settings.aiCardScannerEnabled !== false : Boolean(settings[key])}
                         onChange={(e) => setSettings({ ...settings, [key]: e.target.checked })}
                         className="h-4 w-4 accent-[#C8A24A]"
                       />

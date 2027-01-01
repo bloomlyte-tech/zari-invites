@@ -222,7 +222,7 @@ function CreatorWizardInner() {
   const [aestheticFilter, setAestheticFilter] = useState<CreateAestheticId>('all');
 
   // Step 2 (4 collapsible accordion cards — only 1 open at a time)
-  const [openAccordion, setOpenAccordion] = useState<'names' | 'scan' | 'copy' | 'events'>('names');
+  const [openAccordion, setOpenAccordion] = useState<'names' | 'scan' | 'copy' | 'events'>('scan');
   const [brideName, setBrideName] = useState('');
   const [groomName, setGroomName] = useState('');
   const [groomFirst, setGroomFirst] = useState(false);
@@ -270,7 +270,7 @@ function CreatorWizardInner() {
   // Step 3
   const [galleryUrls, setGalleryUrls] = useState<string[]>([]);
   const [previousGalleryUrls, setPreviousGalleryUrls] = useState<string[] | null>(null);
-  const [aiFlags, setAiFlags] = useState({ aiEnabled: false, aiStylizerEnabled: false });
+  const [aiFlags, setAiFlags] = useState({ aiEnabled: false, aiStylizerEnabled: false, aiCardScannerEnabled: true });
   const [themeVisibility, setThemeVisibility] = useState<Record<string, boolean>>({});
   const [uploading, setUploading] = useState(false);
   const [uploadMsg, setUploadMsg] = useState('');
@@ -325,6 +325,7 @@ function CreatorWizardInner() {
         setAiFlags({
           aiEnabled: s.aiEnabled,
           aiStylizerEnabled: s.aiStylizerEnabled,
+          aiCardScannerEnabled: s.aiCardScannerEnabled !== false,
         });
         setThemeVisibility(s.themeVisibility ?? {});
       })
@@ -458,13 +459,15 @@ function CreatorWizardInner() {
     }
   };
 
-  /** Applies extracted printed-card fields only into empty inputs so user edits are never wiped. */
+  /** Applies extracted printed-card or imported JSON fields into Step 2 & Step 3 inputs. */
   const applyParsedCard = (data: ParsedCardData) => {
-    if (data.brideName && !brideName.trim()) setBrideName(data.brideName);
-    if (data.groomName && !groomName.trim()) setGroomName(data.groomName);
+    if (data.brideName) setBrideName(data.brideName);
+    if (data.groomName) setGroomName(data.groomName);
     if (data.eventType && EVENT_TYPES.includes(data.eventType)) setEventCategory(data.eventType);
-    if (data.headline && headline.startsWith('With the blessings')) setHeadline(data.headline);
-    if (data.city && !greetingLine.trim()) setGreetingLine(data.city);
+    if (data.headline) setHeadline(data.headline);
+    if (data.city) setGreetingLine(data.city);
+    if (data.timezone) setTimezoneOverride(data.timezone);
+    if (data.scratchNote) setScratchCardText(data.scratchNote);
 
     if (Array.isArray(data.events) && data.events.length > 0) {
       setSubEvents(
@@ -473,9 +476,9 @@ function CreatorWizardInner() {
           title: ev.title?.trim() || `Function ${idx + 1}`,
           dateIso: ev.date?.trim() || data.date?.trim() || '2027-02-14',
           startTime: ev.time?.trim() || data.time?.trim() || '18:00',
-          venueName: ev.venue?.trim() || data.venue?.trim() || '',
-          address: data.city?.trim() || '',
-          dressCode: '',
+          venueName: ev.venueName?.trim() || ev.venue?.trim() || data.venue?.trim() || '',
+          address: ev.address?.trim() || data.city?.trim() || '',
+          dressCode: ev.dressCode?.trim() || '',
           dressCodeColors: ['#C8A24A'],
         }))
       );
@@ -487,13 +490,14 @@ function CreatorWizardInner() {
                 ...ev,
                 dateIso: data.date?.trim() || ev.dateIso,
                 startTime: data.time?.trim() || ev.startTime,
-                venueName: !ev.venueName.trim() && data.venue ? data.venue.trim() : ev.venueName,
-                address: !ev.address.trim() && data.city ? data.city.trim() : ev.address,
+                venueName: data.venue?.trim() || ev.venueName,
+                address: data.city?.trim() || ev.address,
               }
             : ev
         )
       );
     }
+    setOpenAccordion('names');
   };
 
   const handleStylizedVenue = async (dataUrl: string) => {
@@ -1518,7 +1522,33 @@ function CreatorWizardInner() {
                 <div className="flex flex-col gap-3">
                   <h1 className="font-serif text-3xl font-medium">Details &amp; Multi-Function Itinerary</h1>
 
-                  {/* Accordion 1: Bride & Groom / Host Names (open by default) */}
+                  {/* Accordion 1 (FIRST per CR-38A): Auto-Fill from Printed Card (3×5MB AI Scan + JSON Import) */}
+                  <div
+                    className="overflow-hidden rounded-2xl border transition-colors"
+                    style={{
+                      borderColor: openAccordion === 'scan' ? 'rgba(200,162,74,0.65)' : 'var(--portal-border)',
+                      backgroundColor: 'var(--portal-bg)',
+                    }}
+                  >
+                    <AccordionHeader
+                      id="scan"
+                      title="Auto-Fill from Printed Card"
+                      summary="Scan up to 3 card photos or import JSON from any AI app"
+                    />
+                    {openAccordion === 'scan' && (
+                      <div className="flex flex-col gap-3 border-t px-4 pb-4 pt-3" style={{ borderColor: 'var(--portal-border)' }}>
+                        <CardReaderBox
+                          aiScannerEnabled={aiFlags.aiCardScannerEnabled}
+                          getIdToken={async () => (user ? user.getIdToken() : null)}
+                          onSignInPrompt={handleGoogleSignIn}
+                          onApply={applyParsedCard}
+                        />
+                        {aiFlags.aiEnabled && <PasteToFillDrawer onApply={applyExtractedInvite} />}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Accordion 2: Bride & Groom / Host Names */}
                   <div
                     className="overflow-hidden rounded-2xl border transition-colors"
                     style={{
@@ -1575,31 +1605,6 @@ function CreatorWizardInner() {
                             Display order: {hostNames} (tap to swap)
                           </button>
                         )}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Accordion 2: Scan Printed Card (Optional · Max 5MB) */}
-                  <div
-                    className="overflow-hidden rounded-2xl border transition-colors"
-                    style={{
-                      borderColor: openAccordion === 'scan' ? 'rgba(200,162,74,0.65)' : 'var(--portal-border)',
-                      backgroundColor: 'var(--portal-bg)',
-                    }}
-                  >
-                    <AccordionHeader
-                      id="scan"
-                      title="Scan Printed Card (Optional · Max 5MB)"
-                      summary="Auto-fill names, dates & venues from photo or PDF"
-                    />
-                    {openAccordion === 'scan' && (
-                      <div className="flex flex-col gap-3 border-t px-4 pb-4 pt-3" style={{ borderColor: 'var(--portal-border)' }}>
-                        <CardReaderBox
-                          getIdToken={async () => (user ? user.getIdToken() : null)}
-                          onSignInPrompt={handleGoogleSignIn}
-                          onApply={applyParsedCard}
-                        />
-                        {aiFlags.aiEnabled && <PasteToFillDrawer onApply={applyExtractedInvite} />}
                       </div>
                     )}
                   </div>
@@ -2348,6 +2353,7 @@ function CreatorWizardInner() {
             onReplayOpening={() => setPreviewStageOpen(false)}
             soundEnabled={previewSound}
             onToggleSound={() => setPreviewSound((p) => !p)}
+            isOpen={previewStageOpen}
             isDemo
           />
 

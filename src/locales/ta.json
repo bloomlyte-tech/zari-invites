@@ -198,5 +198,12 @@
   "triviaWarmWrong": "நெருங்கிவிட்டீர்கள்! எப்படி இருந்தாலும் அது நம்மை இங்கு கொண்டு வந்தது.",
   "triviaRight": "எங்களை நன்றாகத் தெரிந்து வைத்திருக்கிறீர்கள்!",
   "gestureSwipeUntie": "அவிழ்க்க ஸ்வைப் செய்யவும்",
-  "gestureTapUnseal": "திறக்க தட்டவும்"
+  "gestureTapUnseal": "திறக்க தட்டவும்",
+  "holdOrTapToOpen": "அழுத்திப் பிடிக்கவும் அல்லது தட்டவும்",
+  "jumpTo": "செல்",
+  "autoFillPrintedCard": "அச்சிடப்பட்ட அட்டையிலிருந்து நிரப்பவும்",
+  "importJson": "JSON இறக்குமதி",
+  "copyAiPrompt": "AI ப்ராம்ப்ட் நகலெடு",
+  "applyAllDetails": "அனைத்து விவரங்களையும் சேர்க்கவும்",
+  "aiCardScanner": "AI அட்டை ஸ்கேனர்"
 }

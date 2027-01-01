@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { SubEvent } from '@/types/invitation';
 import type { ThemePalette } from '@/lib/themes/registry';
 import type { Dictionary } from '@/lib/i18n';
@@ -65,7 +66,10 @@ export function TintCarouselEvents({
       <div
         ref={scrollerRef}
         onScroll={handleScroll}
-        style={{ touchAction: 'pan-y' }}
+        style={{
+          touchAction: 'pan-x pan-y',
+          WebkitOverflowScrolling: 'touch',
+        }}
         className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-3 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {subEvents.map((ev, idx) => {
@@ -74,7 +78,7 @@ export function TintCarouselEvents({
           return (
             <article
               key={ev.id}
-              className="flex w-[82%] shrink-0 snap-center flex-col justify-between gap-4 rounded-2xl border p-5 text-start transition-all duration-300"
+              className="flex w-[84%] max-w-[340px] shrink-0 snap-center flex-col justify-between gap-4 rounded-2xl border p-5 text-start transition-all duration-300"
               style={{
                 borderColor: isActive ? palette.accent : palette.accentSoft,
                 backgroundColor: palette.surfaceAlt,
@@ -129,22 +133,56 @@ export function TintCarouselEvents({
         })}
       </div>
 
-      {/* Pagination Dots */}
+      {/* Accessible Chevron Buttons + Pagination Dots */}
       {subEvents.length > 1 && (
-        <div className="mt-1 flex justify-center gap-1.5" aria-hidden="true">
-          {subEvents.map((ev, i) => (
-            <button
-              key={ev.id}
-              type="button"
-              onClick={() => {
-                const el = scrollerRef.current;
-                if (!el) return;
-                el.scrollTo({ left: i * el.clientWidth * 0.82, behavior: 'smooth' });
-              }}
-              className={`h-1.5 rounded-full transition-all ${i === activeIdx ? 'w-5' : 'w-1.5 opacity-35'}`}
-              style={{ backgroundColor: palette.accent }}
-            />
-          ))}
+        <div className="mt-2 flex items-center justify-center gap-3">
+          <button
+            type="button"
+            aria-label="Previous event"
+            disabled={activeIdx <= 0}
+            onClick={() => {
+              const el = scrollerRef.current;
+              if (!el) return;
+              const next = Math.max(0, activeIdx - 1);
+              el.scrollTo({ left: next * el.clientWidth * 0.84, behavior: 'smooth' });
+            }}
+            className="inline-flex h-7 w-7 items-center justify-center rounded-full border disabled:opacity-30"
+            style={{ borderColor: palette.accentSoft, color: palette.accent }}
+          >
+            <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+
+          <div className="flex justify-center gap-1.5" aria-hidden="true">
+            {subEvents.map((ev, i) => (
+              <button
+                key={ev.id}
+                type="button"
+                onClick={() => {
+                  const el = scrollerRef.current;
+                  if (!el) return;
+                  el.scrollTo({ left: i * el.clientWidth * 0.84, behavior: 'smooth' });
+                }}
+                className={`h-1.5 rounded-full transition-all ${i === activeIdx ? 'w-5' : 'w-1.5 opacity-35'}`}
+                style={{ backgroundColor: palette.accent }}
+              />
+            ))}
+          </div>
+
+          <button
+            type="button"
+            aria-label="Next event"
+            disabled={activeIdx >= subEvents.length - 1}
+            onClick={() => {
+              const el = scrollerRef.current;
+              if (!el) return;
+              const next = Math.min(subEvents.length - 1, activeIdx + 1);
+              el.scrollTo({ left: next * el.clientWidth * 0.84, behavior: 'smooth' });
+            }}
+            className="inline-flex h-7 w-7 items-center justify-center rounded-full border disabled:opacity-30"
+            style={{ borderColor: palette.accentSoft, color: palette.accent }}
+          >
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
         </div>
       )}
     </section>

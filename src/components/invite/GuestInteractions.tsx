@@ -88,13 +88,25 @@ export function OneTapBlessings({
   isDemo,
   palette,
   dict,
+  tradition,
 }: {
   slug: string;
   isDemo?: boolean;
   palette: ThemePalette;
   dict?: Dictionary;
+  tradition?: string;
 }) {
   const labels = dict ?? getDictionary('en');
+  const isIslamicCompatible = tradition === 'islamic';
+  const items = isIslamicCompatible
+    ? REACTION_ITEMS
+    : REACTION_ITEMS.map((item) =>
+        item.key === 'mubarak'
+          ? { ...item, emoji: '✨' }
+          : item
+      );
+  const labelFor = (item: (typeof REACTION_ITEMS)[number]) =>
+    item.key === 'mubarak' && !isIslamicCompatible ? 'Best Wishes' : labels[item.dictKey];
   const [counts, setCounts] = useState<Record<ReactionKey, number>>({
     mubarak: 18,
     blessings: 24,
@@ -128,7 +140,7 @@ export function OneTapBlessings({
         {labels.oneTapBlessingTitle}
       </p>
       <div className="grid grid-cols-2 gap-2.5">
-        {REACTION_ITEMS.map((item) => {
+        {items.map((item) => {
           const active = tapped === item.key;
           return (
             <motion.button
@@ -147,7 +159,7 @@ export function OneTapBlessings({
             >
               <span className="flex items-center gap-1.5 truncate font-medium">
                 <span aria-hidden="true">{item.emoji}</span>
-                <span className="truncate text-[11px]">{labels[item.dictKey]}</span>
+                <span className="truncate text-[11px]">{labelFor(item)}</span>
               </span>
               <span className="shrink-0 text-[10px] font-semibold tabular-nums opacity-80">
                 {counts[item.key]}

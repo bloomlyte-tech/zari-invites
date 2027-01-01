@@ -147,8 +147,9 @@ export function SilkFolioLayout(props: InnerLayoutProps) {
       </section>
 
       {/* 3. Horizontal Swipeable Silk Chapter Cards */}
+      {props.afterCountdownSlot}
       {!props.skipInlineEvents && (
-      <section id="chapter-events" className="py-12">
+      <section id="chapter-events" className="scroll-mt-20 py-12">
         <div className="mb-5 flex items-center justify-between px-7">
           <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.26em]" style={{ color: palette.accent }}>
             {dict.events}
@@ -215,7 +216,7 @@ export function SilkFolioLayout(props: InnerLayoutProps) {
       </section>
       )}
 
-      {capabilities.oneTapBlessings && <OneTapBlessings slug={invitation.slug} isDemo={isDemo} palette={palette} dict={dict} />}
+      {capabilities.oneTapBlessings && <OneTapBlessings slug={invitation.slug} isDemo={isDemo} palette={palette} dict={dict} tradition={theme.tradition} />}
       {capabilities.storyTimeline && <StoryTimeline milestones={invitation.storyMilestones} palette={palette} dict={dict} />}
 
       {((capabilities.dayNightSlider && invitation.interactiveExtras.dayNightSlider) ||

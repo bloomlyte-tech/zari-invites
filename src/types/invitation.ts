@@ -131,6 +131,7 @@ export const AppSettingsSchema = z.object({
   }),
   aiEnabled: z.boolean(),
   aiStylizerEnabled: z.boolean(),
+  aiCardScannerEnabled: z.boolean().default(true).optional(),
   placesAutocompleteEnabled: z.boolean(),
   pricing: z.object({
     INR: TierPricingSchema,
