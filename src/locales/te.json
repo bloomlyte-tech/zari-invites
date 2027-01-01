@@ -205,5 +205,21 @@
   "importJson": "JSON దిగుమతి",
   "copyAiPrompt": "AI ప్రాంప్ట్ కాపీ చేయండి",
   "applyAllDetails": "అన్ని వివరాలు వర్తింపజేయండి",
-  "aiCardScanner": "AI కార్డ్ స్కానర్"
+  "aiCardScanner": "AI కార్డ్ స్కానర్",
+  "previewLabel": "ప్రివ్యూ",
+  "slugAvailable": "అందుబాటులో ఉంది ✓",
+  "slugTaken": "ఇప్పటికే వాడుకలో ఉంది",
+  "slugOwnedByYou": "మీ లింక్ ✓",
+  "slugUseSuggestion": "వాడుకలో ఉంది — దీన్ని ప్రయత్నించండి",
+  "orderSubmitted": "ఆర్డర్ సమర్పించబడింది",
+  "underVerification": "ధృవీకరణలో ఉంది",
+  "resumePayment": "చెల్లింపు కొనసాగించండి",
+  "submitUtr": "UTR సమర్పించండి",
+  "autoFillScanCard": "కార్డ్ స్కాన్",
+  "autoFillPasteJson": "JSON పేస్ట్",
+  "autoFillManual": "మాన్యువల్",
+  "errPermissionDenied": "అనుమతి సమస్య వల్ల సేవ్ కాలేదు. మళ్లీ సైన్ ఇన్ చేయండి లేదా లింక్ మార్చండి.",
+  "errNetworkOffline": "కనెక్షన్ అంతరాయం. మీ డ్రాఫ్ట్ ఈ పరికరంలో సురక్షితంగా ఉంది.",
+  "errRateLimited": "ఎక్కువ ప్రయత్నాలు — కాసేపటి తర్వాత ప్రయత్నించండి.",
+  "errPayloadTooLarge": "ఫైల్‌లు పెద్దగా ఉన్నాయి — తక్కువ పేజీలు లేదా JSON పేస్ట్ ప్రయత్నించండి."
 }

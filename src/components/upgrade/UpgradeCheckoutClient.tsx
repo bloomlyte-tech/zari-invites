@@ -25,7 +25,7 @@ import type { AppSettings, CurrencyCode, PlanTier } from '@/types/invitation';
 import { getFirebaseAuth, getFirebaseDb, getFirebaseStorage } from '@/lib/firebase/client';
 import { signInWithGoogleSmart } from '@/lib/firebase/googleAuth';
 import { stripUndefined } from '@/lib/firebase/sanitize';
-import { toUserErrorMessage } from '@/lib/utils/error-message';
+import { toFriendlyError } from '@/lib/utils/error-message';
 import { compressImageToWebP } from '@/lib/media/compressImage';
 import {
   UPGRADE_TIERS,
@@ -33,7 +33,7 @@ import {
   formatCurrencyPrice,
   isValidUtrNumber,
 } from '@/lib/payments/upi';
-import { PortalThemeToggle } from '@/components/providers/ThemeProvider';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 
 interface UpgradeCheckoutClientProps {
   slug: string;
@@ -54,16 +54,19 @@ export function UpgradeCheckoutClient({
   initialCurrency,
   settings,
 }: UpgradeCheckoutClientProps) {
+  const { t } = useLanguage();
   const [user, setUser] = useState<User | null>(null);
   const [currency, setCurrency] = useState<CurrencyCode>(initialCurrency);
   const [selectedTier, setSelectedTier] = useState<Exclude<PlanTier, 'free'>>(initialTier);
   const [utrNumber, setUtrNumber] = useState('');
+  const [submittedUtr, setSubmittedUtr] = useState('');
   const [receiptUrl, setReceiptUrl] = useState('');
   const [uploadingReceipt, setUploadingReceipt] = useState(false);
   const [copiedVpa, setCopiedVpa] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submittedOrderId, setSubmittedOrderId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
+  const [errorHint, setErrorHint] = useState('');
 
   useEffect(() => {
     const auth = getFirebaseAuth();
@@ -149,55 +152,84 @@ export function UpgradeCheckoutClient({
   async function handleSubmitOrder(e: React.FormEvent) {
     e.preventDefault();
     setErrorMsg('');
+    setErrorHint('');
 
-    if (!isValidUtrNumber(utrNumber)) {
+    const cleanUtr = utrNumber.trim();
+    if (!isValidUtrNumber(cleanUtr)) {
       setErrorMsg('Enter a valid 6–32 character UTR / Transaction Reference number.');
+      setErrorHint('You can find this reference inside your GPay, PhonePe, or Paytm payment receipt.');
       return;
     }
 
+    const auth = getFirebaseAuth();
     const db = getFirebaseDb();
-    if (!db || !user) {
-      setErrorMsg('Please sign in and try again to record your payment reference.');
+    const activeUser = auth?.currentUser ?? user;
+    if (!db || !activeUser?.uid) {
+      setErrorMsg('Please sign in to record your payment reference.');
+      setErrorHint('Use Google Sign-In above so your order stays linked to your invitation.');
       return;
     }
 
     setSubmitting(true);
     try {
       const nowIso = new Date().toISOString();
+      // Canonical price always read from server-loaded AppSettings (BUG-18B)
+      const canonicalAmount = settings.pricing[currency][selectedTier];
       const orderPayload = stripUndefined({
         slug,
-        ownerUid: user.uid,
+        ownerUid: activeUser.uid,
         planTier: selectedTier,
-        amount,
+        amount: canonicalAmount,
         currency,
         paymentMethod: settings.paymentMode,
-        utrNumber: utrNumber.trim(),
+        utrNumber: cleanUtr,
         receiptUrl: receiptUrl || undefined,
         status: 'pending_verification',
         createdAt: nowIso,
       });
-      const orderRef = await addDoc(collection(db, 'orders'), orderPayload);
+
+      let orderRef;
+      try {
+        orderRef = await addDoc(collection(db, 'orders'), orderPayload);
+      } catch (firstErr) {
+        const code = (firstErr as { code?: string })?.code ?? '';
+        if (code === 'permission-denied' || code === 'unauthenticated') {
+          await activeUser.getIdToken(true);
+          orderRef = await addDoc(collection(db, 'orders'), orderPayload);
+        } else {
+          throw firstErr;
+        }
+      }
+
       // Reflect pending verification on the invitation (non-blocking if rules/doc differ)
       await updateDoc(doc(db, 'invitations', slug), {
         paymentStatus: 'pending_verification',
         updatedAt: nowIso,
       }).catch(() => {});
+
+      setSubmittedUtr(cleanUtr);
       setSubmittedOrderId(orderRef.id);
     } catch (err) {
-      setErrorMsg(
-        toUserErrorMessage(
-          err,
-          'Could not submit order. Ensure you are the invitation owner and try again.'
-        )
+      const friendly = toFriendlyError(
+        err,
+        'We could not record your payment reference just now.'
       );
+      setErrorMsg(friendly.message);
+      setErrorHint(friendly.hint);
     } finally {
       setSubmitting(false);
     }
   }
 
-  const globalWhatsAppUrl = `https://wa.me/?text=${encodeURIComponent(
-    `Hi Zari team, I would like to upgrade invitation /i/${slug} (${hostNames}) to the ${selectedTier.toUpperCase()} tier (${formattedPrice} ${currency}).`
-  )}`;
+  const supportWhatsAppUrl = submittedOrderId
+    ? `https://wa.me/?text=${encodeURIComponent(
+        `Hi Zari Support, I submitted payment for /i/${slug} (${hostNames}). Order ID: ${submittedOrderId} · UTR: ${submittedUtr} · Tier: ${selectedTier.toUpperCase()} (${formattedPrice} ${currency}). Please verify and unlock.`
+      )}`
+    : `https://wa.me/?text=${encodeURIComponent(
+        `Hi Zari team, I would like to upgrade invitation /i/${slug} (${hostNames}) to the ${selectedTier.toUpperCase()} tier (${formattedPrice} ${currency}).`
+      )}`;
+
+  const globalWhatsAppUrl = supportWhatsAppUrl;
 
   return (
     <main
@@ -205,7 +237,7 @@ export function UpgradeCheckoutClient({
       style={{ backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
     >
       <div className="mx-auto flex w-full max-w-[430px] flex-col gap-5">
-        <header className="flex items-center justify-between gap-2">
+        <header dir="ltr" className="flex items-center justify-between gap-2">
           <Link
             href={`/share/${encodeURIComponent(slug)}`}
             className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-medium uppercase tracking-[0.14em]"
@@ -213,7 +245,9 @@ export function UpgradeCheckoutClient({
           >
             <ArrowLeft className="h-4 w-4" /> Share Hub
           </Link>
-          <PortalThemeToggle />
+          <span className="rounded-full border border-[#C8A24A]/35 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#F2D88F]/85">
+            {formattedPrice} · {selectedTier.toUpperCase()}
+          </span>
         </header>
 
         <div className="text-center">
@@ -255,34 +289,64 @@ export function UpgradeCheckoutClient({
           })}
         </div>
 
-        {/* Confirmation Screen */}
+        {/* Post-UTR Pending Verification Confirmation Card (BUG-18D) */}
         {submittedOrderId ? (
           <section
-            className="flex flex-col items-center gap-4 rounded-2xl border p-7 text-center"
+            dir="ltr"
+            className="flex flex-col items-center gap-4 rounded-2xl border p-6 text-center"
             style={{
               backgroundColor: 'var(--portal-surface)',
               borderColor: 'var(--portal-accent)',
             }}
           >
-            <CheckCircle2 className="h-12 w-12" style={{ color: 'var(--portal-accent)' }} />
-            <h2 className="font-serif text-2xl font-medium">Payment Reference Received</h2>
+            <CheckCircle2 className="h-11 w-11" style={{ color: 'var(--portal-accent)' }} />
+            <span className="rounded-full border border-amber-400/50 bg-amber-500/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-200">
+              {t('underVerification')}
+            </span>
+            <h2 className="font-serif text-3xl font-medium">{t('orderSubmitted')}</h2>
             <p className="text-xs leading-relaxed" style={{ color: 'var(--portal-ink-muted)' }}>
-              Order <code className="font-semibold">{submittedOrderId}</code> is queued for quick
-              verification. Once approved by our team, the watermark disappears and your{' '}
-              <strong className="uppercase">{selectedTier}</strong> features unlock automatically.
+              Our team will verify your payment shortly. Once approved, the watermark is removed and your{' '}
+              <strong className="uppercase text-[#F2D88F]">{selectedTier}</strong> features unlock automatically.
             </p>
-            <div className="flex w-full flex-col gap-2 pt-2">
-              <Link
-                href={`/dashboard/${encodeURIComponent(slug)}`}
-                className="zari-btn-primary inline-flex min-h-[44px] items-center justify-center rounded-full border text-xs font-medium uppercase tracking-[0.14em]"
+
+            <dl className="grid w-full grid-cols-1 gap-2 rounded-xl border border-[#C8A24A]/25 bg-[#0B0B0C] p-4 text-left text-xs">
+              <div className="flex items-center justify-between gap-2 border-b border-[#C8A24A]/15 pb-2">
+                <dt className="text-[10px] uppercase tracking-[0.14em] text-[#FAF6F0]/55">Order ID</dt>
+                <dd className="font-mono text-[11px] font-semibold text-[#F2D88F]">{submittedOrderId}</dd>
+              </div>
+              <div className="flex items-center justify-between gap-2 border-b border-[#C8A24A]/15 pb-2">
+                <dt className="text-[10px] uppercase tracking-[0.14em] text-[#FAF6F0]/55">Submitted UTR</dt>
+                <dd className="font-mono text-[11px] text-[#FAF6F0]">{submittedUtr}</dd>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-[10px] uppercase tracking-[0.14em] text-[#FAF6F0]/55">Edition</dt>
+                <dd className="text-[11px] font-medium uppercase text-[#FAF6F0]">
+                  {selectedTier} · {formattedPrice}
+                </dd>
+              </div>
+            </dl>
+
+            <div className="flex w-full flex-col gap-2.5 pt-1">
+              <a
+                href={supportWhatsAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#1F8A4C] px-4 text-xs font-semibold uppercase tracking-[0.14em] text-white"
               >
-                Go to Dashboard
-              </Link>
+                <MessageCircle className="h-4 w-4" />
+                Ping WhatsApp Support
+              </a>
               <Link
                 href={`/i/${encodeURIComponent(slug)}`}
+                className="zari-btn-primary inline-flex min-h-[44px] items-center justify-center rounded-full border text-xs font-medium uppercase tracking-[0.14em]"
+              >
+                Owner Preview Link
+              </Link>
+              <Link
+                href={`/account?tab=designs`}
                 className="zari-btn-secondary inline-flex min-h-[44px] items-center justify-center rounded-full border text-xs font-medium uppercase tracking-[0.14em]"
               >
-                View Live Invite
+                View My Designs
               </Link>
             </div>
           </section>
@@ -479,14 +543,19 @@ export function UpgradeCheckoutClient({
                     />
                   </label>
 
-                  {errorMsg && <p className="text-xs text-red-500">{errorMsg}</p>}
+                  {errorMsg && (
+                    <div className="rounded-xl border border-amber-400/35 bg-amber-500/10 px-3.5 py-2.5 text-left text-[11px] leading-relaxed text-amber-200">
+                      <p className="font-medium">{errorMsg}</p>
+                      {errorHint && <p className="mt-0.5 text-amber-100/75">{errorHint}</p>}
+                    </div>
+                  )}
 
                   <button
                     type="submit"
                     disabled={submitting || uploadingReceipt}
                     className="zari-btn-primary min-h-[48px] rounded-full border text-xs font-semibold uppercase tracking-[0.14em] disabled:opacity-50"
                   >
-                    {submitting ? 'Submitting...' : 'Submit Payment for Approval'}
+                    {submitting ? 'Submitting...' : t('submitUtr')}
                   </button>
                 </form>
               </section>

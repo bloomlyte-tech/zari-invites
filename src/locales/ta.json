@@ -205,5 +205,21 @@
   "importJson": "JSON இறக்குமதி",
   "copyAiPrompt": "AI ப்ராம்ப்ட் நகலெடு",
   "applyAllDetails": "அனைத்து விவரங்களையும் சேர்க்கவும்",
-  "aiCardScanner": "AI அட்டை ஸ்கேனர்"
+  "aiCardScanner": "AI அட்டை ஸ்கேனர்",
+  "previewLabel": "முன்னோட்டம்",
+  "slugAvailable": "கிடைக்கிறது ✓",
+  "slugTaken": "ஏற்கனவே உள்ளது",
+  "slugOwnedByYou": "உங்கள் இணைப்பு ✓",
+  "slugUseSuggestion": "ஏற்கனவே உள்ளது — இதை முயற்சிக்கவும்",
+  "orderSubmitted": "ஆர்டர் சமர்ப்பிக்கப்பட்டது",
+  "underVerification": "சரிபார்ப்பில் உள்ளது",
+  "resumePayment": "கட்டணத்தை தொடரவும்",
+  "submitUtr": "UTR சமர்ப்பிக்கவும்",
+  "autoFillScanCard": "கார்டு ஸ்கேன்",
+  "autoFillPasteJson": "JSON ஒட்டு",
+  "autoFillManual": "கைமுறை",
+  "errPermissionDenied": "அனுமதி சிக்கலால் சேமிக்க முடியவில்லை. மீண்டும் உள்நுழையவும் அல்லது இணைப்பை மாற்றவும்.",
+  "errNetworkOffline": "இணைப்பு துண்டிக்கப்பட்டது. உங்கள் வரைவு இந்த சாதனத்தில் பாதுகாப்பாக உள்ளது.",
+  "errRateLimited": "அதிக முயற்சிகள் — சிறிது நேரம் கழித்து முயற்சிக்கவும்.",
+  "errPayloadTooLarge": "கோப்புகள் பெரியவை — குறைந்த பக்கங்களை சேர்க்கவும் அல்லது JSON ஒட்டவும்."
 }

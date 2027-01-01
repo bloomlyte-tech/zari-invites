@@ -19,6 +19,7 @@ import {
   where,
 } from 'firebase/firestore';
 import {
+  CreditCard,
   ExternalLink,
   FolderOpen,
   LayoutDashboard,
@@ -33,6 +34,7 @@ import {
 import { getFirebaseAuth, getFirebaseDb } from '@/lib/firebase/client';
 import { completeGoogleRedirect, signInWithGoogleSmart } from '@/lib/firebase/googleAuth';
 import { getThemeConfig } from '@/lib/themes/registry';
+import { toFriendlyError } from '@/lib/utils/error-message';
 import { SUPPORTED_LOCALES, resolveLocale, type LocaleCode } from '@/lib/i18n';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { usePortalTheme } from '@/components/providers/ThemeProvider';
@@ -42,7 +44,7 @@ import { ZariLoader } from '@/components/brand/ZariLoader';
 import { ZariSelect } from '@/components/ui/ZariSelect';
 
 type AccountTab = 'account' | 'designs' | 'settings';
-type DesignFilter = 'all' | 'draft' | 'published';
+type DesignFilter = 'all' | 'draft' | 'pending_payment' | 'published';
 
 interface OwnedInviteRow {
   slug: string;
@@ -50,6 +52,8 @@ interface OwnedInviteRow {
   themeId: string;
   religion: string;
   status: string;
+  planTier?: string;
+  paymentStatus?: string;
   updatedAt?: string;
   createdAt?: string;
 }
@@ -148,6 +152,8 @@ function AccountHubInner() {
             themeId: String(d.themeId ?? 'minimal-editorial'),
             religion: String(d.religion ?? 'secular'),
             status: String(d.status ?? 'draft'),
+            planTier: d.planTier ? String(d.planTier) : undefined,
+            paymentStatus: d.paymentStatus ? String(d.paymentStatus) : undefined,
             updatedAt: d.updatedAt ? String(d.updatedAt) : undefined,
             createdAt: d.createdAt ? String(d.createdAt) : undefined,
           });
@@ -168,9 +174,9 @@ function AccountHubInner() {
           }
         }
       })
-      .catch(() => {
+      .catch((err) => {
         if (!active) return;
-        setErrorMsg('Could not load your account data right now.');
+        setErrorMsg(toFriendlyError(err, 'Could not load your account data right now.').message);
       })
       .finally(() => {
         if (active) setDesignsLoading(false);
@@ -189,6 +195,14 @@ function AccountHubInner() {
 
   const filteredDesigns = useMemo(() => {
     if (designFilter === 'all') return designs;
+    if (designFilter === 'pending_payment') {
+      return designs.filter(
+        (d) =>
+          d.status === 'pending_payment' ||
+          d.paymentStatus === 'pending_verification' ||
+          d.paymentStatus === 'unpaid'
+      );
+    }
     return designs.filter((d) => d.status === designFilter);
   }, [designs, designFilter]);
 
@@ -399,7 +413,7 @@ function AccountHubInner() {
               <section className="flex flex-col gap-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap gap-2">
-                    {(['all', 'draft', 'published'] as const).map((f) => {
+                    {(['all', 'draft', 'pending_payment', 'published'] as const).map((f) => {
                       const active = designFilter === f;
                       return (
                         <button
@@ -413,7 +427,13 @@ function AccountHubInner() {
                             color: active ? '#0B0B0C' : 'var(--portal-ink-muted)',
                           }}
                         >
-                          {f === 'all' ? 'All' : f === 'draft' ? t('draftsLabel') : t('publishedLabel')}
+                          {f === 'all'
+                            ? 'All'
+                            : f === 'draft'
+                              ? t('draftsLabel')
+                              : f === 'pending_payment'
+                                ? 'Pending'
+                                : t('publishedLabel')}
                         </button>
                       );
                     })}
@@ -445,6 +465,15 @@ function AccountHubInner() {
                     {filteredDesigns.map((d) => {
                       const theme = getThemeConfig(d.themeId);
                       const isDraft = d.status === 'draft';
+                      const isVerifying = d.paymentStatus === 'pending_verification';
+                      const needsPayment =
+                        d.status !== 'published' &&
+                        !isVerifying &&
+                        (d.status === 'pending_payment' ||
+                          d.paymentStatus === 'unpaid' ||
+                          theme.requiredTier !== 'free');
+                      const upgradeTier =
+                        theme.requiredTier !== 'free' ? theme.requiredTier : 'classic';
                       return (
                         <article
                           key={d.slug}
@@ -453,15 +482,27 @@ function AccountHubInner() {
                         >
                           <div className="flex flex-col gap-1.5">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span
-                                className="rounded-full border px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em]"
-                                style={{
-                                  borderColor: isDraft ? 'var(--portal-border)' : '#C8A24A',
-                                  color: isDraft ? 'var(--portal-ink-muted)' : 'var(--portal-accent-strong)',
-                                }}
-                              >
-                                {d.status}
-                              </span>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span
+                                  className="rounded-full border px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em]"
+                                  style={{
+                                    borderColor: isDraft ? 'var(--portal-border)' : '#C8A24A',
+                                    color: isDraft ? 'var(--portal-ink-muted)' : 'var(--portal-accent-strong)',
+                                  }}
+                                >
+                                  {d.status.replace('_', ' ')}
+                                </span>
+                                {isVerifying && (
+                                  <span className="rounded-full border border-amber-400/50 bg-amber-500/10 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-amber-200">
+                                    {t('underVerification')}
+                                  </span>
+                                )}
+                                {needsPayment && (
+                                  <span className="rounded-full border border-[#C8A24A]/65 bg-[#C8A24A]/15 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#F2D88F]">
+                                    {t('resumePayment')}
+                                  </span>
+                                )}
+                              </div>
                               <span className="text-[10px]" style={{ color: 'var(--portal-ink-muted)' }}>
                                 {formatDate(d.updatedAt ?? d.createdAt)}
                               </span>
@@ -473,8 +514,17 @@ function AccountHubInner() {
                           </div>
 
                           <div className="flex flex-wrap gap-2 border-t pt-4" style={{ borderColor: 'var(--portal-border)' }}>
+                            {(needsPayment || isVerifying) && (
+                              <Link
+                                href={`/upgrade/${encodeURIComponent(d.slug)}?tier=${upgradeTier}`}
+                                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#C8A24A] px-3.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0B0B0C]"
+                              >
+                                <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
+                                {isVerifying ? t('submitUtr') : t('resumePayment')}
+                              </Link>
+                            )}
                             <Link
-                              href={`/create?theme=${d.themeId}`}
+                              href={`/create?theme=${d.themeId}&draft=${encodeURIComponent(d.slug)}`}
                               className="zari-btn-secondary inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-[10px] font-medium uppercase tracking-[0.12em]"
                             >
                               <Pencil className="h-3.5 w-3.5" aria-hidden="true" />

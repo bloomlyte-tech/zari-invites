@@ -205,5 +205,21 @@
   "importJson": "JSON درآمد کریں",
   "copyAiPrompt": "AI پرامپٹ کاپی کریں",
   "applyAllDetails": "تمام تفصیلات لاگو کریں",
-  "aiCardScanner": "AI کارڈ اسکینر"
+  "aiCardScanner": "AI کارڈ اسکینر",
+  "previewLabel": "پیش منظر",
+  "slugAvailable": "دستیاب ✓",
+  "slugTaken": "پہلے سے استعمال میں",
+  "slugOwnedByYou": "آپ کا لنک ✓",
+  "slugUseSuggestion": "پہلے سے استعمال میں — یہ آزمائیں",
+  "orderSubmitted": "آرڈر جمع ہو گیا",
+  "underVerification": "تصدیق جاری ہے",
+  "resumePayment": "ادائیگی مکمل کریں",
+  "submitUtr": "UTR جمع کریں",
+  "autoFillScanCard": "کارڈ اسکین",
+  "autoFillPasteJson": "JSON پیسٹ",
+  "autoFillManual": "دستی",
+  "errPermissionDenied": "اجازت کی وجہ سے محفوظ نہیں ہو سکا۔ دوبارہ سائن ان کریں یا لنک بدلیں۔",
+  "errNetworkOffline": "انٹرنیٹ منقطع ہوا۔ آپ کا ڈرافٹ اس ڈیوائس پر محفوظ ہے۔",
+  "errRateLimited": "زیادہ کوششیں ہو گئیں — کچھ دیر بعد کوشش کریں۔",
+  "errPayloadTooLarge": "فائلیں بڑی ہیں — کم صفحات لگائیں یا JSON پیسٹ کریں۔"
 }

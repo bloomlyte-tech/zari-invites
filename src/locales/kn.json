@@ -205,5 +205,21 @@
   "importJson": "JSON ಆಮದು ಮಾಡಿ",
   "copyAiPrompt": "AI ಪ್ರಾಂಪ್ಟ್ ಕಾಪಿ ಮಾಡಿ",
   "applyAllDetails": "ಎಲ್ಲಾ ವಿವರಗಳನ್ನು ಅನ್ವಯಿಸಿ",
-  "aiCardScanner": "AI ಕಾರ್ಡ್ ಸ್ಕ್ಯಾನರ್"
+  "aiCardScanner": "AI ಕಾರ್ಡ್ ಸ್ಕ್ಯಾನರ್",
+  "previewLabel": "ಪೂರ್ವವೀಕ್ಷಣೆ",
+  "slugAvailable": "ಲಭ್ಯವಿದೆ ✓",
+  "slugTaken": "ಈಗಾಗಲೇ ಬಳಕೆಯಲ್ಲಿದೆ",
+  "slugOwnedByYou": "ನಿಮ್ಮ ಲಿಂಕ್ ✓",
+  "slugUseSuggestion": "ಬಳಕೆಯಲ್ಲಿದೆ — ಇದನ್ನು ಪ್ರಯತ್ನಿಸಿ",
+  "orderSubmitted": "ಆರ್ಡರ್ ಸಲ್ಲಿಸಲಾಗಿದೆ",
+  "underVerification": "ಪರಿಶೀಲನೆಯಲ್ಲಿದೆ",
+  "resumePayment": "ಪಾವತಿ ಮುಂದುವರಿಸಿ",
+  "submitUtr": "UTR ಸಲ್ಲಿಸಿ",
+  "autoFillScanCard": "ಕಾರ್ಡ್ ಸ್ಕ್ಯಾನ್",
+  "autoFillPasteJson": "JSON ಪೇಸ್ಟ್",
+  "autoFillManual": "ಮ್ಯಾನುಯಲ್",
+  "errPermissionDenied": "ಅನುಮತಿ ಕಾರಣದಿಂದ ಉಳಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ ಅಥವಾ ಲಿಂಕ್ ಬದಲಿಸಿ.",
+  "errNetworkOffline": "ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದೆ. ನಿಮ್ಮ ಡ್ರಾಫ್ಟ್ ಈ ಸಾಧನದಲ್ಲಿ ಸುರಕ್ಷಿತವಾಗಿದೆ.",
+  "errRateLimited": "ತುಂಬಾ ಪ್ರಯತ್ನಗಳು — ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "errPayloadTooLarge": "ಫೈಲ್‌ಗಳು ದೊಡ್ಡದಾಗಿವೆ — ಕಡಿಮೆ ಪುಟಗಳನ್ನು ಬಳಸಿ ಅಥವಾ JSON ಪೇಸ್ಟ್ ಮಾಡಿ."
 }

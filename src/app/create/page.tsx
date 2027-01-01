@@ -16,7 +16,9 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  Eye,
   Home,
+  MessageCircle,
   Play,
   Plus,
   Trash2,
@@ -25,6 +27,7 @@ import {
 } from 'lucide-react';
 import {
   InvitationSchema,
+  type AppSettings,
   type Invitation,
   type OpeningStyle,
   type ReligionCategory,
@@ -35,12 +38,14 @@ import { getFirebaseAuth, getFirebaseDb, getFirebaseStorage } from '@/lib/fireba
 import { completeGoogleRedirect, signInWithGoogleSmart } from '@/lib/firebase/googleAuth';
 import { isTriviaTheme } from '@/lib/themes/miniGames';
 import { stripUndefined } from '@/lib/firebase/sanitize';
-import { toUserErrorMessage } from '@/lib/utils/error-message';
+import { toFriendlyError } from '@/lib/utils/error-message';
 import { THEME_REGISTRY, getThemeConfig } from '@/lib/themes/registry';
 import { getDictionary, SUPPORTED_LOCALES, type LocaleCode } from '@/lib/i18n';
+import { useLanguage } from '@/components/providers/LanguageProvider';
 import { getPlanCapabilities } from '@/lib/config/planFeatures';
 import { compressImageToWebP } from '@/lib/media/compressImage';
-import { getAppSettings } from '@/lib/config/defaultSettings';
+import { DEFAULT_APP_SETTINGS, getAppSettings } from '@/lib/config/defaultSettings';
+import { formatCurrencyPrice } from '@/lib/payments/upi';
 import { getVersesForReligion } from '@/lib/verses/registry';
 import { VenuePicker } from '@/components/create/VenuePicker';
 import {
@@ -51,7 +56,6 @@ import {
 import { CardReaderBox, type ParsedCardData } from '@/components/create/CardReaderBox';
 import { DressCodeSwatchPicker } from '@/components/create/DressCodeSwatchPicker';
 import { TemplateCardPreview } from '@/components/themes/TemplateCardPreview';
-import { PortalThemeToggle } from '@/components/providers/ThemeProvider';
 import { ShimmerButton } from '@/components/ui/ShimmerButton';
 import { ZariBrandMark } from '@/components/ui/ZariBrandMark';
 import { ZariSelect } from '@/components/ui/ZariSelect';
@@ -192,6 +196,7 @@ function slugifyHostNames(names: string, firstEventDateIso?: string): string {
 function CreatorWizardInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { t } = useLanguage();
   const initialThemeParam = searchParams.get('template') ?? searchParams.get('theme');
   const hasValidTemplateParam = Boolean(
     initialThemeParam && THEME_REGISTRY.some((t) => t.id === initialThemeParam)
@@ -222,8 +227,11 @@ function CreatorWizardInner() {
   const [photoOptionalMode, setPhotoOptionalMode] = useState(true);
   const [aestheticFilter, setAestheticFilter] = useState<CreateAestheticId>('all');
 
-  // Step 2 (4 collapsible accordion cards — only 1 open at a time)
-  const [openAccordion, setOpenAccordion] = useState<'names' | 'scan' | 'copy' | 'events'>('scan');
+  // Step 2 (slim 1-line Auto-Fill selector + clean editorial single-surface cards)
+  const [autoFillMode, setAutoFillMode] = useState<'scan' | 'json' | 'manual'>('manual');
+  const [openAccordion, setOpenAccordion] = useState<'names' | 'scan' | 'copy' | 'events'>('names');
+  const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>({});
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [brideName, setBrideName] = useState('');
   const [groomName, setGroomName] = useState('');
   const [groomFirst, setGroomFirst] = useState(false);
@@ -272,6 +280,7 @@ function CreatorWizardInner() {
   const [galleryUrls, setGalleryUrls] = useState<string[]>([]);
   const [previousGalleryUrls, setPreviousGalleryUrls] = useState<string[] | null>(null);
   const [aiFlags, setAiFlags] = useState({ aiEnabled: false, aiStylizerEnabled: false, aiCardScannerEnabled: true });
+  const [pricingConfig, setPricingConfig] = useState<AppSettings['pricing']>(DEFAULT_APP_SETTINGS.pricing);
   const [themeVisibility, setThemeVisibility] = useState<Record<string, boolean>>({});
   const [uploading, setUploading] = useState(false);
   const [uploadMsg, setUploadMsg] = useState('');
@@ -309,6 +318,13 @@ function CreatorWizardInner() {
   const [savingDraft, setSavingDraft] = useState(false);
   const [draftNotice, setDraftNotice] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [errorHint, setErrorHint] = useState('');
+  const [slugCheckResult, setSlugCheckResult] = useState<{
+    slug: string;
+    state: 'checking' | 'available' | 'owned' | 'taken' | 'invalid';
+    suggestion?: string;
+    message?: string;
+  } | null>(null);
   const [pendingExitHref, setPendingExitHref] = useState<string | null>(null);
 
   const activeTheme = useMemo(() => getThemeConfig(themeId), [themeId]);
@@ -328,6 +344,7 @@ function CreatorWizardInner() {
           aiStylizerEnabled: s.aiStylizerEnabled,
           aiCardScannerEnabled: s.aiCardScannerEnabled !== false,
         });
+        setPricingConfig(s.pricing);
         setThemeVisibility(s.themeVisibility ?? {});
       })
       .catch(() => {});
@@ -356,6 +373,139 @@ function CreatorWizardInner() {
   }, []);
 
   const effectiveSlug = slugTouched ? slug : slugifyHostNames(hostNames, subEvents[0]?.dateIso);
+  const cleanEffectiveSlug = effectiveSlug.toLowerCase().trim();
+
+  // Derive synchronous idle/invalid states without calling setState inside effect (React 19 rule)
+  const slugCheck = useMemo<{
+    state: 'idle' | 'checking' | 'available' | 'owned' | 'taken' | 'invalid';
+    suggestion?: string;
+    message?: string;
+  }>(() => {
+    if (!cleanEffectiveSlug) return { state: 'idle' };
+    if (!/^[a-z0-9-]{3,48}$/.test(cleanEffectiveSlug)) {
+      return { state: 'invalid', message: 'Use 3–48 lowercase letters, numbers, or hyphens.' };
+    }
+    if (slugCheckResult && slugCheckResult.slug === cleanEffectiveSlug) {
+      return {
+        state: slugCheckResult.state,
+        suggestion: slugCheckResult.suggestion,
+        message: slugCheckResult.message,
+      };
+    }
+    return { state: 'checking' };
+  }, [cleanEffectiveSlug, slugCheckResult]);
+
+  // Live debounced slug availability check (BUG-18A)
+  useEffect(() => {
+    if (!cleanEffectiveSlug || !/^[a-z0-9-]{3,48}$/.test(cleanEffectiveSlug)) {
+      return;
+    }
+    let active = true;
+    const timer = window.setTimeout(async () => {
+      if (!active) return;
+      setSlugCheckResult({ slug: cleanEffectiveSlug, state: 'checking' });
+      try {
+        const current = getFirebaseAuth()?.currentUser;
+        const headers: Record<string, string> = {};
+        if (current) {
+          try {
+            headers.Authorization = `Bearer ${await current.getIdToken()}`;
+          } catch {
+            // proceed unauthenticated
+          }
+        }
+        const res = await fetch(`/api/slug/check?slug=${encodeURIComponent(cleanEffectiveSlug)}`, { headers });
+        const json = (await res.json()) as {
+          available?: boolean;
+          ownedByYou?: boolean;
+          reason?: string;
+          suggestion?: string;
+          message?: string;
+        };
+        if (!active) return;
+        if (json.ownedByYou) {
+          setSlugCheckResult({ slug: cleanEffectiveSlug, state: 'owned' });
+        } else if (json.available) {
+          setSlugCheckResult({ slug: cleanEffectiveSlug, state: 'available' });
+        } else if (json.reason === 'invalid') {
+          setSlugCheckResult({
+            slug: cleanEffectiveSlug,
+            state: 'invalid',
+            message: json.message,
+            suggestion: json.suggestion,
+          });
+        } else {
+          setSlugCheckResult({
+            slug: cleanEffectiveSlug,
+            state: 'taken',
+            suggestion: json.suggestion || `${cleanEffectiveSlug.slice(0, 44)}-2`,
+          });
+        }
+      } catch {
+        if (active) setSlugCheckResult(null);
+      }
+    }, 350);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [cleanEffectiveSlug, user?.uid]);
+
+  // Blur-and-fix validation helpers (CR-41B)
+  const validateSingleField = (field: string, overrides?: { bride?: string; groom?: string; headline?: string; venue?: string }): string => {
+    const b = (overrides?.bride ?? brideName).trim();
+    const g = (overrides?.groom ?? groomName).trim();
+    const h = (overrides?.headline ?? headline).trim();
+    const v = (overrides?.venue ?? subEvents[0]?.venueName ?? '').trim();
+    if (field === 'brideName' && !b) {
+      return isNonWedding ? 'Add a host or family name to continue.' : "Add the bride's name to personalize your card.";
+    }
+    if (field === 'groomName' && !isNonWedding && !g) {
+      return "Add the groom's name to personalize your card.";
+    }
+    if (field === 'headline' && !h) {
+      return 'Add a short invitation line for your guests.';
+    }
+    if (field === 'venueName' && !v) {
+      return 'Add your main venue name so guests know where to arrive.';
+    }
+    return '';
+  };
+
+  const handleFieldBlur = (field: string) => {
+    setTouchedFields((prev) => ({ ...prev, [field]: true }));
+    const msg = validateSingleField(field);
+    setFieldErrors((prev) => {
+      if (!msg) {
+        if (!(field in prev)) return prev;
+        const copy = { ...prev };
+        delete copy[field];
+        return copy;
+      }
+      return { ...prev, [field]: msg };
+    });
+  };
+
+  const clearFieldErrorIfFixed = (field: string, overrides?: { bride?: string; groom?: string; headline?: string; venue?: string }) => {
+    if (!fieldErrors[field]) return;
+    if (!validateSingleField(field, overrides)) {
+      setFieldErrors((prev) => {
+        const copy = { ...prev };
+        delete copy[field];
+        return copy;
+      });
+    }
+  };
+
+  const scrollToField = (field: string) => {
+    window.setTimeout(() => {
+      const el = document.querySelector(`[data-field="${field}"]`);
+      if (el instanceof HTMLElement) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.focus?.({ preventScroll: true });
+      }
+    }, 60);
+  };
 
   const handleGoogleSignIn = async () => {
     const auth = getFirebaseAuth();
@@ -397,6 +547,31 @@ function CreatorWizardInner() {
 
   const goToStep = (next: number) => {
     const clamped = Math.min(4, Math.max(1, next));
+    if (step === 2 && clamped > 2) {
+      const checks: Array<[string, string]> = [
+        ['brideName', validateSingleField('brideName')],
+        ['groomName', validateSingleField('groomName')],
+        ['headline', validateSingleField('headline')],
+        ['venueName', validateSingleField('venueName')],
+      ];
+      const bad = checks.filter(([, m]) => Boolean(m));
+      if (bad.length > 0) {
+        const nextErrs: Record<string, string> = {};
+        const nextTouched: Record<string, boolean> = {};
+        for (const [f, m] of bad) {
+          nextErrs[f] = m;
+          nextTouched[f] = true;
+        }
+        setTouchedFields((prev) => ({ ...prev, ...nextTouched }));
+        setFieldErrors((prev) => ({ ...prev, ...nextErrs }));
+        const firstField = bad[0][0];
+        if (firstField === 'brideName' || firstField === 'groomName') setOpenAccordion('names');
+        else if (firstField === 'headline') setOpenAccordion('copy');
+        else if (firstField === 'venueName') setOpenAccordion('events');
+        scrollToField(firstField);
+        return;
+      }
+    }
     if (clamped > step) {
       window.history.pushState({ zariCreateStep: clamped }, '', window.location.href);
     }
@@ -500,6 +675,7 @@ function CreatorWizardInner() {
         )
       );
     }
+    setAutoFillMode('manual');
     setOpenAccordion('names');
   };
 
@@ -785,7 +961,7 @@ function CreatorWizardInner() {
       setVoiceNoteUrl(url);
       setVoiceMsg(`Voice note uploaded (${Math.round(file.size / 1024)} KB ${safeExt.toUpperCase()})`);
     } catch (err) {
-      setVoiceMsg(toUserErrorMessage(err, 'Voice note upload failed.'));
+      setVoiceMsg(toFriendlyError(err, 'Voice note upload failed.').message);
     } finally {
       setVoiceUploading(false);
     }
@@ -862,12 +1038,14 @@ function CreatorWizardInner() {
 
   const handleSaveDraft = async (exitHref?: string) => {
     setErrorMsg('');
+    setErrorHint('');
     setDraftNotice('');
     const auth = getFirebaseAuth();
     const db = getFirebaseDb();
     const activeUser = auth?.currentUser ?? user;
     if (!db || !activeUser?.uid) {
       setErrorMsg('Please sign in first to save your draft.');
+      setErrorHint('Your details stay safely on this device while you sign in.');
       void handleGoogleSignIn();
       return;
     }
@@ -878,7 +1056,8 @@ function CreatorWizardInner() {
     });
     const parsed = InvitationSchema.safeParse(candidate);
     if (!parsed.success) {
-      setErrorMsg(parsed.error.issues[0]?.message ?? 'Please add a valid title or names to save a draft.');
+      setErrorMsg(parsed.error.issues[0]?.message ?? 'Please check your names or link to save a draft.');
+      setErrorHint('Review the highlighted field above and try again.');
       return;
     }
 
@@ -887,34 +1066,16 @@ function CreatorWizardInner() {
     try {
       const cleanData = stripUndefined(parsed.data);
       const docRef = doc(db, 'invitations', parsed.data.slug);
-      const debugShape = {
-        path: targetPath,
-        uid: activeUser.uid,
-        keys: Object.keys(cleanData).sort(),
-        planTier: cleanData.planTier,
-        watermarkEnabled: cleanData.watermarkEnabled,
-        status: cleanData.status,
-        paymentStatus: cleanData.paymentStatus ?? null,
-        openingStyle: cleanData.openingStyle,
-        religion: cleanData.religion,
-        language: cleanData.language,
-        subEvent0Keys: cleanData.subEvents[0] ? Object.keys(cleanData.subEvents[0]).sort() : [],
-        subEvent0Colors: cleanData.subEvents[0]?.dressCodeColors ?? [],
-        extrasKeys: Object.keys(cleanData.interactiveExtras).sort(),
-        aiCreditsUsed: cleanData.aiCreditsUsed,
-        createdAt: cleanData.createdAt,
-        expiresAt: cleanData.expiresAt,
-      };
       try {
         await setDoc(docRef, cleanData);
       } catch (firstErr) {
         const code = (firstErr as { code?: string })?.code ?? '';
         console.error('[Create] Draft write failed (attempt 1):', {
-          ...debugShape,
+          path: targetPath,
+          uid: activeUser.uid,
           code,
           message: firstErr instanceof Error ? firstErr.message : String(firstErr),
         });
-        // Force auth token refresh once on permission/unauthenticated error
         if (code === 'permission-denied' || code === 'unauthenticated') {
           await activeUser.getIdToken(true);
           await setDoc(docRef, cleanData);
@@ -943,7 +1104,6 @@ function CreatorWizardInner() {
         code,
         message: err instanceof Error ? err.message : String(err),
       });
-      // Never lose user work — safely preserve draft locally in localStorage
       try {
         window.localStorage.setItem(
           AUTOSAVE_KEY,
@@ -980,25 +1140,44 @@ function CreatorWizardInner() {
       } catch {
         // ignore storage errors
       }
-      const permHint =
-        code === 'permission-denied'
-          ? ` (path: ${targetPath}). Try changing the URL slug in Step 4 if this link already exists on another account, or confirm latest Firestore rules are deployed.`
-          : '';
-      setErrorMsg(
-        `${toUserErrorMessage(err, 'Cloud draft save failed.')}${permHint} Saved safely on this device.`
-      );
+      const friendly = toFriendlyError(err, 'Could not save your draft online just now.');
+      setErrorMsg(friendly.message);
+      setErrorHint(`${friendly.hint} Your draft is safe on this device.`);
     } finally {
       setSavingDraft(false);
     }
   };
 
   const isPaidTheme = activeTheme.requiredTier !== 'free';
+  const tierPriceInr =
+    activeTheme.requiredTier === 'free'
+      ? 0
+      : pricingConfig.INR[activeTheme.requiredTier];
+  const tierPriceLabel = formatCurrencyPrice(tierPriceInr, 'INR', pricingConfig.INR.symbol);
 
   const handlePublish = async () => {
     setErrorMsg('');
+    setErrorHint('');
     setDraftNotice('');
+
+    if (slugCheck.state === 'taken' || slugCheck.state === 'invalid') {
+      setErrorMsg(
+        slugCheck.state === 'taken'
+          ? 'That invitation link is already taken.'
+          : 'Please fix the custom URL link before continuing.'
+      );
+      setErrorHint(
+        slugCheck.suggestion
+          ? `Try "${slugCheck.suggestion}" instead.`
+          : 'Use 3–48 lowercase letters, numbers, or hyphens.'
+      );
+      scrollToField('slug');
+      return;
+    }
+
     if (!confirmed) {
-      setErrorMsg('Please confirm all names, greetings, dates, and venues before continuing.');
+      setErrorMsg('Please confirm your details look right before continuing.');
+      setErrorHint('Tick the accuracy checkbox above to unlock the final button.');
       return;
     }
 
@@ -1006,12 +1185,16 @@ function CreatorWizardInner() {
     const db = getFirebaseDb();
     const activeUser = auth?.currentUser ?? user;
     if (!db || !activeUser?.uid) {
-      setErrorMsg('Firebase is not connected. Please sign in and try again.');
+      setErrorMsg('Please sign in to publish your invitation.');
+      setErrorHint('Your details stay safely on this device while you sign in.');
       void handleGoogleSignIn();
       return;
     }
 
-    const targetStatus: Invitation['status'] = isPaidTheme ? 'pending_payment' : 'published';
+    // Clear Free vs. Paid branching (BUG-18B):
+    // - Free (₹0): publish live directly (watermarked) → /share/[slug]
+    // - Paid (Classic / Royal / Concierge): save clean draft first → /upgrade/[slug]?tier=...
+    const targetStatus: Invitation['status'] = isPaidTheme ? 'draft' : 'published';
     const candidate = buildPayload(targetStatus, {
       paymentStatus: isPaidTheme ? 'unpaid' : undefined,
       ownerUidOverride: activeUser.uid,
@@ -1019,7 +1202,8 @@ function CreatorWizardInner() {
 
     const parsed = InvitationSchema.safeParse(candidate);
     if (!parsed.success) {
-      setErrorMsg(parsed.error.issues[0]?.message ?? 'Please review required fields.');
+      setErrorMsg(parsed.error.issues[0]?.message ?? 'Please review required details.');
+      setErrorHint('Jump back to Details if a required name or venue is missing.');
       return;
     }
 
@@ -1045,6 +1229,11 @@ function CreatorWizardInner() {
           throw firstErr;
         }
       }
+      setSavedTimestamps({
+        slug: parsed.data.slug,
+        createdAt: parsed.data.createdAt,
+        expiresAt: parsed.data.expiresAt,
+      });
       clearAutoSave();
       if (isPaidTheme) {
         router.push(`/upgrade/${parsed.data.slug}?tier=${activeTheme.requiredTier}`);
@@ -1059,11 +1248,9 @@ function CreatorWizardInner() {
         code,
         message: err instanceof Error ? err.message : String(err),
       });
-      const permHint =
-        code === 'permission-denied'
-          ? ` (path: ${targetPath}). Try a different URL slug or verify latest Firestore rules are deployed.`
-          : '';
-      setErrorMsg(`${toUserErrorMessage(err, 'Could not publish invitation.')}${permHint}`);
+      const friendly = toFriendlyError(err, 'Could not complete publishing right now.');
+      setErrorMsg(friendly.message);
+      setErrorHint(`${friendly.hint} Your draft is safe on this device.`);
       setPublishing(false);
     }
   };
@@ -1248,12 +1435,20 @@ function CreatorWizardInner() {
               <button
                 type="button"
                 onClick={handleGoogleSignIn}
-                className="zari-btn-secondary min-h-[44px] rounded-full border px-4 text-[10px] font-medium uppercase tracking-[0.14em]"
+                className="zari-btn-secondary hidden min-h-[40px] rounded-full border px-3.5 text-[10px] font-medium uppercase tracking-[0.14em] sm:inline-flex sm:items-center"
               >
                 Sign in with Google
               </button>
             )}
-            <PortalThemeToggle />
+            <button
+              type="button"
+              onClick={openLivePreview}
+              aria-label={t('previewLabel')}
+              className="inline-flex min-h-[40px] touch-manipulation items-center gap-1.5 rounded-full border border-[#C8A24A]/70 bg-[#0B0B0C] px-3.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F2D88F] transition-colors hover:border-[#F2D88F]"
+            >
+              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t('previewLabel')}</span>
+            </button>
           </div>
         </header>
 
@@ -1550,19 +1745,20 @@ function CreatorWizardInner() {
               const namesDone = Boolean(brideName.trim() && (isNonWedding || groomName.trim()));
               const copyDone = Boolean(headline.trim());
               const eventsDone = Boolean(subEvents[0]?.venueName?.trim());
-              const toggleCard = (id: 'names' | 'scan' | 'copy' | 'events') =>
-                setOpenAccordion((cur) => (cur === id ? id : id));
+              const toggleCard = (id: 'names' | 'scan' | 'copy' | 'events') => setOpenAccordion(id);
 
               const AccordionHeader = ({
                 id,
                 title,
                 summary,
                 done,
+                stepNum,
               }: {
                 id: 'names' | 'scan' | 'copy' | 'events';
                 title: string;
                 summary: string;
                 done?: boolean;
+                stepNum: string;
               }) => {
                 const isOpen = openAccordion === id;
                 return (
@@ -1570,7 +1766,7 @@ function CreatorWizardInner() {
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => toggleCard(id)}
-                    className="flex min-h-[56px] w-full touch-manipulation items-center justify-between gap-3 px-4 py-3 text-start transition-colors hover:bg-[#C8A24A]/5"
+                    className="flex min-h-[54px] w-full touch-manipulation items-center justify-between gap-3 py-3 text-start transition-colors hover:opacity-90"
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <span
@@ -1580,13 +1776,13 @@ function CreatorWizardInner() {
                             : 'border-[#C8A24A]/45 text-[#F2D88F]'
                         }`}
                       >
-                        {done ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : id === 'scan' ? '1' : id === 'names' ? '2' : id === 'copy' ? '3' : '4'}
+                        {done ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : stepNum}
                       </span>
                       <div className="min-w-0">
                         <p className="truncate font-serif text-lg font-medium leading-tight text-[#FAF6F0]">
                           {title}
                         </p>
-                        <p className="truncate text-[11px] text-[#FAF6F0]/60">{summary}</p>
+                        <p className="truncate text-[11px] text-[#FAF6F0]/55">{summary}</p>
                       </div>
                     </div>
                     {isOpen ? (
@@ -1599,26 +1795,49 @@ function CreatorWizardInner() {
               };
 
               return (
-                <div className="flex flex-col gap-3">
-                  <h1 className="font-serif text-3xl font-medium">Details &amp; Multi-Function Itinerary</h1>
+                <div className="flex flex-col gap-4">
+                  <div className="flex flex-col gap-3 border-b border-[#C8A24A]/20 pb-4">
+                    <h1 className="font-serif text-3xl font-medium">Details &amp; Itinerary</h1>
 
-                  {/* Accordion 1 (FIRST per CR-38A): Auto-Fill from Printed Card (3×5MB AI Scan + JSON Import) */}
-                  <div
-                    className="overflow-hidden rounded-2xl border transition-colors"
-                    style={{
-                      borderColor: openAccordion === 'scan' ? 'rgba(200,162,74,0.65)' : 'var(--portal-border)',
-                      backgroundColor: 'var(--portal-bg)',
-                    }}
-                  >
-                    <AccordionHeader
-                      id="scan"
-                      title="Auto-Fill from Printed Card"
-                      summary="Scan up to 3 card photos or import JSON from any AI app"
-                    />
-                    {openAccordion === 'scan' && (
-                      <div className="flex flex-col gap-3 border-t px-4 pb-4 pt-3" style={{ borderColor: 'var(--portal-border)' }}>
+                    {/* Slim 1-line Auto-Fill selector (CR-41A) */}
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#C8A24A]/85">
+                        Auto-Fill
+                      </span>
+                      <div className="inline-flex rounded-full border border-[#C8A24A]/30 bg-[#0B0B0C] p-0.5">
+                        {(
+                          [
+                            { id: 'scan', label: t('autoFillScanCard') },
+                            { id: 'json', label: t('autoFillPasteJson') },
+                            { id: 'manual', label: t('autoFillManual') },
+                          ] as const
+                        ).map((opt) => {
+                          const active = autoFillMode === opt.id;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => {
+                                setAutoFillMode(opt.id);
+                                if (pendingRestore && opt.id !== 'manual') setPendingRestore(null);
+                              }}
+                              className={`min-h-[34px] rounded-full px-3 text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors ${
+                                active ? 'bg-[#C8A24A] text-[#0B0B0C]' : 'text-[#FAF6F0]/70 hover:text-[#F2D88F]'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {autoFillMode !== 'manual' && (
+                      <div className="flex flex-col gap-2 pt-1">
                         <CardReaderBox
                           aiScannerEnabled={aiFlags.aiCardScannerEnabled}
+                          controlledMode={autoFillMode}
+                          hideModeTabs
                           getIdToken={async () => (user ? user.getIdToken() : null)}
                           onSignInPrompt={handleGoogleSignIn}
                           onApply={applyParsedCard}
@@ -1628,62 +1847,74 @@ function CreatorWizardInner() {
                     )}
                   </div>
 
-                  {/* Accordion 2: Bride & Groom / Host Names */}
-                  <div
-                    className="overflow-hidden rounded-2xl border transition-colors"
-                    style={{
-                      borderColor: openAccordion === 'names' ? 'rgba(200,162,74,0.65)' : 'var(--portal-border)',
-                      backgroundColor: 'var(--portal-bg)',
-                    }}
-                  >
+                  {/* Single-surface editorial sections separated by antique-gold hairlines */}
+                  <div className="border-b border-[#C8A24A]/20 pb-2">
                     <AccordionHeader
                       id="names"
+                      stepNum="1"
                       title={isNonWedding ? 'Host & Honoree Names' : 'Bride & Groom Names'}
                       summary={hostNames || 'Tap to enter names'}
                       done={namesDone}
                     />
                     {openAccordion === 'names' && (
-                      <div className="flex flex-col gap-3 border-t px-4 pb-4 pt-3" style={{ borderColor: 'var(--portal-border)' }}>
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                          <label className="flex flex-col gap-1.5">
+                      <div className="flex flex-col gap-3 pb-4 pt-2">
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                          <label className="flex flex-col gap-1">
                             <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
                               {isNonWedding ? 'Host / Family Name *' : "Bride's Name *"}
                             </span>
                             <input
                               type="text"
+                              data-field="brideName"
                               required
                               maxLength={80}
                               value={brideName}
+                              onBlur={() => handleFieldBlur('brideName')}
                               onChange={(e) => {
-                                setBrideName(e.target.value);
+                                const val = e.target.value;
+                                setBrideName(val);
                                 if (pendingRestore) setPendingRestore(null);
+                                clearFieldErrorIfFixed('brideName', { bride: val });
                               }}
                               placeholder={isNonWedding ? 'e.g. Sharma Family' : 'e.g. Meera'}
-                              className="min-h-[44px] rounded-lg border px-3 text-sm"
-                              style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
+                              className="min-h-[44px] border-b bg-transparent px-0 text-sm text-[#FAF6F0] placeholder:text-[#FAF6F0]/35 focus:border-[#F2D88F] focus:outline-none"
+                              style={{ borderColor: touchedFields.brideName && fieldErrors.brideName ? '#FBBF24' : 'rgba(200,162,74,0.35)' }}
                             />
+                            {touchedFields.brideName && fieldErrors.brideName && (
+                              <span className="text-[11px] text-amber-300/90">{fieldErrors.brideName}</span>
+                            )}
                           </label>
-                          <label className="flex flex-col gap-1.5">
+                          <label className="flex flex-col gap-1">
                             <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
                               {isNonWedding ? 'Honoree Name (Optional)' : "Groom's Name *"}
                             </span>
                             <input
                               type="text"
+                              data-field="groomName"
                               required={!isNonWedding}
                               maxLength={80}
                               value={groomName}
-                              onChange={(e) => setGroomName(e.target.value)}
+                              onBlur={() => handleFieldBlur('groomName')}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setGroomName(val);
+                                if (pendingRestore) setPendingRestore(null);
+                                clearFieldErrorIfFixed('groomName', { groom: val });
+                              }}
                               placeholder={isNonWedding ? 'e.g. Baby Aarav' : 'e.g. Arjun'}
-                              className="min-h-[44px] rounded-lg border px-3 text-sm"
-                              style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
+                              className="min-h-[44px] border-b bg-transparent px-0 text-sm text-[#FAF6F0] placeholder:text-[#FAF6F0]/35 focus:border-[#F2D88F] focus:outline-none"
+                              style={{ borderColor: touchedFields.groomName && fieldErrors.groomName ? '#FBBF24' : 'rgba(200,162,74,0.35)' }}
                             />
+                            {touchedFields.groomName && fieldErrors.groomName && (
+                              <span className="text-[11px] text-amber-300/90">{fieldErrors.groomName}</span>
+                            )}
                           </label>
                         </div>
                         {!isNonWedding && brideName.trim() && groomName.trim() && (
                           <button
                             type="button"
                             onClick={() => setGroomFirst((p) => !p)}
-                            className="self-start text-[10px] uppercase tracking-[0.14em] text-[#C8A24A] underline"
+                            className="self-start text-[10px] uppercase tracking-[0.14em] text-[#C8A24A] underline underline-offset-4"
                           >
                             Display order: {hostNames} (tap to swap)
                           </button>
@@ -1692,38 +1923,43 @@ function CreatorWizardInner() {
                     )}
                   </div>
 
-                  {/* Accordion 3: Headline, City & Optional Verse */}
-                  <div
-                    className="overflow-hidden rounded-2xl border transition-colors"
-                    style={{
-                      borderColor: openAccordion === 'copy' ? 'rgba(200,162,74,0.65)' : 'var(--portal-border)',
-                      backgroundColor: 'var(--portal-bg)',
-                    }}
-                  >
+                  {/* Headline, City & Optional Verse */}
+                  <div className="border-b border-[#C8A24A]/20 pb-2">
                     <AccordionHeader
                       id="copy"
+                      stepNum="2"
                       title="Headline, City & Optional Verse"
                       summary={greetingLine.trim() || (verseId !== 'none' ? 'Verse selected' : 'Editable greeting & timezone')}
                       done={copyDone}
                     />
                     {openAccordion === 'copy' && (
-                      <div className="flex flex-col gap-3.5 border-t px-4 pb-4 pt-3" style={{ borderColor: 'var(--portal-border)' }}>
-                        <label className="flex flex-col gap-1.5">
+                      <div className="flex flex-col gap-4 pb-4 pt-2">
+                        <label className="flex flex-col gap-1">
                           <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
                             Invitation Headline (Editable) *
                           </span>
                           <textarea
                             rows={2}
+                            data-field="headline"
                             maxLength={180}
                             value={headline}
-                            onChange={(e) => setHeadline(e.target.value)}
-                            className="rounded-lg border px-3 py-2 text-sm"
-                            style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
+                            onBlur={() => handleFieldBlur('headline')}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setHeadline(val);
+                              if (pendingRestore) setPendingRestore(null);
+                              clearFieldErrorIfFixed('headline', { headline: val });
+                            }}
+                            className="border-b bg-transparent px-0 py-2 text-sm text-[#FAF6F0] focus:border-[#F2D88F] focus:outline-none"
+                            style={{ borderColor: touchedFields.headline && fieldErrors.headline ? '#FBBF24' : 'rgba(200,162,74,0.35)' }}
                           />
+                          {touchedFields.headline && fieldErrors.headline && (
+                            <span className="text-[11px] text-amber-300/90">{fieldErrors.headline}</span>
+                          )}
                         </label>
 
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                          <label className="flex flex-col gap-1.5">
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                          <label className="flex flex-col gap-1">
                             <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
                               City / Subtitle Line
                             </span>
@@ -1731,14 +1967,16 @@ function CreatorWizardInner() {
                               type="text"
                               maxLength={240}
                               value={greetingLine}
-                              onChange={(e) => setGreetingLine(e.target.value)}
+                              onChange={(e) => {
+                                setGreetingLine(e.target.value);
+                                if (pendingRestore) setPendingRestore(null);
+                              }}
                               placeholder="e.g. Bengaluru, Karnataka"
-                              className="min-h-[44px] rounded-lg border px-3 text-sm"
-                              style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)', color: 'var(--portal-ink)' }}
+                              className="min-h-[44px] border-b border-[#C8A24A]/35 bg-transparent px-0 text-sm text-[#FAF6F0] placeholder:text-[#FAF6F0]/35 focus:border-[#F2D88F] focus:outline-none"
                             />
                           </label>
 
-                          <div className="flex flex-col gap-1.5">
+                          <div className="flex flex-col gap-1">
                             <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
                               Timezone
                             </span>
@@ -1754,10 +1992,7 @@ function CreatorWizardInner() {
                           </div>
                         </div>
 
-                        <div
-                          className="rounded-xl border px-3 py-2"
-                          style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)' }}
-                        >
+                        <div className="pt-1">
                           <button
                             type="button"
                             onClick={() => setShowVersePicker((p) => !p)}
@@ -1768,7 +2003,7 @@ function CreatorWizardInner() {
                             {showVersePicker ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                           </button>
                           {showVersePicker && (
-                            <div className="mt-2.5 flex flex-col gap-2 pb-1">
+                            <div className="mt-2.5 flex flex-col gap-2.5 pb-1">
                               <ZariSelect
                                 value={verseId}
                                 onChange={setVerseId}
@@ -1782,15 +2017,14 @@ function CreatorWizardInner() {
                                   })),
                                 ]}
                               />
-                              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 <input
                                   type="text"
                                   maxLength={280}
                                   value={customVerseText}
                                   onChange={(e) => setCustomVerseText(e.target.value)}
                                   placeholder="Optional custom verse / quote override"
-                                  className="min-h-[40px] rounded-lg border px-3 text-xs"
-                                  style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
+                                  className="min-h-[40px] border-b border-[#C8A24A]/35 bg-transparent px-0 text-xs text-[#FAF6F0] focus:border-[#F2D88F] focus:outline-none"
                                 />
                                 <input
                                   type="text"
@@ -1798,8 +2032,7 @@ function CreatorWizardInner() {
                                   value={customVerseTranslation}
                                   onChange={(e) => setCustomVerseTranslation(e.target.value)}
                                   placeholder="Optional English translation"
-                                  className="min-h-[40px] rounded-lg border px-3 text-xs"
-                                  style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
+                                  className="min-h-[40px] border-b border-[#C8A24A]/35 bg-transparent px-0 text-xs text-[#FAF6F0] focus:border-[#F2D88F] focus:outline-none"
                                 />
                               </div>
                             </div>
@@ -1809,16 +2042,11 @@ function CreatorWizardInner() {
                     )}
                   </div>
 
-                  {/* Accordion 4: Event Itinerary & Venues */}
-                  <div
-                    className="overflow-hidden rounded-2xl border transition-colors"
-                    style={{
-                      borderColor: openAccordion === 'events' ? 'rgba(200,162,74,0.65)' : 'var(--portal-border)',
-                      backgroundColor: 'var(--portal-bg)',
-                    }}
-                  >
+                  {/* Event Itinerary & Venues (single-surface editorial section) */}
+                  <div className="pb-2">
                     <AccordionHeader
                       id="events"
+                      stepNum="3"
                       title={`Event Itinerary & Venues (${subEvents.length})`}
                       summary={
                         subEvents[0]?.venueName?.trim()
@@ -1828,7 +2056,7 @@ function CreatorWizardInner() {
                       done={eventsDone}
                     />
                     {openAccordion === 'events' && (
-                      <div className="flex flex-col gap-3.5 border-t px-4 pb-4 pt-3" style={{ borderColor: 'var(--portal-border)' }}>
+                      <div className="flex flex-col gap-4 pb-4 pt-2">
                         <div className="flex justify-end">
                           <button
                             type="button"
@@ -1842,11 +2070,10 @@ function CreatorWizardInner() {
                         {subEvents.map((ev, idx) => (
                           <div
                             key={ev.id}
-                            className="flex flex-col gap-3 rounded-xl border p-3.5"
-                            style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-surface)' }}
+                            className="flex flex-col gap-3 border-b border-[#C8A24A]/20 pb-5 last:border-b-0 last:pb-0"
                           >
                             <div className="flex items-center justify-between">
-                              <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-accent)' }}>
+                              <span className="text-[10px] font-semibold uppercase tracking-[0.16em]" style={{ color: 'var(--portal-accent)' }}>
                                 Function {idx + 1}
                               </span>
                               {subEvents.length > 1 && (
@@ -1854,53 +2081,69 @@ function CreatorWizardInner() {
                                   type="button"
                                   onClick={() => setSubEvents((prev) => prev.filter((_, i) => i !== idx))}
                                   aria-label="Remove event"
-                                  className="inline-flex h-8 w-8 items-center justify-center text-red-500"
+                                  className="inline-flex h-8 w-8 items-center justify-center text-rose-300/80 hover:text-rose-200"
                                 >
                                   <Trash2 className="h-4 w-4" />
                                 </button>
                               )}
                             </div>
 
-                            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                               <input
                                 type="text"
                                 value={ev.title}
-                                onChange={(e) => updateSubEvent(idx, { title: e.target.value })}
+                                onChange={(e) => {
+                                  updateSubEvent(idx, { title: e.target.value });
+                                  if (pendingRestore) setPendingRestore(null);
+                                }}
                                 placeholder="Title (e.g. Reception)"
-                                className="min-h-[44px] rounded-lg border px-3 text-sm"
-                                style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
+                                className="min-h-[44px] border-b border-[#C8A24A]/35 bg-transparent px-0 text-sm text-[#FAF6F0] focus:border-[#F2D88F] focus:outline-none"
                               />
                               <input
                                 type="date"
                                 value={ev.dateIso}
-                                onChange={(e) => updateSubEvent(idx, { dateIso: e.target.value })}
-                                className="min-h-[44px] rounded-lg border px-3 text-sm [color-scheme:dark]"
-                                style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
+                                onChange={(e) => {
+                                  updateSubEvent(idx, { dateIso: e.target.value });
+                                  if (pendingRestore) setPendingRestore(null);
+                                }}
+                                className="min-h-[44px] border-b border-[#C8A24A]/35 bg-transparent px-0 text-sm text-[#FAF6F0] [color-scheme:dark] focus:border-[#F2D88F] focus:outline-none"
                               />
                               <input
                                 type="time"
                                 value={ev.startTime}
-                                onChange={(e) => updateSubEvent(idx, { startTime: e.target.value })}
-                                className="min-h-[44px] rounded-lg border px-3 text-sm [color-scheme:dark]"
-                                style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
+                                onChange={(e) => {
+                                  updateSubEvent(idx, { startTime: e.target.value });
+                                  if (pendingRestore) setPendingRestore(null);
+                                }}
+                                className="min-h-[44px] border-b border-[#C8A24A]/35 bg-transparent px-0 text-sm text-[#FAF6F0] [color-scheme:dark] focus:border-[#F2D88F] focus:outline-none"
                               />
                             </div>
 
-                            <VenuePicker
-                              venueName={ev.venueName}
-                              address={ev.address}
-                              mapUrl={ev.mapUrl}
-                              onChange={(sel) => updateSubEvent(idx, sel)}
-                            />
+                            <div data-field={idx === 0 ? 'venueName' : undefined} className="flex flex-col gap-1">
+                              <VenuePicker
+                                venueName={ev.venueName}
+                                address={ev.address}
+                                mapUrl={ev.mapUrl}
+                                onChange={(sel) => {
+                                  updateSubEvent(idx, sel);
+                                  if (pendingRestore) setPendingRestore(null);
+                                  if (idx === 0 && sel.venueName !== undefined) {
+                                    clearFieldErrorIfFixed('venueName', { venue: sel.venueName });
+                                  }
+                                }}
+                              />
+                              {idx === 0 && touchedFields.venueName && fieldErrors.venueName && (
+                                <span className="text-[11px] text-amber-300/90">{fieldErrors.venueName}</span>
+                              )}
+                            </div>
 
-                            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                               <input
                                 type="text"
                                 value={ev.dressCode ?? ''}
                                 onChange={(e) => updateSubEvent(idx, { dressCode: e.target.value })}
                                 placeholder="Dress Code (optional)"
-                                className="min-h-[44px] rounded-lg border px-3 text-sm"
-                                style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
+                                className="min-h-[44px] border-b border-[#C8A24A]/35 bg-transparent px-0 text-sm text-[#FAF6F0] focus:border-[#F2D88F] focus:outline-none"
                               />
                               <DressCodeSwatchPicker
                                 colors={ev.dressCodeColors ?? []}
@@ -2183,90 +2426,174 @@ function CreatorWizardInner() {
 
             {step === 4 && (
               <div className="flex flex-col gap-5">
-                <div className="flex items-center justify-between gap-3">
-                  <h1 className="font-serif text-3xl font-medium">Review &amp; Publish</h1>
-                  <button
-                    type="button"
-                    onClick={openLivePreview}
-                    aria-label="Preview Invitation"
-                    className="inline-flex min-h-[40px] shrink-0 touch-manipulation items-center gap-1.5 rounded-full border border-[#C8A24A]/70 bg-[#0B0B0C] px-3.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F2D88F] transition-colors hover:border-[#F2D88F] lg:hidden"
-                  >
-                    <Play className="h-3 w-3 fill-current" aria-hidden="true" />
-                    <span>Preview</span>
-                  </button>
+                <h1 className="font-serif text-3xl font-medium">Review &amp; Launch</h1>
+
+                {/* Editorial Miniature Summary Card (CR-41A) */}
+                <div className="flex flex-col gap-4 rounded-2xl border border-[#C8A24A]/45 bg-[#0E0D0C] p-5 text-center">
+                  <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.18em]">
+                    <span className="text-[#C8A24A]/85">{activeTheme.name}</span>
+                    <span className="rounded-full border border-[#C8A24A]/55 bg-[#C8A24A]/12 px-2.5 py-0.5 text-[#F2D88F]">
+                      {activeTheme.requiredTier.toUpperCase()} · {tierPriceLabel}
+                    </span>
+                  </div>
+
+                  <div className="border-y border-[#C8A24A]/20 py-4">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#FAF6F0]/50">
+                      {isNonWedding ? 'Host Names' : 'Bride & Groom'}
+                    </p>
+                    <p className="mt-1 font-serif text-3xl font-semibold tracking-wide text-[#FAF6F0]">
+                      {hostNames || (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setStep(2);
+                            setOpenAccordion('names');
+                          }}
+                          className="text-xl font-medium text-[#F2D88F] underline underline-offset-4"
+                        >
+                          Add names in Details
+                        </button>
+                      )}
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 text-[11px] text-[#FAF6F0]/75">
+                    <div>
+                      <span className="block text-[9px] uppercase tracking-[0.14em] text-[#C8A24A]/80">Ritual</span>
+                      <span className="line-clamp-1">{OPENINGS.find((o) => o.id === openingStyle)?.label ?? openingStyle}</span>
+                    </div>
+                    <div>
+                      <span className="block text-[9px] uppercase tracking-[0.14em] text-[#C8A24A]/80">Events</span>
+                      <span>{subEvents.length} function{subEvents.length > 1 ? 's' : ''}</span>
+                    </div>
+                    <div>
+                      <span className="block text-[9px] uppercase tracking-[0.14em] text-[#C8A24A]/80">Header</span>
+                      <span className="line-clamp-1">{SACRED_LABELS[sacredHeader]}</span>
+                    </div>
+                  </div>
                 </div>
 
-                <label className="flex flex-col gap-1.5">
-                  <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
-                    Custom Invitation URL Slug
-                  </span>
-                  <div className="flex items-center overflow-hidden rounded-lg border" style={{ borderColor: 'var(--portal-border)' }}>
-                    <span className="px-3 text-xs opacity-65">/i/</span>
+                {/* Live Slug Input + Inline Availability Badge (BUG-18A) */}
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
+                      Custom Invitation URL
+                    </span>
+                    {slugCheck.state === 'checking' && (
+                      <span className="text-[10px] text-[#FAF6F0]/55">Checking...</span>
+                    )}
+                    {slugCheck.state === 'available' && (
+                      <span className="rounded-full border border-emerald-400/40 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-medium text-emerald-300">
+                        {t('slugAvailable')}
+                      </span>
+                    )}
+                    {slugCheck.state === 'owned' && (
+                      <span className="rounded-full border border-[#C8A24A]/50 bg-[#C8A24A]/15 px-2.5 py-0.5 text-[10px] font-medium text-[#F2D88F]">
+                        {t('slugOwnedByYou')}
+                      </span>
+                    )}
+                    {slugCheck.state === 'taken' && (
+                      <span className="rounded-full border border-amber-400/45 bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-medium text-amber-200">
+                        {t('slugTaken')}
+                      </span>
+                    )}
+                  </div>
+                  <div
+                    className="flex items-center border-b pb-1 transition-colors"
+                    style={{
+                      borderColor:
+                        slugCheck.state === 'taken' || slugCheck.state === 'invalid'
+                          ? '#FBBF24'
+                          : slugCheck.state === 'available' || slugCheck.state === 'owned'
+                            ? '#34D399'
+                            : 'rgba(200,162,74,0.45)',
+                    }}
+                  >
+                    <span className="pe-1 text-xs text-[#FAF6F0]/50">zari.bloomlite.com/i/</span>
                     <input
                       type="text"
+                      data-field="slug"
                       value={effectiveSlug}
                       onChange={(e) => {
                         setSlugTouched(true);
                         setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''));
                       }}
-                      className="min-h-[44px] flex-1 bg-transparent pe-3 text-sm focus:outline-none"
+                      className="min-h-[42px] flex-1 bg-transparent text-sm text-[#FAF6F0] focus:outline-none"
                     />
                   </div>
-                </label>
-
-                <div className="rounded-xl border p-4 text-xs leading-relaxed" style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--portal-bg)' }}>
-                  <p>
-                    <strong>Hosts:</strong>{' '}
-                    {hostNames ? (
-                      hostNames
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setStep(2)}
-                        className="font-medium text-[#F2D88F] underline"
-                      >
-                        Add names in Step 2
-                      </button>
-                    )}
-                  </p>
-                  <p>
-                    <strong>Theme:</strong> {activeTheme.name} (
-                    {OPENINGS.find((o) => o.id === openingStyle)?.label ?? openingStyle})
-                  </p>
-                  <p><strong>Sacred Header:</strong> {SACRED_LABELS[sacredHeader]}</p>
-                  <p><strong>Events:</strong> {subEvents.length} · <strong>Timezone:</strong> {timezone}</p>
-                  <p><strong>Template Tier:</strong> <span className="uppercase">{activeTheme.requiredTier}</span></p>
+                  {slugCheck.state === 'taken' && slugCheck.suggestion && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSlugTouched(true);
+                        setSlug(slugCheck.suggestion ?? '');
+                      }}
+                      className="self-start text-[11px] text-amber-200 underline underline-offset-4 hover:text-[#F2D88F]"
+                    >
+                      {t('slugUseSuggestion')} {slugCheck.suggestion}
+                    </button>
+                  )}
+                  {slugCheck.state === 'invalid' && slugCheck.message && (
+                    <span className="text-[11px] text-amber-300/90">{slugCheck.message}</span>
+                  )}
                 </div>
 
-                {/* CR-40: Prominent names spotlight directly above review checkbox to catch single-letter typos */}
-                <div className="rounded-xl border border-[#C8A24A]/55 bg-[#121110] p-4 text-center">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F2D88F]/80">
-                    {isNonWedding ? 'Please Verify Host Names' : 'Please Verify Bride & Groom Names'}
-                  </p>
-                  <p className="mt-1 font-serif text-2xl font-medium tracking-wide text-[#FAF6F0]">
-                    {hostNames || 'Names not set'}
-                  </p>
-                </div>
-
-                <label className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-xl border p-4 text-xs leading-relaxed" style={{ borderColor: 'var(--portal-accent)' }}>
+                <label className="flex min-h-[44px] cursor-pointer items-start gap-3 border-b border-[#C8A24A]/20 pb-4 text-xs leading-relaxed">
                   <input
                     type="checkbox"
                     checked={confirmed}
                     onChange={(e) => setConfirmed(e.target.checked)}
                     className="mt-0.5 h-4 w-4 shrink-0 accent-[#C8A24A]"
                   />
-                  <span>
+                  <span className="text-[#FAF6F0]/85">
                     I have reviewed all names, religious greetings, dates, timings, and venues for accuracy.
                   </span>
                 </label>
 
-                {draftNotice && <p className="text-xs text-emerald-300">{draftNotice}</p>}
-                {errorMsg && <p className="text-xs text-red-400">{errorMsg}</p>}
-                {isPaidTheme && (
-                  <p className="rounded-xl border border-[#C8A24A]/40 bg-[#C8A24A]/10 px-3.5 py-2.5 text-xs text-[#F2D88F]">
-                    <strong>{activeTheme.requiredTier.toUpperCase()} Edition:</strong> Save as Draft to preview, or continue to UPI checkout to unlock and publish live.
+                {draftNotice && (
+                  <p className="rounded-xl border border-emerald-400/35 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-300">
+                    {draftNotice}
                   </p>
                 )}
+
+                {errorMsg && (
+                  <div className="flex flex-col gap-2.5 rounded-xl border border-amber-400/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-100">
+                    <p className="font-medium text-amber-200">{errorMsg}</p>
+                    {errorHint && <p className="text-[11px] leading-relaxed text-amber-100/80">{errorHint}</p>}
+                    <div className="flex flex-wrap gap-2 pt-0.5">
+                      <button
+                        type="button"
+                        onClick={() => void handleSaveDraft()}
+                        className="min-h-[36px] rounded-full border border-[#C8A24A]/60 px-3.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F2D88F]"
+                      >
+                        Retry Save
+                      </button>
+                      <a
+                        href={`https://wa.me/?text=${encodeURIComponent(`Hi Zari Support, I need help saving/publishing /i/${effectiveSlug} (${hostNames}).`)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-emerald-400/45 px-3.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-300"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                        Support
+                      </a>
+                    </div>
+                  </div>
+                )}
+
+                <p className="text-[11px] leading-relaxed text-[#FAF6F0]/65">
+                  {isPaidTheme ? (
+                    <>
+                      <strong className="text-[#F2D88F]">{activeTheme.requiredTier.toUpperCase()} Edition ({tierPriceLabel}):</strong>{' '}
+                      Your draft is saved first, then you complete UPI payment + UTR to unlock and publish live.
+                    </>
+                  ) : (
+                    <>
+                      <strong className="text-emerald-300">FREE Edition (₹0):</strong>{' '}
+                      Publishes live immediately with a subtle “Crafted with Zari” footer mark.
+                    </>
+                  )}
+                </p>
               </div>
             )}
 
@@ -2350,19 +2677,7 @@ function CreatorWizardInner() {
         </div>
       </div>
 
-      {/* Floating Gold Play Preview FAB — hidden on Step 4 where preview is docked in header */}
-      {step !== 4 && (
-        <button
-          type="button"
-          dir="ltr"
-          onClick={openLivePreview}
-          aria-label="Preview Invitation"
-          title="Preview Invitation"
-          className="zari-fab-glow fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-4 z-50 inline-flex h-14 w-14 touch-manipulation items-center justify-center rounded-full border bg-[#0B0B0C] text-[#F2D88F] transition-all active:scale-95 lg:hidden"
-        >
-          <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden="true" />
-        </button>
-      )}
+      {/* Floating circular Play Preview FAB permanently removed per CR-41A — Preview lives cleanly in the top header */}
 
       {authToast && (
         <div

@@ -205,5 +205,21 @@
   "importJson": "Import JSON",
   "copyAiPrompt": "Copy AI Prompt",
   "applyAllDetails": "Apply All Details",
-  "aiCardScanner": "AI Card Scanner"
+  "aiCardScanner": "AI Card Scanner",
+  "previewLabel": "Preview",
+  "slugAvailable": "Available ✓",
+  "slugTaken": "Already taken",
+  "slugOwnedByYou": "Owned by you ✓",
+  "slugUseSuggestion": "Already taken — try",
+  "orderSubmitted": "Order Submitted",
+  "underVerification": "Under Verification",
+  "resumePayment": "Resume Payment",
+  "submitUtr": "Submit UTR",
+  "autoFillScanCard": "Scan Card",
+  "autoFillPasteJson": "Paste JSON",
+  "autoFillManual": "Manual",
+  "errPermissionDenied": "We could not save due to permissions. Sign in again or change the link.",
+  "errNetworkOffline": "Connection interrupted. Your draft stays safe on this device.",
+  "errRateLimited": "Too many attempts — pause a moment and retry.",
+  "errPayloadTooLarge": "Files are too large together — try fewer pages or Paste JSON."
 }

@@ -102,6 +102,8 @@ const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pd
 
 interface CardReaderBoxProps {
   aiScannerEnabled?: boolean;
+  controlledMode?: 'scan' | 'json';
+  hideModeTabs?: boolean;
   getIdToken: () => Promise<string | null>;
   onSignInPrompt: () => Promise<void>;
   onApply: (data: ParsedCardData) => void;
@@ -153,13 +155,17 @@ function stripMarkdownFences(raw: string): string {
  */
 export function CardReaderBox({
   aiScannerEnabled = true,
+  controlledMode,
+  hideModeTabs = false,
   getIdToken,
   onSignInPrompt,
   onApply,
 }: CardReaderBoxProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const jsonInputRef = useRef<HTMLInputElement>(null);
-  const [mode, setMode] = useState<'scan' | 'json'>(aiScannerEnabled ? 'scan' : 'json');
+  const [internalMode, setInternalMode] = useState<'scan' | 'json'>(aiScannerEnabled ? 'scan' : 'json');
+  const mode = controlledMode ?? internalMode;
+  const setMode = setInternalMode;
   const [queued, setQueued] = useState<QueuedFile[]>([]);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -318,8 +324,9 @@ export function CardReaderBox({
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-[#C8A24A]/45 bg-[#121110] p-4">
-      {/* Mode Switcher Tabs */}
+    <div className="flex flex-col gap-3 rounded-xl bg-[#121110]/70 p-3">
+      {/* Mode Switcher Tabs (hidden when parent supplies slim Auto-Fill selector) */}
+      {!hideModeTabs && (
       <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[#C8A24A]/25 bg-[#0B0B0C] p-1">
         <button
           type="button"
@@ -348,6 +355,7 @@ export function CardReaderBox({
           <span>Import JSON</span>
         </button>
       </div>
+      )}
 
       {/* CR-40: Inline-Editable Extracted Preview w/ cursive accuracy warning & needsReview rings */}
       {extracted ? (
