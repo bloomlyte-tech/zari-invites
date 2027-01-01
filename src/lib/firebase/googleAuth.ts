@@ -34,13 +34,20 @@ function getErrorCode(err: unknown): string {
 function getFriendlyAuthError(code: string): string {
   switch (code) {
     case 'auth/unauthorized-domain':
-      return `This domain is not authorized in Firebase Auth (${code}).`;
+      return `Sign-in is not authorized for this domain (${code}).`;
     case 'auth/network-request-failed':
-      return `Network error while signing in (${code}). Please check your connection.`;
+      return `Network error while signing in (${code}). Check your connection and retry.`;
     case 'auth/too-many-requests':
-      return `Too many sign-in attempts (${code}). Please try again shortly.`;
+      return `Too many sign-in attempts (${code}). Please wait a minute and retry.`;
     case 'auth/user-disabled':
       return `This account has been disabled (${code}).`;
+    case 'auth/invalid-api-key':
+    case 'auth/api-key-not-valid':
+      return `Sign-in configuration error (${code}). Please contact support.`;
+    case 'auth/popup-blocked':
+      return `Popup was blocked by your browser (${code}). Redirecting or allow popups to sign in.`;
+    case 'auth/missing-initial-state':
+      return `Browser blocked sign-in storage (${code}). Please disable private mode or retry in Chrome.`;
     default:
       return `Google Sign-In failed (${code}). Please try again.`;
   }
@@ -55,10 +62,10 @@ export function isStandalonePwa(): boolean {
 }
 
 /**
- * Android PWA & mobile-safe Google Sign-In helper (BUG-07):
+ * Android PWA & mobile-safe Google Sign-In helper (BUG-07 / BUG-26a):
  * - Uses signInWithRedirect directly in standalone PWA mode.
- * - Tries signInWithPopup on desktop browsers, falling back to redirect when blocked.
- * - Silently ignores user cancellations; surfaces actionable messages for real failures.
+ * - Falls back to signInWithRedirect on popup-blocked, unsupported environment, OR instant popup auto-close (< 1200ms).
+ * - Always logs exact Firebase error.code to console.error and returns friendly messages.
  */
 export async function signInWithGoogleSmart(auth: Auth): Promise<GoogleSignInOutcome> {
   const provider = new GoogleAuthProvider();
@@ -70,27 +77,37 @@ export async function signInWithGoogleSmart(auth: Auth): Promise<GoogleSignInOut
       return { status: 'redirecting' };
     } catch (err) {
       const code = getErrorCode(err);
+      console.error('[ZariAuth] Standalone PWA redirect failed:', code, err);
       return { status: 'error', code, message: getFriendlyAuthError(code) };
     }
   }
 
+  const popupStart = Date.now();
   try {
     const result = await signInWithPopup(auth, provider);
     return { status: 'signed-in', user: result.user };
   } catch (err) {
     const code = getErrorCode(err);
-    if (SILENT_CANCEL_CODES.has(code)) {
-      return { status: 'cancelled' };
-    }
-    if (REDIRECT_FALLBACK_CODES.has(code)) {
+    const elapsedMs = Date.now() - popupStart;
+    const isInstantAutoClose = code === 'auth/popup-closed-by-user' && elapsedMs < 1200;
+
+    if (REDIRECT_FALLBACK_CODES.has(code) || isInstantAutoClose) {
+      console.warn('[ZariAuth] Falling back to redirect sign-in:', code, `${elapsedMs}ms`);
       try {
         await signInWithRedirect(auth, provider);
         return { status: 'redirecting' };
       } catch (redirectErr) {
         const rCode = getErrorCode(redirectErr);
+        console.error('[ZariAuth] Redirect fallback failed:', rCode, redirectErr);
         return { status: 'error', code: rCode, message: getFriendlyAuthError(rCode) };
       }
     }
+
+    if (SILENT_CANCEL_CODES.has(code)) {
+      return { status: 'cancelled' };
+    }
+
+    console.error('[ZariAuth] Popup sign-in failed:', code, err);
     return { status: 'error', code, message: getFriendlyAuthError(code) };
   }
 }
@@ -101,7 +118,7 @@ export async function signInWithGoogleSmart(auth: Auth): Promise<GoogleSignInOut
  */
 export async function completeGoogleRedirect(
   auth: Auth
-): Promise<{ user: User | null; error?: string }> {
+): Promise<{ user: User | null; error?: string; code?: string }> {
   try {
     if (typeof auth.authStateReady === 'function') {
       await auth.authStateReady();
@@ -111,6 +128,7 @@ export async function completeGoogleRedirect(
   } catch (err) {
     const code = getErrorCode(err);
     if (SILENT_CANCEL_CODES.has(code)) return { user: null };
-    return { user: null, error: getFriendlyAuthError(code) };
+    console.error('[ZariAuth] Redirect result error:', code, err);
+    return { user: null, code, error: getFriendlyAuthError(code) };
   }
 }

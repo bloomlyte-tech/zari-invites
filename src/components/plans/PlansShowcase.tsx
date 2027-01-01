@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Check, ChevronDown, Crown, Eye, MessageCircle, Sparkles } from 'lucide-react';
 import type { AppSettings, CurrencyCode, PlanTier } from '@/types/invitation';
 import { PRICING_PLANS, REGULAR_INR_PRICING, type PricingPlanDefinition } from '@/lib/config/pricingPlans';
@@ -24,6 +25,8 @@ const SHORT_TAB_LABEL: Record<PlanTier, string> = {
   royal: 'Royal',
   concierge: 'Concierge',
 };
+
+const SWIPE_THRESHOLD_PX = 40;
 
 function formatPlanPrice(currency: CurrencyCode, symbol: string, amount: number): string {
   if (currency === 'AED') return `AED ${amount}`;
@@ -291,18 +294,60 @@ function GlassPlanCard({
 export function PlansShowcase({ settings }: { settings: AppSettings }) {
   const { t } = useLanguage();
   const { theme: portalTheme } = usePortalTheme();
+  const prefersReduced = Boolean(useReducedMotion());
   const isLight = portalTheme === 'light';
   const uiConfig = resolveUiConfig(settings);
   const currencies = uiConfig.plans.currencies as CurrencyCode[];
   const [currency, setCurrency] = useState<CurrencyCode>(currencies[0] ?? 'INR');
   const [activeTier, setActiveTier] = useState<PlanTier>('royal');
+  const [direction, setDirection] = useState<1 | -1>(1);
   const priceMap = settings.pricing[currency];
+
+  // Pointer swipe tracking with vertical-scroll guard (CR-52)
+  const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  const selectTier = (nextTier: PlanTier) => {
+    const curIdx = PRICING_PLANS.findIndex((p) => p.id === activeTier);
+    const nextIdx = PRICING_PLANS.findIndex((p) => p.id === nextTier);
+    if (nextIdx === -1 || nextIdx === curIdx) return;
+    setDirection(nextIdx > curIdx ? 1 : -1);
+    setActiveTier(nextTier);
+  };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    pointerStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const start = pointerStartRef.current;
+    pointerStartRef.current = null;
+    const touch = e.changedTouches[0];
+    if (!start || !touch) return;
+
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+
+    // Strict horizontal threshold + vertical-scroll guard so scrolling never switches tabs
+    if (Math.abs(dx) < SWIPE_THRESHOLD_PX || Math.abs(dx) <= Math.abs(dy) * 1.25) return;
+
+    const curIdx = PRICING_PLANS.findIndex((p) => p.id === activeTier);
+    if (dx < 0 && curIdx < PRICING_PLANS.length - 1) {
+      setDirection(1);
+      setActiveTier(PRICING_PLANS[curIdx + 1].id);
+    } else if (dx > 0 && curIdx > 0) {
+      setDirection(-1);
+      setActiveTier(PRICING_PLANS[curIdx - 1].id);
+    }
+  };
 
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(
     'Hi Zari Studio! I would like to book the Concierge Bundle (Done-For-You) for my invitation.'
   )}`;
 
-  const activePlan = PRICING_PLANS.find((p) => p.id === activeTier) ?? PRICING_PLANS[1];
+  const activeIdx = Math.max(0, PRICING_PLANS.findIndex((p) => p.id === activeTier));
+  const activePlan = PRICING_PLANS[activeIdx] ?? PRICING_PLANS[1];
 
   return (
     <main
@@ -379,7 +424,7 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
           </p>
         </section>
 
-        {/* Mobile (< lg): Glassmorphic Segmented Plan Tab Bar + Single Focused Card */}
+        {/* Mobile (< lg): Glassmorphic Segmented Plan Tab Bar + Swipeable Single Card (CR-52) */}
         <div className="mt-3.5 flex flex-col gap-3.5 lg:hidden">
           <div
             role="tablist"
@@ -399,7 +444,7 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => setActiveTier(plan.id)}
+                  onClick={() => selectTier(plan.id)}
                   className={`flex min-h-[46px] flex-col items-center justify-center rounded-xl px-1.5 py-1 text-center transition-all duration-200 ${
                     active ? 'shadow-md' : 'opacity-75 hover:opacity-100'
                   }`}
@@ -423,19 +468,62 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
             })}
           </div>
 
-          <GlassPlanCard
-            key={activePlan.id}
-            plan={activePlan}
-            currency={currency}
-            symbol={priceMap.symbol}
-            amount={priceMap[activePlan.id]}
-            isLight={isLight}
-            isHighlighted={uiConfig.plans.highlightedTier === activePlan.id || activePlan.id === 'royal'}
-            cta={uiConfig.cta}
-            whatsappHref={whatsappHref}
-            tierLabel={t(TIER_LABEL_KEY[activePlan.id])}
-            whatsappConsentNote={t('whatsappConsentNote')}
-          />
+          <div
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            style={{ touchAction: 'pan-y' }}
+            className="overflow-x-clip"
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={activePlan.id}
+                initial={prefersReduced ? { opacity: 1, x: 0 } : { opacity: 0, x: direction * 28 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={prefersReduced ? { opacity: 0, x: 0 } : { opacity: 0, x: direction * -28 }}
+                transition={{ duration: prefersReduced ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <GlassPlanCard
+                  plan={activePlan}
+                  currency={currency}
+                  symbol={priceMap.symbol}
+                  amount={priceMap[activePlan.id]}
+                  isLight={isLight}
+                  isHighlighted={uiConfig.plans.highlightedTier === activePlan.id || activePlan.id === 'royal'}
+                  cta={uiConfig.cta}
+                  whatsappHref={whatsappHref}
+                  tierLabel={t(TIER_LABEL_KEY[activePlan.id])}
+                  whatsappConsentNote={t('whatsappConsentNote')}
+                />
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Subtle 3-Dot Pagination Indicator synced bidirectionally with tabs */}
+          <div className="flex items-center justify-center gap-2 pt-0.5" aria-label="Plan pagination">
+            {PRICING_PLANS.map((plan) => {
+              const active = activeTier === plan.id;
+              return (
+                <button
+                  key={plan.id}
+                  type="button"
+                  aria-label={`View ${plan.name}`}
+                  aria-current={active ? 'true' : undefined}
+                  onClick={() => selectTier(plan.id)}
+                  className="h-1.5 rounded-full transition-all duration-200"
+                  style={{
+                    width: active ? '22px' : '6px',
+                    backgroundColor: active
+                      ? isLight
+                        ? '#1E1815'
+                        : '#F2D88F'
+                      : isLight
+                        ? 'rgba(30,24,21,0.22)'
+                        : 'rgba(200,162,74,0.3)',
+                  }}
+                />
+              );
+            })}
+          </div>
         </div>
 
         {/* Desktop (lg+): Clean 3-Column Glass Card Grid */}

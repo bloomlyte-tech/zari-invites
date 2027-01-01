@@ -217,7 +217,7 @@ export function ThemesCatalog({
     : ['all', 'signature', 'royal'];
 
   return (
-    <div dir="ltr" className="w-full pb-16">
+    <div dir="ltr" className="w-full overflow-x-clip pb-16">
       {/* Compact Title Row with inline count pill (CR-51b) */}
       <section className="mx-auto flex max-w-6xl items-center justify-center gap-2.5 px-4 pb-3 pt-4 text-center sm:px-8 sm:pt-6">
         <h1 className="font-serif text-2xl font-medium sm:text-4xl" style={{ color: 'var(--text-primary)' }}>
@@ -284,9 +284,10 @@ export function ThemesCatalog({
               )}
             </label>
 
-            <div className="w-[116px] shrink-0 sm:w-[136px]">
+            <div className="w-[106px] shrink-0 sm:w-[132px]">
               <ZariSelect
                 compact
+                align="right"
                 tone={portalTheme}
                 value={sortMode}
                 onChange={(v) => {

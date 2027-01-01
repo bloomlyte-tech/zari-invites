@@ -44,9 +44,9 @@ export function AccountMenu() {
   const [toast, setToast] = useState('');
   const menuRef = useRef<HTMLDivElement>(null);
 
-  const showToast = useCallback((msg: string) => {
+  const showToast = useCallback((msg: string, durationMs = 5500) => {
     setToast(msg);
-    window.setTimeout(() => setToast((cur) => (cur === msg ? '' : cur)), 3200);
+    window.setTimeout(() => setToast((cur) => (cur === msg ? '' : cur)), durationMs);
   }, []);
 
   useEffect(() => {
@@ -93,12 +93,14 @@ export function AccountMenu() {
   async function handleSignIn() {
     const auth = getFirebaseAuth();
     if (!auth) {
-      showToast('Sign-in is unavailable right now.');
+      console.error('[ZariAuth] Firebase Auth is not configured (missing NEXT_PUBLIC_FIREBASE_* env).');
+      showToast('Sign-in is unavailable right now (auth config missing).', 6000);
       return;
     }
     const outcome = await signInWithGoogleSmart(auth);
     if (outcome.status === 'error') {
-      showToast(outcome.message);
+      console.error('[ZariAuth] Header sign-in error:', outcome.code, outcome.message);
+      showToast(outcome.message, 6500);
     }
   }
 

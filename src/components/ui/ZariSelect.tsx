@@ -19,6 +19,7 @@ interface ZariSelectProps {
   className?: string;
   compact?: boolean;
   tone?: 'dark' | 'light';
+  align?: 'left' | 'right';
 }
 
 /**
@@ -36,6 +37,7 @@ export function ZariSelect({
   className = '',
   compact = false,
   tone = 'dark',
+  align = 'left',
 }: ZariSelectProps) {
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -110,7 +112,7 @@ export function ZariSelect({
       : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)]';
 
   return (
-    <div ref={containerRef} className={`relative ${compact ? 'inline-block min-w-[140px]' : 'w-full'} ${className}`}>
+    <div ref={containerRef} className={`relative ${compact ? 'w-full min-w-[104px]' : 'w-full'} ${className}`}>
       <button
         type="button"
         disabled={disabled}
@@ -119,8 +121,8 @@ export function ZariSelect({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={ariaLabel}
-        className={`flex w-full touch-manipulation items-center justify-between gap-2 rounded-xl border text-start transition-colors focus:outline-none focus:ring-1 focus:ring-[#C8A24A] disabled:opacity-50 ${
-          compact ? 'min-h-[42px] px-3 text-xs' : 'min-h-[44px] px-3.5 text-sm'
+        className={`flex w-full touch-manipulation items-center justify-between gap-1.5 rounded-xl border text-start transition-colors focus:outline-none focus:ring-1 focus:ring-[#C8A24A] disabled:opacity-50 ${
+          compact ? 'min-h-[38px] px-2.5 text-[11px]' : 'min-h-[44px] px-3.5 text-sm'
         } ${triggerTone}`}
       >
         <span className={`truncate ${selected ? '' : 'opacity-60'}`}>
@@ -133,7 +135,11 @@ export function ZariSelect({
       </button>
 
       {open && (
-        <div className={`absolute inset-x-0 top-[calc(100%+6px)] z-50 min-w-[180px] overflow-hidden rounded-xl border shadow-2xl ${menuTone}`}>
+        <div
+          className={`absolute top-[calc(100%+6px)] z-50 min-w-[168px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border shadow-2xl ${
+            align === 'right' ? 'right-0 left-auto' : 'left-0 right-auto'
+          } ${menuTone}`}
+        >
           <ul
             role="listbox"
             className="max-h-64 overflow-y-auto p-1 pb-4 [scrollbar-color:rgba(200,162,74,0.45)_transparent] [scrollbar-width:thin]"

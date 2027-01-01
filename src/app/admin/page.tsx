@@ -3,9 +3,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import {
-  GoogleAuthProvider,
   onAuthStateChanged,
-  signInWithPopup,
   signOut,
   type User,
 } from 'firebase/auth';
@@ -29,6 +27,7 @@ import { THEME_REGISTRY } from '@/lib/themes/registry';
 import type { AppSettings, ConciergeStatus, CurrencyCode, PaymentMode, PlanTier } from '@/types/invitation';
 import { resolveUiConfig } from '@/lib/config/uiConfig';
 import { getFirebaseAuth } from '@/lib/firebase/client';
+import { completeGoogleRedirect, signInWithGoogleSmart } from '@/lib/firebase/googleAuth';
 import { safeFetchJson, toUserErrorMessage } from '@/lib/utils/error-message';
 import { PortalThemeToggle } from '@/components/providers/ThemeProvider';
 import { ZariBrandMark } from '@/components/ui/ZariBrandMark';
@@ -147,6 +146,9 @@ export default function AdminConsolePage() {
   useEffect(() => {
     const auth = getFirebaseAuth();
     if (!auth) return;
+    void completeGoogleRedirect(auth).then((res) => {
+      if (res.error) setErrorMsg(res.error);
+    });
     const unsub = onAuthStateChanged(auth, async (u) => {
       setUser(u);
       if (!u) {
@@ -198,11 +200,13 @@ export default function AdminConsolePage() {
 
   async function handleSignIn() {
     const auth = getFirebaseAuth();
-    if (!auth) return;
-    try {
-      await signInWithPopup(auth, new GoogleAuthProvider());
-    } catch {
-      setErrorMsg('Google Sign-In failed or was cancelled.');
+    if (!auth) {
+      setErrorMsg('Firebase Auth is not configured.');
+      return;
+    }
+    const outcome = await signInWithGoogleSmart(auth);
+    if (outcome.status === 'error') {
+      setErrorMsg(outcome.message);
     }
   }
 
