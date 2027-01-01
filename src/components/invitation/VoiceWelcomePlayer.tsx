@@ -89,18 +89,20 @@ export function VoiceWelcomePlayer({ url, palette, dict, transcript }: VoiceWelc
           style={{ borderColor: accent, opacity: 0.85, backgroundColor: 'rgba(11,11,12,0.55)', color: '#D6CFC0' }}
         >
           <span>{labels.audioNoteUnavailable}</span>
-          {transcript && (
-            <button
-              type="button"
-              onClick={() => setShowTranscript((v) => !v)}
-              className="text-[10px] font-medium uppercase tracking-[0.14em] underline underline-offset-4"
-              style={{ color: accent }}
-            >
-              {showTranscript ? labels.hideTranscript : labels.readTranscript}
-            </button>
-          )}
-          {showTranscript && transcript && (
-            <p className="mt-1 text-start text-xs leading-relaxed text-[#F5EFE4]">{transcript}</p>
+          {Boolean(transcript?.trim()) && (
+            <>
+              <button
+                type="button"
+                onClick={() => setShowTranscript((v) => !v)}
+                className="text-[10px] font-medium uppercase tracking-[0.14em] underline underline-offset-4"
+                style={{ color: accent }}
+              >
+                {showTranscript ? labels.hideTranscript : labels.readTranscript}
+              </button>
+              {showTranscript && (
+                <p className="mt-1 text-start text-xs leading-relaxed text-[#F5EFE4]">{transcript?.trim()}</p>
+              )}
+            </>
           )}
         </div>
       ) : (

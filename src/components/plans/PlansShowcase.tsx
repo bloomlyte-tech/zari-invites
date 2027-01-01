@@ -217,6 +217,7 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
 
                   <div className="mt-4 flex shrink-0 flex-col gap-1.5 pt-2">
                     {isConcierge ? (
+                      <>
                       <a
                         href={whatsappHref}
                         target="_blank"
@@ -233,6 +234,10 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
                         <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         Chat with Zari Studio (WhatsApp)
                       </a>
+                      <p className="px-1 text-center text-[9px] leading-snug" style={{ color: 'var(--text-secondary)' }}>
+                        {t('whatsappConsentNote')}
+                      </p>
+                    </>
                     ) : (
                       <Link
                         href={`/demo/${plan.demoSlug}?to=Sharma+Family`}

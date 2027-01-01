@@ -39,7 +39,7 @@ const AESTHETIC_TABS: Array<{ id: AestheticFilterId; labelKey: TranslationKey }>
 ];
 
 const VALID_STYLES = new Set<string>(AESTHETIC_TABS.map((t) => t.id));
-const VALID_TIERS = new Set<string>(['all', 'free', 'classic', 'royal']);
+const VALID_TIERS = new Set<string>(['all', 'free', 'classic', 'royal', 'concierge']);
 const VALID_SORTS = new Set<string>(['featured', 'newest', 'ritual']);
 
 function getAestheticTags(theme: ThemeConfig): AestheticFilterId[] {
@@ -76,6 +76,14 @@ function getRitualKeywords(opening: string): string {
 }
 
 function TierBadge({ tier, label }: { tier: TemplateTier; label: string }) {
+  if (tier === 'concierge') {
+    return (
+      <span className="inline-flex items-center gap-0.5 rounded-full border border-[#C8A24A] bg-[#3B0D19] px-2 py-0.5 text-[8px] font-semibold uppercase tracking-[0.12em] text-[#F2D88F] shadow">
+        <Crown className="h-2.5 w-2.5" aria-hidden="true" />
+        {label}
+      </span>
+    );
+  }
   if (tier === 'royal') {
     return (
       <span className="inline-flex items-center gap-0.5 rounded-full bg-[#C8A24A] px-2 py-0.5 text-[8px] font-semibold uppercase tracking-[0.12em] text-[#0B0B0C] shadow">
@@ -183,7 +191,13 @@ export function ThemesCatalog({
   }, [query, styleFilter, tierFilter, sortMode, savedOnly, likedIds]);
 
   const tierLabel = (tier: TemplateTier): string =>
-    tier === 'free' ? t('tierFree') : tier === 'classic' ? t('tierClassic') : t('tierRoyal');
+    tier === 'free'
+      ? t('tierFree')
+      : tier === 'classic'
+        ? t('tierClassic')
+        : tier === 'concierge'
+          ? t('tierConcierge')
+          : t('tierRoyal');
 
   return (
     <div dir="ltr" className="w-full pb-16">
@@ -335,9 +349,9 @@ export function ThemesCatalog({
             })}
           </div>
 
-          {/* Row 3: Tier Filter Pills + ♥ Saved Pill (CR-42C) */}
+          {/* Row 3: Tier Filter Pills + ♥ Saved Pill (CR-42C / CR-44b) */}
           <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {(['all', 'free', 'classic', 'royal'] as const).map((tier) => {
+            {(['all', 'free', 'classic', 'royal', 'concierge'] as const).map((tier) => {
               const active = !savedOnly && tierFilter === tier;
               return (
                 <button
@@ -422,17 +436,29 @@ export function ThemesCatalog({
             {results.map((theme) => {
               const demoSlug = SHOWCASE_DEMO_BY_THEME_ID[theme.id]?.slug ?? theme.id;
               const glowClass =
-                theme.requiredTier === 'royal'
-                  ? 'zari-glow-royal'
-                  : theme.requiredTier === 'classic'
-                    ? 'zari-glow-classic'
-                    : 'zari-glow-free';
+                theme.requiredTier === 'concierge'
+                  ? 'zari-glow-concierge'
+                  : theme.requiredTier === 'royal'
+                    ? 'zari-glow-royal'
+                    : theme.requiredTier === 'classic'
+                      ? 'zari-glow-classic'
+                      : 'zari-glow-free';
+              const isConciergeCard = theme.requiredTier === 'concierge';
 
               return (
                 <article
                   key={theme.id}
                   className={`group flex flex-col overflow-hidden rounded-2xl border transition-transform duration-300 hover:-translate-y-0.5 ${glowClass}`}
-                  style={{ backgroundColor: 'var(--bg-surface)' }}
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    ...(isConciergeCard
+                      ? {
+                          borderColor: '#C8A24A',
+                          boxShadow:
+                            '0 0 0 1px rgba(200, 162, 74, 0.35), 0 10px 28px rgba(59, 13, 25, 0.45)',
+                        }
+                      : {}),
+                  }}
                 >
                   <div
                     className="relative flex flex-col overflow-hidden"

@@ -1417,6 +1417,13 @@ function CreatorWizardInner() {
       return;
     }
 
+    // Uniform fail-closed server validation across ALL tiers (CR-44b)
+    const targetStatus: Invitation['status'] = editingPublished
+      ? 'published'
+      : isPaidTheme
+        ? 'draft'
+        : 'published';
+
     try {
       const idToken = await activeUser.getIdToken();
       const valRes = await fetch('/api/invitations/validate', {
@@ -1428,26 +1435,28 @@ function CreatorWizardInner() {
         body: JSON.stringify({
           timezone,
           themeId,
-          planTier: editingMeta?.planTier ?? 'free',
+          planTier:
+            targetStatus === 'published'
+              ? (editingMeta?.planTier ?? 'free')
+              : undefined,
           subEvents: subEvents.map((ev) => ({ title: ev.title, dateIso: ev.dateIso })),
         }),
       });
       if (!valRes.ok) {
         const valJson = (await valRes.json().catch(() => ({}))) as { error?: string };
-        setErrorMsg(valJson.error ?? t('pastDateBlocked'));
-        setErrorHint('Update past event dates in Step 2 (Details) and try again.');
+        setErrorMsg(
+          valJson.error ?? 'Could not validate your invitation before publishing. Please retry.'
+        );
+        setErrorHint('Your form details are preserved safely — tap Retry once ready.');
         return;
       }
     } catch {
-      // Allow client guard above to protect if validate endpoint unreachable offline
+      setErrorMsg('Unable to reach the validation service right now. Please check your connection and retry.');
+      setErrorHint('Your form details are preserved safely — tap the button again to retry.');
+      return;
     }
 
     // Editing a PUBLISHED invite updates in place preserving status='published' & publishedAt (BUG-21 #1)
-    const targetStatus: Invitation['status'] = editingPublished
-      ? 'published'
-      : isPaidTheme
-        ? 'draft'
-        : 'published';
     const candidate = buildPayload(targetStatus, {
       paymentStatus: editingPublished ? editingMeta?.paymentStatus : isPaidTheme ? 'unpaid' : undefined,
       ownerUidOverride: activeUser.uid,

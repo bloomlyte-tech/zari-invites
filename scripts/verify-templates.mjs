@@ -74,10 +74,11 @@ for (const t of templates) {
   }
   seen.add(t.id);
 
-  if (!t.requiredTier || !VALID_TIERS.has(t.requiredTier)) {
+  const normalizedTier = t.requiredTier ? t.requiredTier.toLowerCase() : null;
+  if (!normalizedTier || !VALID_TIERS.has(normalizedTier)) {
     errors.push(`Invalid/missing requiredTier on ${t.id}: ${String(t.requiredTier)}`);
   } else {
-    counts[t.requiredTier] += 1;
+    counts[normalizedTier] += 1;
   }
 
   const effectiveInteraction = t.openingInteraction || openingMap[t.defaultOpening || ''];
@@ -85,12 +86,12 @@ for (const t of templates) {
     errors.push(`Invalid/missing openingInteraction on ${t.id}: ${String(effectiveInteraction)}`);
   }
 
-  if (t.requiredTier === 'concierge' && t.openingInteraction !== 'tap') {
-    errors.push(`Concierge edition ${t.id} must explicitly set openingInteraction: 'tap'`);
+  if (normalizedTier === 'concierge' && t.openingInteraction !== 'tap') {
+    errors.push(`Concierge edition ${t.id} must explicitly set openingInteraction: 'tap' (got ${String(t.openingInteraction)})`);
   }
 
-  if (!(t.id in visibility)) {
-    errors.push(`Missing themeVisibility entry in defaultSettings.ts for: ${t.id}`);
+  if (!(t.id in visibility) || typeof visibility[t.id] !== 'boolean') {
+    errors.push(`Missing or non-boolean themeVisibility entry in defaultSettings.ts for: ${t.id}`);
   }
 }
 
