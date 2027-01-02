@@ -2,17 +2,16 @@
 
 import { useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Crown, Palette, Share2, Sparkles } from 'lucide-react';
+import { Palette, Share2, Sparkles } from 'lucide-react';
 import { type TranslationKey } from '@/lib/i18n';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { DEFAULT_PORTAL_UI_CONFIG, type PortalUiConfig } from '@/lib/config/uiConfig';
 import { PortalHeader } from '@/components/ui/PortalHeader';
 import { ZariBrandMark } from '@/components/ui/ZariBrandMark';
-import { TemplateCardPreview } from '@/components/themes/TemplateCardPreview';
-import { TemplateLikeButton } from '@/components/themes/TemplateLikeButton';
+import { CuratedCardDeck } from '@/components/home/CuratedCardDeck';
 import { ReshamScrollDivider } from '@/components/home/ReshamScrollDivider';
 import { SiteFooter } from '@/components/SiteFooter';
-import { SHOWCASE_DEMO_BY_THEME_ID, SHOWCASE_DEMOS } from '@/lib/demos/showcase-demos';
+import { SHOWCASE_DEMOS } from '@/lib/demos/showcase-demos';
 import { THEME_MAP, THEME_REGISTRY, type TemplateTier } from '@/lib/themes/registry';
 
 interface HomeShellProps {
@@ -91,9 +90,6 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
 
   const signatureThemes = SIGNATURE_THEME_IDS.map((id) => THEME_MAP[id]).filter(Boolean);
   const totalCount = THEME_REGISTRY.length;
-
-  const tierLabel = (tier: TemplateTier): string =>
-    tier === 'signature' ? t('tierSignature') : tier === 'concierge' ? t('tierConcierge') : t('tierRoyal');
 
   return (
     <div
@@ -216,9 +212,9 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
 
       <ReshamScrollDivider />
 
-      {/* ── 1. Signature Editions Teaser (5 Flagship Cards + Browse All) ──── */}
-      <section className="mx-auto w-full max-w-6xl px-4 pb-4 sm:px-8">
-        <div className="mb-6 flex flex-col items-center gap-1.5 text-center">
+      {/* ── 1. Signature Editions Fanned Card Deck (CR-60) ────────────────── */}
+      <section className="mx-auto w-full max-w-6xl overflow-x-clip px-4 pb-4 sm:px-8">
+        <div className="mb-5 flex flex-col items-center gap-1.5 text-center">
           <p className="text-[10px] font-medium uppercase tracking-[0.24em]" style={{ color: 'var(--accent-gold)' }}>
             {t('curatedCollection')}
           </p>
@@ -227,65 +223,7 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
           </h2>
         </div>
 
-        <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 [scrollbar-width:none] lg:grid lg:grid-cols-6 lg:overflow-visible [&::-webkit-scrollbar]:hidden">
-          {signatureThemes.map((theme) => {
-            const demoSlug = SHOWCASE_DEMO_BY_THEME_ID[theme.id]?.slug ?? theme.id;
-            return (
-              <div
-                key={theme.id}
-                className="group relative flex w-[68vw] max-w-[240px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border transition-transform duration-300 hover:-translate-y-0.5 lg:w-auto lg:max-w-none"
-                style={{
-                  borderColor: 'var(--border-subtle)',
-                  backgroundColor: 'var(--bg-surface)',
-                }}
-              >
-                <div className="relative aspect-[3/4] w-full overflow-hidden">
-                  <Link href={`/demo/${demoSlug}`} className="block h-full w-full">
-                    <TemplateCardPreview theme={theme} compact />
-                  </Link>
-                  <div className="absolute start-2 top-2 z-20">
-                    <TemplateLikeButton templateId={theme.id} templateName={theme.name} />
-                  </div>
-                  <span className="pointer-events-none absolute end-2 top-2 z-10 inline-flex items-center gap-0.5 rounded-full bg-[#C8A24A] px-2 py-0.5 text-[8px] font-semibold uppercase tracking-[0.12em] text-[#0B0B0C]">
-                    <Crown className="h-2.5 w-2.5" aria-hidden="true" />
-                    {tierLabel(theme.requiredTier)}
-                  </span>
-                </div>
-                <Link
-                  href={`/demo/${demoSlug}`}
-                  className="border-t px-3 py-2.5 text-start"
-                  style={{
-                    borderColor: 'var(--border-subtle)',
-                    backgroundColor: 'var(--bg-elevated)',
-                  }}
-                >
-                  <p className="truncate text-[9px] font-medium uppercase tracking-[0.14em]" style={{ color: 'var(--accent-gold)' }}>
-                    {theme.motifLabel}
-                  </p>
-                  <h3 className="mt-0.5 line-clamp-1 font-serif text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
-                    {theme.name}
-                  </h3>
-                </Link>
-              </div>
-            );
-          })}
-
-          {/* Ending Card: Browse All Themes -> */}
-          <Link
-            href="/themes"
-            className="group flex w-[56vw] max-w-[210px] shrink-0 snap-start flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-[#C8A24A]/55 bg-gradient-to-b from-[#3B0D19] to-[#24070F] p-6 text-center transition-colors hover:border-[#F2D88F] lg:w-auto lg:max-w-none"
-          >
-            <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#C8A24A]/60 bg-[#0B0B0C]/60 text-[#F2D88F] transition-transform group-hover:translate-x-0.5">
-              <ArrowRight className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <p className="font-serif text-lg font-medium leading-snug text-[#F2D88F]">
-              {t('browseAllThemes').replace(/\b\d+\b/, String(totalCount))}
-            </p>
-            <span className="text-[10px] uppercase tracking-[0.16em] text-[#FAF6F0]/75">
-              {t('tierSignature')} · {t('tierRoyal')} · {t('tierConcierge')}
-            </span>
-          </Link>
-        </div>
+        <CuratedCardDeck themes={signatureThemes} totalCount={totalCount} />
       </section>
 
       <ReshamScrollDivider />
