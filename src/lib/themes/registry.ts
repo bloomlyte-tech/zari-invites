@@ -77,6 +77,8 @@ export interface EnvelopeArtwork {
   base: string;
   gilded: string;
   sealHex: string;
+  placeholderBg?: string;
+  sealCenterY?: number;
 }
 
 export interface ThemeConfig {
@@ -273,6 +275,8 @@ const BASE_THEME_REGISTRY: RawThemeConfig[] = [
       base: '/assets/envelopes/pearl-crescent-envelope/base.webp',
       gilded: '/assets/envelopes/pearl-crescent-envelope/gilded.webp',
       sealHex: '#9E7B2F',
+      placeholderBg: '#E7E5D9',
+      sealCenterY: 49,
     },
     palette: {
       backdrop: '#2A251D',
@@ -403,6 +407,8 @@ const BASE_THEME_REGISTRY: RawThemeConfig[] = [
       base: '/assets/envelopes/goan-heritage-villa/base.webp',
       gilded: '/assets/envelopes/goan-heritage-villa/gilded.webp',
       sealHex: '#2B547E',
+      placeholderBg: '#CED8E2',
+      sealCenterY: 50,
     },
     palette: {
       backdrop: '#122436',
@@ -535,6 +541,8 @@ const BASE_THEME_REGISTRY: RawThemeConfig[] = [
       base: '/assets/envelopes/kesari-floral-envelope/base.webp',
       gilded: '/assets/envelopes/kesari-floral-envelope/gilded.webp',
       sealHex: '#B87616',
+      placeholderBg: '#E3D4B9',
+      sealCenterY: 50,
     },
     palette: {
       backdrop: '#2F210D',

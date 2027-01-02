@@ -884,6 +884,8 @@ export const EXTRA_THEMES: RawThemeConfig[] = [
       base: '/assets/envelopes/gulbahar-velvet-seal/base.webp',
       gilded: '/assets/envelopes/gulbahar-velvet-seal/gilded.webp',
       sealHex: '#B47E78',
+      placeholderBg: '#4B1720',
+      sealCenterY: 50,
     },
     palette: {
       backdrop: '#24060E',
@@ -1068,6 +1070,8 @@ export const EXTRA_THEMES: RawThemeConfig[] = [
       base: '/assets/envelopes/atelier-vows/base.webp',
       gilded: '/assets/envelopes/atelier-vows/gilded.webp',
       sealHex: '#6F7F60',
+      placeholderBg: '#D0D6C9',
+      sealCenterY: 50,
     },
     palette: {
       backdrop: '#26231C',
@@ -1113,6 +1117,8 @@ export const EXTRA_THEMES: RawThemeConfig[] = [
       base: '/assets/envelopes/brass-heirloom/base.webp',
       gilded: '/assets/envelopes/brass-heirloom/gilded.webp',
       sealHex: '#8F6B24',
+      placeholderBg: '#443B33',
+      sealCenterY: 50,
     },
     palette: {
       backdrop: '#100D0B',
