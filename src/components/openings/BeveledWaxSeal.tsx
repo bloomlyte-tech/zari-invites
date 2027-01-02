@@ -159,11 +159,11 @@ export function BeveledWaxSeal({
       {/* Crisp debossed serif monogram (RTL-safe, single line) */}
       <text
         x="60"
-        y="66.5"
+        y="68"
         textAnchor="middle"
         direction={isRtl ? 'rtl' : 'ltr'}
         fill={accent}
-        fontSize={initials.length >= 3 ? '18' : '22'}
+        fontSize={initials.length >= 3 ? '19' : '24'}
         fontWeight="600"
         fontFamily="Georgia, serif"
         letterSpacing={isRtl ? '0' : '1.8'}

@@ -23,6 +23,7 @@ export function FloatingDemoChrome({ templateId }: FloatingDemoChromeProps) {
     let bottomCtaVisible = false;
     let inputFocused = false;
     let scrolling = false;
+    let atHero = true;
 
     const isShortPage = () =>
       document.documentElement.scrollHeight <= window.innerHeight + 120;
@@ -39,7 +40,8 @@ export function FloatingDemoChrome({ templateId }: FloatingDemoChromeProps) {
     };
 
     const syncVisibility = () => {
-      setHidden(bottomCtaVisible || inputFocused || scrolling || isShortPage());
+      atHero = window.scrollY < 180;
+      setHidden(atHero || bottomCtaVisible || inputFocused || scrolling || isShortPage());
     };
 
     const visibleSet = new Set<Element>();

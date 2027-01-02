@@ -16,8 +16,9 @@ export interface EnvelopeThemeTokens {
 }
 
 /**
- * CR-54b: Bespoke theme-matched envelope stock, pocket & silk liner tokens.
- * Eliminates the cloned beige envelope so every theme feels custom-printed.
+ * CR-54b / BUG-28: Bespoke theme-matched dyed cardstock, pocket & silk liner tokens.
+ * Zero shared beige cotton-paper photo overlay so every envelope unmistakably
+ * reflects its own theme palette with crisp contrast.
  */
 export function getEnvelopeThemeTokens(theme: ThemeConfig): EnvelopeThemeTokens {
   const { id, palette } = theme;
@@ -25,8 +26,8 @@ export function getEnvelopeThemeTokens(theme: ThemeConfig): EnvelopeThemeTokens 
   if (id === 'gulbahar-velvet-seal') {
     return {
       paperBg: '#3B0D19',
-      pocketBg: '#320A15',
-      pocketFoldBg: '#46101E',
+      pocketBg: '#300A14',
+      pocketFoldBg: '#46101F',
       linerBg: 'linear-gradient(155deg, #E7C97B 0%, #C8A24A 48%, #8F6B24 100%)',
       foilColor: '#F2D88F',
       sealColor: '#6E1F2E',
@@ -41,51 +42,119 @@ export function getEnvelopeThemeTokens(theme: ThemeConfig): EnvelopeThemeTokens 
 
   if (id === 'goan-heritage-villa') {
     return {
-      paperBg: '#F6F2EA',
-      pocketBg: '#EFE9DC',
-      pocketFoldBg: '#FBF8F2',
-      linerBg: 'linear-gradient(160deg, #E4D7C1 0%, #C9B79B 55%, #B09B7C 100%)',
-      foilColor: '#1B365D',
-      sealColor: '#1B365D',
+      paperBg: '#E6EEF5',
+      pocketBg: '#D5E2EE',
+      pocketFoldBg: '#F0F5FA',
+      linerBg: 'linear-gradient(155deg, #C97B63 0%, #4E6F8E 52%, #1E3F63 100%)',
+      foilColor: '#1E3F63',
+      sealColor: '#1E3F63',
       sealAccent: '#F2D88F',
-      cardBg: '#FFFDF8',
-      cardInk: '#1A2433',
-      cardMuted: '#4E5D70',
-      cardAccent: '#254C78',
+      cardBg: '#FFFDF9',
+      cardInk: '#1A2D42',
+      cardMuted: '#4C6478',
+      cardAccent: '#2B547E',
       isDarkPaper: false,
     };
   }
 
   if (id === 'kesari-floral-envelope') {
     return {
-      paperBg: '#FBF2E1',
-      pocketBg: '#F4E6CB',
-      pocketFoldBg: '#FFF8EB',
-      linerBg: 'linear-gradient(160deg, #EFA83B 0%, #C87B1F 55%, #965214 100%)',
-      foilColor: '#C87B1F',
-      sealColor: '#A83B1C',
+      paperBg: '#F7DFAB',
+      pocketBg: '#EFCF8E',
+      pocketFoldBg: '#FBEBC4',
+      linerBg: 'linear-gradient(155deg, #D95E26 0%, #A93B17 55%, #73200B 100%)',
+      foilColor: '#9E5A10',
+      sealColor: '#9E2F14',
       sealAccent: '#FDE6B1',
-      cardBg: '#FFFDF7',
+      cardBg: '#FFFDF6',
       cardInk: '#38200E',
-      cardMuted: '#7A512A',
-      cardAccent: '#C87B1F',
+      cardMuted: '#734B22',
+      cardAccent: '#C48A22',
       isDarkPaper: false,
     };
   }
 
   if (id === 'pearl-crescent-envelope') {
     return {
-      paperBg: '#F7F4EC',
-      pocketBg: '#EDE7D9',
-      pocketFoldBg: '#FCFAF5',
-      linerBg: 'linear-gradient(160deg, #1E5446 0%, #123C32 58%, #0B2620 100%)',
-      foilColor: '#C8A24A',
+      paperBg: '#FAF8F3',
+      pocketBg: '#EFEBE1',
+      pocketFoldBg: '#FFFFFF',
+      linerBg: 'linear-gradient(155deg, #1F5B4B 0%, #133E33 58%, #0A251E 100%)',
+      foilColor: '#B5903B',
       sealColor: '#1A4D3E',
       sealAccent: '#F2D88F',
       cardBg: '#FFFDF9',
-      cardInk: '#132A24',
-      cardMuted: '#486259',
+      cardInk: '#152B25',
+      cardMuted: '#4A635A',
       cardAccent: '#9A7622',
+      isDarkPaper: false,
+    };
+  }
+
+  if (id === 'shwetambar-ivory-filigree') {
+    return {
+      paperBg: '#F8F4EC',
+      pocketBg: '#EBE3D3',
+      pocketFoldBg: '#FCF9F3',
+      linerBg: 'linear-gradient(155deg, #C8A559 0%, #9E7C36 58%, #6D531E 100%)',
+      foilColor: '#9E7C36',
+      sealColor: '#8B6823',
+      sealAccent: '#FBF1D4',
+      cardBg: '#FFFDF8',
+      cardInk: '#2E261B',
+      cardMuted: '#6A5B47',
+      cardAccent: '#A68335',
+      isDarkPaper: false,
+    };
+  }
+
+  if (id === 'atelier-vows') {
+    return {
+      paperBg: '#E7EDE5',
+      pocketBg: '#D8E2D5',
+      pocketFoldBg: '#F2F6F1',
+      linerBg: 'linear-gradient(155deg, #526B56 0%, #344738 58%, #1E2B21 100%)',
+      foilColor: '#4A614E',
+      sealColor: '#3A5340',
+      sealAccent: '#F2E7CF',
+      cardBg: '#FFFDF9',
+      cardInk: '#223025',
+      cardMuted: '#546657',
+      cardAccent: '#6C806B',
+      isDarkPaper: false,
+    };
+  }
+
+  if (id === 'brass-heirloom') {
+    return {
+      paperBg: '#281F18',
+      pocketBg: '#1E1711',
+      pocketFoldBg: '#32271F',
+      linerBg: 'linear-gradient(155deg, #E2BE68 0%, #B48A34 55%, #75561A 100%)',
+      foilColor: '#DFB962',
+      sealColor: '#A67C2E',
+      sealAccent: '#FFF3D1',
+      cardBg: '#FAF5EB',
+      cardInk: '#281F18',
+      cardMuted: '#68543F',
+      cardAccent: '#9F7726',
+      isDarkPaper: true,
+    };
+  }
+
+  if (id === 'minimal-editorial') {
+    return {
+      paperBg: '#EFEBE2',
+      pocketBg: '#E2DDD1',
+      pocketFoldBg: '#F7F4EE',
+      linerBg: 'linear-gradient(155deg, #36332F 0%, #22201D 60%, #141311 100%)',
+      foilColor: '#7A6849',
+      sealColor: '#2B2824',
+      sealAccent: '#E7D5AC',
+      cardBg: '#FFFEFC',
+      cardInk: '#1E1B18',
+      cardMuted: '#5C554C',
+      cardAccent: '#8F7643',
       isDarkPaper: false,
     };
   }
@@ -95,7 +164,7 @@ export function getEnvelopeThemeTokens(theme: ThemeConfig): EnvelopeThemeTokens 
       paperBg: palette.doorPrimary,
       pocketBg: palette.doorSecondary,
       pocketFoldBg: palette.surfaceAlt,
-      linerBg: `linear-gradient(160deg, ${palette.accent} 0%, ${palette.doorPrimary} 100%)`,
+      linerBg: `linear-gradient(155deg, ${palette.accent} 0%, ${palette.doorPrimary} 100%)`,
       foilColor: palette.accent,
       sealColor: palette.sealBg,
       sealAccent: '#F2D88F',
@@ -111,7 +180,7 @@ export function getEnvelopeThemeTokens(theme: ThemeConfig): EnvelopeThemeTokens 
     paperBg: palette.surfaceAlt,
     pocketBg: palette.surface,
     pocketFoldBg: palette.surfaceAlt,
-    linerBg: `linear-gradient(160deg, ${palette.doorPrimary} 0%, ${palette.doorSecondary} 100%)`,
+    linerBg: `linear-gradient(155deg, ${palette.doorPrimary} 0%, ${palette.doorSecondary} 100%)`,
     foilColor: palette.accent,
     sealColor: palette.sealBg,
     sealAccent: '#F2D88F',

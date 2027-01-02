@@ -689,7 +689,7 @@ export const DEMO_INVITATIONS: Record<string, DemoInvitationBundle> = {
       religion: 'islamic',
       eventCategory: 'Nikah & Walima',
       themeId: 'royal-dakhni-velvet',
-      openingStyle: 'celestial-eclipse',
+      openingStyle: 'velvet-curtains',
       sacredHeader: 'bismillah',
       verseId: 'sunnah-dua',
       photoOptionalMode: true,

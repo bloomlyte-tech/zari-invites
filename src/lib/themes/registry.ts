@@ -315,11 +315,11 @@ const BASE_THEME_REGISTRY: RawThemeConfig[] = [
   {
     id: 'royal-dakhni-velvet',
     name: 'Royal Dakhni Velvet',
-    subtitle: 'Nizam burgundy starlight eclipse & champagne gold arabesque',
+    subtitle: 'Nizam burgundy velvet curtains & champagne gold arabesque',
     tradition: 'islamic',
     requiredTier: 'royal',
     innerLayout: 'silk-folio',
-    defaultOpening: 'celestial-eclipse',
+    defaultOpening: 'velvet-curtains',
     defaultSacredHeader: 'none',
     rtlReady: true,
     confettiPreset: 'royal-burgundy',

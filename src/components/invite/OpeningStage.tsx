@@ -65,12 +65,6 @@ const FALLING_PETALS = [
   { x: '90%', delay: 0.38, rot: -80 },
 ];
 
-const CONSTELLATION_NODES = [
-  { x: 64, y: 120 }, { x: 140, y: 90 }, { x: 215, y: 140 }, { x: 292, y: 86 },
-  { x: 356, y: 148 }, { x: 88, y: 270 }, { x: 332, y: 256 }, { x: 74, y: 540 },
-  { x: 348, y: 530 }, { x: 138, y: 678 }, { x: 215, y: 632 }, { x: 296, y: 684 },
-];
-
 function playGentleChime() {
   try {
     const AudioCtx =
@@ -233,8 +227,6 @@ export function OpeningStage({
   const [doorsErr, setDoorsErr] = useState(false);
   const [curtainsErr, setCurtainsErr] = useState(false);
   const [backdropErr, setBackdropErr] = useState(false);
-  const [paperErr, setPaperErr] = useState(false);
-  const [sealErr, setSealErr] = useState(false);
   const timerRef = useRef<number | null>(null);
   const dragStartRef = useRef<{ x: number; y: number } | null>(null);
   const holdRafRef = useRef<number | null>(null);
@@ -242,8 +234,10 @@ export function OpeningStage({
 
   // GSAP 3.15 timeline refs (CR-54b)
   const gsapTlRef = useRef<gsap.core.Timeline | null>(null);
+  const envRootRef = useRef<HTMLDivElement | null>(null);
   const envSealRef = useRef<HTMLDivElement | null>(null);
   const envFlapRef = useRef<HTMLDivElement | null>(null);
+  const envCardWrapRef = useRef<HTMLDivElement | null>(null);
   const envCardRef = useRef<HTMLDivElement | null>(null);
   const envPocketRef = useRef<HTMLDivElement | null>(null);
   const envBackRef = useRef<HTMLDivElement | null>(null);
@@ -291,65 +285,70 @@ export function OpeningStage({
       gsapTlRef.current = tl;
 
       if (openingStyle === 'wax-envelope') {
-        // Beat 1 (0–220ms): Organic wax seal lifts & releases
+        // Beat 1 (0–180ms): Organic wax seal lifts & releases
         if (envSealRef.current) {
           tl.to(
             envSealRef.current,
-            { scale: 1.1, y: -6, duration: 0.1, ease: 'power2.out' },
+            { scale: 1.08, y: -6, duration: 0.08, ease: 'power2.out' },
             0
           ).to(
             envSealRef.current,
-            { scale: 0.85, y: -14, opacity: 0, duration: 0.12, ease: 'power2.in' },
-            0.1
+            { scale: 0.84, y: -14, opacity: 0, duration: 0.1, ease: 'power2.in' },
+            0.08
           );
         }
 
-        // Beat 2 (180–680ms): Dual-sided flap hinges to -165deg, dropping zIndex behind card at midpoint
+        // Beat 2 (160–620ms): Dual-sided flap hinges to -165deg, dropping zIndex behind card at midpoint
         if (envFlapRef.current) {
           tl.to(
             envFlapRef.current,
-            { rotateX: -165, duration: 0.5, ease: 'zariPaper' },
-            0.18
+            { rotateX: -165, duration: 0.46, ease: 'zariPaper' },
+            0.16
           );
-          tl.set(envFlapRef.current, { zIndex: 15 }, 0.42);
+          tl.set(envFlapRef.current, { zIndex: 15 }, 0.36);
         }
 
-        // Beat 3 (560–1180ms): Card glides upward out of pocket while envelope glides down & fades
-        if (envCardRef.current) {
-          tl.to(
-            envCardRef.current,
-            { y: -82, scale: 0.96, duration: 0.62, ease: 'zariPaper' },
-            0.56
-          );
-        }
+        // Beat 3 (500–960ms): Envelope shell glides swiftly down & out while crisp opacity:1 card centers
         if (envPocketRef.current) {
           tl.to(
             envPocketRef.current,
-            { y: 120, scale: 0.94, opacity: 0, duration: 0.62, ease: 'zariPaper' },
-            0.56
+            { y: 260, opacity: 0, duration: 0.44, ease: 'zariPaper' },
+            0.5
           );
         }
         if (envBackRef.current) {
           tl.to(
             envBackRef.current,
-            { y: 120, scale: 0.94, opacity: 0, duration: 0.62, ease: 'zariPaper' },
-            0.56
+            { y: 260, opacity: 0, duration: 0.44, ease: 'zariPaper' },
+            0.5
           );
         }
         if (envFlapRef.current) {
           tl.to(
             envFlapRef.current,
-            { y: 120, scale: 0.94, opacity: 0, duration: 0.58, ease: 'zariPaper' },
-            0.6
+            { y: 260, opacity: 0, duration: 0.44, ease: 'zariPaper' },
+            0.5
           );
         }
-
-        // Beat 4 (960–1450ms): Emerging card settles smoothly into live hero
+        // Promote card strictly above receding envelope once pocket lip clears text face
+        if (envCardWrapRef.current) {
+          tl.set(envCardWrapRef.current, { zIndex: 45, clipPath: 'none' }, 0.68);
+        }
         if (envCardRef.current) {
           tl.to(
             envCardRef.current,
-            { y: -96, scale: 1, opacity: 0, duration: 0.49, ease: 'zariPaper' },
-            0.96
+            { y: 0, scale: 1, duration: 0.46, ease: 'zariPaper' },
+            0.5
+          );
+        }
+
+        // Beat 4 (1120–1400ms): Fade ENTIRE envelope stage (card + backdrop) together as ONE plane
+        // so the crisp opacity:1 live hero is revealed directly with zero ghosted card frame.
+        if (envRootRef.current) {
+          tl.to(
+            envRootRef.current,
+            { opacity: 0, duration: 0.28, ease: 'power2.out' },
+            1.12
           );
         }
       } else if (openingStyle === 'bifold-doors') {
@@ -437,9 +436,15 @@ export function OpeningStage({
         ? 920
         : openingStyle === 'bifold-doors'
           ? 1250
-          : openingStyle === 'wax-envelope'
-            ? 1450
-            : 2200;
+          : openingStyle === 'royal-scroll'
+            ? 1350
+            : openingStyle === 'wax-envelope'
+              ? 1400
+              : openingStyle === 'velvet-curtains' ||
+                  openingStyle === 'palm-fan' ||
+                  openingStyle === 'celestial-eclipse'
+                ? 1450
+                : 2200;
     timerRef.current = window.setTimeout(() => {
       onOpen();
       setAnimating(false);
@@ -524,8 +529,7 @@ export function OpeningStage({
   const hasDoorsImg = Boolean(artAssets.doorsImage) && !doorsErr;
   const hasCurtainsImg = Boolean(artAssets.curtainsImage) && !curtainsErr;
   const hasBackdropImg = Boolean(artAssets.backdropImage) && !backdropErr;
-  const hasPaperImg = Boolean(artAssets.paperTexture) && !paperErr;
-  const hasSealImg = Boolean(artAssets.waxSealImage) && !sealErr;
+
 
   // Under prefers-reduced-motion: reduce, render post-opening cover/hero immediately at opacity: 1 (CR-44a)
   if (prefersReduced) return null;
@@ -600,9 +604,10 @@ export function OpeningStage({
               transition={{ duration: 2.1, ease: [0.16, 1, 0.3, 1], delay: 0.28 }}
             />
 
-            {/* ── RITUAL 1: Physical 3D Wax-Seal Envelope Pocket (BUG-27 + CR-54b, GSAP 1450ms) ── */}
+            {/* ── RITUAL 1: Physical 3D Wax-Seal Envelope Pocket (BUG-28, GSAP 1400ms) ── */}
             {openingStyle === 'wax-envelope' && (
               <div
+                ref={envRootRef}
                 className="absolute inset-0 z-10 flex items-center justify-center overflow-hidden p-5"
                 style={{
                   background: envTokens.isDarkPaper
@@ -612,28 +617,18 @@ export function OpeningStage({
                 }}
               >
                 <div className="relative h-[428px] w-full max-w-[356px]" style={{ transformStyle: 'preserve-3d' }}>
-                  {/* z-10: Back interior pocket wall & bespoke silk liner */}
+                  {/* z-10: Back interior pocket wall & bespoke dyed silk liner (zero beige photo override) */}
                   <div
                     ref={envBackRef}
-                    className="absolute inset-0 z-10 overflow-hidden rounded-md shadow-[0_26px_60px_rgba(0,0,0,0.5)]"
+                    className="absolute inset-0 z-10 overflow-hidden rounded-md shadow-[0_26px_60px_rgba(0,0,0,0.45)]"
                     style={{
                       backgroundColor: envTokens.paperBg,
                       border: `1px solid ${envTokens.foilColor}55`,
                     }}
                   >
-                    {hasPaperImg && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={artAssets.paperTexture}
-                        alt=""
-                        aria-hidden="true"
-                        onError={() => setPaperErr(true)}
-                        className={`h-full w-full object-cover ${envTokens.isDarkPaper ? 'opacity-20' : 'opacity-45'}`}
-                      />
-                    )}
                     <PaperGrainOverlay
                       surface={envTokens.isDarkPaper ? 'dark' : 'light'}
-                      opacity={envTokens.isDarkPaper ? 0.055 : 0.06}
+                      opacity={envTokens.isDarkPaper ? 0.055 : 0.05}
                     />
                     <div
                       aria-hidden="true"
@@ -647,27 +642,28 @@ export function OpeningStage({
                           alt=""
                           aria-hidden="true"
                           onError={() => setBackdropErr(true)}
-                          className="h-full w-full object-cover object-top opacity-28 mix-blend-soft-light"
+                          className="h-full w-full object-cover object-top opacity-25 mix-blend-soft-light"
                         />
                       )}
                       <div
                         className="absolute inset-0"
                         style={{
                           background:
-                            'linear-gradient(180deg, rgba(12,8,6,0.22) 0%, rgba(12,8,6,0) 45%, rgba(12,8,6,0.34) 100%)',
+                            'linear-gradient(180deg, rgba(12,8,6,0.2) 0%, rgba(12,8,6,0) 45%, rgba(12,8,6,0.3) 100%)',
                         }}
                       />
                     </div>
                   </div>
 
-                  {/* z-20: Flush clip wrapper prevents bottom/side overhang while card slides UP */}
+                  {/* z-20 (closed) -> z-45 (cleared pocket lip): Crisp opacity:1 stationery card */}
                   <div
-                    className="pointer-events-none absolute inset-0 z-20"
-                    style={{ clipPath: 'inset(-120% 0% 0% 0%)' }}
+                    ref={envCardWrapRef}
+                    className="pointer-events-none absolute inset-0"
+                    style={{ zIndex: 20, clipPath: 'inset(-120% 0% 0% 0%)' }}
                   >
                     <div
                       ref={envCardRef}
-                      className="pointer-events-none absolute inset-x-4 top-8 flex h-[340px] flex-col items-center justify-center gap-3 overflow-hidden rounded-[4px] border p-6 text-center shadow-[0_18px_40px_rgba(12,8,6,0.3)]"
+                      className="pointer-events-none absolute inset-x-4 top-8 flex h-[340px] flex-col items-center justify-center gap-3 overflow-hidden rounded-[4px] border p-6 text-center shadow-[0_20px_44px_rgba(12,8,6,0.28)]"
                       style={{
                         backgroundColor: envTokens.cardBg,
                         borderColor: envTokens.cardAccent,
@@ -676,7 +672,7 @@ export function OpeningStage({
                     >
                       <PaperGrainOverlay
                         surface={envTokens.isDarkPaper && palette.isDarkCard ? 'dark' : 'light'}
-                        opacity={0.05}
+                        opacity={0.045}
                         bordered
                         borderColor={palette.accentSoft}
                       />
@@ -686,7 +682,7 @@ export function OpeningStage({
                           hostNames={hostNames}
                           accent={envTokens.cardAccent}
                           surface={envTokens.cardBg}
-                          size={64}
+                          size={66}
                           isRtl={isRtl}
                           customMonogram={customMonogram}
                           customMonogramUrl={customMonogramUrl}
@@ -709,7 +705,7 @@ export function OpeningStage({
                     </div>
                   </div>
 
-                  {/* z-30: 100% opaque front pocket sleeve (zero ghosting of inner card text) */}
+                  {/* z-30: 100% opaque dyed front pocket sleeve (drops away cleanly before card finishes) */}
                   <div
                     ref={envPocketRef}
                     aria-hidden="true"
@@ -720,37 +716,27 @@ export function OpeningStage({
                       style={{
                         clipPath: 'polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%)',
                         backgroundColor: envTokens.pocketBg,
-                        boxShadow: 'inset 0 16px 28px rgba(12,8,6,0.22)',
+                        boxShadow: 'inset 0 16px 28px rgba(12,8,6,0.18)',
                       }}
                     >
-                      {hasPaperImg && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={artAssets.paperTexture}
-                          alt=""
-                          aria-hidden="true"
-                          className={`h-full w-full object-cover ${envTokens.isDarkPaper ? 'opacity-22 mix-blend-soft-light' : 'opacity-45 mix-blend-multiply'}`}
-                        />
-                      )}
                       <PaperGrainOverlay
                         surface={envTokens.isDarkPaper ? 'dark' : 'light'}
-                        opacity={envTokens.isDarkPaper ? 0.06 : 0.065}
+                        opacity={envTokens.isDarkPaper ? 0.06 : 0.055}
                         bordered
                         borderColor={`${envTokens.foilColor}66`}
                       />
-                      {/* Realistic opaque folded side/bottom triangles & foil trim */}
                       <svg viewBox="0 0 356 428" className="absolute inset-0 h-full w-full" aria-hidden="true">
-                        <polygon points="0,0 178,223 0,428" fill="rgba(12,8,6,0.08)" />
-                        <polygon points="356,0 178,223 356,428" fill="rgba(12,8,6,0.13)" />
+                        <polygon points="0,0 178,223 0,428" fill="rgba(12,8,6,0.06)" />
+                        <polygon points="356,0 178,223 356,428" fill="rgba(12,8,6,0.11)" />
                         <polygon
                           points="0,428 178,214 356,428"
                           fill={envTokens.pocketFoldBg}
                           stroke={envTokens.foilColor}
-                          strokeOpacity="0.65"
-                          strokeWidth="1.15"
+                          strokeOpacity="0.6"
+                          strokeWidth="1.1"
                         />
-                        <line x1="0" y1="0" x2="178" y2="223" stroke="rgba(12,8,6,0.2)" strokeWidth="1.3" />
-                        <line x1="356" y1="0" x2="178" y2="223" stroke="rgba(12,8,6,0.2)" strokeWidth="1.3" />
+                        <line x1="0" y1="0" x2="178" y2="223" stroke="rgba(12,8,6,0.16)" strokeWidth="1.2" />
+                        <line x1="356" y1="0" x2="178" y2="223" stroke="rgba(12,8,6,0.16)" strokeWidth="1.2" />
                       </svg>
                     </div>
                   </div>
@@ -762,34 +748,25 @@ export function OpeningStage({
                     className="pointer-events-none absolute inset-x-0 top-0 h-[236px] origin-top"
                     style={{ zIndex: 40, transformStyle: 'preserve-3d' }}
                   >
-                    {/* Front Paper Face */}
+                    {/* Dyed Cardstock Front Face */}
                     <div
-                      className="absolute inset-0 overflow-hidden drop-shadow-[0_12px_20px_rgba(12,8,6,0.32)]"
+                      className="absolute inset-0 overflow-hidden drop-shadow-[0_12px_20px_rgba(12,8,6,0.28)]"
                       style={{
                         clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
                         backgroundColor: envTokens.paperBg,
                         backfaceVisibility: 'hidden',
                       }}
                     >
-                      {hasPaperImg && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={artAssets.paperTexture}
-                          alt=""
-                          aria-hidden="true"
-                          className={`h-full w-full object-cover ${envTokens.isDarkPaper ? 'opacity-22 mix-blend-soft-light' : 'opacity-50 mix-blend-multiply'}`}
-                        />
-                      )}
                       <PaperGrainOverlay
                         surface={envTokens.isDarkPaper ? 'dark' : 'light'}
-                        opacity={envTokens.isDarkPaper ? 0.055 : 0.06}
+                        opacity={envTokens.isDarkPaper ? 0.055 : 0.05}
                       />
                       <svg viewBox="0 0 356 236" className="absolute inset-0 h-full w-full" aria-hidden="true">
                         <polygon
                           points="18,6 338,6 178,218"
                           fill="none"
                           stroke={envTokens.foilColor}
-                          strokeWidth="1.2"
+                          strokeWidth="1.25"
                           opacity="0.72"
                         />
                       </svg>
@@ -805,7 +782,7 @@ export function OpeningStage({
                         backfaceVisibility: 'hidden',
                       }}
                     >
-                      <PaperGrainOverlay surface={envTokens.isDarkPaper ? 'light' : 'dark'} opacity={0.05} />
+                      <PaperGrainOverlay surface={envTokens.isDarkPaper ? 'light' : 'dark'} opacity={0.045} />
                       <svg viewBox="0 0 356 236" className="absolute inset-0 h-full w-full" aria-hidden="true">
                         <polygon
                           points="22,8 334,8 178,212"
@@ -913,14 +890,22 @@ export function OpeningStage({
               </>
             )}
 
-            {/* ── RITUAL 3: Velvet Curtains ────────────────────────────────── */}
+            {/* ── RITUAL 3: Velvet Curtains (BUG-28, 1450ms) ──────────────────── */}
             {openingStyle === 'velvet-curtains' && (
               <>
                 <motion.div
                   aria-hidden="true"
-                  className="absolute inset-y-0 start-0 z-20 w-1/2 origin-left overflow-hidden shadow-2xl"
-                  animate={animating ? { x: '-92%', scaleX: 0.45, skewY: -1.5 } : { x: '0%', scaleX: 1, skewY: 0 }}
-                  transition={{ duration: 2.2, ease: [0.16, 1, 0.3, 1], delay: 0.32 }}
+                  className="absolute inset-y-0 start-0 z-20 w-1/2 origin-left overflow-hidden shadow-[14px_0_32px_rgba(0,0,0,0.48)]"
+                  animate={
+                    animating
+                      ? { x: '-96%', scaleX: 0.42, opacity: [1, 1, 0] }
+                      : { x: `-${doorDrag * 42}%`, scaleX: 1, opacity: 1 }
+                  }
+                  transition={
+                    animating
+                      ? { duration: 1.35, ease: [0.22, 1, 0.36, 1], times: [0, 0.82, 1] }
+                      : { type: 'spring', stiffness: 260, damping: 28 }
+                  }
                 >
                   {hasCurtainsImg ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -928,20 +913,30 @@ export function OpeningStage({
                   ) : (
                     <VelvetCurtainSvgFallback side="left" palette={palette} />
                   )}
+                  <div className="pointer-events-none absolute inset-y-0 right-0 w-[3px] bg-gradient-to-b from-[#F2D88F]/75 via-[#C8A24A]/55 to-[#8F6B24]/75" />
                 </motion.div>
 
                 <motion.div
                   aria-hidden="true"
-                  className="absolute inset-y-0 end-0 z-20 w-1/2 origin-right overflow-hidden shadow-2xl"
-                  animate={animating ? { x: '92%', scaleX: 0.45, skewY: 1.5 } : { x: '0%', scaleX: 1, skewY: 0 }}
-                  transition={{ duration: 2.2, ease: [0.16, 1, 0.3, 1], delay: 0.32 }}
+                  className="absolute inset-y-0 end-0 z-20 w-1/2 origin-right overflow-hidden shadow-[-14px_0_32px_rgba(0,0,0,0.48)]"
+                  animate={
+                    animating
+                      ? { x: '96%', scaleX: 0.42, opacity: [1, 1, 0] }
+                      : { x: `${doorDrag * 42}%`, scaleX: 1, opacity: 1 }
+                  }
+                  transition={
+                    animating
+                      ? { duration: 1.35, ease: [0.22, 1, 0.36, 1], times: [0, 0.82, 1] }
+                      : { type: 'spring', stiffness: 260, damping: 28 }
+                  }
                 >
                   {hasCurtainsImg ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={artAssets.curtainsImage} alt="" className="absolute right-0 top-0 h-full w-[200%] max-w-none object-cover object-center" />
+                    <img src={artAssets.curtainsImage} alt="" onError={() => setCurtainsErr(true)} className="absolute right-0 top-0 h-full w-[200%] max-w-none object-cover object-center" />
                   ) : (
                     <VelvetCurtainSvgFallback side="right" palette={palette} />
                   )}
+                  <div className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-[#F2D88F]/75 via-[#C8A24A]/55 to-[#8F6B24]/75" />
                 </motion.div>
               </>
             )}
@@ -1004,37 +999,41 @@ export function OpeningStage({
               </div>
             )}
 
-            {/* ── RITUAL 5 (NEW): Royal Scroll (Unrolling Rollers) ─────────── */}
+            {/* ── RITUAL 5: Royal Scroll — Rollers part directly over live hero (BUG-28, zero double-vision) ── */}
             {openingStyle === 'royal-scroll' && (
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 z-20 flex items-center justify-center overflow-hidden"
-                style={{
-                  background: `radial-gradient(circle at 50% 50%, ${palette.doorPrimary} 0%, ${palette.backdrop} 100%)`,
-                }}
-              >
-                {/* Unrolling silk/marble parchment */}
+              <div aria-hidden="true" className="absolute inset-0 z-20 overflow-hidden">
+                {/* Top silk cover panel parting upward */}
                 <motion.div
-                  className="absolute inset-x-5 inset-y-8 overflow-hidden rounded-sm border shadow-2xl"
-                  style={{ backgroundColor: palette.surface, borderColor: palette.accent }}
-                  initial={{ clipPath: 'inset(50% 0% 50% 0%)' }}
-                  animate={
-                    animating
-                      ? { clipPath: 'inset(0% 0% 0% 0%)' }
-                      : { clipPath: 'inset(50% 0% 50% 0%)' }
-                  }
-                  transition={{ duration: 2.3, ease: [0.16, 1, 0.3, 1], delay: 0.28 }}
+                  className="absolute inset-x-0 top-0 h-1/2 overflow-hidden shadow-[0_14px_30px_rgba(0,0,0,0.45)]"
+                  style={{
+                    background: `linear-gradient(180deg, ${palette.backdrop} 0%, ${palette.doorPrimary} 100%)`,
+                    borderBottom: `2px solid ${palette.accent}`,
+                  }}
+                  animate={animating ? { y: '-104%' } : { y: '0%' }}
+                  transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: animating ? 0.08 : 0 }}
                 >
-                  {hasPaperImg && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={artAssets.paperTexture} alt="" className="h-full w-full object-cover opacity-35 mix-blend-multiply" />
-                  )}
-                  <div className="absolute inset-4 flex flex-col items-center justify-center gap-3 border p-6 text-center" style={{ borderColor: palette.accentSoft }}>
-                    <SacredHeaderMark header={sacredHeader} color={palette.accent} />
-                    <p className="font-serif text-3xl font-medium" style={{ color: palette.ink }}>{hostNames}</p>
-                    <span className="h-px w-20" style={{ backgroundColor: palette.accent }} />
-                    <p className="text-[11px] uppercase tracking-[0.2em]" style={{ color: palette.inkMuted }}>{greetingLine}</p>
-                  </div>
+                  <PaperGrainOverlay surface="dark" opacity={0.055} />
+                  <div
+                    className="pointer-events-none absolute inset-x-5 top-5 bottom-4 border border-b-0"
+                    style={{ borderColor: `${palette.accent}55` }}
+                  />
+                </motion.div>
+
+                {/* Bottom silk cover panel parting downward */}
+                <motion.div
+                  className="absolute inset-x-0 bottom-0 h-1/2 overflow-hidden shadow-[0_-14px_30px_rgba(0,0,0,0.45)]"
+                  style={{
+                    background: `linear-gradient(0deg, ${palette.backdrop} 0%, ${palette.doorPrimary} 100%)`,
+                    borderTop: `2px solid ${palette.accent}`,
+                  }}
+                  animate={animating ? { y: '104%' } : { y: '0%' }}
+                  transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: animating ? 0.08 : 0 }}
+                >
+                  <PaperGrainOverlay surface="dark" opacity={0.055} />
+                  <div
+                    className="pointer-events-none absolute inset-x-5 top-4 bottom-5 border border-t-0"
+                    style={{ borderColor: `${palette.accent}55` }}
+                  />
                 </motion.div>
 
                 {/* Top sculpted wooden & gold roller */}
@@ -1043,8 +1042,8 @@ export function OpeningStage({
                   style={{
                     background: 'linear-gradient(180deg, #5C3A21 0%, #2D1A0E 55%, #C8A24A 100%)',
                   }}
-                  animate={animating ? { y: '-43vh' } : { y: 0 }}
-                  transition={{ duration: 2.3, ease: [0.16, 1, 0.3, 1], delay: 0.28 }}
+                  animate={animating ? { y: '-52vh' } : { y: 0 }}
+                  transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: animating ? 0.08 : 0 }}
                 >
                   <span className="absolute -start-1 top-1/2 h-9 w-4 -translate-y-1/2 rounded-full bg-gradient-to-b from-[#F2D88F] via-[#C8A24A] to-[#8F6B24] shadow" />
                   <span className="absolute -end-1 top-1/2 h-9 w-4 -translate-y-1/2 rounded-full bg-gradient-to-b from-[#F2D88F] via-[#C8A24A] to-[#8F6B24] shadow" />
@@ -1056,8 +1055,8 @@ export function OpeningStage({
                   style={{
                     background: 'linear-gradient(0deg, #5C3A21 0%, #2D1A0E 55%, #C8A24A 100%)',
                   }}
-                  animate={animating ? { y: '43vh' } : { y: 0 }}
-                  transition={{ duration: 2.3, ease: [0.16, 1, 0.3, 1], delay: 0.28 }}
+                  animate={animating ? { y: '52vh' } : { y: 0 }}
+                  transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: animating ? 0.08 : 0 }}
                 >
                   <span className="absolute -start-1 top-1/2 h-9 w-4 -translate-y-1/2 rounded-full bg-gradient-to-b from-[#F2D88F] via-[#C8A24A] to-[#8F6B24] shadow" />
                   <span className="absolute -end-1 top-1/2 h-9 w-4 -translate-y-1/2 rounded-full bg-gradient-to-b from-[#F2D88F] via-[#C8A24A] to-[#8F6B24] shadow" />
@@ -1155,109 +1154,112 @@ export function OpeningStage({
               </motion.div>
             )}
 
-            {/* ── RITUAL 8 (NEW): Celestial Eclipse (Starlight Ripple) ─────── */}
+            {/* ── RITUAL 8: Celestial Eclipse — Luxury Twilight Halo (BUG-28, 1450ms) ── */}
             {openingStyle === 'celestial-eclipse' && (
               <motion.div
                 aria-hidden="true"
                 className="absolute inset-0 z-20 flex items-center justify-center overflow-hidden"
                 style={{
-                  background: `radial-gradient(circle at 50% 50%, ${palette.doorPrimary} 0%, ${palette.backdrop} 85%)`,
+                  background: `radial-gradient(circle at 50% 48%, ${palette.doorPrimary} 0%, ${palette.backdrop} 86%)`,
                 }}
                 animate={animating ? { opacity: 0 } : { opacity: 1 }}
-                transition={{ duration: 1.0, ease: 'easeOut', delay: 1.9 }}
+                transition={{ duration: 0.45, ease: 'easeOut', delay: animating ? 0.95 : 0 }}
               >
+                <PaperGrainOverlay surface="dark" opacity={0.05} />
                 <svg viewBox="0 0 430 800" className="h-full w-full" fill="none">
-                  {/* Delicate constellation lines */}
-                  <polyline
-                    points="64,120 140,90 215,140 292,86 356,148"
-                    stroke="#F2D88F"
-                    strokeWidth="0.7"
-                    opacity="0.32"
-                  />
-                  <polyline
-                    points="138,678 215,632 296,684"
-                    stroke="#F2D88F"
-                    strokeWidth="0.7"
-                    opacity="0.32"
-                  />
-                  {CONSTELLATION_NODES.map((n, i) => (
+                  <defs>
+                    <radialGradient id="eclipse-corona" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stopColor="#F8E2A6" stopOpacity="0.45" />
+                      <stop offset="48%" stopColor="#C8A24A" stopOpacity="0.18" />
+                      <stop offset="100%" stopColor="#C8A24A" stopOpacity="0" />
+                    </radialGradient>
+                  </defs>
+                  {/* Soft atmospheric starlight */}
+                  {[
+                    [58, 118, 1.5], [148, 84, 1.1], [292, 96, 1.6], [362, 168, 1.2],
+                    [74, 290, 1.3], [352, 274, 1.5], [64, 540, 1.4], [368, 520, 1.2],
+                    [118, 668, 1.6], [215, 706, 1.2], [312, 662, 1.5], [190, 140, 1.1],
+                  ].map(([cx, cy, r], i) => (
                     <motion.circle
                       key={i}
-                      cx={n.x}
-                      cy={n.y}
-                      r={i % 3 === 0 ? 2.6 : 1.7}
-                      fill="#F2D88F"
-                      animate={{ opacity: [0.3, 1, 0.3] }}
-                      transition={{ duration: 2.8 + (i % 3), repeat: Infinity, delay: i * 0.25 }}
+                      cx={cx}
+                      cy={cy}
+                      r={r}
+                      fill="#F7E6B4"
+                      animate={{ opacity: [0.22, 0.85, 0.22] }}
+                      transition={{ duration: 3 + (i % 3), repeat: Infinity, delay: i * 0.2 }}
                     />
                   ))}
-                  {/* Expanding golden eclipse halo */}
+                  {/* Luminous eclipse corona bloom */}
                   <motion.circle
                     cx="215"
                     cy="400"
-                    r="86"
-                    stroke="#F2D88F"
-                    strokeWidth="1.5"
-                    initial={{ scale: 0.9, opacity: 0.45 }}
-                    animate={
-                      animating
-                        ? { scale: [1, 4.6], opacity: [0.95, 0] }
-                        : { scale: [0.94, 1.06, 0.94], opacity: [0.35, 0.72, 0.35] }
-                    }
-                    transition={
-                      animating
-                        ? { duration: 2.2, ease: [0.16, 1, 0.3, 1], delay: 0.2 }
-                        : { duration: 4.5, repeat: Infinity, ease: 'easeInOut' }
-                    }
+                    r="165"
+                    fill="url(#eclipse-corona)"
+                    animate={animating ? { scale: 2.2, opacity: 0 } : { scale: [0.95, 1.06, 0.95], opacity: 0.9 }}
+                    transition={animating ? { duration: 1.15, ease: [0.22, 1, 0.36, 1] } : { duration: 5, repeat: Infinity, ease: 'easeInOut' }}
                     style={{ transformOrigin: '215px 400px' }}
                   />
-                  {/* Rising crescent arc */}
-                  <motion.path
-                    d="M170 400 A54 54 0 1 0 260 400 A42 42 0 1 1 170 400 Z"
-                    fill="#DFB962"
-                    opacity="0.82"
-                    animate={animating ? { y: -140, scale: 1.15, opacity: 0 } : { y: 0, opacity: 0.8 }}
-                    transition={{ duration: 2.1, ease: [0.16, 1, 0.3, 1], delay: 0.25 }}
+                  {/* Fine concentric brass orbital rings */}
+                  <motion.circle
+                    cx="215"
+                    cy="400"
+                    r="128"
+                    stroke="#E7C97B"
+                    strokeWidth="0.8"
+                    strokeDasharray="2 7"
+                    opacity="0.45"
+                    animate={animating ? { scale: 1.8, opacity: 0 } : { rotate: 360 }}
+                    transition={animating ? { duration: 1.0, ease: [0.22, 1, 0.36, 1] } : { duration: 42, repeat: Infinity, ease: 'linear' }}
+                    style={{ transformOrigin: '215px 400px' }}
+                  />
+                  <motion.circle
+                    cx="215"
+                    cy="400"
+                    r="102"
+                    stroke="#F2D88F"
+                    strokeWidth="1.2"
+                    opacity="0.72"
+                    animate={animating ? { scale: 2.8, opacity: 0 } : { scale: [0.97, 1.03, 0.97], opacity: [0.5, 0.82, 0.5] }}
+                    transition={animating ? { duration: 1.1, ease: [0.22, 1, 0.36, 1] } : { duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
                     style={{ transformOrigin: '215px 400px' }}
                   />
                 </svg>
               </motion.div>
             )}
 
-            {/* ── RITUAL 9 (NEW): Palm Fan (Stacked Olai / Couture Cards) ──── */}
+            {/* ── RITUAL 9: Palm Fan — Ornate cards part cleanly over live hero (BUG-28, zero double-vision) ── */}
             {openingStyle === 'palm-fan' && (
               <div
                 aria-hidden="true"
                 className="absolute inset-0 z-20 flex items-center justify-center overflow-hidden p-6"
                 style={{
-                  background: `radial-gradient(circle at 50% 45%, ${palette.surfaceAlt} 0%, ${palette.doorSecondary} 100%)`,
+                  background: animating
+                    ? 'transparent'
+                    : `radial-gradient(circle at 50% 45%, ${palette.surfaceAlt} 0%, ${palette.doorSecondary} 100%)`,
                 }}
               >
-                {[-28, 0, 28].map((deg, idx) => (
+                {[-32, 0, 32].map((deg, idx) => (
                   <motion.div
                     key={deg}
-                    className="absolute flex h-[360px] w-[240px] flex-col items-center justify-center gap-3 rounded-xl border p-6 text-center shadow-2xl"
+                    className="absolute flex h-[360px] w-[240px] flex-col items-center justify-center rounded-xl border p-6 shadow-2xl"
                     style={{
-                      backgroundColor: idx === 1 ? '#FFFDF8' : palette.doorPrimary,
+                      backgroundColor: idx === 1 ? palette.surface : palette.doorPrimary,
                       borderColor: palette.accent,
                       transformOrigin: '50% 88%',
                       zIndex: idx === 1 ? 23 : 21 + idx,
                     }}
-                    initial={{ rotateZ: (idx - 1) * 3, opacity: 1 }}
+                    initial={{ rotateZ: (idx - 1) * 4, opacity: 1 }}
                     animate={
                       animating
-                        ? { rotateZ: deg, x: (idx - 1) * 46, y: idx === 1 ? -18 : 14, opacity: 0, scale: 1.04 }
+                        ? { rotateZ: deg, x: (idx - 1) * 110, y: idx === 1 ? -40 : 18, opacity: 0, scale: 1.02 }
                         : { rotateZ: (idx - 1) * 4, y: 0, opacity: 1 }
                     }
-                    transition={{ duration: 2.1, ease: [0.16, 1, 0.3, 1], delay: 0.25 + idx * 0.08 }}
+                    transition={{ duration: 1.25, ease: [0.22, 1, 0.36, 1], delay: idx * 0.06 }}
                   >
-                    <div className="absolute inset-2.5 rounded-lg border" style={{ borderColor: palette.accentSoft }} />
-                    {idx === 1 && (
-                      <>
-                        <SacredHeaderMark header={sacredHeader} color={palette.accent} />
-                        <p className="font-serif text-xl font-medium" style={{ color: palette.ink }}>{hostNames}</p>
-                      </>
-                    )}
+                    <PaperGrainOverlay surface={idx === 1 && !palette.isDarkCard ? 'light' : 'dark'} opacity={0.05} />
+                    <div className="absolute inset-3 rounded-lg border" style={{ borderColor: palette.accentSoft }} />
+                    <div className="absolute inset-5 rounded-md border" style={{ borderColor: `${palette.accent}35` }} />
                   </motion.div>
                 ))}
               </div>
@@ -1362,7 +1364,7 @@ export function OpeningStage({
                     <motion.span
                       key={rippleKey}
                       aria-hidden="true"
-                      className="pointer-events-none absolute top-0 h-[156px] w-[156px] rounded-full border border-[#F2D88F]"
+                      className="pointer-events-none absolute left-1/2 top-1/2 h-[148px] w-[148px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#F2D88F]"
                       initial={{ scale: 1, opacity: 0.9 }}
                       animate={{ scale: 2.6, opacity: 0 }}
                       transition={{ duration: 0.85, ease: 'easeOut' }}
@@ -1372,7 +1374,7 @@ export function OpeningStage({
                   {/* Soft Expanding 1px Gold Halo Ripple */}
                   <motion.span
                     aria-hidden="true"
-                    className="pointer-events-none absolute -top-0 h-[156px] w-[156px] rounded-full border border-[#F2D88F]"
+                    className="pointer-events-none absolute left-1/2 top-1/2 h-[148px] w-[148px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#F2D88F]"
                     initial={{ scale: 1, opacity: prefersReduced ? 0.42 : 0.55 }}
                     animate={
                       animating
@@ -1438,29 +1440,7 @@ export function OpeningStage({
                         />
                       </svg>
                     )}
-                    {openingStyle === 'bifold-doors' ? (
-                      <BeveledWaxSeal
-                        hostNames={hostNames}
-                        color={palette.sealBg}
-                        accent="#F2D88F"
-                        customMonogram={customMonogram}
-                        isRtl={isRtl}
-                        size={120}
-                      />
-                    ) : hasSealImg && !customMonogram && !customMonogramUrl ? (
-                      <div className="relative flex h-[156px] w-[156px] items-center justify-center overflow-hidden rounded-full drop-shadow-[0_14px_28px_rgba(0,0,0,0.48)]">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={artAssets.waxSealImage} alt="" onError={() => setSealErr(true)} className="h-full w-full object-contain" />
-                        {!prefersReduced && !animating && (
-                          <motion.span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-y-0 -start-full w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-[#FFF8DC]/50 to-transparent"
-                            animate={{ x: ['0%', '460%'] }}
-                            transition={{ duration: 1.5, repeat: Infinity, repeatDelay: 2.6, ease: 'easeInOut' }}
-                          />
-                        )}
-                      </div>
-                    ) : (
+                    {customMonogramUrl ? (
                       <div
                         className="relative flex h-[154px] w-[154px] items-center justify-center overflow-hidden rounded-full shadow-2xl"
                         style={{
@@ -1476,6 +1456,17 @@ export function OpeningStage({
                           isRtl={isRtl}
                           customMonogram={customMonogram}
                           customMonogramUrl={customMonogramUrl}
+                        />
+                      </div>
+                    ) : (
+                      <div className="relative flex items-center justify-center">
+                        <BeveledWaxSeal
+                          hostNames={hostNames}
+                          color={palette.sealBg}
+                          accent="#F2D88F"
+                          customMonogram={customMonogram}
+                          isRtl={isRtl}
+                          size={openingStyle === 'bifold-doors' ? 120 : 126}
                         />
                       </div>
                     )}
