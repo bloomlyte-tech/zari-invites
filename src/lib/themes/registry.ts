@@ -299,7 +299,7 @@ const BASE_THEME_REGISTRY: RawThemeConfig[] = [
     tradition: 'islamic',
     requiredTier: 'royal',
     innerLayout: 'courtyard-mosaic',
-    defaultOpening: 'wax-envelope',
+    defaultOpening: 'bifold-doors',
     defaultSacredHeader: 'none',
     rtlReady: true,
     confettiPreset: 'emerald-gold',
@@ -319,13 +319,6 @@ const BASE_THEME_REGISTRY: RawThemeConfig[] = [
       pocketDockStyle: 'obsidian-pill',
       showSkipOpening: true,
       navigationMode: 'chapters',
-    },
-    envelopeArtwork: {
-      base: '/assets/envelopes/mughal-jaali/base.webp',
-      gilded: '/assets/envelopes/mughal-jaali/gilded.webp',
-      sealHex: '#C8A24A',
-      placeholderBg: '#0F4D36',
-      sealCenterY: 50,
     },
     palette: {
       backdrop: '#061F18',

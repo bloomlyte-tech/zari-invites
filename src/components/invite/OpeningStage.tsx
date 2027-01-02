@@ -451,10 +451,11 @@ export function OpeningStage({
 
     // CR-56: Honor designer-chosen openingDurationMs (default 3000ms) across all styles
     const openDelayMs = effectiveDurationMs;
-    // BUG-35b: Dismiss Skip Opening before the parting curtains/doors uncover the hero SECS column (~50%).
+    // BUG-35b / BUG-38c: Dismiss Skip Opening promptly after opening begins so it never
+    // lingers over hero countdown SECS or bottom SCRATCH FOR THE DATE cards.
     clearedTimerRef.current = window.setTimeout(() => {
       setOpeningCleared(true);
-    }, Math.round(effectiveDurationMs * 0.5));
+    }, Math.min(350, Math.round(effectiveDurationMs * 0.2)));
 
     // BUG-36: Permanently unmount wax seal / center medallion once its exit finishes
     // so no re-render, Motion/GSAP flush, or phase shift can ever respawn it over the open hero.

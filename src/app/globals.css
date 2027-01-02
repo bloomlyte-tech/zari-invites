@@ -44,6 +44,32 @@
   }
 }
 
+@keyframes zariCardPop {
+  0% {
+    transform: scale(0.98);
+  }
+  45% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes zariCardSheen {
+  0% {
+    transform: translateX(-110%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(110%);
+    opacity: 0;
+  }
+}
+
 /* Luxury Warm Ivory Light Mode (CR-42A — individual invite cards keep their own palettes) */
 html[data-portal-theme='light'],
 html[data-theme='light'],

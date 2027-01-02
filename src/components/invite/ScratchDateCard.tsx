@@ -16,10 +16,12 @@ interface ScratchDateCardProps {
 }
 
 /**
- * CR-66: Lightweight zero-dep HTML5 Canvas gold-foil Scratch-to-Reveal Date Card.
- * - Supports touch & mouse with `touch-action: none` strictly on the canvas during drag
- * - Auto-dissolves foil & triggers subtle gold confetti once >= 45% is scratched away
- * - Accessible "Tap to reveal date" button for keyboard / prefers-reduced-motion users
+ * CR-68: Google Pay–style full-size brushed gold-foil Scratch-to-Reveal Date Card.
+ * - ResizeObserver x devicePixelRatio canvas matching exact content box & rounded corners
+ * - Generous interpolated destination-out brush (touch-action: none during drag)
+ * - Auto-dissolves at >= 42% cleared (~300ms) with dual-origin confetti burst,
+ *   celebratory card pop, metallic sheen sweep, and optional subtle haptic pulse
+ * - Accessible "Tap to reveal" button; instant reveal with zero particles under reduced motion
  */
 export function ScratchDateCard({
   formattedDate,
@@ -30,101 +32,165 @@ export function ScratchDateCard({
   revealButtonLabel,
   prefersReduced,
 }: ScratchDateCardProps) {
+  const cardRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const scratchingRef = useRef(false);
   const lastPtRef = useRef<{ x: number; y: number } | null>(null);
+  const rafCheckRef = useRef<number | null>(null);
   const [revealed, setRevealed] = useState(prefersReduced);
+  const [dissolving, setDissolving] = useState(false);
+  const [celebrating, setCelebrating] = useState(false);
+
+  const fireCelebration = useCallback(() => {
+    if (prefersReduced) return;
+    try {
+      navigator.vibrate?.(40);
+    } catch {
+      // ignore unsupported devices
+    }
+    const rect = cardRef.current?.getBoundingClientRect();
+    const ox = rect ? Math.max(0.15, Math.min(0.85, (rect.left + rect.width / 2) / window.innerWidth)) : 0.5;
+    const oy = rect ? Math.max(0.15, Math.min(0.85, (rect.top + rect.height / 2) / window.innerHeight)) : 0.55;
+    const colors = ['#F5DC8E', '#C8A24A', '#FFF4C8', '#8F6B24'];
+    try {
+      confetti({
+        particleCount: 24,
+        angle: 62,
+        spread: 58,
+        origin: { x: Math.max(0.08, ox - 0.08), y: oy },
+        colors,
+        disableForReducedMotion: true,
+        scalar: 0.85,
+      });
+      confetti({
+        particleCount: 24,
+        angle: 118,
+        spread: 58,
+        origin: { x: Math.min(0.92, ox + 0.08), y: oy },
+        colors,
+        disableForReducedMotion: true,
+        scalar: 0.85,
+      });
+    } catch {
+      // ignore restricted webviews
+    }
+  }, [prefersReduced]);
 
   const triggerReveal = useCallback(() => {
-    setRevealed((prev) => {
-      if (prev) return prev;
-      try {
-        confetti({
-          particleCount: 24,
-          spread: 52,
-          origin: { y: 0.6 },
-          colors: ['#C8A24A', '#F2D88F', '#8F6B24', '#FAF6F0'],
-          disableForReducedMotion: true,
-          scalar: 0.8,
-        });
-      } catch {
-        // ignore restricted webviews
-      }
-      return true;
-    });
-  }, []);
+    if (revealed || dissolving) return;
+    if (prefersReduced) {
+      setRevealed(true);
+      return;
+    }
+    setDissolving(true);
+    setCelebrating(true);
+    fireCelebration();
+    window.setTimeout(() => setRevealed(true), 300);
+    window.setTimeout(() => setCelebrating(false), 900);
+  }, [dissolving, fireCelebration, prefersReduced, revealed]);
 
-  // Paint brushed metallic antique-gold foil sheet once on mount
-  useEffect(() => {
-    if (revealed || prefersReduced) return;
+  const paintFoil = useCallback(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const w = 320;
-    const h = 112;
-    canvas.width = w;
-    canvas.height = h;
+    const box = cardRef.current;
+    if (!canvas || !box) return;
+    const rect = box.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width));
+    const h = Math.max(1, Math.round(rect.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
 
+    // Brushed metallic champagne-gold gradient
     const grad = ctx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, '#9E7422');
-    grad.addColorStop(0.28, '#E6C66D');
-    grad.addColorStop(0.5, '#C8A24A');
-    grad.addColorStop(0.76, '#F4DC8E');
-    grad.addColorStop(1, '#8C641C');
+    grad.addColorStop(0, '#8E6518');
+    grad.addColorStop(0.28, '#F2D88F');
+    grad.addColorStop(0.52, '#C8A24A');
+    grad.addColorStop(0.76, '#FAE8AC');
+    grad.addColorStop(1, '#8F6B24');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle brushed-foil micro shimmer lines
-    ctx.strokeStyle = 'rgba(255, 248, 220, 0.16)';
+    // Subtle diagonal woven foil sheen
+    ctx.strokeStyle = 'rgba(255, 250, 224, 0.24)';
     ctx.lineWidth = 1;
-    for (let y = 4; y < h; y += 6) {
+    for (let x = -h; x < w + h; x += 14) {
       ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(w, y + (y % 12 === 0 ? 3 : -2));
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + h, h);
       ctx.stroke();
     }
 
-    // Center prompt etched onto foil
-    ctx.fillStyle = 'rgba(38, 24, 6, 0.78)';
-    ctx.font = '600 11px system-ui, -apple-system, sans-serif';
+    // Delicate sparkle specks
+    ctx.fillStyle = 'rgba(255, 252, 232, 0.42)';
+    for (let i = 0; i < 36; i++) {
+      const sx = ((i * 67 + 19) % w);
+      const sy = ((i * 41 + 11) % h);
+      ctx.fillRect(sx, sy, i % 3 === 0 ? 2.5 : 1.5, i % 3 === 0 ? 2.5 : 1.5);
+    }
+
+    // Crisp etched center label
+    ctx.fillStyle = 'rgba(38, 24, 6, 0.86)';
+    ctx.font = '700 11px system-ui, -apple-system, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(hintLabel.toUpperCase(), w / 2, h / 2);
-  }, [hintLabel, prefersReduced, revealed]);
+  }, [hintLabel]);
 
-  const sampleProgressAndReveal = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const { width, height } = canvas;
-    const pixels = ctx.getImageData(0, 0, width, height).data;
-    let cleared = 0;
-    let total = 0;
-    // Stride by 4 pixels (16 bytes) for instant mobile performance
-    for (let i = 3; i < pixels.length; i += 16) {
-      total += 1;
-      if (pixels[i] < 40) cleared += 1;
-    }
-    if (total > 0 && cleared / total >= 0.45) {
-      triggerReveal();
-    }
-  }, [triggerReveal]);
+  useEffect(() => {
+    if (revealed || prefersReduced) return;
+    paintFoil();
+    const box = cardRef.current;
+    if (!box || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => {
+      if (!scratchingRef.current && !dissolving) paintFoil();
+    });
+    ro.observe(box);
+    return () => {
+      ro.disconnect();
+      if (rafCheckRef.current) window.cancelAnimationFrame(rafCheckRef.current);
+    };
+  }, [dissolving, paintFoil, prefersReduced, revealed]);
+
+  const scheduleCheck = useCallback(() => {
+    if (rafCheckRef.current || revealed || dissolving) return;
+    rafCheckRef.current = window.requestAnimationFrame(() => {
+      rafCheckRef.current = null;
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let cleared = 0;
+      let total = 0;
+      for (let i = 3; i < pixels.length; i += 24) {
+        total += 1;
+        if (pixels[i] < 48) cleared += 1;
+      }
+      if (total > 0 && cleared / total >= 0.42) {
+        triggerReveal();
+      }
+    });
+  }, [dissolving, revealed, triggerReveal]);
 
   const scratchAt = useCallback((clientX: number, clientY: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
-    const x = ((clientX - rect.left) / rect.width) * canvas.width;
-    const y = ((clientY - rect.top) / rect.height) * canvas.height;
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
     ctx.globalCompositeOperation = 'destination-out';
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.lineWidth = 34;
+    ctx.lineWidth = 42;
 
     if (lastPtRef.current) {
       ctx.beginPath();
@@ -133,31 +199,12 @@ export function ScratchDateCard({
       ctx.stroke();
     } else {
       ctx.beginPath();
-      ctx.arc(x, y, 18, 0, Math.PI * 2);
+      ctx.arc(x, y, 21, 0, Math.PI * 2);
       ctx.fill();
     }
     lastPtRef.current = { x, y };
-  }, []);
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (revealed) return;
-    scratchingRef.current = true;
-    lastPtRef.current = null;
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-    scratchAt(e.clientX, e.clientY);
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!scratchingRef.current || revealed) return;
-    scratchAt(e.clientX, e.clientY);
-  };
-
-  const handlePointerEnd = () => {
-    if (!scratchingRef.current) return;
-    scratchingRef.current = false;
-    lastPtRef.current = null;
-    sampleProgressAndReveal();
-  };
+    scheduleCheck();
+  }, [scheduleCheck]);
 
   return (
     <section className="relative z-10 mx-auto w-full max-w-[360px] px-6 py-7 text-center">
@@ -170,17 +217,20 @@ export function ScratchDateCard({
       </p>
 
       <div
-        className="relative mx-auto h-[112px] w-full max-w-[320px] overflow-hidden rounded-2xl border-2 shadow-lg"
+        ref={cardRef}
+        className={`relative mx-auto min-h-[124px] w-full overflow-hidden rounded-2xl border-2 shadow-lg ${
+          celebrating ? 'animate-[zariCardPop_480ms_cubic-bezier(0.22,1,0.36,1)]' : ''
+        }`}
         style={{
           borderColor: palette.accent,
           backgroundColor: palette.surfaceAlt,
         }}
       >
-        {/* Revealed wedding date layer underneath */}
-        <div className="flex h-full w-full flex-col items-center justify-center px-4">
+        {/* Revealed wedding date content box */}
+        <div className="flex min-h-[124px] w-full flex-col items-center justify-center px-5 py-6">
           <p
             dir="ltr"
-            className="font-serif text-2xl font-medium tracking-wide"
+            className="font-serif text-2xl font-medium tracking-wide sm:text-[26px]"
             style={{ color: palette.ink }}
           >
             {formattedDate}
@@ -188,7 +238,7 @@ export function ScratchDateCard({
           {startTime && (
             <p
               dir="ltr"
-              className="mt-1 font-sans text-[10px] font-semibold uppercase tracking-[0.2em]"
+              className="mt-1.5 font-sans text-[10px] font-semibold uppercase tracking-[0.22em]"
               style={{ color: palette.accent }}
             >
               {startTime}
@@ -196,21 +246,50 @@ export function ScratchDateCard({
           )}
         </div>
 
-        {/* Gold-foil scratch canvas overlay */}
+        {/* One-time metallic light sheen sweep on reveal */}
+        {celebrating && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 animate-[zariCardSheen_760ms_ease-out_forwards]"
+            style={{
+              background:
+                'linear-gradient(110deg, transparent 20%, rgba(255,246,204,0.68) 50%, transparent 80%)',
+            }}
+          />
+        )}
+
+        {/* Exact-fit DPR-scaled gold-foil scratch canvas */}
         {!revealed && (
           <canvas
             ref={canvasRef}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerEnd}
-            onPointerCancel={handlePointerEnd}
-            className="absolute inset-0 h-full w-full cursor-pointer touch-none transition-opacity duration-500"
+            onPointerDown={(e) => {
+              if (revealed || dissolving) return;
+              scratchingRef.current = true;
+              lastPtRef.current = null;
+              e.currentTarget.setPointerCapture?.(e.pointerId);
+              scratchAt(e.clientX, e.clientY);
+            }}
+            onPointerMove={(e) => {
+              if (!scratchingRef.current || revealed || dissolving) return;
+              scratchAt(e.clientX, e.clientY);
+            }}
+            onPointerUp={() => {
+              scratchingRef.current = false;
+              lastPtRef.current = null;
+            }}
+            onPointerCancel={() => {
+              scratchingRef.current = false;
+              lastPtRef.current = null;
+            }}
+            className={`absolute inset-0 h-full w-full cursor-pointer touch-none transition-opacity duration-300 ${
+              dissolving ? 'opacity-0' : 'opacity-100'
+            }`}
             aria-label={hintLabel}
           />
         )}
       </div>
 
-      {!revealed && (
+      {!revealed && !dissolving && (
         <button
           type="button"
           onClick={triggerReveal}

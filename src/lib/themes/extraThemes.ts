@@ -470,7 +470,7 @@ export const EXTRA_THEMES: RawThemeConfig[] = [
     tradition: 'secular',
     requiredTier: 'royal',
     innerLayout: 'silk-folio',
-    defaultOpening: 'wax-envelope',
+    defaultOpening: 'velvet-curtains',
     defaultSacredHeader: 'none',
     rtlReady: true,
     confettiPreset: 'gold-ivory',
@@ -493,13 +493,6 @@ export const EXTRA_THEMES: RawThemeConfig[] = [
         { assetId: 'papers-obsidian-embossed-linen', role: 'paper', position: 'full', opacity: 0.28, blendMode: 'screen' },
       ],
     },
-    envelopeArtwork: {
-      base: '/assets/envelopes/obsidian-gold-soiree/base.webp',
-      gilded: '/assets/envelopes/obsidian-gold-soiree/gilded.webp',
-      sealHex: '#C8A24A',
-      placeholderBg: '#2C2C2B',
-      sealCenterY: 50,
-    },
     palette: {
       backdrop: '#050506',
       surface: '#0E0E10',
@@ -521,7 +514,7 @@ export const EXTRA_THEMES: RawThemeConfig[] = [
     tradition: 'secular',
     requiredTier: 'royal',
     innerLayout: 'arch-sanctuary',
-    defaultOpening: 'wax-envelope',
+    defaultOpening: 'bifold-doors',
     defaultSacredHeader: 'none',
     rtlReady: false,
     confettiPreset: 'gold-ivory',
@@ -542,13 +535,6 @@ export const EXTRA_THEMES: RawThemeConfig[] = [
       layers: [
         { assetId: 'seals-antique-bronze-wax-seal', role: 'seal', position: 'top-end', opacity: 0.22, blendMode: 'screen' },
       ],
-    },
-    envelopeArtwork: {
-      base: '/assets/envelopes/art-deco-gatsby-brass/base.webp',
-      gilded: '/assets/envelopes/art-deco-gatsby-brass/gilded.webp',
-      sealHex: '#B8913D',
-      placeholderBg: '#384051',
-      sealCenterY: 50,
     },
     palette: {
       backdrop: '#0A0B0D',
@@ -788,7 +774,7 @@ export const EXTRA_THEMES: RawThemeConfig[] = [
     tradition: 'islamic',
     requiredTier: 'royal',
     innerLayout: 'courtyard-mosaic',
-    defaultOpening: 'wax-envelope',
+    defaultOpening: 'ogee-folio',
     defaultSacredHeader: 'none',
     rtlReady: true,
     confettiPreset: 'emerald-gold',
@@ -808,13 +794,6 @@ export const EXTRA_THEMES: RawThemeConfig[] = [
       pocketDockStyle: 'obsidian-pill',
       showSkipOpening: true,
       navigationMode: 'chapters',
-    },
-    envelopeArtwork: {
-      base: '/assets/envelopes/noor-e-deccan-pavilion/base.webp',
-      gilded: '/assets/envelopes/noor-e-deccan-pavilion/gilded.webp',
-      sealHex: '#C8A24A',
-      placeholderBg: '#1A464A',
-      sealCenterY: 50,
     },
     palette: {
       backdrop: '#071418',
@@ -980,7 +959,7 @@ export const EXTRA_THEMES: RawThemeConfig[] = [
     tradition: 'hindu',
     requiredTier: 'royal',
     innerLayout: 'courtyard-mosaic',
-    defaultOpening: 'wax-envelope',
+    defaultOpening: 'velvet-curtains',
     defaultSacredHeader: 'none',
     rtlReady: false,
     confettiPreset: 'royal-burgundy',
@@ -1003,13 +982,6 @@ export const EXTRA_THEMES: RawThemeConfig[] = [
       layers: [
         { assetId: 'florals-marigold-toran-corner', role: 'floral', position: 'top-start', opacity: 0.32, blendMode: 'multiply' },
       ],
-    },
-    envelopeArtwork: {
-      base: '/assets/envelopes/deepam-courtyard/base.webp',
-      gilded: '/assets/envelopes/deepam-courtyard/gilded.webp',
-      sealHex: '#E69B1E',
-      placeholderBg: '#7B1127',
-      sealCenterY: 50,
     },
     palette: {
       backdrop: '#2A070D',
