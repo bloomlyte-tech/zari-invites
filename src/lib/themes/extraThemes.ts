@@ -834,6 +834,9 @@ export const EXTRA_THEMES: RawThemeConfig[] = [
       showSkipOpening: true,
       navigationMode: 'chapters',
     },
+    demoCouplePhoto: '/assets/demos/couples/velvet-noir-soiree.webp',
+    demoCouplePhotoAlt: 'Rhea and Kabir velvet noir evening portrait',
+    demoCouplePhotoPosition: '50% 18%',
     palette: {
       backdrop: '#0B0B0C',
       surface: '#160A14',

@@ -483,6 +483,7 @@ export function ScrollStory({
               primaryDateLabel={primaryEvent ? formatEventDate(primaryEvent.dateIso, locale) : undefined}
               isRtl={isRtl}
               prefersReduced={prefersReduced}
+              isDemo={isDemo}
               personalizedSlot={
                 capabilities.personalizedGreeting && guestToName ? (
                   <PersonalizedGreetingBanner guestName={guestToName} locale={locale} palette={palette} />

@@ -5,6 +5,7 @@ import { Heart, Navigation } from 'lucide-react';
 import { AddToCalendarButton } from '../AddToCalendarButton';
 import { SacredHeaderMark } from '../SacredHeaderMark';
 import { MonogramCrest } from '../MonogramCrest';
+import { HeirloomPortraitFrame } from '../HeirloomPortraitFrame';
 import { DayNightSlider } from '../DayNightSlider';
 import { ScratchRevealCard } from '../ScratchRevealCard';
 import {
@@ -77,24 +78,46 @@ export function SilkFolioLayout(props: InnerLayoutProps) {
           {invitation.eventCategory}
         </p>
 
-        {!invitation.photoOptionalMode && invitation.heroImageUrl ? (
-          <div className="relative h-56 w-44 overflow-hidden border p-1.5" style={{ borderColor: palette.accent }}>
-            <div className="relative h-full w-full overflow-hidden">
-              <Image src={invitation.heroImageUrl} alt={invitation.hostNames} fill sizes="176px" className="object-cover" />
-            </div>
-          </div>
-        ) : (
-          <MonogramCrest
-            hostNames={invitation.hostNames}
-            accent={palette.accent}
-            surface={palette.surface}
-            size={150}
-            isRtl={isRtl}
-            customMonogram={invitation.customMonogram}
-            customMonogramUrl={invitation.customMonogramUrl}
-            animateRing={Boolean(props.isOpen)}
-          />
-        )}
+        {(() => {
+          const crestFallback = (
+            <MonogramCrest
+              hostNames={invitation.hostNames}
+              accent={palette.accent}
+              surface={palette.surface}
+              size={150}
+              isRtl={isRtl}
+              customMonogram={invitation.customMonogram}
+              customMonogramUrl={invitation.customMonogramUrl}
+              animateRing={Boolean(props.isOpen)}
+            />
+          );
+
+          if (!invitation.photoOptionalMode && invitation.heroImageUrl) {
+            return (
+              <div className="relative h-56 w-44 overflow-hidden border p-1.5" style={{ borderColor: palette.accent }}>
+                <div className="relative h-full w-full overflow-hidden">
+                  <Image src={invitation.heroImageUrl} alt={invitation.hostNames} fill sizes="176px" className="object-cover" />
+                </div>
+              </div>
+            );
+          }
+
+          if (props.isDemo && theme.demoCouplePhoto) {
+            return (
+              <HeirloomPortraitFrame
+                src={theme.demoCouplePhoto}
+                alt={theme.demoCouplePhotoAlt ?? invitation.hostNames}
+                objectPosition={theme.demoCouplePhotoPosition ?? '50% 18%'}
+                accent={palette.accent}
+                accentSoft={palette.accentSoft}
+                widthPx={160}
+                fallback={crestFallback}
+              />
+            );
+          }
+
+          return crestFallback;
+        })()}
 
         <h1 className={`font-serif text-[44px] font-medium italic ${headingLH}`} style={{ color: palette.ink }}>
           {invitation.hostNames}

@@ -9,6 +9,7 @@ import type { ThemeConfig } from '@/lib/themes/registry';
 import type { ResolvedVerse } from '../layouts/types';
 import { SacredHeaderMark } from '../SacredHeaderMark';
 import { MonogramCrest } from '../MonogramCrest';
+import { HeirloomPortraitFrame } from '../HeirloomPortraitFrame';
 import { VerifiedVerseHeader } from '../layouts/EditorialPrimitives';
 
 interface DepthParallaxHeroProps {
@@ -18,6 +19,7 @@ interface DepthParallaxHeroProps {
   primaryDateLabel?: string;
   isRtl: boolean;
   prefersReduced: boolean;
+  isDemo?: boolean;
   personalizedSlot?: ReactNode;
   voiceSlot?: ReactNode;
 }
@@ -35,6 +37,7 @@ export function DepthParallaxHero({
   primaryDateLabel,
   isRtl,
   prefersReduced,
+  isDemo = false,
   personalizedSlot,
   voiceSlot,
 }: DepthParallaxHeroProps) {
@@ -99,32 +102,54 @@ export function DepthParallaxHero({
         {personalizedSlot}
         {voiceSlot}
 
-        {!invitation.photoOptionalMode && invitation.heroImageUrl ? (
-          <div
-            className="relative my-2 h-44 w-36 overflow-hidden rounded-t-full border"
-            style={{ borderColor: palette.accentSoft }}
-          >
-            <Image
-              src={invitation.heroImageUrl}
-              alt={invitation.hostNames}
-              fill
-              sizes="144px"
-              className="object-cover"
-            />
-          </div>
-        ) : (
-          <div className="my-1">
-            <MonogramCrest
-              hostNames={invitation.hostNames}
-              accent={palette.accent}
-              surface="transparent"
-              size={122}
-              isRtl={isRtl}
-              customMonogram={invitation.customMonogram}
-              customMonogramUrl={invitation.customMonogramUrl}
-            />
-          </div>
-        )}
+        {(() => {
+          const crestFallback = (
+            <div className="my-1">
+              <MonogramCrest
+                hostNames={invitation.hostNames}
+                accent={palette.accent}
+                surface="transparent"
+                size={122}
+                isRtl={isRtl}
+                customMonogram={invitation.customMonogram}
+                customMonogramUrl={invitation.customMonogramUrl}
+              />
+            </div>
+          );
+
+          if (!invitation.photoOptionalMode && invitation.heroImageUrl) {
+            return (
+              <div
+                className="relative my-2 h-44 w-36 overflow-hidden rounded-t-full border"
+                style={{ borderColor: palette.accentSoft }}
+              >
+                <Image
+                  src={invitation.heroImageUrl}
+                  alt={invitation.hostNames}
+                  fill
+                  sizes="144px"
+                  className="object-cover"
+                />
+              </div>
+            );
+          }
+
+          if (isDemo && theme.demoCouplePhoto) {
+            return (
+              <HeirloomPortraitFrame
+                src={theme.demoCouplePhoto}
+                alt={theme.demoCouplePhotoAlt ?? invitation.hostNames}
+                objectPosition={theme.demoCouplePhotoPosition ?? '50% 18%'}
+                accent={palette.accent}
+                accentSoft={palette.accentSoft}
+                widthPx={152}
+                fallback={crestFallback}
+              />
+            );
+          }
+
+          return crestFallback;
+        })()}
 
         <p
           className="font-sans text-[10px] font-medium uppercase tracking-[0.28em]"

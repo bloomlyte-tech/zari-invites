@@ -92,6 +92,9 @@ export interface ThemeConfig {
   ornamentStyle: 'jharokha' | 'jaali' | 'cathedral' | 'phulkari' | 'lotus' | 'editorial';
   artAssets: ThemeArtAssets;
   experience: ThemeExperience;
+  demoCouplePhoto?: string;
+  demoCouplePhotoAlt?: string;
+  demoCouplePhotoPosition?: string;
   searchTags?: string[];
 }
 
@@ -173,6 +176,9 @@ const BASE_THEME_REGISTRY: RawThemeConfig[] = [
       pocketDockStyle: 'obsidian-pill',
       showSkipOpening: true,
     },
+    demoCouplePhoto: '/assets/demos/couples/rajputana-jharokha.webp',
+    demoCouplePhotoAlt: 'Arjun and Meera royal Udaipur portrait',
+    demoCouplePhotoPosition: '50% 18%',
     palette: {
       backdrop: '#2A0B14',
       surface: '#FAF4E8',
@@ -422,6 +428,9 @@ const BASE_THEME_REGISTRY: RawThemeConfig[] = [
       pocketDockStyle: 'ivory-minimal',
       showSkipOpening: true,
     },
+    demoCouplePhoto: '/assets/demos/couples/cathedral-stained-glass.webp',
+    demoCouplePhotoAlt: 'Clara and Daniel heritage Goa portrait',
+    demoCouplePhotoPosition: '50% 18%',
     palette: {
       backdrop: '#0D2A2B',
       surface: '#FBF7F2',
@@ -546,6 +555,9 @@ const BASE_THEME_REGISTRY: RawThemeConfig[] = [
       pocketDockStyle: 'obsidian-pill',
       showSkipOpening: true,
     },
+    demoCouplePhoto: '/assets/demos/couples/golden-phulkari.webp',
+    demoCouplePhotoAlt: 'Harpreet and Simran Anand Karaj portrait',
+    demoCouplePhotoPosition: '50% 18%',
     palette: {
       backdrop: '#0C162C',
       surface: '#FAF5E9',
