@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import type { SubEvent } from '@/types/invitation';
 import type { ThemePalette } from '@/lib/themes/registry';
 import type { Dictionary } from '@/lib/i18n';
@@ -32,8 +33,15 @@ export function EventsShowcaseModule({
   getGoogleCalendarUrl,
   onDownloadIcs,
 }: EventsShowcaseModuleProps) {
+  const [activeIdx, setActiveIdx] = useState(0);
+
   if (!subEvents.length) return null;
+  const safeActiveIdx = Math.max(0, Math.min(subEvents.length - 1, activeIdx));
   const finaleEvent = subEvents[subEvents.length - 1];
+  const activeEvent =
+    config.eventsMode === 'tint-carousel' && subEvents.length > 1
+      ? subEvents[safeActiveIdx]
+      : finaleEvent;
   const isSingleEvent = subEvents.length === 1;
 
   return (
@@ -60,6 +68,8 @@ export function EventsShowcaseModule({
               formatDate={formatDate}
               getGoogleCalendarUrl={getGoogleCalendarUrl}
               onDownloadIcs={onDownloadIcs}
+              activeIdx={safeActiveIdx}
+              onActiveChange={setActiveIdx}
             />
           ) : (
             <ThreadSpineEvents
@@ -75,12 +85,13 @@ export function EventsShowcaseModule({
         </>
       )}
 
-      {config.showMiniRoute && finaleEvent && (
+      {config.showMiniRoute && activeEvent && (
         <MiniRouteCard
-          event={finaleEvent}
+          event={activeEvent}
+          eventLabel={subEvents.length > 1 ? activeEvent.title : undefined}
           palette={palette}
           dict={dict}
-          directionsUrl={getDirectionsUrl(finaleEvent)}
+          directionsUrl={getDirectionsUrl(activeEvent)}
         />
       )}
     </div>

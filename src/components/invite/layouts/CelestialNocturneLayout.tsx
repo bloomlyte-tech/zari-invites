@@ -188,7 +188,7 @@ export function CelestialNocturneLayout(props: InnerLayoutProps) {
                   }`}
                   style={{ backgroundColor: palette.accent }}
                 />
-                <span className="font-sans text-[9px] uppercase tracking-[0.14em]" style={{ color: palette.accent }}>
+                <span className="whitespace-nowrap font-sans text-[9px] uppercase tracking-[0.14em]" style={{ color: palette.accent }}>
                   {formatEventClock(ev.startTime)}
                 </span>
                 <h3 className={`font-serif text-xl font-medium ${headingLH}`}>{ev.title}</h3>

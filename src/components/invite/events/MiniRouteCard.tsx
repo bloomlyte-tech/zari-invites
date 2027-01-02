@@ -8,6 +8,7 @@ import type { Dictionary } from '@/lib/i18n';
 
 interface MiniRouteCardProps {
   event: SubEvent;
+  eventLabel?: string;
   palette: ThemePalette;
   dict: Dictionary;
   directionsUrl: string;
@@ -19,6 +20,7 @@ interface MiniRouteCardProps {
  */
 export function MiniRouteCard({
   event,
+  eventLabel,
   palette,
   dict,
   directionsUrl,
@@ -38,7 +40,7 @@ export function MiniRouteCard({
   return (
     <section dir="ltr" className="px-5 py-4">
       <div
-        className="overflow-hidden rounded-2xl border p-4"
+        className="overflow-hidden rounded-2xl border p-4 transition-colors duration-300"
         style={{ borderColor: palette.accentSoft, backgroundColor: palette.surfaceAlt }}
       >
         {/* Minimal SVG dotted-path mini-map preview */}
@@ -68,7 +70,7 @@ export function MiniRouteCard({
         </div>
 
         <p className="font-sans text-[9px] font-semibold uppercase tracking-[0.2em]" style={{ color: palette.accent }}>
-          {dict.venue}
+          {dict.venue}{eventLabel ? ` · ${eventLabel}` : ''}
         </p>
         <h3 className="mt-0.5 font-serif text-lg font-medium" style={{ color: palette.ink }}>
           {event.venueName}

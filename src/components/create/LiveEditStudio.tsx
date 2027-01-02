@@ -32,7 +32,7 @@ import type { ThemeConfig } from '@/lib/themes/registry';
 import { THEME_REGISTRY } from '@/lib/themes/registry';
 import { getPlanCapabilities } from '@/lib/config/planFeatures';
 import { TIER_RANK } from '@/lib/config/pricingPlans';
-import { formatDisplayTimezone } from '@/lib/utils/eventDate';
+import { formatDisplayTimezone, formatPrettyEventDate } from '@/lib/utils/eventDate';
 import { getDictionary, SUPPORTED_LOCALES, type LocaleCode } from '@/lib/i18n';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { ScrollStory } from '@/components/invite/ScrollStory';
@@ -274,7 +274,7 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
   const hostDisplay = props.previewInvitation.hostNames || 'Bride & Groom';
   const cityOrDate =
     props.subEvents[0]?.venueName?.trim() ||
-    props.subEvents[0]?.dateIso ||
+    (props.subEvents[0]?.dateIso ? formatPrettyEventDate(props.subEvents[0].dateIso) : '') ||
     props.greetingLine.trim() ||
     props.activeTheme.name;
 

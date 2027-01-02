@@ -32,30 +32,30 @@ export function AddToCalendarButton({
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <div className={`relative inline-flex items-center ${className}`} dir="ltr">
+    <div className={`relative inline-flex shrink-0 items-center whitespace-nowrap ${className}`} dir="ltr">
       <a
         href={googleCalendarUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className={`inline-flex items-center gap-1.5 rounded-s-full border font-sans font-semibold uppercase tracking-[0.14em] transition-opacity hover:opacity-85 ${
+        className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-s-full border font-sans font-semibold uppercase tracking-[0.14em] transition-opacity hover:opacity-85 ${
           compact ? 'min-h-[36px] px-3 text-[9px]' : 'min-h-[42px] px-4 text-[10px]'
         }`}
         style={{ borderColor, color: textColor }}
       >
         <CalendarPlus className="h-3 w-3 shrink-0" aria-hidden="true" />
-        <span>{label}</span>
+        <span className="whitespace-nowrap">{label}</span>
       </a>
       <button
         type="button"
         aria-label={icsLabel}
         aria-expanded={menuOpen}
         onClick={() => setMenuOpen((v) => !v)}
-        className={`inline-flex items-center justify-center rounded-e-full border border-s-0 transition-opacity hover:opacity-85 ${
+        className={`inline-flex shrink-0 items-center justify-center rounded-e-full border border-s-0 transition-opacity hover:opacity-85 ${
           compact ? 'min-h-[36px] w-7' : 'min-h-[42px] w-8'
         }`}
         style={{ borderColor, color: textColor }}
       >
-        <ChevronDown className="h-3 w-3" aria-hidden="true" />
+        <ChevronDown className="h-3 w-3 shrink-0" aria-hidden="true" />
       </button>
 
       {menuOpen && (

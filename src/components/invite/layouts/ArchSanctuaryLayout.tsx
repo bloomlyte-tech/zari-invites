@@ -169,7 +169,9 @@ export function ArchSanctuaryLayout(props: InnerLayoutProps) {
                   style={{ backgroundColor: palette.surface, borderColor: palette.accent }}
                 />
                 <span className="font-sans text-[10px] uppercase tracking-[0.18em]" style={{ color: palette.accent }}>
-                  {props.formatDate(ev.dateIso)} · {formatEventClock(ev.startTime)}{ev.endTime ? ` – ${formatEventClock(ev.endTime)}` : ''}
+                  {props.formatDate(ev.dateIso)} ·{' '}
+                  <span className="whitespace-nowrap">{formatEventClock(ev.startTime)}</span>
+                  {ev.endTime ? <> – <span className="whitespace-nowrap">{formatEventClock(ev.endTime)}</span></> : ''}
                 </span>
                 <h3 className={`font-serif text-3xl font-medium ${headingLH}`}>{ev.title}</h3>
                 <p className="font-serif text-base" style={{ color: palette.ink }}>{ev.venueName}</p>

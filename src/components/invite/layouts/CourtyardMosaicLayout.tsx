@@ -369,7 +369,8 @@ export function CourtyardMosaicLayout(props: InnerLayoutProps) {
                   </p>
                   <h3 className={`mt-0.5 break-words font-serif text-2xl font-medium ${headingLH}`}>{ev.title}</h3>
                   <p className="mt-1 font-sans text-xs" style={{ color: palette.inkMuted }}>
-                    {formatEventClock(ev.startTime)}{ev.endTime ? ` – ${formatEventClock(ev.endTime)}` : ''}
+                    <span className="whitespace-nowrap">{formatEventClock(ev.startTime)}</span>
+                    {ev.endTime ? <> – <span className="whitespace-nowrap">{formatEventClock(ev.endTime)}</span></> : ''}
                   </p>
                 </div>
                 <a

@@ -70,32 +70,30 @@ export function DayNightSlider({ accent, ink, dict, subEvents = [] }: DayNightSl
 
   const activeStop = stops && activeStopIndex >= 0 ? stops[activeStopIndex] : null;
 
-  const startLabel = stops?.[0] ? `${stops[0].timeLabel} · ${stops[0].title}` : dict.dayView;
+  const startLabel = stops?.[0] ? stops[0].timeLabel : dict.dayView;
   const endLabel =
-    stops && stops.length > 1
-      ? `${stops[stops.length - 1].timeLabel} · ${stops[stops.length - 1].title}`
-      : dict.nightView;
+    stops && stops.length > 1 ? stops[stops.length - 1].timeLabel : dict.nightView;
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 text-[10px] font-medium uppercase tracking-[0.12em] leading-snug">
-        <span className="inline-flex items-center gap-1 text-start" style={{ color: ink }}>
+    <div className="flex flex-col gap-2.5">
+      <div className="flex items-center justify-between gap-3 text-[10px] font-medium uppercase tracking-[0.14em] leading-none">
+        <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap" style={{ color: ink }}>
           <Sun className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} aria-hidden="true" />
-          <span>{startLabel}</span>
+          <span className="tabular-nums">{startLabel}</span>
         </span>
-        <span className="ms-auto inline-flex items-center gap-1 text-end" style={{ color: ink }}>
-          <span>{endLabel}</span>
+        <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap" style={{ color: ink }}>
+          <span className="tabular-nums">{endLabel}</span>
           <Moon className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} aria-hidden="true" />
         </span>
       </div>
 
       {activeStop && (
         <div
-          className="text-center font-serif text-sm italic"
-          style={{ color: accent }}
+          className="mx-auto rounded-full border px-3 py-1 text-center font-serif text-xs italic leading-snug"
+          style={{ color: accent, borderColor: `${accent}44` }}
           aria-live="polite"
         >
-          {activeStop.timeLabel} {activeStop.title} · {activeStop.mood}
+          <span className="whitespace-nowrap">{activeStop.timeLabel}</span> · {activeStop.title} · {activeStop.mood}
         </div>
       )}
 

@@ -52,7 +52,7 @@ export function SpotlightFinaleCard({
           style={{ color: accent }}
         >
           <Sparkles className="h-3 w-3" aria-hidden="true" />
-          <span>{dict.dateLabel} · {formatEventClock(event.startTime)}</span>
+          <span>{dict.dateLabel} · <span className="whitespace-nowrap">{formatEventClock(event.startTime)}</span></span>
         </p>
 
         <h3 className="relative z-10 mt-2 font-serif text-3xl font-medium">

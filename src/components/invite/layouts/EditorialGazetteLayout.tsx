@@ -140,7 +140,7 @@ export function EditorialGazetteLayout(props: InnerLayoutProps) {
                 <span className="font-serif text-3xl font-light italic" style={{ color: palette.accent }}>
                   0{idx + 1}
                 </span>
-                <p className="mt-1 font-sans text-[10px] uppercase tracking-[0.12em]" style={{ color: palette.inkMuted }}>
+                <p className="mt-1 whitespace-nowrap font-sans text-[10px] uppercase tracking-[0.12em]" style={{ color: palette.inkMuted }}>
                   {formatEventClock(ev.startTime)}
                 </p>
               </div>

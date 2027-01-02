@@ -24,6 +24,7 @@ export function GoldFoilScratchReveal({
   const drawingRef = useRef(false);
   const lastPtRef = useRef<{ x: number; y: number } | null>(null);
   const rafCheckRef = useRef<number | null>(null);
+  const hasRevealedRef = useRef(prefersReduced);
   const [revealed, setRevealed] = useState(prefersReduced);
   const [dissolving, setDissolving] = useState(false);
   const [celebrating, setCelebrating] = useState(false);
@@ -37,26 +38,32 @@ export function GoldFoilScratchReveal({
     }
     const rect = cardRef.current?.getBoundingClientRect();
     const ox = rect ? Math.max(0.15, Math.min(0.85, (rect.left + rect.width / 2) / window.innerWidth)) : 0.5;
-    const oy = rect ? Math.max(0.15, Math.min(0.85, (rect.top + rect.height / 2) / window.innerHeight)) : 0.55;
-    const colors = ['#F5DC8E', '#C8A24A', '#FFF4C8', '#8F6B24'];
+    const oy = rect ? Math.max(0.18, Math.min(0.82, (rect.top + rect.height / 2) / window.innerHeight)) : 0.55;
+    const colors = ['#C8A24A', '#9A7622', '#F2D88F', '#7A1C32', '#E2A93B'];
     try {
       confetti({
-        particleCount: 24,
-        angle: 62,
-        spread: 58,
-        origin: { x: Math.max(0.08, ox - 0.08), y: oy },
+        particleCount: 42,
+        angle: 60,
+        spread: 62,
+        startVelocity: 36,
+        ticks: 220,
+        zIndex: 9999,
+        origin: { x: Math.max(0.08, ox - 0.1), y: oy },
         colors,
-        disableForReducedMotion: true,
-        scalar: 0.85,
+        disableForReducedMotion: false,
+        scalar: 1.05,
       });
       confetti({
-        particleCount: 24,
-        angle: 118,
-        spread: 58,
-        origin: { x: Math.min(0.92, ox + 0.08), y: oy },
+        particleCount: 42,
+        angle: 120,
+        spread: 62,
+        startVelocity: 36,
+        ticks: 220,
+        zIndex: 9999,
+        origin: { x: Math.min(0.92, ox + 0.1), y: oy },
         colors,
-        disableForReducedMotion: true,
-        scalar: 0.85,
+        disableForReducedMotion: false,
+        scalar: 1.05,
       });
     } catch {
       // ignore restricted webviews
@@ -64,7 +71,8 @@ export function GoldFoilScratchReveal({
   }, [prefersReduced]);
 
   const triggerReveal = useCallback(() => {
-    if (revealed || dissolving) return;
+    if (hasRevealedRef.current || revealed || dissolving) return;
+    hasRevealedRef.current = true;
     if (prefersReduced) {
       setRevealed(true);
       onRevealComplete?.();

@@ -2553,7 +2553,7 @@ function CreatorWizardInner() {
                     hostNames={hostNames}
                     cityOrDate={
                       subEvents[0]?.venueName?.trim() ||
-                      subEvents[0]?.dateIso ||
+                      (subEvents[0]?.dateIso ? formatPrettyEventDate(subEvents[0].dateIso) : '') ||
                       greetingLine.trim() ||
                       activeTheme.name
                     }

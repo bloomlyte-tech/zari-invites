@@ -15,6 +15,8 @@ interface TintCarouselEventsProps {
   formatDate: (dateIso: string) => string;
   getGoogleCalendarUrl: (ev: SubEvent) => string;
   onDownloadIcs: (ev: SubEvent) => void;
+  activeIdx?: number;
+  onActiveChange?: (idx: number) => void;
 }
 
 /**
@@ -29,19 +31,55 @@ export function TintCarouselEvents({
   formatDate,
   getGoogleCalendarUrl,
   onDownloadIcs,
+  activeIdx: controlledActiveIdx,
+  onActiveChange,
 }: TintCarouselEventsProps) {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
-  const [activeIdx, setActiveIdx] = useState(0);
+  const [internalActiveIdx, setInternalActiveIdx] = useState(0);
+  const activeIdx = controlledActiveIdx ?? internalActiveIdx;
+
+  const setActive = (next: number) => {
+    const clamped = Math.max(0, Math.min(subEvents.length - 1, next));
+    setInternalActiveIdx(clamped);
+    onActiveChange?.(clamped);
+  };
 
   const activeSwatch = subEvents[activeIdx]?.dressCodeColors?.[0] ?? palette.accent;
 
   const handleScroll = () => {
     const el = scrollerRef.current;
     if (!el) return;
-    const cardWidth = el.clientWidth * 0.82;
-    if (cardWidth <= 0) return;
-    const idx = Math.round(el.scrollLeft / cardWidth);
-    setActiveIdx(Math.max(0, Math.min(subEvents.length - 1, idx)));
+    const center = el.scrollLeft + el.clientWidth / 2;
+    let bestIdx = 0;
+    let bestDist = Number.POSITIVE_INFINITY;
+    Array.from(el.children).forEach((child, idx) => {
+      if (!(child instanceof HTMLElement)) return;
+      const childCenter = child.offsetLeft + child.offsetWidth / 2;
+      const dist = Math.abs(childCenter - center);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = idx;
+      }
+    });
+    if (bestIdx !== activeIdx) {
+      setActive(bestIdx);
+    }
+  };
+
+  const scrollToCard = (idx: number) => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const clamped = Math.max(0, Math.min(subEvents.length - 1, idx));
+    setActive(clamped);
+    const child = el.children[clamped];
+    if (child instanceof HTMLElement) {
+      el.scrollTo({
+        left: child.offsetLeft - (el.clientWidth - child.offsetWidth) / 2,
+        behavior: 'smooth',
+      });
+    } else {
+      el.scrollTo({ left: clamped * el.clientWidth * 0.84, behavior: 'smooth' });
+    }
   };
 
   return (
@@ -92,8 +130,8 @@ export function TintCarouselEvents({
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-sans text-[10px] font-medium uppercase tracking-[0.16em]" style={{ color: palette.accent }}>
-                    {formatEventClock(ev.startTime)} · {formatDate(ev.dateIso)}
+                  <span className="min-w-0 font-sans text-[10px] font-medium uppercase tracking-[0.16em]" style={{ color: palette.accent }}>
+                    <span className="whitespace-nowrap">{formatEventClock(ev.startTime)}</span> · {formatDate(ev.dateIso)}
                   </span>
                   <div className="flex items-center gap-1" aria-hidden="true">
                     {(ev.dressCodeColors?.slice(0, 3) ?? [swatch]).map((c) => (
@@ -141,12 +179,7 @@ export function TintCarouselEvents({
             type="button"
             aria-label="Previous event"
             disabled={activeIdx <= 0}
-            onClick={() => {
-              const el = scrollerRef.current;
-              if (!el) return;
-              const next = Math.max(0, activeIdx - 1);
-              el.scrollTo({ left: next * el.clientWidth * 0.84, behavior: 'smooth' });
-            }}
+            onClick={() => scrollToCard(activeIdx - 1)}
             className="inline-flex h-7 w-7 items-center justify-center rounded-full border disabled:opacity-30"
             style={{ borderColor: palette.accentSoft, color: palette.accent }}
           >
@@ -158,11 +191,7 @@ export function TintCarouselEvents({
               <button
                 key={ev.id}
                 type="button"
-                onClick={() => {
-                  const el = scrollerRef.current;
-                  if (!el) return;
-                  el.scrollTo({ left: i * el.clientWidth * 0.84, behavior: 'smooth' });
-                }}
+                onClick={() => scrollToCard(i)}
                 className={`h-1.5 rounded-full transition-all ${i === activeIdx ? 'w-5' : 'w-1.5 opacity-35'}`}
                 style={{ backgroundColor: palette.accent }}
               />
@@ -173,12 +202,7 @@ export function TintCarouselEvents({
             type="button"
             aria-label="Next event"
             disabled={activeIdx >= subEvents.length - 1}
-            onClick={() => {
-              const el = scrollerRef.current;
-              if (!el) return;
-              const next = Math.min(subEvents.length - 1, activeIdx + 1);
-              el.scrollTo({ left: next * el.clientWidth * 0.84, behavior: 'smooth' });
-            }}
+            onClick={() => scrollToCard(activeIdx + 1)}
             className="inline-flex h-7 w-7 items-center justify-center rounded-full border disabled:opacity-30"
             style={{ borderColor: palette.accentSoft, color: palette.accent }}
           >

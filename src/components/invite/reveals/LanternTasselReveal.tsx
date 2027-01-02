@@ -101,49 +101,44 @@ export function LanternTasselReveal({
         )}
       </div>
 
-      {/* Unrolling Date Parchment */}
-      <motion.div
-        animate={
-          revealed
-            ? { opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }
-            : { opacity: 0.4, clipPath: 'inset(0% 0% 42% 0%)' }
-        }
-        transition={{ duration: prefersReduced ? 0.01 : 0.65, ease: [0.16, 1, 0.3, 1] }}
-        className="flex flex-col items-center gap-1.5 pt-1"
-      >
-        {revealed ? (
-          <>
-            <p className="font-serif text-2xl font-medium" style={{ color: palette.ink }}>
-              {formattedDate}
-            </p>
-            <p className="font-sans text-[11px] uppercase tracking-[0.16em]" style={{ color: palette.inkMuted }}>
-              {startTime}
-            </p>
-            {onAddToCalendar && (
-              <button
-                type="button"
-                onClick={onAddToCalendar}
-                className="mt-2 inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-4 font-sans text-[10px] font-semibold uppercase tracking-[0.14em]"
-                style={{ borderColor: palette.accent, color: palette.accent }}
-              >
-                <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{dict.addToCalendar}</span>
-              </button>
-            )}
-          </>
-        ) : (
-          <p
-            className="rounded-full border px-3 py-1 font-sans text-[10px] font-semibold uppercase tracking-[0.16em]"
-            style={{
-              color: palette.ink,
-              borderColor: palette.accentSoft,
-              backgroundColor: palette.surface,
-            }}
-          >
-            {dict.pullToReveal}
+      {/* Unrolling Date Parchment / High-Contrast Pull Prompt */}
+      {revealed ? (
+        <motion.div
+          initial={prefersReduced ? false : { opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: prefersReduced ? 0.01 : 0.35, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col items-center gap-1.5 pt-1"
+        >
+          <p className="font-serif text-2xl font-medium" style={{ color: palette.ink }}>
+            {formattedDate}
           </p>
-        )}
-      </motion.div>
+          <p className="font-sans text-[11px] uppercase tracking-[0.16em]" style={{ color: palette.inkMuted }}>
+            {startTime}
+          </p>
+          {onAddToCalendar && (
+            <button
+              type="button"
+              onClick={onAddToCalendar}
+              className="mt-2 inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-4 font-sans text-[10px] font-semibold uppercase tracking-[0.14em]"
+              style={{ borderColor: palette.accent, color: palette.accent }}
+            >
+              <CalendarPlus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{dict.addToCalendar}</span>
+            </button>
+          )}
+        </motion.div>
+      ) : (
+        <p
+          className="mt-1 rounded-full border px-3.5 py-1.5 font-sans text-[10px] font-semibold uppercase tracking-[0.16em]"
+          style={{
+            color: palette.isDarkCard ? palette.ink : '#5C1A2A',
+            borderColor: palette.isDarkCard ? palette.accentSoft : 'rgba(92,26,42,0.28)',
+            backgroundColor: palette.surface,
+          }}
+        >
+          {dict.pullToReveal}
+        </p>
+      )}
     </div>
   );
 }

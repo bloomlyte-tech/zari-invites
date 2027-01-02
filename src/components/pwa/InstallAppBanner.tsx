@@ -115,7 +115,7 @@ export function InstallAppBanner() {
       <div className="flex min-w-0 items-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/icons/icon-192.png"
+          src="/icons/icon-192.png?v=2"
           alt="Zari"
           className="h-10 w-10 shrink-0 rounded-xl border border-[#C8A24A]/45"
         />

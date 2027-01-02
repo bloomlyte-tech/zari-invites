@@ -16,15 +16,11 @@ interface FloatingDemoChromeProps {
  * is in the viewport; reappears only when BOTH conditions clear (prevents blur flicker).
  */
 export function FloatingDemoChrome({ templateId }: FloatingDemoChromeProps) {
-  // Start hidden to prevent a 1-frame flash over the hero countdown before syncVisibility runs (BUG-30 #4)
-  const [hidden, setHidden] = useState(true);
+  const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
-    let idleTimer: number | null = null;
     let bottomCtaVisible = false;
     let inputFocused = false;
-    let scrolling = false;
-    let atHero = true;
 
     const isShortPage = () =>
       document.documentElement.scrollHeight <= window.innerHeight + 120;
@@ -41,13 +37,12 @@ export function FloatingDemoChrome({ templateId }: FloatingDemoChromeProps) {
     };
 
     const syncVisibility = () => {
-      atHero = window.scrollY < 180;
-      setHidden(atHero || bottomCtaVisible || inputFocused || scrolling || isShortPage());
+      setHidden(bottomCtaVisible || inputFocused || isShortPage());
     };
 
     const visibleSet = new Set<Element>();
     const targets = Array.from(
-      document.querySelectorAll('[data-inline-demo-cta="true"], #rsvp, form[data-rsvp-form="true"]')
+      document.querySelectorAll('[data-inline-demo-cta="true"]')
     );
 
     let observer: IntersectionObserver | null = null;
@@ -77,63 +72,64 @@ export function FloatingDemoChrome({ templateId }: FloatingDemoChromeProps) {
     };
 
     const onFocusOut = () => {
-      // Wait a tick so moving focus from one RSVP field to the next never flickers the pill
       window.setTimeout(() => {
         inputFocused = isEditableTarget(document.activeElement);
         syncVisibility();
       }, 60);
     };
 
-    const onScroll = () => {
-      scrolling = true;
-      syncVisibility();
-      if (idleTimer !== null) window.clearTimeout(idleTimer);
-      idleTimer = window.setTimeout(() => {
-        scrolling = false;
-        syncVisibility();
-      }, 950);
-    };
-
-    // Initial check
     inputFocused = isEditableTarget(document.activeElement);
     const frameId = window.requestAnimationFrame(syncVisibility);
 
     document.addEventListener('focusin', onFocusIn);
     document.addEventListener('focusout', onFocusOut);
-    window.addEventListener('scroll', onScroll, { passive: true });
 
     return () => {
       window.cancelAnimationFrame(frameId);
       observer?.disconnect();
       document.removeEventListener('focusin', onFocusIn);
       document.removeEventListener('focusout', onFocusOut);
-      window.removeEventListener('scroll', onScroll);
-      if (idleTimer !== null) window.clearTimeout(idleTimer);
     };
   }, []);
 
   const theme = getThemeConfig(templateId);
 
   return (
-    <Link
-      href={`/create?template=${templateId}&theme=${templateId}`}
+    <div
       dir="ltr"
-      onClick={() => {
-        if (theme.requiredTier === 'concierge') {
-          trackStudioFunnelEvent('studio_lock_cta_tapped', {
-            templateId,
-            currentTier: 'demo',
-            targetTier: 'concierge',
-          });
-        }
-      }}
-      style={{ bottom: 'max(0.95rem, env(safe-area-inset-bottom))' }}
-      className={`fixed right-3 z-40 inline-flex min-h-[40px] touch-manipulation items-center gap-1.5 rounded-full border border-[#F2D88F]/65 bg-[#C8A24A] px-3.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0B0B0C] shadow-xl transition-all duration-300 hover:opacity-100 ${
-        hidden ? 'translate-y-3 opacity-0 pointer-events-none' : 'translate-y-0 opacity-95'
+      aria-hidden={hidden}
+      style={{ paddingBottom: 'max(0.55rem, env(safe-area-inset-bottom))' }}
+      className={`fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-[430px] border-t border-[#C8A24A]/30 bg-[#0B0B0C]/92 px-4 pt-2.5 backdrop-blur-md transition-transform duration-200 ${
+        hidden ? 'translate-y-full pointer-events-none' : 'translate-y-0'
       }`}
     >
-      <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
-      <span>Use This Design →</span>
-    </Link>
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="truncate font-serif text-sm font-medium leading-tight text-[#FAF6F0]">
+            {theme.name}
+          </p>
+          <p className="truncate font-sans text-[9px] uppercase tracking-[0.16em] text-[#F2D88F]/80">
+            Live Demo Preview
+          </p>
+        </div>
+        <Link
+          href={`/create?template=${templateId}&theme=${templateId}`}
+          tabIndex={hidden ? -1 : 0}
+          onClick={() => {
+            if (theme.requiredTier === 'concierge') {
+              trackStudioFunnelEvent('studio_lock_cta_tapped', {
+                templateId,
+                currentTier: 'demo',
+                targetTier: 'concierge',
+              });
+            }
+          }}
+          className="inline-flex min-h-[38px] shrink-0 touch-manipulation items-center gap-1.5 whitespace-nowrap rounded-full border border-[#F2D88F]/65 bg-[#C8A24A] px-3.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0B0B0C] shadow-md transition-opacity hover:opacity-95"
+        >
+          <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
+          <span>Use This Design →</span>
+        </Link>
+      </div>
+    </div>
   );
 }

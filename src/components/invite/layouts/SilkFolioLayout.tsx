@@ -210,7 +210,7 @@ export function SilkFolioLayout(props: InnerLayoutProps) {
             >
               <div className="flex min-w-0 flex-col gap-2">
                 <span className="font-sans text-[9px] uppercase tracking-[0.24em]" style={{ color: palette.accent }}>
-                  {dict.chapter} 0{idx + 1} · {formatEventClock(ev.startTime)}
+                  {dict.chapter} 0{idx + 1} · <span className="whitespace-nowrap">{formatEventClock(ev.startTime)}</span>
                 </span>
                 <h3 className={`min-w-0 break-words font-serif text-3xl font-medium italic ${headingLH}`}>{ev.title}</h3>
                 <p className="font-sans text-[11px]" style={{ color: palette.accent }}>

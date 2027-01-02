@@ -133,14 +133,14 @@ export function OneTapBlessings({
   }
 
   return (
-    <section id="chapter-extras" className="relative z-10 scroll-mt-20 px-6 py-10">
+    <section id="chapter-extras" className="relative z-10 scroll-mt-20 px-4 py-10 sm:px-6">
       <p
         className="mb-4 text-center font-sans text-[11px] font-medium uppercase tracking-[0.22em]"
         style={{ color: palette.accent }}
       >
         {labels.oneTapBlessingTitle}
       </p>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3">
         {items.map((item) => {
           const active = tapped === item.key;
           return (
@@ -151,16 +151,16 @@ export function OneTapBlessings({
               whileTap={{ scale: 0.94 }}
               animate={active ? { scale: [1, 1.07, 1] } : { scale: 1 }}
               transition={{ duration: 0.32 }}
-              className="flex min-h-[48px] touch-manipulation items-center justify-between gap-2 rounded-full border px-3.5 text-start font-sans text-xs transition-colors"
+              className="flex min-h-[48px] touch-manipulation items-center justify-between gap-1.5 rounded-full border px-2.5 py-1.5 text-start font-sans text-xs transition-colors sm:px-3"
               style={{
                 backgroundColor: active ? palette.accent : palette.surfaceAlt,
                 borderColor: active ? palette.accent : palette.accentSoft,
                 color: active ? (palette.isDarkCard ? '#0B0B0C' : '#FAF6F0') : palette.ink,
               }}
             >
-              <span className="flex items-center gap-1.5 truncate font-medium">
-                <span aria-hidden="true">{item.emoji}</span>
-                <span className="truncate text-[11px]">{labelFor(item)}</span>
+              <span className="flex min-w-0 items-center gap-1 font-medium leading-tight">
+                <span className="shrink-0" aria-hidden="true">{item.emoji}</span>
+                <span className="text-[10.5px] leading-tight sm:text-[11px]">{labelFor(item)}</span>
               </span>
               <span className="shrink-0 text-[10px] font-semibold tabular-nums opacity-80">
                 {counts[item.key]}

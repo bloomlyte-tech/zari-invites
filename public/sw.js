@@ -1,6 +1,6 @@
-/* Zari Safe Network-First Service Worker (CR-18 / BUG-11) */
-const CACHE_NAME = 'zari-v4';
-const PRECACHE_ASSETS = ['/icons/icon-192.png', '/brand/zari-crest.svg'];
+/* Zari Safe Network-First Service Worker (CR-18 / BUG-11 / CR-73) */
+const CACHE_NAME = 'zari-v5';
+const PRECACHE_ASSETS = ['/icons/icon-192.png?v=2', '/brand/zari-crest.svg'];
 
 const BYPASS_HOSTS = ['firestore.googleapis.com', 'identitytoolkit.googleapis.com'];
 const BYPASS_PREFIXES = ['/api/', '/admin/', '/__/auth/'];
@@ -80,7 +80,10 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Cache-first only for pre-cached core brand assets
-  if (url.origin === self.location.origin && PRECACHE_ASSETS.includes(url.pathname)) {
+  if (
+    url.origin === self.location.origin &&
+    (PRECACHE_ASSETS.includes(url.pathname + url.search) || PRECACHE_ASSETS.includes(url.pathname))
+  ) {
     event.respondWith(
       caches.match(request).then((cached) => cached || fetch(request))
     );

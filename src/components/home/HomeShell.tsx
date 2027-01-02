@@ -183,7 +183,7 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
           </span>
         </div>
         <div className="relative">
-          <div className="flex gap-2 overflow-x-auto pb-2 pr-8 [scrollbar-width:none] sm:flex-wrap sm:justify-center sm:pr-0 [&::-webkit-scrollbar]:hidden">
+          <div className="flex gap-2 overflow-x-auto pb-2 pr-12 [scrollbar-width:none] sm:flex-wrap sm:justify-center sm:pr-0 [&::-webkit-scrollbar]:hidden">
             {SHOWCASE_DEMOS.map((demo) => {
               const tmplTier = THEME_MAP[demo.templateId]?.requiredTier ?? 'royal';
               return (
@@ -211,9 +211,9 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
           </div>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:hidden"
+            className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:hidden"
             style={{
-              background: 'linear-gradient(90deg, transparent 0%, var(--portal-bg) 92%)',
+              background: 'linear-gradient(to left, var(--bg-canvas) 14%, transparent 100%)',
             }}
           />
         </div>
