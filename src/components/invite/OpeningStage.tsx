@@ -20,6 +20,7 @@ import { LatkanRibbonUntie } from './rituals/LatkanRibbonUntie';
 import { BlowToReveal } from '@/components/openings/BlowToReveal';
 import { OgeeFolioOpening } from '@/components/openings/OgeeFolioOpening';
 import { SeamGlowEnvelopeOpening } from '@/components/openings/SeamGlowEnvelopeOpening';
+import { FoilEnvelopeOpening } from '@/components/openings/FoilEnvelopeOpening';
 import { PaperGrainOverlay } from '@/components/openings/PaperGrainOverlay';
 import { BeveledWaxSeal } from '@/components/openings/BeveledWaxSeal';
 import { getEnvelopeThemeTokens } from '@/components/openings/envelopeTheme';
@@ -237,6 +238,7 @@ export function OpeningStage({
   const [doorsErr, setDoorsErr] = useState(false);
   const [curtainsErr, setCurtainsErr] = useState(false);
   const [backdropErr, setBackdropErr] = useState(false);
+  const [foilErr, setFoilErr] = useState(false);
   const timerRef = useRef<number | null>(null);
   const clearedTimerRef = useRef<number | null>(null);
   const sealTimerRef = useRef<number | null>(null);
@@ -557,6 +559,29 @@ export function OpeningStage({
 
   // Under prefers-reduced-motion: reduce, render post-opening cover/hero immediately at opacity: 1 (CR-44a)
   if (prefersReduced) return null;
+
+  // CR-63: Isolated dual-layer gilded foil envelope opening (only for opted-in templates; falls back on asset error)
+  if (!isOpen && openingStyle === 'wax-envelope' && theme.envelopeArtwork && !foilErr) {
+    return (
+      <FoilEnvelopeOpening
+        key={theme.id}
+        artwork={theme.envelopeArtwork}
+        theme={theme}
+        openingDurationMs={openingDurationMs}
+        waxSealColor={waxSealColor}
+        hostNames={hostNames}
+        isRtl={isRtl}
+        dict={dict}
+        isOpen={isOpen}
+        onOpen={onOpen}
+        soundEnabled={soundEnabled}
+        onToggleSound={onToggleSound}
+        prefersReduced={Boolean(prefersReduced)}
+        customMonogram={customMonogram}
+        onAssetError={() => setFoilErr(true)}
+      />
+    );
+  }
 
   return (
     <AnimatePresence

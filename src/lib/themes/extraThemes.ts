@@ -880,6 +880,11 @@ export const EXTRA_THEMES: RawThemeConfig[] = [
       showSkipOpening: true,
       navigationMode: 'chapters',
     },
+    envelopeArtwork: {
+      base: '/assets/envelopes/gulbahar-velvet-seal/base.webp',
+      gilded: '/assets/envelopes/gulbahar-velvet-seal/gilded.webp',
+      sealHex: '#B47E78',
+    },
     palette: {
       backdrop: '#24060E',
       surface: '#FAF3E9',
@@ -1059,6 +1064,11 @@ export const EXTRA_THEMES: RawThemeConfig[] = [
         { assetId: 'papers-deckle-edge-cotton', role: 'paper', position: 'full', opacity: 0.14, blendMode: 'multiply' },
       ],
     },
+    envelopeArtwork: {
+      base: '/assets/envelopes/atelier-vows/base.webp',
+      gilded: '/assets/envelopes/atelier-vows/gilded.webp',
+      sealHex: '#6F7F60',
+    },
     palette: {
       backdrop: '#26231C',
       surface: '#FCF8F2',
@@ -1098,6 +1108,11 @@ export const EXTRA_THEMES: RawThemeConfig[] = [
       innerGatefold: false,
       pocketDockStyle: 'obsidian-pill',
       showSkipOpening: true,
+    },
+    envelopeArtwork: {
+      base: '/assets/envelopes/brass-heirloom/base.webp',
+      gilded: '/assets/envelopes/brass-heirloom/gilded.webp',
+      sealHex: '#8F6B24',
     },
     palette: {
       backdrop: '#100D0B',

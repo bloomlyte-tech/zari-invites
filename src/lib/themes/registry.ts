@@ -73,6 +73,12 @@ export interface ThemeExperience {
   layers?: ComposableLayer[];
 }
 
+export interface EnvelopeArtwork {
+  base: string;
+  gilded: string;
+  sealHex: string;
+}
+
 export interface ThemeConfig {
   id: string;
   name: string;
@@ -95,6 +101,7 @@ export interface ThemeConfig {
   demoCouplePhoto?: string;
   demoCouplePhotoAlt?: string;
   demoCouplePhotoPosition?: string;
+  envelopeArtwork?: EnvelopeArtwork;
   searchTags?: string[];
 }
 
@@ -262,6 +269,11 @@ const BASE_THEME_REGISTRY: RawThemeConfig[] = [
       pocketDockStyle: 'ivory-minimal',
       showSkipOpening: false,
     },
+    envelopeArtwork: {
+      base: '/assets/envelopes/pearl-crescent-envelope/base.webp',
+      gilded: '/assets/envelopes/pearl-crescent-envelope/gilded.webp',
+      sealHex: '#9E7B2F',
+    },
     palette: {
       backdrop: '#2A251D',
       surface: '#FAF7F2',
@@ -386,6 +398,11 @@ const BASE_THEME_REGISTRY: RawThemeConfig[] = [
       innerGatefold: false,
       pocketDockStyle: 'ivory-minimal',
       showSkipOpening: false,
+    },
+    envelopeArtwork: {
+      base: '/assets/envelopes/goan-heritage-villa/base.webp',
+      gilded: '/assets/envelopes/goan-heritage-villa/gilded.webp',
+      sealHex: '#2B547E',
     },
     palette: {
       backdrop: '#122436',
@@ -513,6 +530,11 @@ const BASE_THEME_REGISTRY: RawThemeConfig[] = [
       innerGatefold: false,
       pocketDockStyle: 'none',
       showSkipOpening: false,
+    },
+    envelopeArtwork: {
+      base: '/assets/envelopes/kesari-floral-envelope/base.webp',
+      gilded: '/assets/envelopes/kesari-floral-envelope/gilded.webp',
+      sealHex: '#B87616',
     },
     palette: {
       backdrop: '#2F210D',
