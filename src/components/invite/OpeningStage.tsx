@@ -231,8 +231,9 @@ export function OpeningStage({
   const holdRafRef = useRef<number | null>(null);
   const holdStartRef = useRef<number>(0);
 
-  // GSAP 3.15 timeline refs (CR-54b)
+  // GSAP 3.15 timeline refs (CR-54b / BUG-31)
   const gsapTlRef = useRef<gsap.core.Timeline | null>(null);
+  const gsapCtxRef = useRef<gsap.Context | null>(null);
   const envRootRef = useRef<HTMLDivElement | null>(null);
   const envSealRef = useRef<HTMLDivElement | null>(null);
   const envFlapRef = useRef<HTMLDivElement | null>(null);
@@ -271,10 +272,12 @@ export function OpeningStage({
       if (timerRef.current) window.clearTimeout(timerRef.current);
       if (holdRafRef.current) window.cancelAnimationFrame(holdRafRef.current);
       gsapTlRef.current?.kill();
+      gsapCtxRef.current?.kill();
+      gsapCtxRef.current = null;
     };
   }, []);
 
-  // GSAP 3.15 physical pocket-envelope & bi-fold door choreography (BUG-27 + CR-54b)
+  // GSAP 3.15 physical pocket-envelope & bi-fold door choreography (BUG-27 / BUG-30 / BUG-31)
   useEffect(() => {
     if (!animating || prefersReduced) return;
     if (openingStyle !== 'wax-envelope' && openingStyle !== 'bifold-doors') return;
@@ -363,10 +366,14 @@ export function OpeningStage({
       }
     });
 
+    gsapCtxRef.current = ctx;
+
+    // BUG-31: Never call ctx.revert() here while the overlay is still mounted or fading out —
+    // reverting inline transforms/opacity snaps doors, flap & seal back to closed for 1-2 frames.
+    // Cleanup reverts only inside AnimatePresence onExitComplete after DOM unmount.
     return () => {
       gsapTlRef.current?.kill();
       gsapTlRef.current = null;
-      ctx.revert();
     };
   }, [animating, openingStyle, prefersReduced]);
 
@@ -414,10 +421,10 @@ export function OpeningStage({
                 : openingStyle === 'velvet-curtains' || openingStyle === 'palm-fan'
                   ? 1450
                   : 2200;
+    // BUG-31: Only trigger parent unmount (keep animating=true until onExitComplete
+    // so neither GSAP nor Motion rituals revert to closed state during exit).
     timerRef.current = window.setTimeout(() => {
       onOpen();
-      setAnimating(false);
-      setSkipping(false);
     }, openDelayMs);
   }, [animating, isOpen, cancelHold, doorDrag, openingStyle, soundEnabled, prefersReduced, theme.confettiColors, onOpen]);
 
@@ -504,13 +511,26 @@ export function OpeningStage({
   if (prefersReduced) return null;
 
   return (
-    <AnimatePresence>
+    <AnimatePresence
+      onExitComplete={() => {
+        // BUG-31: Overlay DOM is fully unmounted here — safe to revert GSAP & reset state for Replay Opening.
+        gsapTlRef.current?.kill();
+        gsapTlRef.current = null;
+        gsapCtxRef.current?.revert();
+        gsapCtxRef.current = null;
+        setAnimating(false);
+        setSkipping(false);
+        setDoorDrag(0);
+        setDialAngle(0);
+        setPullPx(0);
+      }}
+    >
       {!isOpen && (
         <motion.div
           key="opening-overlay"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: prefersReduced ? 0.01 : skipping ? 0.15 : 0.18, ease: 'easeOut' }}
+          transition={{ duration: prefersReduced ? 0.01 : skipping ? 0.12 : 0.01, ease: 'easeOut' }}
           dir="ltr"
           className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden transition-opacity ${
             skipping ? 'duration-150 opacity-0 pointer-events-none' : 'opacity-100'
@@ -1479,8 +1499,6 @@ export function OpeningStage({
                   }
                   setSkipping(true);
                   timerRef.current = window.setTimeout(() => {
-                    setAnimating(false);
-                    setSkipping(false);
                     onOpen();
                   }, 150);
                 }}
