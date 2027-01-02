@@ -285,7 +285,7 @@ export function OpeningStage({
       gsapTlRef.current = tl;
 
       if (openingStyle === 'wax-envelope') {
-        // Beat 1 (0–180ms): Organic wax seal lifts & releases
+        // Beat 1 (0–160ms): Organic wax seal lifts & releases
         if (envSealRef.current) {
           tl.to(
             envSealRef.current,
@@ -293,62 +293,48 @@ export function OpeningStage({
             0
           ).to(
             envSealRef.current,
-            { scale: 0.84, y: -14, opacity: 0, duration: 0.1, ease: 'power2.in' },
+            { scale: 0.84, y: -12, opacity: 0, duration: 0.08, ease: 'power2.in' },
             0.08
           );
         }
 
-        // Beat 2 (160–620ms): Dual-sided flap hinges to -165deg, dropping zIndex behind card at midpoint
+        // Beat 2 (140–560ms): Flap hinges strictly around top-0 seam (ZERO independent y translation)
         if (envFlapRef.current) {
           tl.to(
             envFlapRef.current,
-            { rotateX: -165, duration: 0.46, ease: 'zariPaper' },
-            0.16
+            { rotateX: -165, duration: 0.42, ease: 'zariPaper' },
+            0.14
           );
-          tl.set(envFlapRef.current, { zIndex: 15 }, 0.36);
+          tl.set(envFlapRef.current, { zIndex: 15 }, 0.34);
         }
 
-        // Beat 3 (500–960ms): Envelope shell glides swiftly down & out while crisp opacity:1 card centers
-        if (envPocketRef.current) {
-          tl.to(
-            envPocketRef.current,
-            { y: 260, opacity: 0, duration: 0.44, ease: 'zariPaper' },
-            0.5
-          );
-        }
-        if (envBackRef.current) {
-          tl.to(
-            envBackRef.current,
-            { y: 260, opacity: 0, duration: 0.44, ease: 'zariPaper' },
-            0.5
-          );
-        }
-        if (envFlapRef.current) {
-          tl.to(
-            envFlapRef.current,
-            { y: 260, opacity: 0, duration: 0.44, ease: 'zariPaper' },
-            0.5
-          );
-        }
-        // Promote card strictly above receding envelope once pocket lip clears text face
-        if (envCardWrapRef.current) {
-          tl.set(envCardWrapRef.current, { zIndex: 45, clipPath: 'none' }, 0.68);
-        }
+        // Beat 3 (480–860ms): Crisp opacity:1 card rises cleanly out of stationary solid pocket
         if (envCardRef.current) {
           tl.to(
             envCardRef.current,
-            { y: 0, scale: 1, duration: 0.46, ease: 'zariPaper' },
-            0.5
+            { y: 0, scale: 1, duration: 0.38, ease: 'zariPaper' },
+            0.48
           );
         }
 
-        // Beat 4 (1120–1400ms): Fade ENTIRE envelope stage (card + backdrop) together as ONE plane
-        // so the crisp opacity:1 live hero is revealed directly with zero ghosted card frame.
+        // Promote card strictly above the envelope BEFORE envelope fades so X-lines never bleed across text
+        if (envCardWrapRef.current) {
+          tl.set(envCardWrapRef.current, { zIndex: 45, clipPath: 'none' }, 0.68);
+        }
+        if (envBackRef.current && envPocketRef.current && envFlapRef.current) {
+          tl.to(
+            [envBackRef.current, envPocketRef.current, envFlapRef.current],
+            { opacity: 0, scale: 0.96, duration: 0.28, ease: 'power2.out' },
+            0.7
+          );
+        }
+
+        // Beat 4 (1040–1320ms): Fade ENTIRE envelope stage (card + backdrop) together as ONE plane
         if (envRootRef.current) {
           tl.to(
             envRootRef.current,
             { opacity: 0, duration: 0.28, ease: 'power2.out' },
-            1.12
+            1.04
           );
         }
       } else if (openingStyle === 'bifold-doors') {
@@ -432,17 +418,15 @@ export function OpeningStage({
     }
 
     const openDelayMs =
-      openingStyle === 'seam-glow-envelope'
-        ? 920
-        : openingStyle === 'bifold-doors'
-          ? 1250
-          : openingStyle === 'royal-scroll'
-            ? 1350
-            : openingStyle === 'wax-envelope'
-              ? 1400
-              : openingStyle === 'velvet-curtains' ||
-                  openingStyle === 'palm-fan' ||
-                  openingStyle === 'celestial-eclipse'
+      openingStyle === 'sarovar-ripple' || openingStyle === 'celestial-eclipse'
+        ? 480
+        : openingStyle === 'seam-glow-envelope'
+          ? 920
+          : openingStyle === 'bifold-doors'
+            ? 1250
+            : openingStyle === 'wax-envelope' || openingStyle === 'royal-scroll'
+              ? 1350
+              : openingStyle === 'velvet-curtains' || openingStyle === 'palm-fan'
                 ? 1450
                 : 2200;
     timerRef.current = window.setTimeout(() => {
@@ -726,8 +710,9 @@ export function OpeningStage({
                         borderColor={`${envTokens.foilColor}66`}
                       />
                       <svg viewBox="0 0 356 428" className="absolute inset-0 h-full w-full" aria-hidden="true">
-                        <polygon points="0,0 178,223 0,428" fill="rgba(12,8,6,0.06)" />
-                        <polygon points="356,0 178,223 356,428" fill="rgba(12,8,6,0.11)" />
+                        {/* 100% solid opaque folded side & bottom triangles (zero card bleed-through) */}
+                        <polygon points="0,0 178,223 0,428" fill={envTokens.pocketBg} />
+                        <polygon points="356,0 178,223 356,428" fill={envTokens.pocketBg} />
                         <polygon
                           points="0,428 178,214 356,428"
                           fill={envTokens.pocketFoldBg}
@@ -735,8 +720,8 @@ export function OpeningStage({
                           strokeOpacity="0.6"
                           strokeWidth="1.1"
                         />
-                        <line x1="0" y1="0" x2="178" y2="223" stroke="rgba(12,8,6,0.16)" strokeWidth="1.2" />
-                        <line x1="356" y1="0" x2="178" y2="223" stroke="rgba(12,8,6,0.16)" strokeWidth="1.2" />
+                        <line x1="0" y1="0" x2="178" y2="223" stroke={envTokens.foilColor} strokeOpacity="0.24" strokeWidth="1.1" />
+                        <line x1="356" y1="0" x2="178" y2="223" stroke={envTokens.foilColor} strokeOpacity="0.24" strokeWidth="1.1" />
                       </svg>
                     </div>
                   </div>
@@ -745,8 +730,8 @@ export function OpeningStage({
                   <div
                     ref={envFlapRef}
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-[236px] origin-top"
-                    style={{ zIndex: 40, transformStyle: 'preserve-3d' }}
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[236px]"
+                    style={{ zIndex: 40, transformOrigin: 'top center', transformStyle: 'preserve-3d' }}
                   >
                     {/* Dyed Cardstock Front Face */}
                     <div
@@ -1154,7 +1139,7 @@ export function OpeningStage({
               </motion.div>
             )}
 
-            {/* ── RITUAL 8: Celestial Eclipse — Luxury Twilight Halo (BUG-28, 1450ms) ── */}
+            {/* ── RITUAL 8: Celestial Eclipse — Luxury Twilight Halo (BUG-29, instant 440ms reveal) ── */}
             {openingStyle === 'celestial-eclipse' && (
               <motion.div
                 aria-hidden="true"
@@ -1163,7 +1148,7 @@ export function OpeningStage({
                   background: `radial-gradient(circle at 50% 48%, ${palette.doorPrimary} 0%, ${palette.backdrop} 86%)`,
                 }}
                 animate={animating ? { opacity: 0 } : { opacity: 1 }}
-                transition={{ duration: 0.45, ease: 'easeOut', delay: animating ? 0.95 : 0 }}
+                transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
               >
                 <PaperGrainOverlay surface="dark" opacity={0.05} />
                 <svg viewBox="0 0 430 800" className="h-full w-full" fill="none">
@@ -1196,8 +1181,8 @@ export function OpeningStage({
                     cy="400"
                     r="165"
                     fill="url(#eclipse-corona)"
-                    animate={animating ? { scale: 2.2, opacity: 0 } : { scale: [0.95, 1.06, 0.95], opacity: 0.9 }}
-                    transition={animating ? { duration: 1.15, ease: [0.22, 1, 0.36, 1] } : { duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+                    animate={animating ? { scale: 1.9, opacity: 0 } : { scale: [0.95, 1.06, 0.95], opacity: 0.9 }}
+                    transition={animating ? { duration: 0.44, ease: [0.22, 1, 0.36, 1] } : { duration: 5, repeat: Infinity, ease: 'easeInOut' }}
                     style={{ transformOrigin: '215px 400px' }}
                   />
                   {/* Fine concentric brass orbital rings */}
@@ -1209,8 +1194,8 @@ export function OpeningStage({
                     strokeWidth="0.8"
                     strokeDasharray="2 7"
                     opacity="0.45"
-                    animate={animating ? { scale: 1.8, opacity: 0 } : { rotate: 360 }}
-                    transition={animating ? { duration: 1.0, ease: [0.22, 1, 0.36, 1] } : { duration: 42, repeat: Infinity, ease: 'linear' }}
+                    animate={animating ? { scale: 1.5, opacity: 0 } : { rotate: 360 }}
+                    transition={animating ? { duration: 0.44, ease: [0.22, 1, 0.36, 1] } : { duration: 42, repeat: Infinity, ease: 'linear' }}
                     style={{ transformOrigin: '215px 400px' }}
                   />
                   <motion.circle
@@ -1220,8 +1205,8 @@ export function OpeningStage({
                     stroke="#F2D88F"
                     strokeWidth="1.2"
                     opacity="0.72"
-                    animate={animating ? { scale: 2.8, opacity: 0 } : { scale: [0.97, 1.03, 0.97], opacity: [0.5, 0.82, 0.5] }}
-                    transition={animating ? { duration: 1.1, ease: [0.22, 1, 0.36, 1] } : { duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+                    animate={animating ? { scale: 1.8, opacity: 0 } : { scale: [0.97, 1.03, 0.97], opacity: [0.5, 0.82, 0.5] }}
+                    transition={animating ? { duration: 0.44, ease: [0.22, 1, 0.36, 1] } : { duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
                     style={{ transformOrigin: '215px 400px' }}
                   />
                 </svg>
@@ -1275,9 +1260,16 @@ export function OpeningStage({
               <JaaliShadowSweep theme={theme} animating={animating} prefersReduced={Boolean(prefersReduced)} />
             )}
 
-            {/* ── RITUAL 12 (US-09): Sarovar Dawn Ripple (Sikh Royal) ──────── */}
+            {/* ── RITUAL 12 (US-09): Sarovar Dawn Ripple (BUG-29 instant 440ms reveal) ── */}
             {openingStyle === 'sarovar-ripple' && (
-              <SarovarRipple theme={theme} animating={animating} prefersReduced={Boolean(prefersReduced)} />
+              <motion.div
+                aria-hidden="true"
+                className="absolute inset-0 z-20"
+                animate={animating ? { opacity: 0, scale: 1.03 } : { opacity: 1, scale: 1 }}
+                transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <SarovarRipple theme={theme} animating={animating} prefersReduced={Boolean(prefersReduced)} />
+              </motion.div>
             )}
 
             {/* ── RITUAL 13 (US-09): Marigold Toran Pull (Hindu Free) ──────── */}
@@ -1394,7 +1386,7 @@ export function OpeningStage({
                     whileTap={{ scale: 0.92 }}
                     animate={
                       animating
-                        ? { scale: [1, 1.06, 0.72], opacity: [1, 1, 0] }
+                        ? { scale: [1, 1.08, 0.82], opacity: [1, 1, 0] }
                         : {
                             scale: 1,
                             opacity: 1,
@@ -1404,7 +1396,7 @@ export function OpeningStage({
                     }
                     transition={
                       animating
-                        ? { duration: 0.42, ease: [0.16, 1, 0.3, 1] }
+                        ? { duration: 0.32, ease: [0.22, 1, 0.36, 1] }
                         : { type: 'spring', stiffness: 280, damping: 26 }
                     }
                     className="relative flex min-h-[64px] min-w-[64px] flex-col items-center"
