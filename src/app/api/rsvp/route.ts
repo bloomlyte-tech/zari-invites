@@ -60,6 +60,11 @@ export async function POST(req: Request) {
         ? { dietaryNotes: parsed.data.dietaryNotes }
         : {}),
       ...(parsed.data.blessingMessage ? { blessingMessage: parsed.data.blessingMessage } : {}),
+      ...(parsed.data.blessingMessage && parsed.data.wishRecipient
+        ? { wishRecipient: parsed.data.wishRecipient }
+        : parsed.data.wishRecipient
+          ? { wishRecipient: parsed.data.wishRecipient }
+          : {}),
       ...(parsed.data.attending && parsed.data.songRequest
         ? { songRequest: parsed.data.songRequest }
         : {}),

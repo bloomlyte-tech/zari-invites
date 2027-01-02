@@ -78,6 +78,9 @@ rules_version = '2';
 //   - voiceNoteUrl: string (optional, '' or https://) - CR-28 voice note URL
 //   - customMonogram: string (optional, 0..8) - bespoke monogram text (concierge tier)
 //   - customMonogramUrl: string (optional, '' or https://) - bespoke monogram asset URL
+//   - enableScratchReveal: bool (optional) - CR-66 scratch-to-reveal toggle
+//   - weddingHashtag: string (optional, max 14, ^#[A-Za-z0-9_]{1,13}$) - CR-66 hashtag
+//   - whatsappGroupUrl: string (optional, max 300, https://chat.whatsapp.com/...) - CR-66 group link
 //   - postEvent: map (optional) - CR-43 post-event thank you & keepsake mode:
 //       enabled (bool), mode ('thank-you' | 'keepsake-album' | 'anniversary'),
 //       title (0..120), note (0..500), albumUrl ('' or https://),
@@ -103,6 +106,7 @@ rules_version = '2';
 //   - dietaryNotes: string (optional, 0..300)
 //   - blessingMessage: string (optional, 0..500)
 //   - songRequest: string (optional, 0..120)
+//   - wishRecipient: string (optional) - CR-66: 'both' | 'bride' | 'groom'
 //   - honeypot: string (optional, strictly == '')
 //   - createdAt: timestamp | ISO string (optional)
 //
@@ -457,7 +461,8 @@ service cloud.firestore {
           'headline', 'greetingLine', 'heroImageUrl', 'galleryUrls', 'subEvents',
           'images', 'interactiveExtras', 'aiCreditsUsed', 'aiCache',
           'storyMilestones', 'travelConcierge', 'voiceWelcomeUrl', 'voiceNoteUrl',
-          'customMonogram', 'customMonogramUrl', 'postEvent', 'status', 'isPaused',
+          'customMonogram', 'customMonogramUrl', 'enableScratchReveal',
+          'weddingHashtag', 'whatsappGroupUrl', 'postEvent', 'status', 'isPaused',
           'paymentStatus', 'publishedAt', 'archivedAt', 'expiresAt',
           'createdAt', 'updatedAt'
         ]) &&
@@ -493,6 +498,17 @@ service cloud.firestore {
         (!('aiCache' in data) || (data.aiCache is map && data.aiCache.keys().size() <= 50)) &&
         (!('translations' in data) || (data.translations is map && data.translations.keys().size() <= 10)) &&
         (!('customMonogram' in data) || (data.customMonogram is string && data.customMonogram.size() <= 8)) &&
+        (!('enableScratchReveal' in data) || data.enableScratchReveal is bool) &&
+        (!('weddingHashtag' in data) || (
+          data.weddingHashtag is string &&
+          data.weddingHashtag.size() <= 14 &&
+          data.weddingHashtag.matches('^#[A-Za-z0-9_]{1,13}$')
+        )) &&
+        (!('whatsappGroupUrl' in data) || (
+          data.whatsappGroupUrl is string &&
+          data.whatsappGroupUrl.size() <= 300 &&
+          data.whatsappGroupUrl.matches('^https://chat\\.whatsapp\\.com/[A-Za-z0-9_-]+(\\?.*)?$')
+        )) &&
         (!('postEvent' in data) || isValidPostEvent(data.postEvent)) &&
         data.get('travelConcierge', {}) is map &&
         data.get('photoOptionalMode', false) is bool &&
@@ -570,6 +586,7 @@ service cloud.firestore {
           'dietaryNotes',
           'blessingMessage',
           'songRequest',
+          'wishRecipient',
           'honeypot',
           'createdAt'
         ]) &&
@@ -583,6 +600,10 @@ service cloud.firestore {
         (!('dietaryNotes' in data) || (data.dietaryNotes is string && data.dietaryNotes.size() <= 300)) &&
         (!('blessingMessage' in data) || (data.blessingMessage is string && data.blessingMessage.size() <= 500)) &&
         (!('songRequest' in data) || (data.songRequest is string && data.songRequest.size() <= 120)) &&
+        (!('wishRecipient' in data) || (
+          data.wishRecipient is string &&
+          data.wishRecipient in ['both', 'bride', 'groom']
+        )) &&
         (!('honeypot' in data) || data.honeypot == '') &&
         (!('createdAt' in data) || isRecentTimestampOrIsoString(data.createdAt));
     }

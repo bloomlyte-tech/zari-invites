@@ -151,7 +151,7 @@ export function InvitationExperience({
           isRtl={effectiveRtl}
           dict={dict}
           isOpen={effectivelyOpen}
-          customMonogram={invitation.customMonogram}
+          customMonogram={invitation.weddingHashtag || invitation.customMonogram}
           customMonogramUrl={invitation.customMonogramUrl}
           onOpen={() => {
             setIsOpen(true);

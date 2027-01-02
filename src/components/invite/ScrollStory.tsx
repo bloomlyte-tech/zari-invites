@@ -5,11 +5,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useReducedMotion } from 'motion/react';
 import confetti from 'canvas-confetti';
-import { ArrowLeft, RotateCcw, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, MessageCircle, RotateCcw, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { ScratchDateCard } from './ScratchDateCard';
 import { buildGoogleCalendarUrl, downloadIcsFile } from '@/lib/calendar';
 import { classifyEventPhase, getEventTimestampMs } from '@/lib/utils/eventDate';
 import { TopJumpChip } from './TopJumpChip';
-import type { Invitation, SubEvent } from '@/types/invitation';
+import type { Invitation, SubEvent, WishRecipient } from '@/types/invitation';
 import type { ThemeConfig } from '@/lib/themes/registry';
 import type { PlanCapabilities } from '@/lib/config/planFeatures';
 import { getDictionary, getDirection, getLocaleMeta, type LocaleCode } from '@/lib/i18n';
@@ -119,6 +120,7 @@ export function ScrollStory({
   const [guestCount, setGuestCount] = useState(2);
   const [dietaryNotes, setDietaryNotes] = useState('');
   const [blessingMessage, setBlessingMessage] = useState('');
+  const [wishRecipient, setWishRecipient] = useState<WishRecipient>('both');
   const [songRequest, setSongRequest] = useState('');
   const [honeypot, setHoneypot] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -190,6 +192,7 @@ export function ScrollStory({
           guestCount: attending ? guestCount : 0,
           dietaryNotes: attending ? dietaryNotes.trim() || undefined : undefined,
           blessingMessage: blessingMessage.trim() || undefined,
+          wishRecipient: blessingMessage.trim() ? wishRecipient : undefined,
           songRequest:
             attending && capabilities.songRequest && songRequest.trim()
               ? songRequest.trim()
@@ -227,6 +230,7 @@ export function ScrollStory({
         setGuestName('');
         setDietaryNotes('');
         setBlessingMessage('');
+        setWishRecipient('both');
         setSongRequest('');
       }
     } catch {
@@ -260,9 +264,21 @@ export function ScrollStory({
       (!displayInvite.photoOptionalMode && displayInvite.galleryUrls.length > 0)
   );
 
+  const hasScratchCard = Boolean(displayInvite.enableScratchReveal && primaryEvent);
   const afterCountdownSlot =
-    miniGameConfig || (showcaseConfig && primaryEvent) || showcaseConfig ? (
+    hasScratchCard || miniGameConfig || (showcaseConfig && primaryEvent) || showcaseConfig ? (
       <>
+        {hasScratchCard && primaryEvent && (
+          <ScratchDateCard
+            formattedDate={formatEventDate(primaryEvent.dateIso, locale)}
+            startTime={primaryEvent.startTime}
+            palette={palette}
+            titleLabel={dict.scratchDateTitle}
+            hintLabel={dict.scratchDateHint}
+            revealButtonLabel={dict.tapToRevealDate}
+            prefersReduced={Boolean(prefersReduced)}
+          />
+        )}
         {miniGameConfig && (
           <MiniGameModule
             kind={miniGameConfig.kind}
@@ -351,6 +367,8 @@ export function ScrollStory({
       setDietaryNotes,
       blessingMessage,
       setBlessingMessage,
+      wishRecipient,
+      setWishRecipient,
       songRequest,
       setSongRequest,
       honeypot,
@@ -528,6 +546,50 @@ export function ScrollStory({
           triggerKey={crackersTrigger + localCrackers}
           enabled={Boolean(invitation.interactiveExtras.festiveCrackersEnabled)}
         />
+
+        {/* CR-66: Optional Join WhatsApp Guest Group Tile */}
+        {displayInvite.whatsappGroupUrl &&
+          /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_-]+(\?.*)?$/.test(
+            displayInvite.whatsappGroupUrl
+          ) && (
+            <section className="relative z-10 mx-6 mb-4 mt-6">
+              <a
+                href={displayInvite.whatsappGroupUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-[58px] touch-manipulation items-center justify-between gap-3 rounded-2xl border px-5 py-3.5 transition-opacity hover:opacity-90"
+                style={{
+                  borderColor: palette.accent,
+                  backgroundColor: palette.surfaceAlt,
+                  color: palette.ink,
+                }}
+              >
+                <div className="flex min-w-0 items-center gap-3 text-start">
+                  <span
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
+                    style={{ backgroundColor: '#25D366', color: '#0B0B0C' }}
+                  >
+                    <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-serif text-base font-medium leading-tight">
+                      {dict.joinGuestGroup}
+                    </p>
+                    <p className="truncate font-sans text-[11px]" style={{ color: palette.inkMuted }}>
+                      {dict.joinGuestGroupDesc}
+                    </p>
+                  </div>
+                </div>
+                <span
+                  aria-hidden="true"
+                  className="shrink-0 font-sans text-sm font-semibold"
+                  style={{ color: palette.accent }}
+                >
+                  →
+                </span>
+              </a>
+            </section>
+          )}
 
         {/* Closing Demo Conversion Card (CR-37A / BUG-22 #2 target for IntersectionObserver) */}
         {isDemo && (

@@ -54,15 +54,16 @@ export function PersonalizedGreetingBanner({
       initial={{ opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.55, ease: 'easeOut' }}
-      className="mx-auto max-w-[340px] rounded-full border px-4 py-2 text-center"
+      className="mx-auto mt-1 max-w-[350px] rounded-2xl border px-5 py-2.5 text-center shadow-sm"
       style={{
         backgroundColor: palette.surfaceAlt,
         borderColor: palette.accent,
         color: palette.ink,
+        boxShadow: `inset 0 0 0 1px ${palette.accentSoft}`,
       }}
     >
       <p
-        className={`flex items-center justify-center gap-1.5 text-xs font-medium ${
+        className={`flex items-center justify-center gap-2 font-serif text-[15px] font-medium sm:text-base ${
           isRtl ? 'leading-[2.0]' : 'leading-snug'
         }`}
       >

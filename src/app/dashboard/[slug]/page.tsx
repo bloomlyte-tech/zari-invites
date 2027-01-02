@@ -24,7 +24,14 @@ interface DashboardRsvp {
   dietaryNotes?: string;
   songRequest?: string;
   blessingMessage?: string;
+  wishRecipient?: 'both' | 'bride' | 'groom';
   createdAt?: string;
+}
+
+function formatWishRecipient(v?: 'both' | 'bride' | 'groom'): string {
+  if (v === 'bride') return "To: Bride's Family";
+  if (v === 'groom') return "To: Groom's Family";
+  return 'To: Both Families';
 }
 
 function escapeCsvCell(val: unknown): string {
@@ -92,6 +99,10 @@ export default function DashboardPage() {
             dietaryNotes: d.dietaryNotes ? String(d.dietaryNotes) : undefined,
             songRequest: d.songRequest ? String(d.songRequest) : undefined,
             blessingMessage: d.blessingMessage ? String(d.blessingMessage) : undefined,
+            wishRecipient:
+              d.wishRecipient === 'bride' || d.wishRecipient === 'groom' || d.wishRecipient === 'both'
+                ? d.wishRecipient
+                : undefined,
             createdAt: d.createdAt ? String(d.createdAt) : undefined,
           });
         });
@@ -110,7 +121,7 @@ export default function DashboardPage() {
   const totalGuests = attendingRows.reduce((sum, r) => sum + r.guestCount, 0);
 
   function exportCsv() {
-    const header = ['Guest Name', 'Attending', 'Guests', 'Dietary Notes', 'Song Request', 'Blessing', 'Submitted At'];
+    const header = ['Guest Name', 'Attending', 'Guests', 'Dietary Notes', 'Song Request', 'Blessing', 'To Family', 'Submitted At'];
     const lines = [
       header.map(escapeCsvCell).join(','),
       ...rsvps.map((r) =>
@@ -121,6 +132,7 @@ export default function DashboardPage() {
           r.dietaryNotes ?? '',
           r.songRequest ?? '',
           r.blessingMessage ?? '',
+          r.blessingMessage ? formatWishRecipient(r.wishRecipient) : '',
           r.createdAt ?? '',
         ]
           .map(escapeCsvCell)
@@ -299,8 +311,11 @@ export default function DashboardPage() {
                         )}
                         {r.blessingMessage && (
                           <div>
-                            <dt className="text-[10px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--portal-accent)' }}>
-                              Blessing
+                            <dt className="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--portal-accent)' }}>
+                              <span>Blessing</span>
+                              <span className="rounded-full border border-[#C8A24A]/45 px-1.5 py-0.5 text-[8px] normal-case tracking-[0.04em]">
+                                {formatWishRecipient(r.wishRecipient)}
+                              </span>
                             </dt>
                             <dd className="mt-0.5 break-words leading-relaxed">{r.blessingMessage}</dd>
                           </div>
@@ -343,7 +358,18 @@ export default function DashboardPage() {
                         <td className="px-4 py-3 tabular-nums">{r.guestCount}</td>
                         <td className="px-4 py-3">{r.dietaryNotes ?? '—'}</td>
                         <td className="px-4 py-3">{r.songRequest ?? '—'}</td>
-                        <td className="px-4 py-3">{r.blessingMessage ?? '—'}</td>
+                        <td className="px-4 py-3">
+                          {r.blessingMessage ? (
+                            <div className="flex flex-col gap-1">
+                              <span>{r.blessingMessage}</span>
+                              <span className="w-fit rounded-full border border-[#C8A24A]/45 px-1.5 py-0.5 text-[9px]" style={{ color: 'var(--portal-accent)' }}>
+                                {formatWishRecipient(r.wishRecipient)}
+                              </span>
+                            </div>
+                          ) : (
+                            '—'
+                          )}
+                        </td>
                       </tr>
                     ))
                   )}

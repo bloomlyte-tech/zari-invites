@@ -351,6 +351,9 @@ function CreatorWizardInner() {
   const [voiceUploading, setVoiceUploading] = useState(false);
   const [voiceMsg, setVoiceMsg] = useState('');
   const [customMonogram, setCustomMonogram] = useState('');
+  const [enableScratchReveal, setEnableScratchReveal] = useState(false);
+  const [weddingHashtag, setWeddingHashtag] = useState('');
+  const [whatsappGroupUrl, setWhatsappGroupUrl] = useState('');
 
   // CR-43: Post-Event Thank You & Keepsake Mode state
   const [postEventMode, setPostEventMode] = useState<PostEventMode>('thank-you');
@@ -1046,6 +1049,9 @@ function CreatorWizardInner() {
         }
         if (typeof d.voiceNoteUrl === 'string') setVoiceNoteUrl(d.voiceNoteUrl);
         if (typeof d.customMonogram === 'string') setCustomMonogram(d.customMonogram);
+        if (typeof d.enableScratchReveal === 'boolean') setEnableScratchReveal(d.enableScratchReveal);
+        if (typeof d.weddingHashtag === 'string') setWeddingHashtag(d.weddingHashtag);
+        if (typeof d.whatsappGroupUrl === 'string') setWhatsappGroupUrl(d.whatsappGroupUrl);
         if (d.postEvent) {
           if (
             d.postEvent.mode === 'thank-you' ||
@@ -1310,6 +1316,16 @@ function CreatorWizardInner() {
       },
       aiCreditsUsed: 0,
       voiceNoteUrl: voiceNoteUrl.trim() || undefined,
+      enableScratchReveal: enableScratchReveal || undefined,
+      weddingHashtag:
+        weddingHashtag.trim() && /^#[A-Za-z0-9_]{1,13}$/.test(weddingHashtag.trim())
+          ? weddingHashtag.trim()
+          : undefined,
+      whatsappGroupUrl:
+        whatsappGroupUrl.trim() &&
+        /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_-]+(\?.*)?$/.test(whatsappGroupUrl.trim())
+          ? whatsappGroupUrl.trim()
+          : undefined,
       postEvent:
         postEventTitle.trim() ||
         postEventNote.trim() ||
@@ -1670,6 +1686,16 @@ function CreatorWizardInner() {
       aiCreditsUsed: 0,
       voiceNoteUrl: voiceNoteUrl.trim() || undefined,
       customMonogram: customMonogram.trim() || undefined,
+      enableScratchReveal: enableScratchReveal || undefined,
+      weddingHashtag:
+        weddingHashtag.trim() && /^#[A-Za-z0-9_]{1,13}$/.test(weddingHashtag.trim())
+          ? weddingHashtag.trim()
+          : undefined,
+      whatsappGroupUrl:
+        whatsappGroupUrl.trim() &&
+        /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_-]+(\?.*)?$/.test(whatsappGroupUrl.trim())
+          ? whatsappGroupUrl.trim()
+          : undefined,
       status: 'draft',
       createdAt: nowIso,
       expiresAt: nowIso,
@@ -1709,6 +1735,9 @@ function CreatorWizardInner() {
     triviaCorrectIndex,
     voiceNoteUrl,
     customMonogram,
+    enableScratchReveal,
+    weddingHashtag,
+    whatsappGroupUrl,
   ]);
 
   const PreviewCard = (
@@ -2992,6 +3021,65 @@ function CreatorWizardInner() {
                       </div>
                     </div>
                   )}
+
+                  <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border px-4 py-3 text-sm" style={{ borderColor: 'rgba(200,162,74,0.45)' }}>
+                    <span>
+                      {t('scratchDateTitle')}{' '}
+                      <span className="ms-1 rounded-full border border-[#C8A24A]/50 px-2 py-0.5 text-[9px] uppercase tracking-[0.12em] text-[#F2D88F]">
+                        Interactive
+                      </span>
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={enableScratchReveal}
+                      onChange={(e) => setEnableScratchReveal(e.target.checked)}
+                      className="h-4 w-4 accent-[#C8A24A]"
+                    />
+                  </label>
+
+                  <label className="flex flex-col gap-1.5 rounded-xl border px-4 py-3 text-sm" style={{ borderColor: 'var(--border-subtle)' }}>
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.16em]" style={{ color: 'var(--text-secondary)' }}>
+                      {t('hashtagSealLabel')}
+                    </span>
+                    <input
+                      type="text"
+                      maxLength={14}
+                      value={weddingHashtag}
+                      onChange={(e) => {
+                        const raw = e.target.value.replace(/[^#A-Za-z0-9_]/g, '').slice(0, 14);
+                        setWeddingHashtag(raw && !raw.startsWith('#') ? `#${raw}`.slice(0, 14) : raw);
+                      }}
+                      placeholder="#Shaya"
+                      className="min-h-[40px] rounded-lg border bg-transparent px-3 text-sm focus:border-[#C8A24A] focus:outline-none"
+                      style={{ borderColor: 'var(--border-subtle)' }}
+                    />
+                    <span className="text-[10px]" style={{ color: 'var(--text-secondary)' }}>
+                      Optional (max 14 chars). Displays inside the wax seal instead of initials.
+                    </span>
+                  </label>
+
+                  <label className="flex flex-col gap-1.5 rounded-xl border px-4 py-3 text-sm" style={{ borderColor: 'var(--border-subtle)' }}>
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.16em]" style={{ color: 'var(--text-secondary)' }}>
+                      {t('joinGuestGroup')} (WhatsApp URL)
+                    </span>
+                    <input
+                      type="url"
+                      maxLength={300}
+                      value={whatsappGroupUrl}
+                      onChange={(e) => setWhatsappGroupUrl(e.target.value)}
+                      placeholder="https://chat.whatsapp.com/..."
+                      className="min-h-[40px] rounded-lg border bg-transparent px-3 text-sm focus:border-[#C8A24A] focus:outline-none"
+                      style={{ borderColor: 'var(--border-subtle)' }}
+                    />
+                    {whatsappGroupUrl.trim() &&
+                      !/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_-]+(\?.*)?$/.test(
+                        whatsappGroupUrl.trim()
+                      ) && (
+                        <span className="text-[10px] text-amber-400">
+                          Must start with https://chat.whatsapp.com/
+                        </span>
+                      )}
+                  </label>
 
                   {showCrackersOption && (
                     <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border px-4 py-3 text-sm" style={{ borderColor: 'rgba(200,162,74,0.45)' }}>

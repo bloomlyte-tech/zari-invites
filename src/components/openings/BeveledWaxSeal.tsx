@@ -15,17 +15,22 @@ interface BeveledWaxSealProps {
   className?: string;
 }
 
-function deriveInitials(hostNames: string, customMonogram?: string): string {
+function deriveInitials(hostNames: string, customMonogram?: string): { text: string; isHashtag: boolean } {
   const custom = customMonogram?.trim();
-  if (custom) return takeGraphemes(custom, 3).toUpperCase();
+  if (custom) {
+    if (custom.startsWith('#') && /^#[A-Za-z0-9_]{1,13}$/.test(custom)) {
+      return { text: custom, isHashtag: true };
+    }
+    return { text: takeGraphemes(custom, 3).toUpperCase(), isHashtag: false };
+  }
   const parts = hostNames
     .split(/\s*(?:&|and|\+|و|और|ಮತ್ತು|மற்றும்|మరియు)\s*/i)
     .map((p) => p.trim())
     .filter(Boolean);
   if (parts.length >= 2) {
-    return `${firstGrapheme(parts[0])}${firstGrapheme(parts[1])}`.toUpperCase();
+    return { text: `${firstGrapheme(parts[0])}${firstGrapheme(parts[1])}`.toUpperCase(), isHashtag: false };
   }
-  return takeGraphemes(hostNames.trim() || 'Z', 2).toUpperCase();
+  return { text: takeGraphemes(hostNames.trim() || 'Z', 2).toUpperCase(), isHashtag: false };
 }
 
 /**
@@ -58,7 +63,18 @@ export function BeveledWaxSeal({
   const specGradId = `wax-spec-${safeId}`;
   const rimGradId = `wax-rim-${safeId}`;
   const wellGradId = `wax-well-${safeId}`;
-  const initials = deriveInitials(hostNames, customMonogram);
+  const sealLabel = deriveInitials(hostNames, customMonogram);
+  const sealFontSize = sealLabel.isHashtag
+    ? sealLabel.text.length >= 12
+      ? '8.5'
+      : sealLabel.text.length >= 9
+        ? '10'
+        : sealLabel.text.length >= 7
+          ? '12'
+          : '14'
+    : sealLabel.text.length >= 3
+      ? '19'
+      : '24';
 
   return (
     <svg
@@ -156,22 +172,22 @@ export function BeveledWaxSeal({
         <rect x="-20" y="-20" width="40" height="40" transform="rotate(45)" />
       </g>
 
-      {/* Crisp debossed serif monogram (RTL-safe, single line) */}
+      {/* Crisp debossed serif monogram or #Hashtag (CR-66: single-line, auto-sized, RTL-safe) */}
       <text
         x="60"
-        y="68"
+        y={sealLabel.isHashtag ? '64' : '68'}
         textAnchor="middle"
-        direction={isRtl ? 'rtl' : 'ltr'}
+        direction={sealLabel.isHashtag ? 'ltr' : isRtl ? 'rtl' : 'ltr'}
         fill={accent}
-        fontSize={initials.length >= 3 ? '19' : '24'}
+        fontSize={sealFontSize}
         fontWeight="600"
-        fontFamily="Georgia, serif"
-        letterSpacing={isRtl ? '0' : '1.8'}
+        fontFamily={sealLabel.isHashtag ? 'system-ui, -apple-system, sans-serif' : 'Georgia, serif'}
+        letterSpacing={sealLabel.isHashtag ? '0.2' : isRtl ? '0' : '1.8'}
         style={{
           filter: 'drop-shadow(0 1px 1px rgba(0,0,0,0.52))',
         }}
       >
-        {initials}
+        {sealLabel.text}
       </text>
     </svg>
   );

@@ -266,6 +266,54 @@ export function RsvpStationeryForm({
             />
           </label>
 
+          {/* CR-66: Compact wish recipient selector (Both Families / Bride's / Groom's) */}
+          {rsvp.setWishRecipient && (
+            <div className="flex flex-col gap-1.5 text-start">
+              <span className="text-[10px] uppercase tracking-[0.2em]" style={{ color: palette.inkMuted }}>
+                {dict.wishToLabel}
+              </span>
+              <div
+                role="radiogroup"
+                aria-label={dict.wishToLabel}
+                className="flex flex-wrap gap-1.5"
+              >
+                {(
+                  [
+                    { id: 'both', label: dict.wishToBoth },
+                    { id: 'bride', label: dict.wishToBride },
+                    { id: 'groom', label: dict.wishToGroom },
+                  ] as const
+                ).map((opt) => {
+                  const active = (rsvp.wishRecipient ?? 'both') === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => rsvp.setWishRecipient?.(opt.id)}
+                      className="min-h-[36px] touch-manipulation rounded-full border px-3 font-sans text-[10px] font-semibold tracking-[0.06em] transition-colors"
+                      style={
+                        active
+                          ? {
+                              backgroundColor: palette.accent,
+                              borderColor: palette.accent,
+                              color: palette.isDarkCard ? '#0B0B0C' : '#FAF6F0',
+                            }
+                          : {
+                              borderColor: palette.accentSoft,
+                              color: palette.inkMuted,
+                            }
+                      }
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {rsvp.attending && songRequestEnabled && (
             <label className="flex flex-col gap-1 text-start">
               <span className="text-[10px] uppercase tracking-[0.2em]" style={{ color: palette.inkMuted }}>

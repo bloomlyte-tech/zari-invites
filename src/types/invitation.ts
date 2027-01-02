@@ -334,6 +334,22 @@ export const InvitationSchema = z.object({
   voiceNoteUrl: httpsUrlSchema.optional(),
   customMonogram: z.string().trim().max(8).optional(),
   customMonogramUrl: httpsUrlSchema.optional(),
+  enableScratchReveal: z.boolean().optional(),
+  weddingHashtag: z
+    .string()
+    .trim()
+    .max(14)
+    .regex(/^#[A-Za-z0-9_]{1,13}$/, 'Hashtag must start with # followed by 1–13 letters or numbers.')
+    .optional(),
+  whatsappGroupUrl: z
+    .string()
+    .trim()
+    .max(300)
+    .regex(
+      /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_-]+(\?.*)?$/,
+      'Only https://chat.whatsapp.com/... invite links are permitted.'
+    )
+    .optional(),
   translations: z
     .object({
       en: TranslatedInvitePayloadSchema.optional(),
@@ -355,6 +371,9 @@ export const InvitationSchema = z.object({
 });
 export type Invitation = z.infer<typeof InvitationSchema>;
 
+export const WishRecipientSchema = z.enum(['both', 'bride', 'groom']);
+export type WishRecipient = z.infer<typeof WishRecipientSchema>;
+
 export const RsvpSchema = z
   .object({
     guestName: z.string().trim().min(1).max(100),
@@ -362,6 +381,7 @@ export const RsvpSchema = z
     guestCount: z.number().int().min(0).max(20),
     dietaryNotes: z.string().trim().max(240).optional(),
     blessingMessage: z.string().trim().max(500).optional(),
+    wishRecipient: WishRecipientSchema.optional(),
     songRequest: z.string().trim().max(120).optional(),
     honeypot: z.string().max(0).optional(),
     createdAt: z.string().datetime().optional(),

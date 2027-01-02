@@ -1,5 +1,5 @@
 import type { FormEvent, ReactNode } from 'react';
-import type { Invitation, SubEvent } from '@/types/invitation';
+import type { Invitation, SubEvent, WishRecipient } from '@/types/invitation';
 import type { ThemeConfig } from '@/lib/themes/registry';
 import type { PlanCapabilities } from '@/lib/config/planFeatures';
 import type { Dictionary, LocaleCode } from '@/lib/i18n';
@@ -37,6 +37,8 @@ export interface RsvpController {
   setDietaryNotes: (v: string) => void;
   blessingMessage: string;
   setBlessingMessage: (v: string) => void;
+  wishRecipient?: WishRecipient;
+  setWishRecipient?: (v: WishRecipient) => void;
   songRequest: string;
   setSongRequest: (v: string) => void;
   honeypot: string;
