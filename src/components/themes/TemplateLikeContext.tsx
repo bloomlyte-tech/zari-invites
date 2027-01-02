@@ -13,12 +13,13 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { getFirebaseAuth } from '@/lib/firebase/client';
 
 const LIKED_KEY = 'zari_liked_templates';
+const SAVED_KEY = 'zari_saved_templates';
 const DEVICE_KEY = 'zari_device_id';
 
-function readLikedLocal(): string[] {
+function readIdList(key: string): string[] {
   if (typeof window === 'undefined') return [];
   try {
-    const raw = window.localStorage.getItem(LIKED_KEY);
+    const raw = window.localStorage.getItem(key);
     if (!raw) return [];
     const arr = JSON.parse(raw);
     return Array.isArray(arr) ? arr.filter((x): x is string => typeof x === 'string') : [];
@@ -27,12 +28,20 @@ function readLikedLocal(): string[] {
   }
 }
 
-function writeLikedLocal(ids: string[]) {
+function writeIdList(key: string, ids: string[]) {
   try {
-    window.localStorage.setItem(LIKED_KEY, JSON.stringify(ids));
+    window.localStorage.setItem(key, JSON.stringify(ids));
   } catch {
     // ignore storage errors
   }
+}
+
+function readLikedLocal(): string[] {
+  return readIdList(LIKED_KEY);
+}
+
+function writeLikedLocal(ids: string[]) {
+  writeIdList(LIKED_KEY, ids);
 }
 
 function getOrCreateDeviceId(): string {
@@ -53,28 +62,37 @@ function getOrCreateDeviceId(): string {
 
 interface TemplateLikeContextValue {
   likedIds: Set<string>;
+  savedIds: Set<string>;
   counts: Record<string, number>;
   toggleLike: (templateId: string) => void;
+  toggleSaved: (templateId: string) => void;
   isLiked: (templateId: string) => boolean;
+  isSaved: (templateId: string) => boolean;
 }
 
 const TemplateLikeContext = createContext<TemplateLikeContextValue>({
   likedIds: new Set(),
+  savedIds: new Set(),
   counts: {},
   toggleLike: () => {},
+  toggleSaved: () => {},
   isLiked: () => false,
+  isSaved: () => false,
 });
 
 export function TemplateLikeProvider({ children }: { children: ReactNode }) {
   const [likedIds, setLikedIds] = useState<Set<string>>(() => new Set());
+  const [savedIds, setSavedIds] = useState<Set<string>>(() => new Set());
   const [counts, setCounts] = useState<Record<string, number>>({});
   const mergedUidRef = useRef<string | null>(null);
 
-  // Hydrate guest liked IDs from localStorage + bulk fetch aggregate counts once
+  // Hydrate guest liked IDs + bookmarked saved IDs from localStorage & fetch aggregate like counts once
   useEffect(() => {
-    const localIds = readLikedLocal();
+    const localLiked = readLikedLocal();
+    const localSaved = readIdList(SAVED_KEY);
     const rafId = window.requestAnimationFrame(() => {
-      if (localIds.length > 0) setLikedIds(new Set(localIds));
+      if (localLiked.length > 0) setLikedIds(new Set(localLiked));
+      if (localSaved.length > 0) setSavedIds(new Set(localSaved));
     });
 
     fetch('/api/templates/likes')
@@ -178,10 +196,23 @@ export function TemplateLikeProvider({ children }: { children: ReactNode }) {
     [likedIds]
   );
 
+  const toggleSaved = useCallback((templateId: string) => {
+    setSavedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(templateId)) next.delete(templateId);
+      else next.add(templateId);
+      writeIdList(SAVED_KEY, Array.from(next));
+      return next;
+    });
+  }, []);
+
   const isLiked = useCallback((templateId: string) => likedIds.has(templateId), [likedIds]);
+  const isSaved = useCallback((templateId: string) => savedIds.has(templateId), [savedIds]);
 
   return (
-    <TemplateLikeContext.Provider value={{ likedIds, counts, toggleLike, isLiked }}>
+    <TemplateLikeContext.Provider
+      value={{ likedIds, savedIds, counts, toggleLike, toggleSaved, isLiked, isSaved }}
+    >
       {children}
     </TemplateLikeContext.Provider>
   );

@@ -232,12 +232,14 @@ export function OpeningStage({
   const [animating, setAnimating] = useState(false);
   const [skipping, setSkipping] = useState(false);
   const [openingCleared, setOpeningCleared] = useState(false);
+  const [sealDismissed, setSealDismissed] = useState(false);
   const [rippleKey, setRippleKey] = useState(0);
   const [doorsErr, setDoorsErr] = useState(false);
   const [curtainsErr, setCurtainsErr] = useState(false);
   const [backdropErr, setBackdropErr] = useState(false);
   const timerRef = useRef<number | null>(null);
   const clearedTimerRef = useRef<number | null>(null);
+  const sealTimerRef = useRef<number | null>(null);
   const dragStartRef = useRef<{ x: number; y: number } | null>(null);
   const holdRafRef = useRef<number | null>(null);
   const holdStartRef = useRef<number>(0);
@@ -282,6 +284,7 @@ export function OpeningStage({
     return () => {
       if (timerRef.current) window.clearTimeout(timerRef.current);
       if (clearedTimerRef.current) window.clearTimeout(clearedTimerRef.current);
+      if (sealTimerRef.current) window.clearTimeout(sealTimerRef.current);
       if (holdRafRef.current) window.cancelAnimationFrame(holdRafRef.current);
       gsapTlRef.current?.kill();
       gsapCtxRef.current?.kill();
@@ -450,12 +453,25 @@ export function OpeningStage({
       setOpeningCleared(true);
     }, Math.round(effectiveDurationMs * 0.5));
 
+    // BUG-36: Permanently unmount wax seal / center medallion once its exit finishes
+    // so no re-render, Motion/GSAP flush, or phase shift can ever respawn it over the open hero.
+    const sealExitMs =
+      openingStyle === 'wax-envelope'
+        ? Math.ceil(effectiveDurationMs * 0.13)
+        : openingStyle === 'bifold-doors'
+          ? Math.ceil(effectiveDurationMs * 0.17)
+          : 360;
+    if (sealTimerRef.current) window.clearTimeout(sealTimerRef.current);
+    sealTimerRef.current = window.setTimeout(() => {
+      setSealDismissed(true);
+    }, sealExitMs);
+
     // BUG-31: Only trigger parent unmount (keep animating=true until onExitComplete
     // so neither GSAP nor Motion rituals revert to closed state during exit).
     timerRef.current = window.setTimeout(() => {
       onOpen();
     }, openDelayMs);
-  }, [animating, isOpen, cancelHold, doorDrag, effectiveDurationMs, soundEnabled, prefersReduced, theme.confettiColors, onOpen]);
+  }, [animating, isOpen, cancelHold, doorDrag, effectiveDurationMs, openingStyle, soundEnabled, prefersReduced, theme.confettiColors, onOpen]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (animating || isOpen) return;
@@ -547,6 +563,7 @@ export function OpeningStage({
       onExitComplete={() => {
         // BUG-31: Overlay DOM is fully unmounted here — safe to revert GSAP & reset state for Replay Opening.
         if (clearedTimerRef.current) window.clearTimeout(clearedTimerRef.current);
+        if (sealTimerRef.current) window.clearTimeout(sealTimerRef.current);
         gsapTlRef.current?.kill();
         gsapTlRef.current = null;
         gsapCtxRef.current?.revert();
@@ -554,6 +571,7 @@ export function OpeningStage({
         setAnimating(false);
         setSkipping(false);
         setOpeningCleared(false);
+        setSealDismissed(false);
         setDoorDrag(0);
         setDialAngle(0);
         setPullPx(0);
@@ -811,7 +829,8 @@ export function OpeningStage({
                     </div>
                   </div>
 
-                  {/* z-50: Organic Hand-Poured 3D Beveled Wax Seal at Flap Apex */}
+                  {/* z-50: Organic Hand-Poured 3D Beveled Wax Seal at Flap Apex (BUG-36: unmounted post-release) */}
+                  {!sealDismissed && !skipping && (
                   <div
                     ref={envSealRef}
                     className="pointer-events-none absolute left-1/2 top-[224px] z-50 -translate-x-1/2 -translate-y-1/2"
@@ -833,6 +852,7 @@ export function OpeningStage({
                       size={106}
                     />
                   </div>
+                  )}
                 </div>
               </div>
             )}
@@ -1362,8 +1382,10 @@ export function OpeningStage({
               </div>
             )}
 
-            {/* Dead-Center 3-Beat Tactile Wax Seal / Medallion with subtle 1px heirloom ripple (CR-24) */}
-            {openingStyle !== 'wax-envelope' &&
+            {/* Dead-Center 3-Beat Tactile Wax Seal / Medallion with subtle 1px heirloom ripple (CR-24 / BUG-36) */}
+            {!sealDismissed &&
+              !skipping &&
+              openingStyle !== 'wax-envelope' &&
               openingStyle !== 'diya-ignition' &&
               openingStyle !== 'toran-pull' &&
               openingStyle !== 'latkan-ribbon-untie' &&
@@ -1401,8 +1423,12 @@ export function OpeningStage({
                     }
                   />
 
-                  <motion.div
+                  <div
                     ref={openingStyle === 'bifold-doors' ? doorSealRef : undefined}
+                    className="relative flex min-h-[64px] min-w-[64px] flex-col items-center"
+                    style={{ touchAction: 'none' }}
+                  >
+                  <motion.div
                     whileTap={{ scale: 0.92 }}
                     animate={
                       openingStyle === 'bifold-doors' && animating
@@ -1422,7 +1448,6 @@ export function OpeningStage({
                         : { type: 'spring', stiffness: 280, damping: 26 }
                     }
                     className="relative flex min-h-[64px] min-w-[64px] flex-col items-center"
-                    style={{ touchAction: 'none' }}
                   >
                     {/* Live circular gold progress arc for Brass Ring rotate OR Wax-Seal 450ms hold */}
                     {(dialAngle > 0 || holdProgress > 0) && !animating && (
@@ -1485,6 +1510,7 @@ export function OpeningStage({
                       </div>
                     )}
                   </motion.div>
+                  </div>
                 </div>
               )}
 
@@ -1525,8 +1551,10 @@ export function OpeningStage({
                 onSkip={() => {
                   if (timerRef.current) window.clearTimeout(timerRef.current);
                   if (clearedTimerRef.current) window.clearTimeout(clearedTimerRef.current);
+                  if (sealTimerRef.current) window.clearTimeout(sealTimerRef.current);
                   gsapTlRef.current?.kill();
                   gsapTlRef.current = null;
+                  setSealDismissed(true);
                   if (prefersReduced) {
                     setAnimating(false);
                     setOpeningCleared(true);

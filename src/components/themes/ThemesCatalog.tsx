@@ -3,13 +3,14 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Crown, Heart, Search, Sparkles, X } from 'lucide-react';
+import { Bookmark, Crown, Search, Sparkles, X } from 'lucide-react';
 import { THEME_REGISTRY, type TemplateTier, type ThemeConfig } from '@/lib/themes/registry';
 import { getTemplateSearchTags } from '@/lib/themes/searchTags';
 import { DEFAULT_PORTAL_UI_CONFIG, type PortalUiConfig } from '@/lib/config/uiConfig';
 import { ShimmerButton } from '@/components/ui/ShimmerButton';
 import { ZariSelect } from '@/components/ui/ZariSelect';
 import { TemplateCardPreview } from '@/components/themes/TemplateCardPreview';
+import { TemplateBookmarkButton } from '@/components/themes/TemplateBookmarkButton';
 import { TemplateLikeButton } from '@/components/themes/TemplateLikeButton';
 import { useTemplateLikes } from '@/components/themes/TemplateLikeContext';
 import { useLanguage } from '@/components/providers/LanguageProvider';
@@ -120,7 +121,7 @@ export function ThemesCatalog({
   const { t } = useLanguage();
   const { theme: portalTheme } = usePortalTheme();
   const isLight = portalTheme === 'light';
-  const { likedIds } = useTemplateLikes();
+  const { savedIds } = useTemplateLikes();
   const router = useRouter();
   const pathname = usePathname() ?? '/themes';
   const searchParams = useSearchParams();
@@ -164,7 +165,7 @@ export function ThemesCatalog({
   const results = useMemo(() => {
     const needle = query.trim().toLowerCase();
     const filtered = THEME_REGISTRY.filter((theme) => {
-      if (savedOnly && !likedIds.has(theme.id)) return false;
+      if (savedOnly && !savedIds.has(theme.id)) return false;
       if (tierFilter !== 'all' && theme.requiredTier !== tierFilter) return false;
       const aestheticTags = getAestheticTags(theme);
       if (styleFilter !== 'all' && !aestheticTags.includes(styleFilter)) return false;
@@ -191,7 +192,7 @@ export function ThemesCatalog({
       return [...filtered].sort((a, b) => a.defaultOpening.localeCompare(b.defaultOpening));
     }
     return filtered;
-  }, [query, styleFilter, tierFilter, sortMode, savedOnly, likedIds]);
+  }, [query, styleFilter, tierFilter, sortMode, savedOnly, savedIds]);
 
   const hasActiveFilter =
     savedOnly || tierFilter !== 'all' || styleFilter !== 'all' || query.trim().length > 0;
@@ -352,16 +353,16 @@ export function ThemesCatalog({
               style={
                 savedOnly
                   ? {
-                      backgroundColor: 'rgba(232,121,149,0.22)',
-                      color: isLight ? '#9F1239' : '#FECDD3',
+                      backgroundColor: 'rgba(200,162,74,0.22)',
+                      color: isLight ? '#6E5010' : '#F2D88F',
                     }
                   : { color: 'var(--text-secondary)' }
               }
             >
-              <Heart className={`h-3 w-3 ${savedOnly ? 'fill-current' : ''}`} aria-hidden="true" />
+              <Bookmark className={`h-3 w-3 ${savedOnly ? 'fill-current' : ''}`} aria-hidden="true" />
               <span className="tabular-nums">
                 {t('savedLabel')}
-                {likedIds.size > 0 ? ` (${likedIds.size})` : ''}
+                {savedIds.size > 0 ? ` (${savedIds.size})` : ''}
               </span>
             </button>
           </div>
@@ -432,7 +433,7 @@ export function ThemesCatalog({
             </p>
             <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
               {savedOnly
-                ? 'Tap the heart on any edition to save your favorites here.'
+                ? 'Tap the bookmark on any edition to save your favorites here.'
                 : 'Try clearing your search or choosing another aesthetic filter.'}
             </p>
             <button
@@ -494,8 +495,9 @@ export function ThemesCatalog({
                       )}
                     </Link>
 
-                    {/* Top-left glowing Heart like button (scoped strictly to card via relative isolate) */}
-                    <div className="absolute start-2 top-2 z-10">
+                    {/* Top-left Bookmark (Saved) + Heart (Like count) stack scoped via relative isolate (CR-61) */}
+                    <div className="absolute start-2 top-2 z-10 flex flex-col items-start gap-1.5">
+                      <TemplateBookmarkButton templateId={theme.id} templateName={theme.name} />
                       <TemplateLikeButton templateId={theme.id} templateName={theme.name} />
                     </div>
 

@@ -7,6 +7,7 @@ import type { TemplateTier, ThemeConfig } from '@/lib/themes/registry';
 import { SHOWCASE_DEMO_BY_THEME_ID } from '@/lib/demos/showcase-demos';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { TemplateCardPreview } from '@/components/themes/TemplateCardPreview';
+import { TemplateBookmarkButton } from '@/components/themes/TemplateBookmarkButton';
 import { TemplateLikeButton } from '@/components/themes/TemplateLikeButton';
 
 interface CuratedCardDeckProps {
@@ -273,10 +274,11 @@ export function CuratedCardDeck({ themes, totalCount }: CuratedCardDeckProps) {
               )}
               {isCenter && (
                 <div
-                  className="absolute start-2.5 top-2.5 z-20"
+                  className="absolute start-2.5 top-2.5 z-20 flex flex-col items-start gap-1.5"
                   onPointerDown={(e) => e.stopPropagation()}
                   onClick={(e) => e.stopPropagation()}
                 >
+                  <TemplateBookmarkButton templateId={theme.id} templateName={theme.name} />
                   <TemplateLikeButton templateId={theme.id} templateName={theme.name} />
                 </div>
               )}

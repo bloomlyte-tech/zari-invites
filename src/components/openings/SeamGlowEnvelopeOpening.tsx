@@ -46,9 +46,22 @@ export function SeamGlowEnvelopeOpening({
 }: SeamGlowEnvelopeOpeningProps) {
   const [holdProgress, setHoldProgress] = useState(0);
   const [crestErr, setCrestErr] = useState(false);
+  const [sealDismissed, setSealDismissed] = useState(false);
   const rafRef = useRef<number | null>(null);
+  const sealTimerRef = useRef<number | null>(null);
   const startRef = useRef<number>(0);
   const firedByHoldRef = useRef(false);
+
+  useEffect(() => {
+    if (!animating) {
+      if (sealTimerRef.current) window.clearTimeout(sealTimerRef.current);
+      return;
+    }
+    sealTimerRef.current = window.setTimeout(() => setSealDismissed(true), 470);
+    return () => {
+      if (sealTimerRef.current) window.clearTimeout(sealTimerRef.current);
+    };
+  }, [animating]);
 
   const initials = getSealInitials(hostNames, customMonogram);
   const showCrestImg = Boolean(customMonogramUrl) && !crestErr;
@@ -233,7 +246,8 @@ export function SeamGlowEnvelopeOpening({
         </svg>
       </motion.div>
 
-      {/* Raised Rose-Gold / Antique-Gold Circular Wax Seal Trigger */}
+      {/* Raised Rose-Gold / Antique-Gold Circular Wax Seal Trigger (BUG-36: unmounted post-release) */}
+      {!sealDismissed && (
       <div className="absolute left-1/2 top-[52%] z-40 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center">
         {/* Soft 1px pulsing gold halo ripple (CR-24 subtle affordance) */}
         <motion.span
@@ -308,6 +322,7 @@ export function SeamGlowEnvelopeOpening({
           )}
         </motion.button>
       </div>
+      )}
     </motion.div>
   );
 }
