@@ -48,12 +48,12 @@ export const PRICING_PLANS: PricingPlanDefinition[] = [
   {
     id: 'signature',
     name: 'Signature',
-    tagline: 'Minimalist starter · 15 curated themes',
-    upgradeTagline: '15 minimalist themes · 1-year validity',
+    tagline: 'Minimalist starter · 20 curated themes',
+    upgradeTagline: '20 minimalist themes · 1-year validity',
     launchBadge: '100% Off',
     demoSlug: 'sandalwood-sanctuary',
     features: [
-      '15 minimalist themes · 1-year validity',
+      '20 minimalist themes · 1-year validity',
       'Stationery RSVP & calendar export',
       'WhatsApp sharing in 6 languages',
       'Subtle "Crafted with Zari" mark',
@@ -64,7 +64,7 @@ export const PRICING_PLANS: PricingPlanDefinition[] = [
       'Upgrade to Royal or Concierge anytime from your account.',
     ],
     upgradeHighlights: [
-      '15 minimalist curated themes',
+      '20 minimalist curated themes',
       '1-year live link validity',
       'Subtle "Crafted with Zari" mark',
     ],

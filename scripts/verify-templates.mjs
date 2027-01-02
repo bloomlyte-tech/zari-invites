@@ -3,7 +3,7 @@
  * CR-50: Automated Template Catalog, Visibility & 3-Plan Launch Ladder Verification Script.
  * Verifies:
  * - Zero templates have requiredTier === 'free' or 'classic'
- * - Exact tier counts (SIGNATURE=15, ROYAL=35, CONCIERGE=0, TOTAL=50)
+ * - Exact tier counts (SIGNATURE=20, ROYAL=30, CONCIERGE=0, TOTAL=50)
  * - themeVisibility completeness (50/50)
  * - Exact 6 Studio Editions (now ROYAL tier) with openingInteraction === 'tap'
  * - Zero superseded palette-swap Concierge draft IDs
@@ -17,7 +17,7 @@ import path from 'node:path';
 const ROOT = process.cwd();
 const VALID_TIERS = new Set(['signature', 'royal', 'concierge']);
 const VALID_INTERACTIONS = new Set(['tap', 'hold', 'pull', 'slide']);
-const EXPECTED = { signature: 15, royal: 35, concierge: 0, total: 50 };
+const EXPECTED = { signature: 20, royal: 30, concierge: 0, total: 50 };
 const EXPECTED_STUDIO_IDS = [
   'courtyard-lantern-atelier',
   'grand-premiere-gala',

@@ -466,7 +466,7 @@ export const SHOWCASE_DEMOS: readonly ShowcaseDemoEntry[] = [
     invitation: {
       slug: 'maya-dev-botanical-garden',
       ownerUid: 'demo',
-      planTier: 'royal',
+      planTier: 'signature',
       watermarkEnabled: true,
       currency: 'INR',
       timezone: 'Asia/Kolkata',
