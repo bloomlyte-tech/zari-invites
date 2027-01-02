@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Check, ChevronDown, Crown, Eye, MessageCircle, Sparkles } from 'lucide-react';
+import { Check, ChevronDown, Crown, LayoutGrid, MessageCircle, Sparkles } from 'lucide-react';
 import type { AppSettings, CurrencyCode, PlanTier } from '@/types/invitation';
 import { PRICING_PLANS, REGULAR_INR_PRICING, type PricingPlanDefinition } from '@/lib/config/pricingPlans';
 import { trackStudioFunnelEvent } from '@/lib/analytics/studioFunnel';
@@ -26,6 +26,12 @@ const SHORT_TAB_LABEL: Record<PlanTier, string> = {
   concierge: 'Concierge',
 };
 
+const PLAN_TEMPLATES_HREF: Record<PlanTier, string> = {
+  signature: '/themes?tier=signature',
+  royal: '/themes?tier=royal',
+  concierge: '/themes',
+};
+
 const SWIPE_THRESHOLD_PX = 40;
 
 function formatPlanPrice(currency: CurrencyCode, symbol: string, amount: number): string {
@@ -44,6 +50,7 @@ interface GlassPlanCardProps {
   whatsappHref: string;
   tierLabel: string;
   whatsappConsentNote: string;
+  mobileFullHeight?: boolean;
 }
 
 function GlassPlanCard({
@@ -57,15 +64,17 @@ function GlassPlanCard({
   whatsappHref,
   tierLabel,
   whatsappConsentNote,
+  mobileFullHeight = false,
 }: GlassPlanCardProps) {
   const [expanded, setExpanded] = useState(false);
   const isConcierge = plan.id === 'concierge';
   const regularInr = currency === 'INR' ? REGULAR_INR_PRICING[plan.id] : null;
   const showStrike = regularInr !== null && regularInr > amount;
+  const templatesHref = PLAN_TEMPLATES_HREF[plan.id];
 
   const surfaceStyle = isLight
     ? {
-        backgroundColor: isHighlighted ? 'rgba(255, 253, 249, 0.84)' : 'rgba(255, 253, 249, 0.74)',
+        backgroundColor: isHighlighted ? 'rgba(255, 253, 249, 0.86)' : 'rgba(255, 253, 249, 0.78)',
         borderColor: isHighlighted
           ? 'rgba(154, 118, 34, 0.65)'
           : isConcierge
@@ -76,7 +85,7 @@ function GlassPlanCard({
           : 'inset 0 1px 0 rgba(255,255,255,0.85), 0 10px 30px rgba(30,24,21,0.08)',
       }
     : {
-        backgroundColor: isHighlighted ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.04)',
+        backgroundColor: isHighlighted ? 'rgba(255, 255, 255, 0.065)' : 'rgba(255, 255, 255, 0.045)',
         borderColor: isHighlighted
           ? 'rgba(200, 162, 74, 0.62)'
           : isConcierge
@@ -89,7 +98,9 @@ function GlassPlanCard({
 
   return (
     <article
-      className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border p-5 backdrop-blur-xl transition-all duration-300 lg:p-6"
+      className={`relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border p-5 backdrop-blur-xl transition-colors duration-300 lg:p-6 ${
+        mobileFullHeight ? 'min-h-[calc(100dvh-252px)]' : ''
+      }`}
       style={surfaceStyle}
     >
       {/* Top subtle specular hairline */}
@@ -102,7 +113,7 @@ function GlassPlanCard({
         }}
       />
 
-      <div>
+      <div className="flex-1">
         {/* Title + Badge */}
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-serif text-2xl font-medium" style={{ color: 'var(--text-primary)' }}>
@@ -143,7 +154,7 @@ function GlassPlanCard({
           )}
           <span
             dir="ltr"
-            className="font-serif text-[2.35rem] font-semibold leading-none tabular-nums"
+            className="font-serif text-[2.45rem] font-semibold leading-none tabular-nums"
             style={{ color: 'var(--portal-accent-strong)' }}
           >
             {formatPlanPrice(currency, symbol, amount)}
@@ -171,14 +182,14 @@ function GlassPlanCard({
 
         {/* Gold Divider */}
         <div
-          className="my-3.5 h-px w-full"
+          className="my-4 h-px w-full"
           style={{
             backgroundColor: isLight ? 'rgba(154,118,34,0.22)' : 'rgba(200,162,74,0.26)',
           }}
         />
 
         {/* 4 Crisp Single-Line Perks */}
-        <ul className="space-y-2.5 text-[13.5px] leading-snug" style={{ color: 'var(--text-primary)' }}>
+        <ul className="space-y-3 text-[14px] leading-snug" style={{ color: 'var(--text-primary)' }}>
           {plan.features.map((feat) => (
             <li key={feat} className="flex items-start gap-2.5">
               <Check
@@ -198,7 +209,7 @@ function GlassPlanCard({
           type="button"
           onClick={() => setExpanded((p) => !p)}
           aria-expanded={expanded}
-          className="mt-3 inline-flex min-h-[28px] items-center gap-1 text-[11px] font-medium transition-opacity hover:opacity-100"
+          className="mt-4 inline-flex min-h-[30px] items-center gap-1 text-[11px] font-medium transition-opacity hover:opacity-100"
           style={{ color: 'var(--portal-accent-strong)', opacity: 0.9 }}
         >
           <span>{expanded ? 'Hide details' : '+ More details'}</span>
@@ -224,17 +235,17 @@ function GlassPlanCard({
         )}
       </div>
 
-      {/* Compact Action Footer (always visible above fold on 390×844) */}
-      <div className="mt-4 flex flex-col gap-2 pt-1">
+      {/* Thumb-Zone Pinned Action Footer (`mt-auto` CR-53) */}
+      <div className="mt-auto flex flex-col gap-2 pt-5">
         {isConcierge ? (
           <>
             <div className="grid grid-cols-2 gap-2">
               <Link
-                href="/themes?tier=royal"
-                className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-full border border-[#C8A24A]/65 bg-[#3B0D19] px-2.5 text-[9.5px] font-semibold uppercase tracking-[0.09em] text-[#F2D88F] transition-colors hover:border-[#F2D88F]"
+                href={templatesHref}
+                className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full border border-[#C8A24A]/65 bg-[#3B0D19] px-2.5 text-[9.5px] font-semibold uppercase tracking-[0.09em] text-[#F2D88F] transition-colors hover:border-[#F2D88F]"
               >
-                <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                Studio Editions
+                <LayoutGrid className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                View Templates
               </Link>
               <a
                 href={whatsappHref}
@@ -247,7 +258,7 @@ function GlassPlanCard({
                     targetTier: 'concierge',
                   })
                 }
-                className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-full border border-emerald-500/55 px-2.5 text-[9.5px] font-semibold uppercase tracking-[0.09em] transition-colors"
+                className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full border border-emerald-500/55 px-2.5 text-[9.5px] font-semibold uppercase tracking-[0.09em] transition-colors"
                 style={{
                   backgroundColor: isLight ? 'rgba(21,128,61,0.1)' : 'rgba(6,78,59,0.55)',
                   color: isLight ? '#14532D' : '#A7F3D0',
@@ -260,7 +271,7 @@ function GlassPlanCard({
             <ShimmerButton
               href="/concierge"
               cta={cta}
-              className="min-h-[44px] w-full text-[10.5px]"
+              className="min-h-[46px] w-full text-[10.5px]"
             >
               Book Done-For-You
             </ShimmerButton>
@@ -271,16 +282,16 @@ function GlassPlanCard({
         ) : (
           <div className="grid grid-cols-2 gap-2">
             <Link
-              href={`/demo/${plan.demoSlug}?to=Sharma%20Family`}
-              className="zari-btn-secondary inline-flex min-h-[44px] items-center justify-center gap-1 rounded-full border px-2.5 text-[9.5px] font-semibold uppercase tracking-[0.1em]"
+              href={templatesHref}
+              className="zari-btn-secondary inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-full border px-2.5 text-[9.5px] font-semibold uppercase tracking-[0.09em]"
             >
-              <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              Live Preview
+              <LayoutGrid className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              View Templates
             </Link>
             <ShimmerButton
               href="/create"
               cta={cta}
-              className="min-h-[44px] w-full px-2.5 text-[9.5px]"
+              className="min-h-[46px] w-full px-2.5 text-[9.5px]"
             >
               Start Creating
             </ShimmerButton>
@@ -373,8 +384,8 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
         />
       </div>
 
-      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-10 pt-3 sm:px-8 lg:py-8">
-        {/* Compact Merged Header + Currency Bar (CR-51a) */}
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-4 pt-3 sm:px-8 lg:pb-10 lg:py-8">
+        {/* Compact Merged Header + Currency Bar */}
         <section className="flex flex-col items-center gap-2 text-center lg:mb-6 lg:gap-2.5">
           <div className="flex w-full items-center justify-between gap-2 lg:flex-col lg:justify-center">
             <h1 className="font-serif text-2xl font-medium leading-tight sm:text-4xl lg:text-5xl">
@@ -424,12 +435,12 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
           </p>
         </section>
 
-        {/* Mobile (< lg): Glassmorphic Segmented Plan Tab Bar + Swipeable Single Card (CR-52) */}
-        <div className="mt-3.5 flex flex-col gap-3.5 lg:hidden">
+        {/* Mobile (< lg): Segmented Tabs + Full-Height 3D Flip Card (CR-53) */}
+        <div className="mt-3 flex flex-1 flex-col gap-3 lg:hidden">
           <div
             role="tablist"
             aria-label="Select invitation plan"
-            className="grid grid-cols-3 gap-1 rounded-2xl border p-1 backdrop-blur-xl"
+            className="grid shrink-0 grid-cols-3 gap-1 rounded-2xl border p-1 backdrop-blur-xl"
             style={{
               borderColor: isLight ? 'rgba(154,118,34,0.28)' : 'rgba(200,162,74,0.26)',
               backgroundColor: isLight ? 'rgba(255,253,249,0.68)' : 'rgba(255,255,255,0.04)',
@@ -468,19 +479,36 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
             })}
           </div>
 
+          {/* Grid-stacked 3D Flip Stage (zero blank flash, zero height jump) */}
           <div
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            style={{ touchAction: 'pan-y' }}
-            className="overflow-x-clip"
+            style={{ touchAction: 'pan-y', perspective: '1200px' }}
+            className="grid flex-1"
           >
-            <AnimatePresence mode="wait" initial={false}>
+            <AnimatePresence initial={false}>
               <motion.div
                 key={activePlan.id}
-                initial={prefersReduced ? { opacity: 1, x: 0 } : { opacity: 0, x: direction * 28 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={prefersReduced ? { opacity: 0, x: 0 } : { opacity: 0, x: direction * -28 }}
-                transition={{ duration: prefersReduced ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
+                initial={
+                  prefersReduced
+                    ? { opacity: 1, rotateY: 0 }
+                    : { opacity: 0, rotateY: direction * 90 }
+                }
+                animate={{ opacity: 1, rotateY: 0 }}
+                exit={
+                  prefersReduced
+                    ? { opacity: 0, rotateY: 0 }
+                    : { opacity: 0, rotateY: direction * -90 }
+                }
+                transition={{
+                  duration: prefersReduced ? 0 : 0.28,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                style={{
+                  transformStyle: 'preserve-3d',
+                  backfaceVisibility: 'hidden',
+                }}
+                className="col-start-1 row-start-1 h-full"
               >
                 <GlassPlanCard
                   plan={activePlan}
@@ -493,13 +521,14 @@ export function PlansShowcase({ settings }: { settings: AppSettings }) {
                   whatsappHref={whatsappHref}
                   tierLabel={t(TIER_LABEL_KEY[activePlan.id])}
                   whatsappConsentNote={t('whatsappConsentNote')}
+                  mobileFullHeight
                 />
               </motion.div>
             </AnimatePresence>
           </div>
 
           {/* Subtle 3-Dot Pagination Indicator synced bidirectionally with tabs */}
-          <div className="flex items-center justify-center gap-2 pt-0.5" aria-label="Plan pagination">
+          <div className="flex shrink-0 items-center justify-center gap-2 pb-1 pt-0.5" aria-label="Plan pagination">
             {PRICING_PLANS.map((plan) => {
               const active = activeTier === plan.id;
               return (
