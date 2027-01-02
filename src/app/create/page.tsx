@@ -22,6 +22,7 @@ import {
   MessageCircle,
   Play,
   Plus,
+  Sparkles,
   Trash2,
   Upload,
   X,
@@ -64,6 +65,7 @@ import {
 } from '@/components/create/AiAssistPanel';
 import { CardReaderBox, type ParsedCardData } from '@/components/create/CardReaderBox';
 import { LiveMiniCardPreview } from '@/components/create/LiveMiniCardPreview';
+import { LiveEditStudio } from '@/components/create/LiveEditStudio';
 import { DressCodeSwatchPicker } from '@/components/create/DressCodeSwatchPicker';
 import {
   ENVELOPE_COLOR_SWATCHES,
@@ -240,6 +242,18 @@ function CreatorWizardInner() {
     initialThemeParam && THEME_REGISTRY.some((t) => t.id === initialThemeParam)
   );
   const initialTheme = hasValidTemplateParam ? String(initialThemeParam) : 'minimal-editorial';
+  const [liveEditMode, setLiveEditMode] = useState(
+    () => searchParams.get('mode') === 'live'
+  );
+
+  const toggleLiveEditMode = (enable: boolean) => {
+    setLiveEditMode(enable);
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    if (enable) url.searchParams.set('mode', 'live');
+    else url.searchParams.delete('mode');
+    window.history.replaceState(null, '', url.pathname + url.search);
+  };
 
   const [step, setStep] = useState(hasValidTemplateParam || editSlugParam ? 2 : 1);
   const [user, setUser] = useState<User | null>(null);
@@ -699,6 +713,21 @@ function CreatorWizardInner() {
         dressCodeColors: ['#C8A24A'],
       },
     ]);
+  };
+
+  const removeSubEvent = (idx: number) => {
+    setSubEvents((prev) => (prev.length > 1 ? prev.filter((_, i) => i !== idx) : prev));
+  };
+
+  const moveSubEvent = (idx: number, dir: -1 | 1) => {
+    setSubEvents((prev) => {
+      const target = idx + dir;
+      if (target < 0 || target >= prev.length) return prev;
+      const copy = [...prev];
+      const [item] = copy.splice(idx, 1);
+      copy.splice(target, 0, item);
+      return copy;
+    });
   };
 
   const applyExtractedInvite = (data: ExtractedInviteData) => {
@@ -1832,6 +1861,19 @@ function CreatorWizardInner() {
                 Sign in with Google
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => toggleLiveEditMode(true)}
+              className="inline-flex min-h-[38px] touch-manipulation items-center gap-1.5 rounded-full border px-3 text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors hover:opacity-90"
+              style={{
+                borderColor: 'var(--accent-gold)',
+                backgroundColor: 'rgba(200, 162, 74, 0.14)',
+                color: 'var(--portal-accent-strong)',
+              }}
+            >
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t('liveEditMode')}</span>
+            </button>
             <button
               type="button"
               onClick={openLivePreview}
@@ -3646,6 +3688,108 @@ function CreatorWizardInner() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* CR-70: Opt-In Split-Screen Live Edit Studio (shares 100% of draft state) */}
+      {liveEditMode && (
+        <LiveEditStudio
+          activeTheme={activeTheme}
+          previewInvitation={previewInvitation}
+          openingStyle={openingStyle}
+          setOpeningStyle={setOpeningStyle}
+          openingDurationMs={openingDurationMs}
+          setOpeningDurationMs={setOpeningDurationMs}
+          waxSealColor={waxSealColor}
+          setWaxSealColor={setWaxSealColor}
+          envelopeColor={envelopeColor}
+          setEnvelopeColor={setEnvelopeColor}
+          sacredHeader={sacredHeader}
+          setSacredHeader={setSacredHeader}
+          allowedSacredHeaders={allowedSacredHeaders}
+          sacredLabels={SACRED_LABELS}
+          openings={OPENINGS}
+          customRituals={customRituals}
+          photoOptionalMode={photoOptionalMode}
+          setPhotoOptionalMode={setPhotoOptionalMode}
+          language={language}
+          setLanguage={setLanguage}
+          religion={religion}
+          brideName={brideName}
+          setBrideName={setBrideName}
+          groomName={groomName}
+          setGroomName={setGroomName}
+          groomFirst={groomFirst}
+          setGroomFirst={setGroomFirst}
+          isNonWedding={isNonWedding}
+          headline={headline}
+          setHeadline={setHeadline}
+          greetingLine={greetingLine}
+          setGreetingLine={setGreetingLine}
+          weddingHashtag={weddingHashtag}
+          setWeddingHashtag={setWeddingHashtag}
+          customMonogram={customMonogram}
+          setCustomMonogram={setCustomMonogram}
+          subEvents={subEvents}
+          updateSubEvent={updateSubEvent}
+          addSubEvent={addSubEvent}
+          removeSubEvent={removeSubEvent}
+          moveSubEvent={moveSubEvent}
+          enableScratchReveal={enableScratchReveal}
+          setEnableScratchReveal={setEnableScratchReveal}
+          whatsappGroupUrl={whatsappGroupUrl}
+          setWhatsappGroupUrl={setWhatsappGroupUrl}
+          dayNightSlider={dayNightSlider}
+          setDayNightSlider={setDayNightSlider}
+          blessingsWallEnabled={blessingsWallEnabled}
+          setBlessingsWallEnabled={setBlessingsWallEnabled}
+          rsvpEnabled={rsvpEnabled}
+          setRsvpEnabled={setRsvpEnabled}
+          showCrackersOption={showCrackersOption}
+          festiveCrackersEnabled={festiveCrackersEnabled}
+          setFestiveCrackersEnabled={setFestiveCrackersEnabled}
+          scratchCardText={scratchCardText}
+          setScratchCardText={setScratchCardText}
+          onSelectTheme={(id) => {
+            setThemeId(id);
+            const nextTheme = getThemeConfig(id);
+            setOpeningStyle(nextTheme.defaultOpening);
+          }}
+          onSwitchToClassic={() => toggleLiveEditMode(false)}
+          onReplayOpening={() => {
+            setPreviewStageOpen(false);
+            openLivePreview();
+          }}
+          onOpenFullPreview={() => {
+            setPreviewStageOpen(true);
+            setPreviewSession((n) => n + 1);
+            setPreviewModalOpen(true);
+          }}
+          onSaveDraft={() => void handleSaveDraft()}
+          onPublish={() => void handlePublish()}
+          savingDraft={savingDraft}
+          publishing={publishing}
+          savedLocallyAt={savedLocallyAt}
+          errorMsg={errorMsg}
+          errorHint={errorHint}
+          draftNotice={draftNotice}
+          slug={slug}
+          setSlug={setSlug}
+          setSlugTouched={setSlugTouched}
+          effectiveSlug={effectiveSlug}
+          slugCheckState={slugCheck.state}
+          slugSuggestion={slugCheck.suggestion}
+          editingPublished={editingPublished}
+          isPaidTheme={isPaidTheme}
+          tierPriceLabel={tierPriceLabel}
+          canScanCard={canScanCard}
+          canPasteJson={canPasteJson}
+          aiFlags={aiFlags}
+          inviteSlug={editingMeta?.slug}
+          user={user}
+          onSignInPrompt={handleGoogleSignIn}
+          onApplyParsedCard={applyParsedCard}
+          onApplyExtractedInvite={applyExtractedInvite}
+        />
       )}
 
       {/* Full-Screen Live Interactive Preview Modal (starts from opening ritual) */}
