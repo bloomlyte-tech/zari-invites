@@ -397,13 +397,13 @@ export function ScrollStory({
         {/* SINGLE Unified Inner Navigation Bar — Back, Replay, Mute, JUMP TO ▾, Language (BUG-21 #4) */}
         <header
           dir="ltr"
-          className="sticky top-0 z-30 flex items-center justify-between gap-1.5 px-3 py-2.5 backdrop-blur-sm"
+          className="sticky top-0 z-30 grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 px-3 py-2.5 backdrop-blur-sm"
         >
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 justify-self-start">
             <Link
               href={isDemo ? '/themes' : '/'}
               aria-label="Back"
-              className="inline-flex h-9 w-9 touch-manipulation items-center justify-center rounded-full border border-amber-300/25 bg-black/50 text-amber-100 backdrop-blur-md transition-colors hover:bg-black/70"
+              className="inline-flex h-8 w-8 touch-manipulation items-center justify-center rounded-full border border-amber-300/25 bg-black/50 text-amber-100 backdrop-blur-md transition-colors hover:bg-black/70 sm:h-9 sm:w-9"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </Link>
@@ -411,37 +411,43 @@ export function ScrollStory({
               type="button"
               onClick={onReplayOpening}
               aria-label={dict.replayOpening}
-              className="inline-flex h-9 w-9 touch-manipulation items-center justify-center rounded-full border border-amber-300/25 bg-black/50 text-amber-100 backdrop-blur-md transition-colors hover:bg-black/70"
+              className="inline-flex h-8 w-8 touch-manipulation items-center justify-center rounded-full border border-amber-300/25 bg-black/50 text-amber-100 backdrop-blur-md transition-colors hover:bg-black/70 sm:h-9 sm:w-9"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
-            {isOpen && (
-              <button
-                type="button"
-                onClick={onToggleSound}
-                aria-label={soundEnabled ? dict.soundOn : dict.soundOff}
-                className="inline-flex h-9 w-9 touch-manipulation items-center justify-center rounded-full border border-amber-300/25 bg-black/50 text-amber-100 backdrop-blur-md transition-colors hover:bg-black/70"
-              >
-                {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={onToggleSound}
+              tabIndex={isOpen ? 0 : -1}
+              aria-hidden={!isOpen}
+              aria-label={soundEnabled ? dict.soundOn : dict.soundOff}
+              className={`inline-flex h-8 w-8 touch-manipulation items-center justify-center rounded-full border border-amber-300/25 bg-black/50 text-amber-100 backdrop-blur-md transition-opacity hover:bg-black/70 sm:h-9 sm:w-9 ${
+                isOpen ? 'opacity-100' : 'invisible pointer-events-none opacity-0'
+              }`}
+            >
+              {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+            </button>
           </div>
 
-          <TopJumpChip
-            jumpLabel={dict.jumpTo || 'Jump to'}
-            sections={[
-              { id: 'cover' as const, label: dict.chapterCover },
-              { id: 'events' as const, label: dict.chapterEvents },
-              ...(hasExtras ? [{ id: 'extras' as const, label: dict.chapterExtras }] : []),
-              { id: 'rsvp' as const, label: dict.chapterRsvp },
-            ]}
-          />
+          <div className="justify-self-center">
+            <TopJumpChip
+              jumpLabel={dict.jumpTo || 'Jump to'}
+              sections={[
+                { id: 'cover' as const, label: dict.chapterCover },
+                { id: 'events' as const, label: dict.chapterEvents },
+                ...(hasExtras ? [{ id: 'extras' as const, label: dict.chapterExtras }] : []),
+                { id: 'rsvp' as const, label: dict.chapterRsvp },
+              ]}
+            />
+          </div>
 
-          <LanguageSwitcher
-            value={locale}
-            onChange={onLocaleChange}
-            tone={palette.isDarkCard ? 'dark' : 'light'}
-          />
+          <div className="justify-self-end">
+            <LanguageSwitcher
+              value={locale}
+              onChange={onLocaleChange}
+              tone={palette.isDarkCard ? 'dark' : 'light'}
+            />
+          </div>
         </header>
 
         {/* Opt-in Composable Asset Library Layers (CR-15 / US-11) */}
