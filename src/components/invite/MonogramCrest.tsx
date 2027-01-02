@@ -1,7 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
 import { firstGrapheme, takeGraphemes } from '@/lib/text/grapheme';
+
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(DrawSVGPlugin);
+}
 
 interface MonogramCrestProps {
   hostNames: string;
@@ -13,6 +19,8 @@ interface MonogramCrestProps {
   customMonogram?: string;
   /** Concierge override: transparent SVG/PNG custom crest URL */
   customMonogramUrl?: string;
+  /** CR-54b: Trace outer geometric ring with GSAP DrawSVGPlugin on settle */
+  animateRing?: boolean;
 }
 
 function getInitials(hostNames: string): string {
@@ -41,15 +49,31 @@ export function MonogramCrest({
   isRtl = false,
   customMonogram,
   customMonogramUrl,
+  animateRing = false,
 }: MonogramCrestProps) {
   const [imgErr, setImgErr] = useState(false);
+  const ringRef = useRef<SVGCircleElement | null>(null);
   const overrideText = customMonogram?.trim().slice(0, 6);
   const initials = overrideText || getInitials(hostNames);
   const showCustomCrest = Boolean(customMonogramUrl) && !imgErr;
 
+  useEffect(() => {
+    if (!animateRing || !ringRef.current) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        ringRef.current,
+        { drawSVG: '0%' },
+        { drawSVG: '100%', duration: 0.6, ease: 'power2.out' }
+      );
+    });
+    return () => ctx.revert();
+  }, [animateRing]);
+
   return (
     <div
-      className="relative flex items-center justify-center"
+      className="relative flex shrink-0 items-center justify-center"
       style={{ width: size, height: size }}
       aria-label={`Monogram ${initials}`}
     >
@@ -60,7 +84,15 @@ export function MonogramCrest({
         aria-hidden="true"
         style={{ color: accent }}
       >
-        <circle cx="90" cy="90" r="82" stroke="currentColor" strokeWidth="1" opacity="0.55" />
+        <circle
+          ref={ringRef}
+          cx="90"
+          cy="90"
+          r="82"
+          stroke="currentColor"
+          strokeWidth="1.2"
+          opacity="0.72"
+        />
         <circle cx="90" cy="90" r="74" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2 5" opacity="0.8" />
         <circle cx="90" cy="90" r="66" stroke="currentColor" strokeWidth="0.9" opacity="0.65" />
         {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
@@ -81,12 +113,14 @@ export function MonogramCrest({
       ) : (
         <span
           dir={overrideText ? 'ltr' : isRtl ? 'rtl' : 'ltr'}
-          className={`relative z-10 text-center font-serif font-medium tracking-wider ${
+          className={`relative z-10 whitespace-nowrap text-center font-serif font-medium tracking-wider ${
             isRtl && !overrideText
               ? 'text-3xl leading-[1.8]'
               : overrideText && overrideText.length >= 4
                 ? 'text-2xl'
-                : 'text-3xl'
+                : size <= 72
+                  ? 'text-base'
+                  : 'text-3xl'
           }`}
           style={{ color: accent }}
         >

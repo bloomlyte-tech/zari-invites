@@ -337,6 +337,7 @@ export function ScrollStory({
     formatDate: (dateIso) => formatEventDate(dateIso, locale),
     blessings,
     isDemo,
+    isOpen,
     activeChapter,
     rsvp: {
       guestName,

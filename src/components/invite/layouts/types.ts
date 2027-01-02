@@ -71,6 +71,7 @@ export interface InnerLayoutProps {
   formatDate: (dateIso: string) => string;
   blessings: BlessingItem[];
   isDemo: boolean;
+  isOpen?: boolean;
   rsvp: RsvpController;
   activeChapter?: ChapterId;
 }

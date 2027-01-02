@@ -69,6 +69,7 @@ export function OrderOfServiceLayout(props: InnerLayoutProps) {
               isRtl={isRtl}
               customMonogram={invitation.customMonogram}
               customMonogramUrl={invitation.customMonogramUrl}
+              animateRing={Boolean(props.isOpen)}
             />
           )}
 
@@ -97,15 +98,29 @@ export function OrderOfServiceLayout(props: InnerLayoutProps) {
             {countdown.phase === 'past' ? dict.celebrationConcluded : dict.celebrationToday}
           </p>
         ) : (
-          <p className="font-sans text-[11px] font-medium uppercase tracking-[0.26em] tabular-nums" style={{ color: palette.inkMuted }}>
-            <strong style={{ color: palette.accent }}>{String(countdown.days).padStart(2, '0')}</strong> {dict.days}
-            <span className="mx-2 opacity-40">·</span>
-            <strong style={{ color: palette.accent }}>{String(countdown.hours).padStart(2, '0')}</strong> {dict.hours}
-            <span className="mx-2 opacity-40">·</span>
-            <strong style={{ color: palette.accent }}>{String(countdown.mins).padStart(2, '0')}</strong> {dict.mins}
-            <span className="mx-2 opacity-40">·</span>
-            <strong style={{ color: palette.accent }}>{String(countdown.secs).padStart(2, '0')}</strong> {dict.secs}
-          </p>
+          <div className="mx-auto grid max-w-[340px] grid-cols-4 gap-1.5">
+            {[
+              { label: dict.days, val: countdown.days },
+              { label: dict.hours, val: countdown.hours },
+              { label: dict.mins, val: countdown.mins },
+              { label: dict.secs, val: countdown.secs },
+            ].map((item) => (
+              <div key={item.label} className="flex min-w-0 flex-col items-center">
+                <strong
+                  className="whitespace-nowrap font-serif text-xl font-medium tabular-nums sm:text-2xl"
+                  style={{ color: palette.accent }}
+                >
+                  {String(item.val).padStart(2, '0')}
+                </strong>
+                <span
+                  className="mt-0.5 whitespace-nowrap font-sans text-[8.5px] font-medium uppercase tracking-[0.14em] sm:text-[9px]"
+                  style={{ color: palette.inkMuted }}
+                >
+                  {item.label}
+                </span>
+              </div>
+            ))}
+          </div>
         )}
         <BotanicalHairlineDivider color={palette.accent} className="mb-0 mt-8" />
       </section>
