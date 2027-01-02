@@ -11,6 +11,7 @@ import { buildGoogleCalendarUrl, downloadIcsFile } from '@/lib/calendar';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { AddToCalendarButton } from '../AddToCalendarButton';
 import { RsvpStationeryForm } from '../layouts/RsvpStationeryForm';
+import { PaperGrainOverlay } from '@/components/openings/PaperGrainOverlay';
 
 interface PassportPassExperienceProps {
   invitation: Invitation;
@@ -181,9 +182,10 @@ export function PassportPassExperience({
         {/* Visa Stamps Sheet (Warm Ivory Vellum) */}
         <section
           dir={dir}
-          className="mx-5 mt-6 flex flex-col gap-4 rounded-2xl border border-[#C8A24A]/45 p-5 shadow-lg"
+          className="relative mx-5 mt-6 flex flex-col gap-4 overflow-hidden rounded-2xl border border-[#C8A24A]/45 p-5 shadow-lg"
           style={{ backgroundColor: vellum, color: navy }}
         >
+          <PaperGrainOverlay surface="light" opacity={0.055} />
           <div className="flex items-center justify-between border-b border-[#142136]/15 pb-2.5">
             <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.22em]" style={{ color: stampInk }}>
               {dictSafe.visaStampsTitle}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useReducedMotion } from 'motion/react';
 import type { Invitation } from '@/types/invitation';
 import { getThemeConfig } from '@/lib/themes/registry';
@@ -76,7 +76,18 @@ export function InvitationExperience({
   const [isOpen, setIsOpen] = useState(false);
   const [crackersTrigger, setCrackersTrigger] = useState(0);
   const [soundEnabled, setSoundEnabled] = useState(false);
+  const [revealAnnounced, setRevealAnnounced] = useState(false);
+  const heroWrapperRef = useRef<HTMLDivElement | null>(null);
   const effectivelyOpen = isOpen || prefersReduced;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const raf = window.requestAnimationFrame(() => {
+      setRevealAnnounced(true);
+      heroWrapperRef.current?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [isOpen]);
 
   // CR-44a: Minimal funnel event when a Concierge Studio Edition preview opens
   useEffect(() => {
@@ -151,7 +162,15 @@ export function InvitationExperience({
         />
       )}
 
-      <div className={effectivelyOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none'}>
+      <p className="sr-only" aria-live="polite">
+        {revealAnnounced ? `${invitation.hostNames} invitation opened` : ''}
+      </p>
+
+      <div
+        ref={heroWrapperRef}
+        tabIndex={-1}
+        className={`focus:outline-none ${effectivelyOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none'}`}
+      >
         {theme.id === 'story-reel-premiere' ? (
           <StoryReelExperience
             invitation={invitation}

@@ -12,6 +12,7 @@ import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { MonogramCrest } from '../MonogramCrest';
 import { AddToCalendarButton } from '../AddToCalendarButton';
 import { RsvpStationeryForm } from '../layouts/RsvpStationeryForm';
+import { PaperGrainOverlay } from '@/components/openings/PaperGrainOverlay';
 import type { BlessingItem } from '../layouts/types';
 
 interface MonographFlipbookExperienceProps {
@@ -235,11 +236,12 @@ export function MonographFlipbookExperience({
             <section
               key={sp.id}
               dir={dir}
-              className="flex h-full w-full shrink-0 snap-start flex-col justify-center overflow-y-auto px-6 py-8"
+              className="relative flex h-full w-full shrink-0 snap-start flex-col justify-center overflow-y-auto px-6 py-8"
               style={{
                 boxShadow: 'inset 8px 0 18px rgba(26, 35, 50, 0.08)',
               }}
             >
+              <PaperGrainOverlay surface="light" opacity={0.05} />
               {sp.kind === 'cover' && (
                 <div className="flex flex-col items-center gap-4 border-y py-10 text-center" style={{ borderColor: palette.accentSoft }}>
                   <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.26em]" style={{ color: palette.accent }}>

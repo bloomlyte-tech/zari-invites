@@ -28,6 +28,7 @@ import { getMiniGameConfig } from '@/lib/themes/miniGames';
 import { DateRevealModule } from './reveals/DateRevealModule';
 import { EventsShowcaseModule } from './events/EventsShowcaseModule';
 import { MiniGameModule } from './games/MiniGameModule';
+import { PaperGrainOverlay } from '@/components/openings/PaperGrainOverlay';
 import { ArchSanctuaryLayout } from './layouts/ArchSanctuaryLayout';
 import { SilkFolioLayout } from './layouts/SilkFolioLayout';
 import { CourtyardMosaicLayout } from './layouts/CourtyardMosaicLayout';
@@ -373,7 +374,11 @@ export function ScrollStory({
           fontFamily: `${localeMeta.fontVar}, var(--font-cormorant), Georgia, serif`,
         }}
       >
-        {/* Subtle cotton-paper archival texture */}
+        {/* Subtle cotton-paper archival texture (CR-54 inline SVG grain) */}
+        <PaperGrainOverlay
+          surface={palette.isDarkCard ? 'dark' : 'light'}
+          opacity={0.03}
+        />
         {theme.artAssets.paperTexture && (
           <div
             aria-hidden="true"

@@ -18,6 +18,8 @@ import { LatkanRibbonUntie } from './rituals/LatkanRibbonUntie';
 import { BlowToReveal } from '@/components/openings/BlowToReveal';
 import { OgeeFolioOpening } from '@/components/openings/OgeeFolioOpening';
 import { SeamGlowEnvelopeOpening } from '@/components/openings/SeamGlowEnvelopeOpening';
+import { PaperGrainOverlay } from '@/components/openings/PaperGrainOverlay';
+import { BeveledWaxSeal } from '@/components/openings/BeveledWaxSeal';
 import { SkipOpeningPill } from './experience/GuestPocketDock';
 
 interface OpeningStageProps {
@@ -218,6 +220,7 @@ export function OpeningStage({
 }: OpeningStageProps) {
   const prefersReduced = useReducedMotion();
   const [animating, setAnimating] = useState(false);
+  const [skipping, setSkipping] = useState(false);
   const [rippleKey, setRippleKey] = useState(0);
   const [doorsErr, setDoorsErr] = useState(false);
   const [curtainsErr, setCurtainsErr] = useState(false);
@@ -286,10 +289,18 @@ export function OpeningStage({
       // Ignore canvas-confetti errors in restricted webviews.
     }
 
-    const openDelayMs = openingStyle === 'seam-glow-envelope' ? 920 : 2200;
+    const openDelayMs =
+      openingStyle === 'seam-glow-envelope'
+        ? 920
+        : openingStyle === 'bifold-doors'
+          ? 1100
+          : openingStyle === 'wax-envelope'
+            ? 1350
+            : 2200;
     timerRef.current = window.setTimeout(() => {
       onOpen();
       setAnimating(false);
+      setSkipping(false);
     }, openDelayMs);
   }, [animating, isOpen, cancelHold, openingStyle, soundEnabled, prefersReduced, theme.confettiColors, onOpen]);
 
@@ -382,9 +393,11 @@ export function OpeningStage({
           key="opening-overlay"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: prefersReduced ? 0.01 : 0.16, ease: 'easeOut' }}
+          transition={{ duration: prefersReduced ? 0.01 : skipping ? 0.15 : 0.18, ease: 'easeOut' }}
           dir="ltr"
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden"
+          className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden transition-opacity ${
+            skipping ? 'duration-150 opacity-0 pointer-events-none' : 'opacity-100'
+          }`}
           style={{ backgroundColor: animating ? 'transparent' : palette.backdrop }}
         >
           {/* Ambient chime toggle — strictly hidden once opening starts so only 1 mute toggle exists (BUG-14B) */}
@@ -443,19 +456,20 @@ export function OpeningStage({
               transition={{ duration: 2.1, ease: [0.16, 1, 0.3, 1], delay: 0.28 }}
             />
 
-            {/* ── RITUAL 1: Wax-Seal Envelope ──────────────────────────────── */}
+            {/* ── RITUAL 1: Physical 3D Wax-Seal Envelope Pocket (CR-54, 1350ms) ── */}
             {openingStyle === 'wax-envelope' && (
               <div
                 className="absolute inset-0 z-10 flex items-center justify-center overflow-hidden p-5"
                 style={{
-                  background: `radial-gradient(circle at 50% 35%, ${palette.surfaceAlt} 0%, ${palette.doorSecondary} 100%)`,
-                  perspective: '1400px',
+                  background: `radial-gradient(circle at 50% 34%, ${palette.surfaceAlt} 0%, ${palette.doorSecondary} 100%)`,
+                  perspective: '1200px',
                 }}
               >
-                <div className="relative h-[438px] w-full max-w-[360px]" style={{ transformStyle: 'preserve-3d' }}>
+                <div className="relative h-[428px] w-full max-w-[356px]" style={{ transformStyle: 'preserve-3d' }}>
+                  {/* Envelope Back Body & Shadowed Interior Pocket */}
                   <div
-                    className="absolute inset-0 overflow-hidden rounded-md shadow-2xl"
-                    style={{ backgroundColor: '#EFE6D6', border: `1px solid ${palette.accentSoft}` }}
+                    className="absolute inset-0 overflow-hidden rounded-md shadow-[0_26px_60px_rgba(0,0,0,0.48)]"
+                    style={{ backgroundColor: '#EAE0CE', border: `1px solid ${palette.accentSoft}` }}
                   >
                     {hasPaperImg && (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -464,112 +478,219 @@ export function OpeningStage({
                         alt=""
                         aria-hidden="true"
                         onError={() => setPaperErr(true)}
-                        className="h-full w-full object-cover opacity-70"
+                        className="h-full w-full object-cover opacity-55"
                       />
                     )}
+                    <PaperGrainOverlay surface="light" opacity={0.06} />
+                    {/* Deep shadowed interior pocket liner */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-0 h-56"
+                      style={{
+                        background: `linear-gradient(180deg, rgba(20,14,10,0.42) 0%, ${palette.doorSecondary} 58%, rgba(20,14,10,0.18) 100%)`,
+                      }}
+                    >
+                      {hasBackdropImg && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={artAssets.backdropImage}
+                          alt=""
+                          aria-hidden="true"
+                          onError={() => setBackdropErr(true)}
+                          className="h-full w-full object-cover object-top opacity-40 mix-blend-soft-light"
+                        />
+                      )}
+                    </div>
                   </div>
 
-                  <div className="absolute inset-x-0 top-0 h-56 overflow-hidden rounded-t-md bg-[#F8F2E4]">
-                    {hasBackdropImg ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={artAssets.backdropImage}
-                        alt=""
-                        aria-hidden="true"
-                        onError={() => setBackdropErr(true)}
-                        className="h-full w-full object-cover object-top"
-                      />
-                    ) : (
-                      <svg viewBox="0 0 360 220" className="h-full w-full" aria-hidden="true">
-                        <rect width="360" height="220" fill={palette.surfaceAlt} />
-                        <path d="M0 0 L360 0 L180 180 Z" fill={palette.doorPrimary} stroke={palette.accent} strokeWidth="1" />
-                      </svg>
-                    )}
-                  </div>
-
+                  {/* Beat 3 (600–1350ms): Inner Stationery Card sliding physically UP out of pocket */}
                   <motion.div
-                    className="absolute inset-x-4 top-8 z-10 flex h-[320px] flex-col items-center justify-center gap-3 rounded-sm border bg-[#FFFDF8] p-6 text-center shadow-lg"
-                    style={{ borderColor: '#C8A24A' }}
-                    initial={{ y: 14, opacity: 0.96 }}
+                    className="absolute inset-x-4 top-6 z-10 flex h-[328px] flex-col items-center justify-center gap-3 overflow-hidden rounded-[4px] border bg-[#FFFDF8] p-6 text-center shadow-[0_18px_40px_rgba(18,12,8,0.28)]"
+                    style={{ borderColor: palette.accent }}
+                    initial={{ y: '36%', scale: 0.94, opacity: 0.98 }}
                     animate={
                       animating
-                        ? { y: -130, scale: 1.05, opacity: [0.96, 1, 0] }
-                        : { y: 14, opacity: 0.96 }
+                        ? { y: '-12%', scale: 1, opacity: 1 }
+                        : { y: '36%', scale: 0.94, opacity: 0.98 }
                     }
                     transition={{
-                      duration: 1.85,
-                      times: [0, 0.72, 1],
-                      ease: [0.16, 1, 0.3, 1],
-                      delay: 0.82,
+                      duration: 0.75,
+                      ease: [0.22, 1, 0.36, 1],
+                      delay: animating ? 0.6 : 0,
                     }}
                   >
-                    <SacredHeaderMark header={sacredHeader} color="#855E14" />
-                    <p className="font-serif text-2xl font-medium text-[#1A1512]">{hostNames}</p>
-                    <span className="h-px w-16 bg-[#C8A24A]" />
-                    <p className="font-sans text-[10px] uppercase tracking-[0.2em] text-[#855E14]">
-                      {greetingLine || dict.openingNote}
-                    </p>
+                    <PaperGrainOverlay surface="light" opacity={0.05} bordered borderColor={palette.accentSoft} />
+                    <div className="relative z-10 flex flex-col items-center gap-2.5">
+                      <SacredHeaderMark header={sacredHeader} color="#855E14" />
+                      <MonogramCrest
+                        hostNames={hostNames}
+                        accent={palette.accent}
+                        surface="#FFFDF8"
+                        size={60}
+                        isRtl={isRtl}
+                        customMonogram={customMonogram}
+                        customMonogramUrl={customMonogramUrl}
+                      />
+                      <p dir={isRtl ? 'rtl' : 'ltr'} className="font-serif text-2xl font-medium leading-snug text-[#1A1512]">
+                        {hostNames}
+                      </p>
+                      <span className="h-px w-14 bg-[#C8A24A]" />
+                      <p className="font-sans text-[10px] uppercase tracking-[0.2em] text-[#855E14]">
+                        {greetingLine || dict.openingNote}
+                      </p>
+                    </div>
                   </motion.div>
 
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-b-md"
-                    style={{
-                      clipPath: 'polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%)',
-                      backgroundColor: '#EDE3D0',
-                      boxShadow: 'inset 0 12px 24px rgba(26,21,18,0.12)',
-                    }}
-                  >
-                    {hasPaperImg && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={artAssets.paperTexture} alt="" aria-hidden="true" className="h-full w-full object-cover opacity-80 mix-blend-multiply" />
-                    )}
-                    <svg viewBox="0 0 360 438" className="absolute inset-0 h-full w-full" aria-hidden="true">
-                      <polygon points="0,438 180,210 360,438" fill="#F6EFE2" fillOpacity="0.45" stroke="#C8A24A" strokeWidth="1.2" />
-                    </svg>
-                  </div>
-
+                  {/* Lower Envelope Pocket Front (glides down & fades away during Beat 3) */}
                   <motion.div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[242px] origin-top"
-                    style={{ transformStyle: 'preserve-3d', backfaceVisibility: 'hidden' }}
-                    animate={animating ? { rotateX: 180, opacity: 0.18 } : { rotateX: 0, opacity: 1 }}
-                    transition={{ duration: 1.35, ease: [0.16, 1, 0.3, 1], delay: 0.28 }}
+                    className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-b-md"
+                    animate={
+                      animating
+                        ? { y: '45%', opacity: 0 }
+                        : { y: '0%', opacity: 1 }
+                    }
+                    transition={{
+                      duration: 0.75,
+                      ease: [0.22, 1, 0.36, 1],
+                      delay: animating ? 0.6 : 0,
+                    }}
                   >
                     <div
-                      className="relative h-full w-full overflow-hidden drop-shadow-xl"
-                      style={{ clipPath: 'polygon(0 0, 100% 0, 50% 100%)', backgroundColor: '#F3EADB' }}
+                      className="relative h-full w-full overflow-hidden rounded-b-md"
+                      style={{
+                        clipPath: 'polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%)',
+                        backgroundColor: '#EDE3D0',
+                        boxShadow: 'inset 0 16px 28px rgba(26,21,18,0.16)',
+                      }}
                     >
                       {hasPaperImg && (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={artAssets.paperTexture} alt="" aria-hidden="true" className="h-full w-full object-cover opacity-85" />
+                        <img src={artAssets.paperTexture} alt="" aria-hidden="true" className="h-full w-full object-cover opacity-70 mix-blend-multiply" />
                       )}
-                      <svg viewBox="0 0 360 242" className="absolute inset-0 h-full w-full" aria-hidden="true">
-                        <polygon points="18,6 342,6 180,224" fill="none" stroke="#C8A24A" strokeWidth="1.1" opacity="0.72" />
+                      <PaperGrainOverlay surface="light" opacity={0.065} bordered borderColor={palette.accentSoft} />
+                      {/* Realistic folded-crease drop shadows along side/bottom seams */}
+                      <svg viewBox="0 0 356 428" className="absolute inset-0 h-full w-full" aria-hidden="true">
+                        <polygon points="0,0 178,231 0,428" fill="rgba(26,21,18,0.04)" />
+                        <polygon points="356,0 178,231 356,428" fill="rgba(26,21,18,0.07)" />
+                        <polygon points="0,428 178,214 356,428" fill="#F8F1E4" fillOpacity="0.58" stroke="#C8A24A" strokeWidth="1.15" />
+                        <line x1="0" y1="0" x2="178" y2="231" stroke="rgba(26,21,18,0.12)" strokeWidth="1.4" />
+                        <line x1="356" y1="0" x2="178" y2="231" stroke="rgba(26,21,18,0.12)" strokeWidth="1.4" />
                       </svg>
                     </div>
+                  </motion.div>
+
+                  {/* Beat 2 (200–750ms): Dual-Sided 3D Hinged Top Flap (rotateX: 0 -> -160deg) */}
+                  <motion.div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[236px] origin-top"
+                    style={{ transformStyle: 'preserve-3d' }}
+                    animate={animating ? { rotateX: -160 } : { rotateX: 0 }}
+                    transition={{
+                      duration: 0.55,
+                      ease: [0.22, 1, 0.36, 1],
+                      delay: animating ? 0.2 : 0,
+                    }}
+                  >
+                    {/* Front Paper Face */}
+                    <div
+                      className="absolute inset-0 overflow-hidden drop-shadow-[0_12px_20px_rgba(20,14,10,0.28)]"
+                      style={{
+                        clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+                        backgroundColor: '#F3EADB',
+                        backfaceVisibility: 'hidden',
+                      }}
+                    >
+                      {hasPaperImg && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={artAssets.paperTexture} alt="" aria-hidden="true" className="h-full w-full object-cover opacity-75" />
+                      )}
+                      <PaperGrainOverlay surface="light" opacity={0.06} />
+                      <svg viewBox="0 0 356 236" className="absolute inset-0 h-full w-full" aria-hidden="true">
+                        <polygon points="18,6 338,6 178,218" fill="none" stroke="#C8A24A" strokeWidth="1.15" opacity="0.72" />
+                      </svg>
+                    </div>
+
+                    {/* Contrasting Inside Liner Face (visible smoothly when hinged open to -160deg) */}
+                    <div
+                      className="absolute inset-0 overflow-hidden"
+                      style={{
+                        clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+                        background: `linear-gradient(180deg, ${palette.doorPrimary} 0%, ${palette.doorSecondary} 100%)`,
+                        transform: 'rotateX(180deg)',
+                        backfaceVisibility: 'hidden',
+                      }}
+                    >
+                      <PaperGrainOverlay surface="dark" opacity={0.065} />
+                      <svg viewBox="0 0 356 236" className="absolute inset-0 h-full w-full" aria-hidden="true">
+                        <polygon points="22,8 334,8 178,212" fill="none" stroke={palette.accent} strokeWidth="0.9" opacity="0.52" />
+                      </svg>
+                    </div>
+                  </motion.div>
+
+                  {/* Beat 1 (0–250ms, easeInOut): Organic Hand-Poured 3D Beveled Wax Seal at Flap Apex */}
+                  <motion.div
+                    className="pointer-events-none absolute left-1/2 top-[224px] z-40 -translate-x-1/2 -translate-y-1/2"
+                    animate={
+                      animating
+                        ? { scale: [1, 1.08, 0.88], opacity: [1, 1, 0] }
+                        : { scale: 1, opacity: 1 }
+                    }
+                    transition={{
+                      duration: 0.25,
+                      ease: 'easeInOut',
+                    }}
+                  >
+                    {!prefersReduced && !animating && (
+                      <motion.span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-[-10px] rounded-full border border-[#F2D88F]"
+                        animate={{ scale: [1, 1.38], opacity: [0.5, 0] }}
+                        transition={{ duration: 2.6, repeat: Infinity, ease: [0.22, 1, 0.36, 1] }}
+                      />
+                    )}
+                    <BeveledWaxSeal
+                      hostNames={hostNames}
+                      color={palette.sealBg}
+                      accent="#F2D88F"
+                      customMonogram={customMonogram}
+                      isRtl={isRtl}
+                      size={104}
+                    />
                   </motion.div>
                 </div>
               </div>
             )}
 
-            {/* ── RITUAL 2: Bi-Fold Doors ──────────────────────────────────── */}
+            {/* ── RITUAL 2: 3D Hinged Bi-Fold Doors (CR-54, 1100ms) ─────────── */}
             {openingStyle === 'bifold-doors' && (
               <>
                 {!hasDoorsImg && theme.ornamentStyle === 'jharokha' && <MarigoldToran />}
 
+                {/* Soft warm radial light bloom emerging from behind seam as doors swing */}
                 <motion.div
                   aria-hidden="true"
-                  className="absolute inset-y-0 start-0 z-20 w-1/2 origin-left overflow-hidden shadow-2xl"
+                  className="pointer-events-none absolute inset-y-0 left-1/2 z-10 w-64 -translate-x-1/2"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse at center, rgba(255,238,176,0.78) 0%, rgba(200,162,74,0.28) 42%, transparent 74%)',
+                  }}
+                  animate={animating ? { opacity: [0.15, 0.92, 0] } : { opacity: 0.08 }}
+                  transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
+                />
+
+                <motion.div
+                  aria-hidden="true"
+                  className="absolute inset-y-0 start-0 z-20 w-1/2 origin-left overflow-hidden shadow-[14px_0_32px_rgba(0,0,0,0.48)]"
                   style={{ transformStyle: 'preserve-3d', backfaceVisibility: 'hidden' }}
                   animate={
                     animating
-                      ? { rotateY: -108, opacity: 0.96 }
+                      ? { rotateY: -78, opacity: [1, 0.95, 0.15] }
                       : { rotateY: -(doorDrag * 75), opacity: 1 }
                   }
                   transition={
                     animating
-                      ? { duration: 2.2, ease: [0.16, 1, 0.3, 1], delay: 0.15 }
+                      ? { duration: 1.05, ease: [0.22, 1, 0.36, 1], delay: 0.04 }
                       : { type: 'spring', stiffness: 260, damping: 28 }
                   }
                 >
@@ -580,24 +701,26 @@ export function OpeningStage({
                     <DoorLeafSvgFallback ornamentStyle={theme.ornamentStyle} side="left" palette={palette} />
                   )}
                   <motion.div
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-l from-black/60 via-black/20 to-transparent"
-                    animate={animating ? { opacity: 0.76 } : { opacity: 0.12 }}
-                    transition={{ duration: 2.0, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-l from-black/65 via-black/18 to-transparent"
+                    animate={animating ? { opacity: 0.8 } : { opacity: 0.18 }}
+                    transition={{ duration: 1.0, ease: [0.22, 1, 0.36, 1] }}
                   />
+                  {/* Architectural door thickness edge highlight */}
+                  <div className="pointer-events-none absolute inset-y-0 right-0 w-[3px] bg-gradient-to-b from-[#F2D88F]/60 via-[#C8A24A]/45 to-[#8F6B24]/60" />
                 </motion.div>
 
                 <motion.div
                   aria-hidden="true"
-                  className="absolute inset-y-0 end-0 z-20 w-1/2 origin-right overflow-hidden shadow-2xl"
+                  className="absolute inset-y-0 end-0 z-20 w-1/2 origin-right overflow-hidden shadow-[-14px_0_32px_rgba(0,0,0,0.48)]"
                   style={{ transformStyle: 'preserve-3d', backfaceVisibility: 'hidden' }}
                   animate={
                     animating
-                      ? { rotateY: 108, opacity: 0.96 }
+                      ? { rotateY: 78, opacity: [1, 0.95, 0.15] }
                       : { rotateY: doorDrag * 75, opacity: 1 }
                   }
                   transition={
                     animating
-                      ? { duration: 2.2, ease: [0.16, 1, 0.3, 1], delay: 0.15 }
+                      ? { duration: 1.05, ease: [0.22, 1, 0.36, 1], delay: 0.04 }
                       : { type: 'spring', stiffness: 260, damping: 28 }
                   }
                 >
@@ -608,10 +731,12 @@ export function OpeningStage({
                     <DoorLeafSvgFallback ornamentStyle={theme.ornamentStyle} side="right" palette={palette} />
                   )}
                   <motion.div
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/60 via-black/20 to-transparent"
-                    animate={animating ? { opacity: 0.76 } : { opacity: 0.12 }}
-                    transition={{ duration: 2.0, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/65 via-black/18 to-transparent"
+                    animate={animating ? { opacity: 0.8 } : { opacity: 0.18 }}
+                    transition={{ duration: 1.0, ease: [0.22, 1, 0.36, 1] }}
                   />
+                  {/* Architectural door thickness edge highlight */}
+                  <div className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-[#F2D88F]/60 via-[#C8A24A]/45 to-[#8F6B24]/60" />
                 </motion.div>
               </>
             )}
@@ -1053,7 +1178,8 @@ export function OpeningStage({
             )}
 
             {/* Dead-Center 3-Beat Tactile Wax Seal / Medallion with subtle 1px heirloom ripple (CR-24) */}
-            {openingStyle !== 'diya-ignition' &&
+            {openingStyle !== 'wax-envelope' &&
+              openingStyle !== 'diya-ignition' &&
               openingStyle !== 'toran-pull' &&
               openingStyle !== 'latkan-ribbon-untie' &&
               openingStyle !== 'ogee-folio' &&
@@ -1207,13 +1333,22 @@ export function OpeningStage({
               {openingStyle === 'jaali-shadow-sweep' && <RotateCw className="h-3.5 w-3.5 shrink-0" />}
               <span>{gestureHint.label}</span>
             </motion.span>
-            {/* Opt-in Skip Opening Pill — unmount immediately once opening starts exiting (CR-22) */}
-            {theme.experience.showSkipOpening && !animating && !isOpen && (
+            {/* Opt-in Skip Opening Pill — collapses remaining beats over 150ms (instant under reduced motion) */}
+            {theme.experience.showSkipOpening && !skipping && !isOpen && (
               <SkipOpeningPill
                 onSkip={() => {
                   if (timerRef.current) window.clearTimeout(timerRef.current);
-                  setAnimating(false);
-                  onOpen();
+                  if (prefersReduced) {
+                    setAnimating(false);
+                    onOpen();
+                    return;
+                  }
+                  setSkipping(true);
+                  timerRef.current = window.setTimeout(() => {
+                    setAnimating(false);
+                    setSkipping(false);
+                    onOpen();
+                  }, 150);
                 }}
               />
             )}
