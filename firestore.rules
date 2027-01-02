@@ -46,7 +46,7 @@ rules_version = '2';
 //       'veil-lift' | 'celestial-eclipse' | 'palm-fan' | 'diya-ignition' |
 //       'jaali-shadow-sweep' | 'sarovar-ripple' | 'toran-pull' |
 //       'latkan-ribbon-untie' | 'ogee-folio' | 'blow-reveal' |
-//       'seam-glow-envelope'
+//       'seam-glow-envelope' | 'golden-cord-pull'
 //   - openingDurationMs: int (optional) - 1500 | 2200 | 3000 | 4000
 //   - waxSealColor: string (optional) - '#5C1423' | '#B08A3A' | '#184235' | '#1B2A4A' | '#9E4B4B' | '#1C1C1E'
 //   - envelopeColor: string (optional) - '#F7F1E5' | '#EADBC4' | '#3B0D19' | '#DCE3D8' | '#EAD7D4' | '#1D222B'
@@ -477,7 +477,7 @@ service cloud.firestore {
           'royal-scroll', 'kolam-trace', 'veil-lift', 'celestial-eclipse',
           'palm-fan', 'diya-ignition', 'jaali-shadow-sweep', 'sarovar-ripple',
           'toran-pull', 'latkan-ribbon-untie', 'ogee-folio', 'blow-reveal',
-          'seam-glow-envelope'
+          'seam-glow-envelope', 'golden-cord-pull'
         ] &&
         (!('openingDurationMs' in data) || (data.openingDurationMs is int && data.openingDurationMs in [1500, 2200, 3000, 4000])) &&
         (!('waxSealColor' in data) || (data.waxSealColor is string && data.waxSealColor in ['#5C1423', '#B08A3A', '#184235', '#1B2A4A', '#9E4B4B', '#1C1C1E'])) &&

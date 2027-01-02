@@ -185,6 +185,7 @@ function matchCreateAesthetic(t: ReturnType<typeof getThemeConfig>, id: CreateAe
 
 const OPENINGS: Array<{ id: OpeningStyle; label: string; badge?: string }> = [
   { id: 'wax-envelope', label: 'Wax-Seal Envelope' },
+  { id: 'golden-cord-pull', label: 'Golden Cord-Pull', badge: 'Interactive' },
   { id: 'toran-pull', label: 'Marigold Toran Pull' },
   { id: 'palm-fan', label: 'Palm Fan Folio' },
   { id: 'diya-ignition', label: 'Diya Wick Ignition', badge: 'Royal' },
@@ -2092,7 +2093,7 @@ function CreatorWizardInner() {
                       options={[
                         ...OPENINGS.map((op) => ({
                           value: op.id,
-                          label: op.label,
+                          label: op.id === 'golden-cord-pull' ? t('openingGoldenCordPull') : op.label,
                           sublabel: op.badge,
                         })),
                         ...customRituals.map((cr) => ({

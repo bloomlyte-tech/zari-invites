@@ -35,6 +35,15 @@
   --portal-cta-sec-text: #F2D88F;
 }
 
+@keyframes zariCordSway {
+  0%, 100% {
+    rotate: -1.4deg;
+  }
+  50% {
+    rotate: 1.4deg;
+  }
+}
+
 /* Luxury Warm Ivory Light Mode (CR-42A — individual invite cards keep their own palettes) */
 html[data-portal-theme='light'],
 html[data-theme='light'],

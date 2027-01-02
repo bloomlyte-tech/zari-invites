@@ -24,6 +24,7 @@ export const OPENING_INTERACTION_MAP: Record<OpeningStyle, OpeningInteraction> =
   'ogee-folio': 'hold',
   'blow-reveal': 'slide',
   'seam-glow-envelope': 'hold',
+  'golden-cord-pull': 'pull',
 };
 
 export function getOpeningInteraction(style: OpeningStyle): OpeningInteraction {

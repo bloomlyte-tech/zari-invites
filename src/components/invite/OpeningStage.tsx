@@ -21,6 +21,7 @@ import { BlowToReveal } from '@/components/openings/BlowToReveal';
 import { OgeeFolioOpening } from '@/components/openings/OgeeFolioOpening';
 import { SeamGlowEnvelopeOpening } from '@/components/openings/SeamGlowEnvelopeOpening';
 import { FoilEnvelopeOpening } from '@/components/openings/FoilEnvelopeOpening';
+import { GoldenCordPullOpening } from '@/components/openings/GoldenCordPullOpening';
 import { PaperGrainOverlay } from '@/components/openings/PaperGrainOverlay';
 import { BeveledWaxSeal } from '@/components/openings/BeveledWaxSeal';
 import { getEnvelopeThemeTokens } from '@/components/openings/envelopeTheme';
@@ -579,6 +580,26 @@ export function OpeningStage({
         prefersReduced={Boolean(prefersReduced)}
         customMonogram={customMonogram}
         onAssetError={() => setFoilErr(true)}
+      />
+    );
+  }
+
+  // CR-67: Opt-in Golden Cord-Pull interactive opening ritual
+  if (!isOpen && openingStyle === 'golden-cord-pull') {
+    return (
+      <GoldenCordPullOpening
+        theme={theme}
+        openingDurationMs={openingDurationMs}
+        waxSealColor={waxSealColor}
+        hostNames={hostNames}
+        isRtl={isRtl}
+        dict={dict}
+        isOpen={isOpen}
+        onOpen={onOpen}
+        soundEnabled={soundEnabled}
+        onToggleSound={onToggleSound}
+        prefersReduced={Boolean(prefersReduced)}
+        customMonogram={customMonogram}
       />
     );
   }
