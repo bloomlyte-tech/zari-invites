@@ -11,10 +11,9 @@ interface LatkanRibbonUntieProps {
 }
 
 /**
- * Tactile Silk Ribbon & Gold Beaded Latkan Tassel Ritual.
- * Draped ribbons meet at dead-center beneath an ornate hanging gold latkan.
- * Guests can drag the tassel downward (`drag="y"`, elastic spring resistance)
- * OR tap the knot to unknot and glide both ribbons gracefully aside (2.4s).
+ * Tactile Silk Ribbon & Gold Beaded Latkan Tassel Ritual (CR-65 fix).
+ * Outer wrapper stays transparent so parting silk panels reveal the live hero
+ * immediately with zero blank beige pause and clean zari-piped edges.
  */
 export function LatkanRibbonUntie({
   theme,
@@ -27,9 +26,7 @@ export function LatkanRibbonUntie({
   return (
     <div
       className="absolute inset-0 z-20 flex items-center justify-center overflow-hidden"
-      style={{
-        background: `radial-gradient(circle at 50% 42%, ${palette.surfaceAlt} 0%, ${palette.doorSecondary} 100%)`,
-      }}
+      style={{ backgroundColor: 'transparent' }}
     >
       {/* Left silk panel gliding gracefully aside */}
       <motion.div
@@ -38,14 +35,14 @@ export function LatkanRibbonUntie({
         style={{
           background: `linear-gradient(125deg, ${palette.doorPrimary} 0%, ${palette.doorSecondary} 100%)`,
         }}
-        animate={animating ? { x: '-104%', opacity: 0.9 } : { x: '0%', opacity: 1 }}
-        transition={{ duration: 2.4, ease: [0.16, 1, 0.3, 1], delay: 0.25 }}
+        animate={animating ? { x: '-104%', opacity: 0.92 } : { x: '0%', opacity: 1 }}
+        transition={{ duration: 2.2, ease: [0.22, 1, 0.36, 1], delay: 0.12 }}
       >
-        {/* Vertical silk ribbon edge & zari piping */}
+        {/* Crisp hairline zari piping (never a thick bar crossing the sash) */}
         <span
-          className="absolute inset-y-0 end-0 w-5"
+          className="absolute inset-y-0 end-0 w-1.5 opacity-80"
           style={{
-            background: `linear-gradient(90deg, ${palette.accentSoft} 0%, ${palette.accent} 55%, #F2D88F 100%)`,
+            background: `linear-gradient(180deg, ${palette.accentSoft} 0%, ${palette.accent} 45%, #F2D88F 60%, ${palette.accentSoft} 100%)`,
           }}
         />
       </motion.div>
@@ -57,27 +54,26 @@ export function LatkanRibbonUntie({
         style={{
           background: `linear-gradient(-125deg, ${palette.doorPrimary} 0%, ${palette.doorSecondary} 100%)`,
         }}
-        animate={animating ? { x: '104%', opacity: 0.9 } : { x: '0%', opacity: 1 }}
-        transition={{ duration: 2.4, ease: [0.16, 1, 0.3, 1], delay: 0.25 }}
+        animate={animating ? { x: '104%', opacity: 0.92 } : { x: '0%', opacity: 1 }}
+        transition={{ duration: 2.2, ease: [0.22, 1, 0.36, 1], delay: 0.12 }}
       >
         <span
-          className="absolute inset-y-0 start-0 w-5"
+          className="absolute inset-y-0 start-0 w-1.5 opacity-80"
           style={{
-            background: `linear-gradient(-90deg, ${palette.accentSoft} 0%, ${palette.accent} 55%, #F2D88F 100%)`,
+            background: `linear-gradient(180deg, ${palette.accentSoft} 0%, ${palette.accent} 45%, #F2D88F 60%, ${palette.accentSoft} 100%)`,
           }}
         />
       </motion.div>
 
-      {/* Horizontal draped silk sash crossing dead center */}
+      {/* Horizontal draped silk sash crossing dead center (above panels, dissolves cleanly before parting) */}
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-1/2 h-14 -translate-y-1/2 shadow-lg"
+        className="pointer-events-none absolute inset-x-0 top-1/2 z-30 h-14 -translate-y-1/2 shadow-lg"
         style={{
           background: `linear-gradient(180deg, ${palette.accent} 0%, #F2D88F 46%, #8F6B24 100%)`,
-          opacity: 0.92,
         }}
-        animate={animating ? { scaleY: 0, opacity: 0 } : { scaleY: 1, opacity: 0.92 }}
-        transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
+        animate={animating ? { scaleY: 0, opacity: 0 } : { scaleY: 1, opacity: 0.94 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       />
 
       {/* Interactive gold beaded latkan tassel hanging below the center knot */}
