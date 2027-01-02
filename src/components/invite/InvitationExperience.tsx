@@ -22,7 +22,6 @@ import { PassportPassExperience } from './formats/PassportPassExperience';
 import { VinylPostcardExperience } from './formats/VinylPostcardExperience';
 import { FloatingDemoChrome } from './FloatingDemoChrome';
 import { sanitizeGuestName } from './GuestInteractions';
-import { RoyalTouchSparkles } from './experience/RoyalTouchSparkles';
 
 interface InvitationExperienceProps {
   invitation: Invitation;
@@ -233,11 +232,7 @@ export function InvitationExperience({
         )}
       </div>
 
-      {/* Non-blocking celebration touch sparkles for Royal & Concierge once opened (CR-22) */}
-      <RoyalTouchSparkles
-        theme={theme}
-        enabled={!prefersReduced && effectivelyOpen && (activeTier === 'royal' || activeTier === 'concierge')}
-      />
+      {/* CR-55: Random pointerdown sparkle bursts removed; bursts reserved strictly for opening & RSVP success */}
 
       {/* Unobstructed minimal corner chrome for live demos (CR-37A, zero duplicate mute) */}
       {isDemo && effectivelyOpen && <FloatingDemoChrome templateId={theme.id} />}

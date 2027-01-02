@@ -287,80 +287,80 @@ export function OpeningStage({
       gsapTlRef.current = tl;
 
       if (openingStyle === 'wax-envelope') {
-        // Beat 1 (0–160ms): Organic wax seal lifts & releases
+        // Beat 1 (0–220ms): Organic wax seal lifts & releases
         if (envSealRef.current) {
           tl.to(
             envSealRef.current,
-            { scale: 1.08, y: -6, duration: 0.08, ease: 'power2.out' },
+            { scale: 1.08, y: -6, duration: 0.11, ease: 'power2.out' },
             0
           ).to(
             envSealRef.current,
-            { scale: 0.84, y: -12, opacity: 0, duration: 0.08, ease: 'power2.in' },
-            0.08
+            { scale: 0.84, y: -12, opacity: 0, duration: 0.11, ease: 'power2.in' },
+            0.11
           );
         }
 
-        // Beat 2 (140–560ms): Flap hinges strictly upward around top-0 crease (no inversion, no gap)
+        // Beat 2 (180–720ms): Flap hinges strictly upward around top-0 crease w/ brief liner beat (no inversion, no gap)
         if (envFlapRef.current) {
           tl.to(
             envFlapRef.current,
-            { rotateX: -165, duration: 0.42, ease: 'zariPaper' },
-            0.14
+            { rotateX: -165, duration: 0.54, ease: 'zariPaper' },
+            0.18
           );
-          tl.set(envFlapRef.current, { zIndex: 15 }, 0.34);
+          tl.set(envFlapRef.current, { zIndex: 15 }, 0.42);
         }
 
-        // Beat 3 (460–880ms): Pure foil-framed vellum insert rises smoothly inside pocket (ZERO z-index snap, ZERO duplicate text)
+        // Beat 3 (780–1280ms): Pure foil-framed vellum insert draws smoothly inside pocket (ZERO z-index snap, ZERO duplicate text)
         if (envCardRef.current) {
           tl.to(
             envCardRef.current,
-            { y: -28, scale: 1, duration: 0.42, ease: 'zariPaper' },
-            0.46
+            { y: -28, scale: 1, duration: 0.5, ease: 'zariPaper' },
+            0.78
           );
         }
 
-        // Beat 4 (840–1220ms): Dissolve entire envelope stage together as one crisp plane into the live hero
+        // Beat 4 (1240–1650ms): Dissolve entire envelope stage together as one crisp plane into the live hero
         if (envRootRef.current) {
           tl.to(
             envRootRef.current,
-            { opacity: 0, duration: 0.38, ease: 'power2.out' },
-            0.84
+            { opacity: 0, duration: 0.41, ease: 'power2.out' },
+            1.24
           );
         }
       } else if (openingStyle === 'bifold-doors') {
         const startDeg = doorDragStartRef.current * 75;
-        // Seal lifts & fades smoothly over 250ms (ease-in-out); doors begin parting at 150ms (100ms overlap)
+        // Seal lifts & fades smoothly over 280ms (ease-in-out); doors begin weighted swing at 180ms (100ms overlap)
         if (doorSealRef.current) {
           tl.to(
             doorSealRef.current,
-            { scale: 1.08, y: -8, opacity: 0, duration: 0.25, ease: 'power2.inOut' },
+            { scale: 1.08, y: -8, opacity: 0, duration: 0.28, ease: 'power2.inOut' },
             0
           );
         }
 
-        // Leaves swing deeply to ±88deg starting at 150ms; crisp true-to-palette reveal (no yellow washout)
+        // Leaves swing deeply to ±88deg starting at 180ms with weighted ease-out deceleration (~1.5s total)
         if (doorLeftRef.current) {
           tl.fromTo(
             doorLeftRef.current,
             { rotateY: -startDeg, opacity: 1 },
-            { rotateY: -88, duration: 0.9, ease: 'zariPaper' },
-            0.15
+            { rotateY: -88, duration: 1.12, ease: 'zariPaper' },
+            0.18
           ).to(
             doorLeftRef.current,
             { opacity: 0, duration: 0.2, ease: 'power2.out' },
-            1.05
+            1.3
           );
         }
         if (doorRightRef.current) {
           tl.fromTo(
             doorRightRef.current,
             { rotateY: startDeg, opacity: 1 },
-            { rotateY: 88, duration: 0.9, ease: 'zariPaper' },
-            0.15
+            { rotateY: 88, duration: 1.12, ease: 'zariPaper' },
+            0.18
           ).to(
             doorRightRef.current,
             { opacity: 0, duration: 0.2, ease: 'power2.out' },
-            1.05
+            1.3
           );
         }
       }
@@ -396,12 +396,12 @@ export function OpeningStage({
 
     try {
       confetti({
-        particleCount: 62,
-        spread: 76,
+        particleCount: 28,
+        spread: 56,
         origin: { y: 0.52 },
         colors: theme.confettiColors,
         disableForReducedMotion: true,
-        scalar: 0.92,
+        scalar: 0.85,
       });
     } catch {
       // Ignore canvas-confetti errors in restricted webviews.
@@ -412,10 +412,10 @@ export function OpeningStage({
         ? 480
         : openingStyle === 'seam-glow-envelope'
           ? 920
-          : openingStyle === 'wax-envelope'
-            ? 1220
-            : openingStyle === 'bifold-doors'
-              ? 1250
+          : openingStyle === 'bifold-doors'
+            ? 1500
+            : openingStyle === 'wax-envelope'
+              ? 1650
               : openingStyle === 'royal-scroll'
                 ? 1350
                 : openingStyle === 'velvet-curtains' || openingStyle === 'palm-fan'

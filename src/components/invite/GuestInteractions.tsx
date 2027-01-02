@@ -132,14 +132,14 @@ export function OneTapBlessings({
   }
 
   return (
-    <section id="chapter-extras" className="relative z-10 scroll-mt-20 px-5 pb-9">
+    <section id="chapter-extras" className="relative z-10 scroll-mt-20 px-6 py-10">
       <p
-        className="mb-3 text-center font-sans text-[11px] font-medium uppercase tracking-[0.22em]"
+        className="mb-4 text-center font-sans text-[11px] font-medium uppercase tracking-[0.22em]"
         style={{ color: palette.accent }}
       >
         {labels.oneTapBlessingTitle}
       </p>
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-2 gap-3">
         {items.map((item) => {
           const active = tapped === item.key;
           return (
@@ -211,18 +211,18 @@ export function StoryTimeline({
   if (!milestones || milestones.length === 0) return null;
   const labels = dict ?? getDictionary('en');
   return (
-    <section className="relative z-10 pb-10">
+    <section className="relative z-10 py-10">
       <h2
-        className="mb-4 px-5 text-center font-sans text-[11px] font-medium uppercase tracking-[0.24em]"
+        className="mb-5 px-6 text-center font-sans text-[11px] font-medium uppercase tracking-[0.24em]"
         style={{ color: palette.accent }}
       >
         {labels.ourStory}
       </h2>
-      <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2">
+      <div className="flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-6 pb-2">
         {milestones.map((m, idx) => (
           <div
             key={`${m.title}-${idx}`}
-            className="w-[268px] shrink-0 snap-center rounded-2xl border p-5 text-start"
+            className="w-[268px] shrink-0 snap-center rounded-2xl border p-6 text-start"
             style={{
               backgroundColor: palette.surfaceAlt,
               borderColor: palette.accentSoft,
@@ -266,9 +266,9 @@ export function TravelConciergeCard({
   const wa = concierge.hostWhatsapp ? concierge.hostWhatsapp.replace(/\D/g, '') : '';
 
   return (
-    <section className="relative z-10 px-5 pb-10">
+    <section className="relative z-10 px-6 py-10">
       <div
-        className="rounded-2xl border p-5 text-start"
+        className="rounded-2xl border p-6 text-start"
         style={{ backgroundColor: palette.surfaceAlt, borderColor: palette.accentSoft }}
       >
         <h2

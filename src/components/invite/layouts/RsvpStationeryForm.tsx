@@ -1,7 +1,6 @@
 'use client';
 
-import { CheckCircle2 } from 'lucide-react';
-import { ZariSelect } from '@/components/ui/ZariSelect';
+import { CheckCircle2, Minus, Plus } from 'lucide-react';
 import type { ThemePalette } from '@/lib/themes/registry';
 import type { Dictionary } from '@/lib/i18n';
 import type { RsvpController } from './types';
@@ -93,7 +92,7 @@ export function RsvpStationeryForm({
           <p className="font-serif text-xl">{rsvp.feedback.msg}</p>
         </div>
       ) : (
-        <form onSubmit={rsvp.onSubmit} className="flex flex-col gap-5 font-sans text-xs">
+        <form onSubmit={rsvp.onSubmit} className="flex flex-col gap-6 font-sans text-xs">
           <input
             type="text"
             name="website"
@@ -153,20 +152,86 @@ export function RsvpStationeryForm({
 
           {rsvp.attending && (
             <>
-              <div className="flex flex-col gap-1 text-start">
+              <div className="flex flex-col gap-2.5 text-start">
                 <span className="text-[10px] uppercase tracking-[0.2em]" style={{ color: palette.inkMuted }}>
                   {dict.guestCount} *
                 </span>
-                <ZariSelect
-                  value={String(rsvp.guestCount)}
-                  onChange={(v) => rsvp.setGuestCount(Number(v))}
-                  tone={palette.isDarkCard ? 'dark' : 'light'}
-                  ariaLabel={dict.guestCount}
-                  options={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => ({
-                    value: String(n),
-                    label: String(n),
-                  }))}
-                />
+                <div
+                  role="radiogroup"
+                  aria-label={dict.guestCount}
+                  className="grid grid-cols-5 gap-2"
+                >
+                  {[
+                    { value: 1, label: dict.rsvpAlone || 'Alone' },
+                    { value: 2, label: '+1' },
+                    { value: 3, label: '+2' },
+                    { value: 4, label: '+3' },
+                    { value: 5, label: '5+' },
+                  ].map((opt) => {
+                    const isFivePlus = opt.value === 5;
+                    const active = isFivePlus
+                      ? rsvp.guestCount >= 5
+                      : rsvp.guestCount === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() =>
+                          rsvp.setGuestCount(
+                            isFivePlus ? Math.max(5, rsvp.guestCount) : opt.value
+                          )
+                        }
+                        className="flex min-h-[44px] touch-manipulation items-center justify-center rounded-full border px-1.5 text-[11px] font-semibold tracking-[0.04em] transition-colors focus:outline-none focus-visible:ring-2"
+                        style={{
+                          backgroundColor: active ? palette.accent : 'transparent',
+                          borderColor: active ? palette.accent : palette.accentSoft,
+                          color: active
+                            ? palette.isDarkCard
+                              ? '#0B0B0C'
+                              : '#FAF6F0'
+                            : palette.ink,
+                        }}
+                      >
+                        <span className="whitespace-nowrap">{opt.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {rsvp.guestCount >= 5 && (
+                  <div
+                    className="mt-1 inline-flex items-center self-start rounded-full border"
+                    style={{ borderColor: palette.accentSoft }}
+                  >
+                    <button
+                      type="button"
+                      aria-label="Decrease guests"
+                      onClick={() => rsvp.setGuestCount(Math.max(5, rsvp.guestCount - 1))}
+                      disabled={rsvp.guestCount <= 5}
+                      className="flex h-11 w-11 touch-manipulation items-center justify-center rounded-s-full transition-opacity disabled:opacity-35"
+                      style={{ color: palette.ink }}
+                    >
+                      <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                    <span
+                      className="min-w-[2.5rem] text-center text-sm font-semibold tabular-nums"
+                      style={{ color: palette.accent }}
+                    >
+                      {rsvp.guestCount}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Increase guests"
+                      onClick={() => rsvp.setGuestCount(Math.min(10, rsvp.guestCount + 1))}
+                      disabled={rsvp.guestCount >= 10}
+                      className="flex h-11 w-11 touch-manipulation items-center justify-center rounded-e-full transition-opacity disabled:opacity-35"
+                      style={{ color: palette.ink }}
+                    >
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
               </div>
 
               <label className="flex flex-col gap-1 text-start">

@@ -214,11 +214,12 @@ export function ScrollStory({
         }
         try {
           confetti({
-            particleCount: 42,
-            spread: 60,
+            particleCount: 28,
+            spread: 52,
             origin: { y: 0.72 },
             colors: theme.confettiColors,
             disableForReducedMotion: true,
+            scalar: 0.85,
           });
         } catch {
           // Ignore confetti errors
@@ -368,7 +369,7 @@ export function ScrollStory({
       style={{ backgroundColor: palette.backdrop }}
     >
       <article
-        className="relative mx-auto min-h-[100dvh] w-full max-w-[430px] overflow-x-clip pb-28 shadow-2xl"
+        className="relative mx-auto min-h-[100dvh] w-full max-w-[430px] overflow-x-clip pb-32 shadow-2xl"
         style={{
           backgroundColor: palette.surface,
           color: palette.ink,
@@ -526,7 +527,7 @@ export function ScrollStory({
           <section
             dir="ltr"
             data-inline-demo-cta="true"
-            className="relative z-10 mx-5 mt-4 rounded-2xl border p-6 text-center"
+            className="relative z-10 mx-6 mb-4 mt-10 rounded-2xl border p-7 text-center"
             style={{ borderColor: palette.accentSoft, backgroundColor: palette.surfaceAlt }}
           >
             <Sparkles className="mx-auto h-5 w-5" style={{ color: palette.accent }} aria-hidden="true" />
