@@ -51,7 +51,7 @@ import { getDictionary, SUPPORTED_LOCALES, type LocaleCode } from '@/lib/i18n';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { getPlanCapabilities } from '@/lib/config/planFeatures';
 import { TIER_RANK } from '@/lib/config/pricingPlans';
-import { getTodayInTimezone, isEventDatePast } from '@/lib/utils/eventDate';
+import { formatDisplayTimezone, formatPrettyEventDate, getTodayInTimezone, isEventDatePast } from '@/lib/utils/eventDate';
 import { compressImageToWebP } from '@/lib/media/compressImage';
 import { DEFAULT_APP_SETTINGS, getAppSettings } from '@/lib/config/defaultSettings';
 import { formatCurrencyPrice } from '@/lib/payments/upi';
@@ -1814,7 +1814,7 @@ function CreatorWizardInner() {
       </p>
       {subEvents[0]?.venueName && (
         <p className="font-sans text-[10px] uppercase tracking-[0.14em]" style={{ color: activeTheme.palette.accent }}>
-          {subEvents[0].dateIso} · {subEvents[0].venueName}
+          {formatPrettyEventDate(subEvents[0].dateIso)} · {subEvents[0].venueName}
         </p>
       )}
       </div>
@@ -1987,7 +1987,7 @@ function CreatorWizardInner() {
         </div>
 
         {/* Step Indicator */}
-        <div className="mb-6 grid grid-cols-4 gap-2">
+        <div className="mb-6 grid grid-cols-4 gap-1.5 sm:gap-2">
           {['Style', 'Details', 'Extras', 'Publish'].map((lbl, idx) => {
             const n = idx + 1;
             const active = step === n;
@@ -1997,11 +1997,11 @@ function CreatorWizardInner() {
                 key={lbl}
                 type="button"
                 onClick={() => setStep(n)}
-                className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border text-[10px] font-medium uppercase tracking-[0.14em] ${
+                className={`flex min-h-[42px] items-center justify-center gap-1 whitespace-nowrap rounded-full border px-1 text-[9.5px] font-medium uppercase tracking-[0.06em] sm:gap-1.5 sm:px-2 sm:text-[10px] sm:tracking-[0.14em] ${
                   active ? 'zari-btn-primary' : 'zari-btn-secondary'
                 }`}
               >
-                {done && <Check className="h-3.5 w-3.5" />}
+                {done && <Check className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />}
                 <span>
                   {n}. {lbl}
                 </span>
@@ -3092,7 +3092,7 @@ function CreatorWizardInner() {
                         const raw = e.target.value.replace(/[^#A-Za-z0-9_]/g, '').slice(0, 14);
                         setWeddingHashtag(raw && !raw.startsWith('#') ? `#${raw}`.slice(0, 14) : raw);
                       }}
-                      placeholder="#Shaya"
+                      placeholder="#MeeraWedsArjun"
                       className="min-h-[40px] rounded-lg border bg-transparent px-3 text-sm focus:border-[#C8A24A] focus:outline-none"
                       style={{ borderColor: 'var(--border-subtle)' }}
                     />
@@ -3354,17 +3354,17 @@ function CreatorWizardInner() {
                   </div>
 
                   <div className="grid grid-cols-3 gap-2 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
-                    <div>
+                    <div className="min-w-0">
                       <span className="block text-[9px] uppercase tracking-[0.14em]" style={{ color: 'var(--accent-gold)' }}>Ritual</span>
-                      <span className="line-clamp-1">{OPENINGS.find((o) => o.id === openingStyle)?.label ?? openingStyle}</span>
+                      <span className="block break-words leading-snug">{OPENINGS.find((o) => o.id === openingStyle)?.label ?? openingStyle}</span>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <span className="block text-[9px] uppercase tracking-[0.14em]" style={{ color: 'var(--accent-gold)' }}>Events</span>
-                      <span>{subEvents.length} function{subEvents.length > 1 ? 's' : ''}</span>
+                      <span className="block leading-snug">{subEvents.length} function{subEvents.length > 1 ? 's' : ''}</span>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <span className="block text-[9px] uppercase tracking-[0.14em]" style={{ color: 'var(--accent-gold)' }}>Header</span>
-                      <span className="line-clamp-1">{SACRED_LABELS[sacredHeader]}</span>
+                      <span className="block break-words leading-snug">{SACRED_LABELS[sacredHeader]}</span>
                     </div>
                   </div>
                 </div>
@@ -3405,7 +3405,7 @@ function CreatorWizardInner() {
                             : 'var(--border-subtle)',
                     }}
                   >
-                    <span className="pe-1 text-xs" style={{ color: 'var(--text-secondary)' }}>{displayHost}/i/</span>
+                    <span className="shrink-0 text-xs" style={{ color: 'var(--text-secondary)' }}>{displayHost}/i/</span>
                     <input
                       type="text"
                       data-field="slug"
@@ -3542,14 +3542,14 @@ function CreatorWizardInner() {
                       : editingPublished
                         ? t('saveChangesLabel')
                         : isPaidTheme
-                          ? 'Proceed to Payment & Publish'
+                          ? `Proceed to Payment & Publish (${tierPriceLabel})`
                           : 'Publish Free Invite'}
                   </ShimmerButton>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setStep((s) => Math.max(1, s - 1))}
-                      className="zari-btn-secondary inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full border px-4 text-xs font-medium uppercase tracking-[0.14em]"
+                      className="zari-btn-secondary inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-full border px-3 text-xs font-medium uppercase tracking-[0.14em]"
                     >
                       <ArrowLeft className="h-4 w-4" /> Back
                     </button>
@@ -3557,9 +3557,18 @@ function CreatorWizardInner() {
                       type="button"
                       disabled={savingDraft || publishing}
                       onClick={() => void handleSaveDraft()}
-                      className="zari-btn-secondary inline-flex min-h-[42px] items-center justify-center rounded-full border px-4 text-xs font-medium uppercase tracking-[0.14em] disabled:opacity-50"
+                      className="zari-btn-secondary inline-flex min-h-[42px] flex-1 items-center justify-center rounded-full border px-3 text-xs font-medium uppercase tracking-[0.14em] disabled:opacity-50"
                     >
                       {savingDraft ? 'Saving...' : 'Save Draft'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={openLivePreview}
+                      aria-label="Preview invitation"
+                      title="Preview invitation"
+                      className="inline-flex h-[42px] w-[42px] shrink-0 touch-manipulation items-center justify-center rounded-full border border-[#C8A24A]/80 bg-[#3B0D19] text-[#F2D88F] transition-colors hover:border-[#F2D88F] active:scale-95 lg:hidden"
+                    >
+                      <Play className="h-4 w-4 fill-current pl-0.5" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -3575,12 +3584,23 @@ function CreatorWizardInner() {
                     <ArrowLeft className="h-4 w-4" /> Back
                   </button>
 
-                  <ShimmerButton
-                    type="button"
-                    onClick={() => goToStep(step + 1)}
-                  >
-                    Next <ArrowRight className="h-4 w-4" />
-                  </ShimmerButton>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={openLivePreview}
+                      aria-label="Preview invitation"
+                      title="Preview invitation"
+                      className="inline-flex h-[44px] w-[44px] shrink-0 touch-manipulation items-center justify-center rounded-full border border-[#C8A24A]/80 bg-[#3B0D19] text-[#F2D88F] transition-colors hover:border-[#F2D88F] active:scale-95 lg:hidden"
+                    >
+                      <Play className="h-4 w-4 fill-current pl-0.5" aria-hidden="true" />
+                    </button>
+                    <ShimmerButton
+                      type="button"
+                      onClick={() => goToStep(step + 1)}
+                    >
+                      Next <ArrowRight className="h-4 w-4" />
+                    </ShimmerButton>
+                  </div>
                 </div>
               )}
             </div>
@@ -3606,22 +3626,7 @@ function CreatorWizardInner() {
         </div>
       </div>
 
-      {/* CR-58: Compact circular floating Play Preview button in thumb zone (above sticky Back/Next bar) */}
-      {!previewModalOpen && (
-        <button
-          type="button"
-          onClick={openLivePreview}
-          aria-label="Preview invitation"
-          title="Preview invitation"
-          className={`fixed right-4 z-30 flex h-12 w-12 touch-manipulation items-center justify-center rounded-full border border-[#C8A24A]/80 bg-[#3B0D19]/95 text-[#F2D88F] shadow-[0_10px_28px_rgba(0,0,0,0.48)] backdrop-blur-md transition-all hover:border-[#F2D88F] active:scale-95 lg:hidden ${
-            step === 4
-              ? 'bottom-[calc(8.6rem+env(safe-area-inset-bottom))]'
-              : 'bottom-[calc(5.15rem+env(safe-area-inset-bottom))]'
-          }`}
-        >
-          <Play className="h-5 w-5 fill-current pl-0.5" aria-hidden="true" />
-        </button>
-      )}
+      {/* Preview button docked inside sticky bottom bar so it never overlaps form controls (BUG-39) */}
 
       {authToast && (
         <div
@@ -3690,11 +3695,37 @@ function CreatorWizardInner() {
         </div>
       )}
 
-      {/* CR-70: Opt-In Split-Screen Live Edit Studio (shares 100% of draft state) */}
+      {/* CR-70/CR-71: Opt-In Split-Screen Live Edit Studio (shares 100% of draft state) */}
       {liveEditMode && (
         <LiveEditStudio
           activeTheme={activeTheme}
           previewInvitation={previewInvitation}
+          eventCategory={eventCategory}
+          setEventCategory={setEventCategory}
+          eventTypes={EVENT_TYPES}
+          aestheticChips={AESTHETIC_CHIPS}
+          matchAesthetic={(theme, chipId) => matchCreateAesthetic(theme, chipId as CreateAestheticId)}
+          themeVisibility={themeVisibility}
+          timezone={timezone}
+          setTimezone={(tz) => setTimezoneOverride(tz)}
+          timezoneOptions={Array.from(new Set([formatDisplayTimezone(detectedTimezone), ...COMMON_TIMEZONES]))}
+          galleryUrls={galleryUrls}
+          uploading={uploading}
+          uploadMsg={uploadMsg}
+          onPhotoUpload={(file) => void handlePhotoUpload(file)}
+          maxPhotos={tierLimits.maxPhotos}
+          effectiveTier={effectiveTier}
+          postEventMode={postEventMode}
+          setPostEventMode={setPostEventMode}
+          postEventTitle={postEventTitle}
+          setPostEventTitle={setPostEventTitle}
+          postEventNote={postEventNote}
+          setPostEventNote={setPostEventNote}
+          postEventAlbumUrl={postEventAlbumUrl}
+          setPostEventAlbumUrl={setPostEventAlbumUrl}
+          confirmed={confirmed}
+          setConfirmed={setConfirmed}
+          displayHost={displayHost}
           openingStyle={openingStyle}
           setOpeningStyle={setOpeningStyle}
           openingDurationMs={openingDurationMs}
@@ -3843,6 +3874,7 @@ function CreatorWizardInner() {
             onToggleSound={() => setPreviewSound((p) => !p)}
             isOpen={previewStageOpen}
             isDemo
+            hideDemoCta
           />
 
           <RoyalTouchSparkles

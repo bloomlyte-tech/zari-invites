@@ -17,6 +17,7 @@ import {
 import { VoiceWelcomePlayer } from '@/components/invitation/VoiceWelcomePlayer';
 import { BotanicalHairlineDivider, VerifiedVerseHeader } from './EditorialPrimitives';
 import { RsvpStationeryForm } from './RsvpStationeryForm';
+import { formatEventClock } from '@/lib/utils/eventDate';
 import type { InnerLayoutProps } from './types';
 
 /**
@@ -137,7 +138,7 @@ export function OrderOfServiceLayout(props: InnerLayoutProps) {
             <div key={ev.id} className="grid grid-cols-12 gap-3 py-6 first:pt-0">
               <div className="col-span-4 flex flex-col gap-1 text-start">
                 <span className="font-serif text-xl font-medium tabular-nums" style={{ color: palette.accent }}>
-                  {ev.startTime}
+                  {formatEventClock(ev.startTime)}
                 </span>
                 <span className="font-sans text-[9px] uppercase tracking-[0.14em]" style={{ color: palette.inkMuted }}>
                   {props.formatDate(ev.dateIso)}

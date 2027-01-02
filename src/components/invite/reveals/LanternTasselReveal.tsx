@@ -132,7 +132,14 @@ export function LanternTasselReveal({
             )}
           </>
         ) : (
-          <p className="font-sans text-[10px] font-medium uppercase tracking-[0.18em]" style={{ color: palette.accent }}>
+          <p
+            className="rounded-full border px-3 py-1 font-sans text-[10px] font-semibold uppercase tracking-[0.16em]"
+            style={{
+              color: palette.ink,
+              borderColor: palette.accentSoft,
+              backgroundColor: palette.surface,
+            }}
+          >
             {dict.pullToReveal}
           </p>
         )}

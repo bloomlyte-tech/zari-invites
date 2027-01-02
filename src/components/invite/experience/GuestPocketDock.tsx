@@ -33,7 +33,7 @@ export function SkipOpeningPill({ onSkip, label = 'Skip opening' }: SkipOpeningP
         e.stopPropagation();
         onSkip();
       }}
-      className="fixed bottom-5 right-4 z-50 inline-flex min-h-[36px] touch-manipulation items-center border-0 bg-transparent px-2 font-sans text-[10px] font-medium uppercase tracking-[0.22em] text-amber-100 opacity-45 shadow-none transition-opacity [text-shadow:0_1px_8px_rgba(0,0,0,0.9)] hover:opacity-80"
+      className="fixed bottom-5 right-4 z-50 inline-flex min-h-[36px] touch-manipulation items-center rounded-full border border-[#F2D88F]/35 bg-[#0B0B0C]/72 px-3 font-sans text-[10px] font-semibold uppercase tracking-[0.2em] text-[#FAF6F0] opacity-90 shadow-lg backdrop-blur-sm transition-opacity hover:opacity-100"
     >
       {label}
     </button>

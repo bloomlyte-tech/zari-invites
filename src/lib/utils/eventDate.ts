@@ -94,6 +94,31 @@ export function formatEventClock(hhmm?: string): string {
   return `${h12}:${m} ${suffix}`;
 }
 
+/** Normalizes legacy IANA alias `Asia/Calcutta` → `Asia/Kolkata` for UI display. */
+export function formatDisplayTimezone(tz?: string): string {
+  const clean = (tz ?? '').trim() || 'Asia/Kolkata';
+  return clean === 'Asia/Calcutta' ? 'Asia/Kolkata' : clean;
+}
+
+/** Formats YYYY-MM-DD into a human-friendly UTC-safe date (e.g. "Sun, Feb 14, 2027"). */
+export function formatPrettyEventDate(dateIso?: string): string {
+  const raw = (dateIso ?? '').trim().slice(0, 10);
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+  if (!match) return raw;
+  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12, 0, 0));
+  try {
+    return new Intl.DateTimeFormat('en-US', {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(date);
+  } catch {
+    return raw;
+  }
+}
+
 export function parseEventMinutes(hhmm?: string): number {
   const match = /^(\d{1,2}):(\d{2})/.exec((hhmm ?? '').trim());
   if (!match) return 12 * 60;

@@ -8,7 +8,7 @@ import confetti from 'canvas-confetti';
 import { ArrowLeft, MessageCircle, RotateCcw, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import { ScratchDateCard } from './ScratchDateCard';
 import { buildGoogleCalendarUrl, downloadIcsFile } from '@/lib/calendar';
-import { classifyEventPhase, getEventTimestampMs } from '@/lib/utils/eventDate';
+import { classifyEventPhase, formatEventClock, getEventTimestampMs } from '@/lib/utils/eventDate';
 import { TopJumpChip } from './TopJumpChip';
 import type { Invitation, SubEvent, WishRecipient } from '@/types/invitation';
 import type { ThemeConfig } from '@/lib/themes/registry';
@@ -52,6 +52,8 @@ interface ScrollStoryProps {
   isDemo?: boolean;
   isOpen?: boolean;
   crackersTrigger?: number;
+  hideChrome?: boolean;
+  hideDemoCta?: boolean;
 }
 
 function getTargetTimestamp(ev: SubEvent, timeZone: string): number {
@@ -93,6 +95,8 @@ export function ScrollStory({
   isDemo = false,
   isOpen = true,
   crackersTrigger = 0,
+  hideChrome = false,
+  hideDemoCta = false,
 }: ScrollStoryProps) {
   const { palette } = theme;
   const dict = getDictionary(locale);
@@ -271,7 +275,7 @@ export function ScrollStory({
         {hasScratchCard && primaryEvent && (
           <ScratchDateCard
             formattedDate={formatEventDate(primaryEvent.dateIso, locale)}
-            startTime={primaryEvent.startTime}
+            startTime={formatEventClock(primaryEvent.startTime)}
             palette={palette}
             titleLabel={dict.scratchDateTitle}
             hintLabel={dict.scratchDateHint}
@@ -306,7 +310,7 @@ export function ScrollStory({
             kind={showcaseConfig.dateReveal}
             dateIso={primaryEvent.dateIso}
             formattedDate={formatEventDate(primaryEvent.dateIso, locale)}
-            startTime={primaryEvent.startTime}
+            startTime={formatEventClock(primaryEvent.startTime)}
             palette={palette}
             dict={dict}
             prefersReduced={prefersReduced}
@@ -412,7 +416,8 @@ export function ScrollStory({
           />
         )}
 
-        {/* SINGLE Unified Inner Navigation Bar — Back, Replay, Mute, JUMP TO ▾, Language (BUG-21 #4) */}
+        {/* SINGLE Unified Inner Navigation Bar — hidden when embedded inside Live Edit preview */}
+        {!hideChrome && (
         <header
           dir="ltr"
           className="sticky top-0 z-30 grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 px-3 py-2.5 backdrop-blur-sm"
@@ -467,6 +472,7 @@ export function ScrollStory({
             />
           </div>
         </header>
+        )}
 
         {/* Opt-in Composable Asset Library Layers (CR-15 / US-11) */}
         <ComposableLayers layers={theme.experience.layers} />
@@ -592,7 +598,7 @@ export function ScrollStory({
           )}
 
         {/* Closing Demo Conversion Card (CR-37A / BUG-22 #2 target for IntersectionObserver) */}
-        {isDemo && (
+        {isDemo && !hideDemoCta && (
           <section
             dir="ltr"
             data-inline-demo-cta="true"

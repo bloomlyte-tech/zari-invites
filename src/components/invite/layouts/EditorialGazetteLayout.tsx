@@ -17,6 +17,7 @@ import {
 import { VoiceWelcomePlayer } from '@/components/invitation/VoiceWelcomePlayer';
 import { GoldDiamondDivider, VerifiedVerseHeader } from './EditorialPrimitives';
 import { RsvpStationeryForm } from './RsvpStationeryForm';
+import { formatEventClock } from '@/lib/utils/eventDate';
 import type { InnerLayoutProps } from './types';
 
 /**
@@ -140,7 +141,7 @@ export function EditorialGazetteLayout(props: InnerLayoutProps) {
                   0{idx + 1}
                 </span>
                 <p className="mt-1 font-sans text-[10px] uppercase tracking-[0.12em]" style={{ color: palette.inkMuted }}>
-                  {ev.startTime}
+                  {formatEventClock(ev.startTime)}
                 </p>
               </div>
               <div className="col-span-9 flex flex-col gap-1.5 text-start">

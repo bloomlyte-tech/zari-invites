@@ -6,6 +6,7 @@ import type { SubEvent } from '@/types/invitation';
 import type { ThemePalette } from '@/lib/themes/registry';
 import type { Dictionary } from '@/lib/i18n';
 import { AddToCalendarButton } from '@/components/invite/AddToCalendarButton';
+import { formatEventClock } from '@/lib/utils/eventDate';
 
 interface TintCarouselEventsProps {
   subEvents: SubEvent[];
@@ -92,7 +93,7 @@ export function TintCarouselEvents({
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-sans text-[10px] font-medium uppercase tracking-[0.16em]" style={{ color: palette.accent }}>
-                    {ev.startTime} · {formatDate(ev.dateIso)}
+                    {formatEventClock(ev.startTime)} · {formatDate(ev.dateIso)}
                   </span>
                   <div className="flex items-center gap-1" aria-hidden="true">
                     {(ev.dressCodeColors?.slice(0, 3) ?? [swatch]).map((c) => (

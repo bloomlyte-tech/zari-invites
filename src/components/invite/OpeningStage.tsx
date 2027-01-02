@@ -1582,7 +1582,7 @@ export function OpeningStage({
               aria-hidden="true"
               animate={animating ? { opacity: 0 } : undefined}
               transition={{ duration: 0.2, ease: 'easeOut' }}
-              className={`pointer-events-none fixed bottom-12 left-1/2 z-40 inline-flex -translate-x-1/2 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#F2D88F]/45 bg-[#0B0B0C]/78 px-4 py-1.5 font-sans text-[10px] font-semibold uppercase tracking-[0.18em] text-[#FAF6F0] shadow-xl backdrop-blur-md ${
+              className={`pointer-events-none fixed bottom-12 left-1/2 z-40 inline-flex -translate-x-1/2 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[#F2D88F]/65 bg-[#0B0B0C]/88 px-4 py-1.5 font-sans text-[10px] font-semibold uppercase tracking-[0.18em] text-[#FAF6F0] shadow-xl backdrop-blur-md ${
                 !animating ? 'zari-whisper-hint' : ''
               }`}
             >

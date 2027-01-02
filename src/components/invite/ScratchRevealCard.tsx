@@ -116,17 +116,6 @@ export function ScratchRevealCard({
           />
         )}
       </div>
-
-      {!revealed && (
-        <button
-          type="button"
-          onClick={() => setRevealed(true)}
-          className="min-h-[44px] touch-manipulation text-[10px] uppercase tracking-[0.18em] underline opacity-70 hover:opacity-100"
-          style={{ color: ink }}
-        >
-          {dict.scratchToReveal}
-        </button>
-      )}
     </div>
   );
 }

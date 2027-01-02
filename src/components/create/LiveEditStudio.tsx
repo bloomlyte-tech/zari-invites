@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import type { User } from 'firebase/auth';
 import {
   ArrowLeft,
@@ -13,6 +14,7 @@ import {
   Save,
   Sparkles,
   Trash2,
+  Upload,
   X,
 } from 'lucide-react';
 import {
@@ -20,6 +22,8 @@ import {
   type Invitation,
   type OpeningDurationMs,
   type OpeningStyle,
+  type PlanTier,
+  type PostEventMode,
   type ReligionCategory,
   type SacredHeader,
   type SubEvent,
@@ -27,6 +31,8 @@ import {
 import type { ThemeConfig } from '@/lib/themes/registry';
 import { THEME_REGISTRY } from '@/lib/themes/registry';
 import { getPlanCapabilities } from '@/lib/config/planFeatures';
+import { TIER_RANK } from '@/lib/config/pricingPlans';
+import { formatDisplayTimezone } from '@/lib/utils/eventDate';
 import { getDictionary, SUPPORTED_LOCALES, type LocaleCode } from '@/lib/i18n';
 import { useLanguage } from '@/components/providers/LanguageProvider';
 import { ScrollStory } from '@/components/invite/ScrollStory';
@@ -49,11 +55,37 @@ import {
   type ExtractedInviteData,
 } from '@/components/create/AiAssistPanel';
 
-export type LiveEditTab = 'style' | 'names' | 'events' | 'ritual' | 'extras' | 'publish';
+export type LiveEditTab = 'style' | 'names' | 'events' | 'extras' | 'publish';
 
 export interface LiveEditStudioProps {
   activeTheme: ThemeConfig;
   previewInvitation: Invitation;
+  eventCategory: string;
+  setEventCategory: (v: string) => void;
+  eventTypes: string[];
+  aestheticChips: ReadonlyArray<{ id: string; label: string }>;
+  matchAesthetic: (theme: ThemeConfig, chipId: string) => boolean;
+  themeVisibility: Record<string, boolean>;
+  timezone: string;
+  setTimezone: (v: string) => void;
+  timezoneOptions: string[];
+  galleryUrls: string[];
+  uploading: boolean;
+  uploadMsg: string;
+  onPhotoUpload: (file: File | undefined) => void;
+  maxPhotos: number;
+  effectiveTier: PlanTier;
+  postEventMode: PostEventMode;
+  setPostEventMode: (v: PostEventMode) => void;
+  postEventTitle: string;
+  setPostEventTitle: (v: string) => void;
+  postEventNote: string;
+  setPostEventNote: (v: string) => void;
+  postEventAlbumUrl: string;
+  setPostEventAlbumUrl: (v: string) => void;
+  confirmed: boolean;
+  setConfirmed: (v: boolean) => void;
+  displayHost: string;
   openingStyle: OpeningStyle;
   setOpeningStyle: (v: OpeningStyle) => void;
   openingDurationMs: OpeningDurationMs;
@@ -161,6 +193,7 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
   const [keyboardFocused, setKeyboardFocused] = useState(false);
   const [autoFillDrawer, setAutoFillDrawer] = useState<'scan' | 'json' | null>(null);
   const [showThemePicker, setShowThemePicker] = useState(false);
+  const [themeFilter, setThemeFilter] = useState('all');
   const [previewSound, setPreviewSound] = useState(false);
 
   const previewScrollRef = useRef<HTMLDivElement | null>(null);
@@ -213,7 +246,6 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
     { id: 'style', label: t('liveTabStyle') },
     { id: 'names', label: t('liveTabNames') },
     { id: 'events', label: t('liveTabEvents') },
-    { id: 'ritual', label: t('liveTabRitual') },
     { id: 'extras', label: t('liveTabExtras') },
     { id: 'publish', label: t('liveTabPublish') },
   ];
@@ -233,20 +265,38 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
   const nextTabMap: Record<LiveEditTab, LiveEditTab> = {
     style: 'names',
     names: 'events',
-    events: 'ritual',
-    ritual: 'extras',
+    events: 'extras',
     extras: 'publish',
     publish: 'publish',
   };
 
   const namesValid = Boolean(props.brideName.trim() && (props.isNonWedding || props.groomName.trim()));
-  const eventValid = Boolean(props.subEvents[0]?.title?.trim() && props.subEvents[0]?.venueName?.trim());
-  const waValid =
-    !props.whatsappGroupUrl.trim() ||
-    /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_-]+(\?.*)?$/.test(props.whatsappGroupUrl.trim());
+  const primaryEvent = props.subEvents[0];
+  const eventValid = Boolean(
+    primaryEvent?.title?.trim() &&
+      primaryEvent?.dateIso?.trim() &&
+      primaryEvent?.venueName?.trim() &&
+      primaryEvent?.address?.trim()
+  );
+  const waTrimmed = props.whatsappGroupUrl.trim();
+  const waStatus: 'empty' | 'valid' | 'invalid' = !waTrimmed
+    ? 'empty'
+    : /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9_-]+(\?.*)?$/.test(waTrimmed)
+      ? 'valid'
+      : 'invalid';
+  const waValid = waStatus !== 'invalid';
   const slugValid =
     props.editingPublished ||
-    (props.slugCheckState !== 'taken' && props.slugCheckState !== 'invalid');
+    props.slugCheckState === 'available' ||
+    props.slugCheckState === 'owned';
+  const allReady = namesValid && eventValid && slugValid && waValid && props.confirmed;
+  const matchingThemes = THEME_REGISTRY.filter(
+    (th) => props.themeVisibility[th.id] !== false && props.matchAesthetic(th, themeFilter)
+  );
+  const activeRitualLabel =
+    props.openingStyle === 'golden-cord-pull'
+      ? t('openingGoldenCordPull')
+      : props.openings.find((op) => op.id === props.openingStyle)?.label ?? props.openingStyle;
 
   return (
     <div
@@ -262,8 +312,13 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
         }`}
         style={{ borderColor: 'var(--portal-border)', backgroundColor: props.activeTheme.palette.backdrop }}
       >
-        {/* Compact Top Mode Switch Bar + Preview Controls */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-3 py-2">
+        {/* Compact Top Mode Switch Bar + Preview Controls (soft scrim keeps text legible below) */}
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-3 py-2"
+          style={{
+            background: 'linear-gradient(180deg, rgba(11,11,12,0.58) 0%, rgba(11,11,12,0) 100%)',
+          }}
+        >
           <button
             type="button"
             onClick={props.onSwitchToClassic}
@@ -331,7 +386,7 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
         {/* Full Live Scrollable Invitation Preview (always mounted on lg+, visible when not collapsed on mobile) */}
         <div
           ref={previewScrollRef}
-          className={`h-full w-full overflow-y-auto overflow-x-clip overscroll-contain pt-10 lg:block lg:pt-12 ${
+          className={`h-full w-full overflow-y-auto overflow-x-clip overscroll-contain pt-14 lg:block lg:pt-14 ${
             keyboardFocused ? 'hidden lg:block' : 'block'
           }`}
         >
@@ -347,6 +402,8 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
               onToggleSound={() => setPreviewSound((p) => !p)}
               isOpen
               isDemo
+              hideChrome
+              hideDemoCta
             />
           </div>
         </div>
@@ -359,11 +416,11 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
         onFocusCapture={handleEditorFocusCapture}
         onBlurCapture={handleEditorBlurCapture}
       >
-        {/* Single-row scrollable tab bar */}
+        {/* Single-row 5-tab bar — fits cleanly on 360px–390px without scrolling */}
         <div
           role="tablist"
           aria-label={t('liveEditMode')}
-          className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="grid shrink-0 grid-cols-5 gap-1 border-b px-2 py-2"
           style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--bg-surface)' }}
         >
           {tabs.map((tab) => {
@@ -375,7 +432,7 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveTab(tab.id)}
-                className="min-h-[36px] shrink-0 touch-manipulation rounded-full border px-3.5 text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors"
+                className="flex min-h-[36px] w-full touch-manipulation items-center justify-center whitespace-nowrap rounded-full border px-1 text-[9.5px] font-semibold uppercase tracking-[0.06em] transition-colors sm:text-[10px] sm:tracking-[0.1em]"
                 style={
                   active
                     ? { backgroundColor: '#C8A24A', borderColor: '#C8A24A', color: '#0B0B0C' }
@@ -419,32 +476,155 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
               </div>
 
               {showThemePicker && (
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {THEME_REGISTRY.map((th) => {
-                    const active = th.id === props.activeTheme.id;
+                <div className="flex flex-col gap-2.5">
+                  <div className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    {props.aestheticChips.map((chip) => {
+                      const active = themeFilter === chip.id;
+                      return (
+                        <button
+                          key={chip.id}
+                          type="button"
+                          onClick={() => setThemeFilter(chip.id)}
+                          className="min-h-[32px] shrink-0 rounded-full border px-3 text-[10px] font-medium uppercase tracking-[0.1em] transition-colors"
+                          style={{
+                            borderColor: active ? '#C8A24A' : 'var(--portal-border)',
+                            backgroundColor: active ? '#C8A24A' : 'var(--bg-elevated)',
+                            color: active ? '#0B0B0C' : 'var(--text-primary)',
+                          }}
+                        >
+                          {chip.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {matchingThemes.map((th) => {
+                      const active = th.id === props.activeTheme.id;
+                      return (
+                        <button
+                          key={th.id}
+                          type="button"
+                          onClick={() => {
+                            props.onSelectTheme(th.id);
+                            setShowThemePicker(false);
+                          }}
+                          className="flex flex-col overflow-hidden rounded-xl border text-start transition-colors"
+                          style={{
+                            borderColor: active ? '#C8A24A' : 'var(--portal-border)',
+                            backgroundColor: 'var(--bg-surface)',
+                          }}
+                        >
+                          <div className="relative aspect-[4/3] w-full overflow-hidden">
+                            <TemplateCardPreview theme={th} compact />
+                          </div>
+                          <span className="truncate px-2 py-1.5 font-serif text-xs">{th.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Event Type selector (parity with Classic Step 1) */}
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
+                  Event Type
+                </span>
+                <ZariSelect
+                  value={props.eventCategory}
+                  onChange={props.setEventCategory}
+                  ariaLabel="Event Type"
+                  options={props.eventTypes.map((ev) => ({ value: ev, label: ev }))}
+                />
+              </div>
+
+              {/* Merged Opening Ritual controls (CR-71) */}
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
+                  Opening Ritual
+                </span>
+                <ZariSelect
+                  value={props.openingStyle}
+                  onChange={(v) => props.setOpeningStyle(v as OpeningStyle)}
+                  ariaLabel="Opening Ritual"
+                  options={[
+                    ...props.openings.map((op) => ({
+                      value: op.id,
+                      label: op.id === 'golden-cord-pull' ? t('openingGoldenCordPull') : op.label,
+                      sublabel: op.badge,
+                    })),
+                    ...props.customRituals.map((cr) => ({
+                      value:
+                        cr.baseType === 'doors-split'
+                          ? 'bifold-doors'
+                          : cr.baseType === 'curtain-part'
+                            ? 'velvet-curtains'
+                            : cr.baseType === 'silk-bow-untie'
+                              ? 'latkan-ribbon-untie'
+                              : cr.baseType === 'tassel-pull'
+                                ? 'toran-pull'
+                                : cr.baseType === 'envelope-glow'
+                                  ? 'seam-glow-envelope'
+                                  : 'wax-envelope',
+                      label: `${cr.name} (Custom)`,
+                      sublabel: cr.hintLabel,
+                    })),
+                  ]}
+                />
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
+                  {t('openingDuration')}
+                </span>
+                <div role="radiogroup" aria-label={t('openingDuration')} className="grid grid-cols-4 gap-1.5">
+                  {(
+                    [
+                      { ms: 1500, label: '1.5s', sub: t('durationQuick') },
+                      { ms: 2200, label: '2.2s', sub: t('durationBalanced') },
+                      { ms: 3000, label: '3.0s', sub: t('durationCeremonial') },
+                      { ms: 4000, label: '4.0s', sub: t('durationGrand') },
+                    ] as const
+                  ).map((opt) => {
+                    const active = props.openingDurationMs === opt.ms;
+                    const validPreset = (OPENING_DURATION_PRESETS as readonly number[]).includes(opt.ms);
+                    if (!validPreset) return null;
                     return (
                       <button
-                        key={th.id}
+                        key={opt.ms}
                         type="button"
-                        onClick={() => {
-                          props.onSelectTheme(th.id);
-                          setShowThemePicker(false);
-                        }}
-                        className="flex flex-col overflow-hidden rounded-xl border text-start transition-colors"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => props.setOpeningDurationMs(opt.ms)}
+                        className="flex min-h-[44px] flex-col items-center justify-center rounded-xl border px-1 py-1.5"
                         style={{
+                          backgroundColor: active ? 'rgba(200,162,74,0.16)' : 'transparent',
                           borderColor: active ? '#C8A24A' : 'var(--portal-border)',
-                          backgroundColor: 'var(--bg-surface)',
+                          color: active ? '#C8A24A' : 'var(--portal-ink)',
                         }}
                       >
-                        <div className="relative aspect-[4/3] w-full overflow-hidden">
-                          <TemplateCardPreview theme={th} compact />
-                        </div>
-                        <span className="truncate px-2 py-1.5 font-serif text-xs">{th.name}</span>
+                        <span className="text-xs font-semibold tabular-nums">{opt.label}</span>
+                        <span className="text-[8.5px] uppercase tracking-[0.06em]">{opt.sub}</span>
                       </button>
                     );
                   })}
                 </div>
-              )}
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
+                  Language
+                </span>
+                <ZariSelect
+                  value={props.language}
+                  onChange={(v) => props.setLanguage(v as LocaleCode)}
+                  ariaLabel="Language"
+                  options={SUPPORTED_LOCALES.map((loc) => ({
+                    value: loc.code,
+                    label: `${loc.nativeName} (${loc.dir.toUpperCase()})`,
+                  }))}
+                />
+              </div>
 
               {/* Wax Seal Tint */}
               <div className="flex flex-col gap-2">
@@ -618,8 +798,8 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
                     type="text"
                     value={props.brideName}
                     onChange={(e) => props.setBrideName(e.target.value)}
-                    placeholder={props.isNonWedding ? 'Aarav Sharma' : 'Meera'}
-                    className="min-h-[44px] rounded-xl border bg-transparent px-3 text-sm focus:border-[#C8A24A] focus:outline-none"
+                    placeholder={props.isNonWedding ? 'e.g. Aarav Sharma' : 'e.g. Meera'}
+                    className="min-h-[44px] rounded-xl border bg-transparent px-3 text-sm placeholder:text-[var(--portal-ink-muted)] placeholder:opacity-55 focus:border-[#C8A24A] focus:outline-none"
                     style={{ borderColor: 'var(--portal-border)' }}
                   />
                 </label>
@@ -633,8 +813,8 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
                       type="text"
                       value={props.groomName}
                       onChange={(e) => props.setGroomName(e.target.value)}
-                      placeholder="Arjun"
-                      className="min-h-[44px] rounded-xl border bg-transparent px-3 text-sm focus:border-[#C8A24A] focus:outline-none"
+                      placeholder="e.g. Arjun"
+                      className="min-h-[44px] rounded-xl border bg-transparent px-3 text-sm placeholder:text-[var(--portal-ink-muted)] placeholder:opacity-55 focus:border-[#C8A24A] focus:outline-none"
                       style={{ borderColor: 'var(--portal-border)' }}
                     />
                   </label>
@@ -674,26 +854,8 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
                   type="text"
                   value={props.greetingLine}
                   onChange={(e) => props.setGreetingLine(e.target.value)}
-                  placeholder="Udaipur, Rajasthan"
-                  className="min-h-[44px] rounded-xl border bg-transparent px-3 text-sm focus:border-[#C8A24A] focus:outline-none"
-                  style={{ borderColor: 'var(--portal-border)' }}
-                />
-              </label>
-
-              <label className="flex flex-col gap-1">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
-                  {t('hashtagSealLabel')}
-                </span>
-                <input
-                  type="text"
-                  maxLength={14}
-                  value={props.weddingHashtag}
-                  onChange={(e) => {
-                    const raw = e.target.value.replace(/[^#A-Za-z0-9_]/g, '').slice(0, 14);
-                    props.setWeddingHashtag(raw && !raw.startsWith('#') ? `#${raw}`.slice(0, 14) : raw);
-                  }}
-                  placeholder="#Shaya"
-                  className="min-h-[44px] rounded-xl border bg-transparent px-3 text-sm focus:border-[#C8A24A] focus:outline-none"
+                  placeholder="e.g. Udaipur, Rajasthan"
+                  className="min-h-[44px] rounded-xl border bg-transparent px-3 text-sm placeholder:text-[var(--portal-ink-muted)] placeholder:opacity-55 focus:border-[#C8A24A] focus:outline-none"
                   style={{ borderColor: 'var(--portal-border)' }}
                 />
               </label>
@@ -702,6 +864,21 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
 
           {activeTab === 'events' && (
             <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
+                  Timezone
+                </span>
+                <ZariSelect
+                  value={formatDisplayTimezone(props.timezone)}
+                  onChange={props.setTimezone}
+                  ariaLabel="Timezone"
+                  options={props.timezoneOptions.map((tz) => ({
+                    value: formatDisplayTimezone(tz),
+                    label: formatDisplayTimezone(tz),
+                  }))}
+                />
+              </div>
+
               <div className="flex items-center justify-between gap-2">
                 <button
                   type="button"
@@ -812,109 +989,50 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
             </div>
           )}
 
-          {activeTab === 'ritual' && (
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-col gap-1.5">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
-                  Opening Ritual
-                </span>
-                <ZariSelect
-                  value={props.openingStyle}
-                  onChange={(v) => props.setOpeningStyle(v as OpeningStyle)}
-                  ariaLabel="Opening Ritual"
-                  options={[
-                    ...props.openings.map((op) => ({
-                      value: op.id,
-                      label: op.id === 'golden-cord-pull' ? t('openingGoldenCordPull') : op.label,
-                      sublabel: op.badge,
-                    })),
-                    ...props.customRituals.map((cr) => ({
-                      value:
-                        cr.baseType === 'doors-split'
-                          ? 'bifold-doors'
-                          : cr.baseType === 'curtain-part'
-                            ? 'velvet-curtains'
-                            : cr.baseType === 'silk-bow-untie'
-                              ? 'latkan-ribbon-untie'
-                              : cr.baseType === 'tassel-pull'
-                                ? 'toran-pull'
-                                : cr.baseType === 'envelope-glow'
-                                  ? 'seam-glow-envelope'
-                                  : 'wax-envelope',
-                      label: `${cr.name} (Custom)`,
-                      sublabel: cr.hintLabel,
-                    })),
-                  ]}
-                />
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
-                  {t('openingDuration')}
-                </span>
-                <div role="radiogroup" aria-label={t('openingDuration')} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  {(
-                    [
-                      { ms: 1500, label: '1.5s', sub: t('durationQuick') },
-                      { ms: 2200, label: '2.2s', sub: t('durationBalanced') },
-                      { ms: 3000, label: '3.0s', sub: t('durationCeremonial') },
-                      { ms: 4000, label: '4.0s', sub: t('durationGrand') },
-                    ] as const
-                  ).map((opt) => {
-                    const active = props.openingDurationMs === opt.ms;
-                    const validPreset = (OPENING_DURATION_PRESETS as readonly number[]).includes(opt.ms);
-                    if (!validPreset) return null;
-                    return (
-                      <button
-                        key={opt.ms}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        onClick={() => props.setOpeningDurationMs(opt.ms)}
-                        className="flex min-h-[44px] flex-col items-center justify-center rounded-xl border px-2 py-1.5"
-                        style={{
-                          backgroundColor: active ? 'rgba(200,162,74,0.16)' : 'transparent',
-                          borderColor: active ? '#C8A24A' : 'var(--portal-border)',
-                          color: active ? '#C8A24A' : 'var(--portal-ink)',
-                        }}
-                      >
-                        <span className="text-xs font-semibold tabular-nums">{opt.label}</span>
-                        <span className="text-[9px] uppercase tracking-[0.1em]">{opt.sub}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
-                  Language
-                </span>
-                <ZariSelect
-                  value={props.language}
-                  onChange={(v) => props.setLanguage(v as LocaleCode)}
-                  ariaLabel="Language"
-                  options={SUPPORTED_LOCALES.map((loc) => ({
-                    value: loc.code,
-                    label: `${loc.nativeName} (${loc.dir.toUpperCase()})`,
-                  }))}
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={props.onReplayOpening}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border text-xs font-semibold uppercase tracking-[0.14em]"
-                style={{ borderColor: 'var(--accent-gold)', color: 'var(--portal-accent-strong)' }}
-              >
-                <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                <span>{t('replayOpening')}</span>
-              </button>
-            </div>
-          )}
-
           {activeTab === 'extras' && (
             <div className="flex flex-col gap-3">
+              {/* Photo Upload (parity with Classic Step 3) */}
+              <div
+                className="flex flex-col gap-2.5 rounded-xl border p-3.5"
+                style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--bg-surface)' }}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium">Photos (WebP auto-compressed)</span>
+                  <span className="text-[10px] uppercase tracking-[0.12em]" style={{ color: 'var(--portal-accent-strong)' }}>
+                    {props.galleryUrls.length} / {props.maxPhotos} {props.effectiveTier.toUpperCase()}
+                  </span>
+                </div>
+                <label className="zari-btn-secondary inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-full border px-4 text-[10px] font-semibold uppercase tracking-[0.14em]">
+                  <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{props.uploading ? 'Uploading...' : 'Upload Photo'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    disabled={props.uploading}
+                    onChange={(e) => props.onPhotoUpload(e.target.files?.[0])}
+                    className="hidden"
+                  />
+                </label>
+                {props.uploadMsg && (
+                  <p className="text-[11px]" style={{ color: 'var(--portal-ink-muted)' }}>
+                    {props.uploadMsg}
+                  </p>
+                )}
+                {props.galleryUrls.length > 0 && (
+                  <div className="grid grid-cols-3 gap-2">
+                    {props.galleryUrls.map((u) => (
+                      <div
+                        key={u}
+                        className="relative aspect-square overflow-hidden rounded-lg border"
+                        style={{ borderColor: 'var(--portal-border)' }}
+                      >
+                        <Image src={u} alt="Uploaded" fill sizes="96px" className="object-cover" />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border px-3.5 py-2.5 text-sm" style={{ borderColor: 'rgba(200,162,74,0.45)' }}>
                 <span>{t('scratchDateTitle')}</span>
                 <input
@@ -927,6 +1045,27 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
 
               <label className="flex flex-col gap-1.5 rounded-xl border px-3.5 py-3 text-sm" style={{ borderColor: 'var(--portal-border)' }}>
                 <span className="text-[10px] font-semibold uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
+                  {t('hashtagSealLabel')}
+                </span>
+                <input
+                  type="text"
+                  maxLength={14}
+                  value={props.weddingHashtag}
+                  onChange={(e) => {
+                    const raw = e.target.value.replace(/[^#A-Za-z0-9_]/g, '').slice(0, 14);
+                    props.setWeddingHashtag(raw && !raw.startsWith('#') ? `#${raw}`.slice(0, 14) : raw);
+                  }}
+                  placeholder="#MeeraWedsArjun"
+                  className="min-h-[40px] rounded-lg border bg-transparent px-3 text-sm placeholder:text-[var(--portal-ink-muted)] placeholder:opacity-55 focus:border-[#C8A24A] focus:outline-none"
+                  style={{ borderColor: 'var(--portal-border)' }}
+                />
+                <span className="text-[10px]" style={{ color: 'var(--text-secondary)' }}>
+                  Optional (max 14 chars). Displays inside the wax seal instead of initials.
+                </span>
+              </label>
+
+              <label className="flex flex-col gap-1.5 rounded-xl border px-3.5 py-3 text-sm" style={{ borderColor: 'var(--portal-border)' }}>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
                   {t('joinGuestGroup')} (WhatsApp URL)
                 </span>
                 <input
@@ -935,7 +1074,7 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
                   value={props.whatsappGroupUrl}
                   onChange={(e) => props.setWhatsappGroupUrl(e.target.value)}
                   placeholder="https://chat.whatsapp.com/..."
-                  className="min-h-[40px] rounded-lg border bg-transparent px-3 text-sm focus:border-[#C8A24A] focus:outline-none"
+                  className="min-h-[40px] rounded-lg border bg-transparent px-3 text-sm placeholder:text-[var(--portal-ink-muted)] placeholder:opacity-55 focus:border-[#C8A24A] focus:outline-none"
                   style={{ borderColor: 'var(--portal-border)' }}
                 />
                 {!waValid && (
@@ -946,7 +1085,7 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
               </label>
 
               <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border px-3.5 py-2.5 text-sm" style={{ borderColor: 'var(--portal-border)' }}>
-                <span>Day-to-Night Slider</span>
+                <span>Day-to-Night Ambiance Slider</span>
                 <input
                   type="checkbox"
                   checked={props.dayNightSlider}
@@ -966,7 +1105,7 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
               </label>
 
               <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border px-3.5 py-2.5 text-sm" style={{ borderColor: 'var(--portal-border)' }}>
-                <span>Guest RSVP Form</span>
+                <span>Envelope RSVP Form</span>
                 <input
                   type="checkbox"
                   checked={props.rsvpEnabled}
@@ -989,23 +1128,163 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
 
               <label className="flex flex-col gap-1 rounded-xl border px-3.5 py-3 text-sm" style={{ borderColor: 'var(--portal-border)' }}>
                 <span className="text-[10px] font-semibold uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
-                  Secret Scratch Note (Optional)
+                  Scratch-to-Reveal Note
                 </span>
                 <input
                   type="text"
-                  maxLength={140}
+                  maxLength={160}
                   value={props.scratchCardText}
                   onChange={(e) => props.setScratchCardText(e.target.value)}
-                  placeholder="Parking gate 2 or dress hint..."
-                  className="min-h-[40px] rounded-lg border bg-transparent px-3 text-sm focus:border-[#C8A24A] focus:outline-none"
+                  placeholder="e.g. #MeeraWedsArjun · Secret Venue Update"
+                  className="min-h-[40px] rounded-lg border bg-transparent px-3 text-sm placeholder:text-[var(--portal-ink-muted)] placeholder:opacity-55 focus:border-[#C8A24A] focus:outline-none"
                   style={{ borderColor: 'var(--portal-border)' }}
                 />
               </label>
+
+              {/* Post-Event Thank You & Keepsake Mode (parity with Classic Step 3) */}
+              <div
+                className="flex flex-col gap-2.5 rounded-xl border p-3.5"
+                style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--bg-surface)' }}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-medium">Post-Event Thank You &amp; Keepsake Mode</span>
+                  <span
+                    className="rounded-full border px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em]"
+                    style={{ borderColor: 'var(--accent-gold)', color: 'var(--portal-accent-strong)' }}
+                  >
+                    {props.effectiveTier.toUpperCase()}
+                  </span>
+                </div>
+                <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                  Activates automatically 6 hours after your final event.
+                </p>
+
+                {TIER_RANK[props.effectiveTier] >= TIER_RANK.royal && (
+                  <>
+                    <input
+                      type="text"
+                      maxLength={120}
+                      value={props.postEventTitle}
+                      onChange={(e) => props.setPostEventTitle(e.target.value)}
+                      placeholder="Thank You Title (e.g. Thank You for Celebrating With Us!)"
+                      className="min-h-[40px] rounded-lg border bg-transparent px-3 text-sm placeholder:text-[var(--portal-ink-muted)] placeholder:opacity-55"
+                      style={{ borderColor: 'var(--portal-border)' }}
+                    />
+                    <textarea
+                      rows={2}
+                      maxLength={500}
+                      value={props.postEventNote}
+                      onChange={(e) => props.setPostEventNote(e.target.value)}
+                      placeholder="Short heartfelt thank-you note for your guests..."
+                      className="rounded-lg border bg-transparent px-3 py-2 text-sm placeholder:text-[var(--portal-ink-muted)] placeholder:opacity-55"
+                      style={{ borderColor: 'var(--portal-border)' }}
+                    />
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {(
+                        [
+                          { id: 'thank-you', label: 'Thank You' },
+                          { id: 'keepsake-album', label: 'Album' },
+                          { id: 'anniversary', label: 'Anniversary' },
+                        ] as const
+                      ).map((opt) => {
+                        const active = props.postEventMode === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => props.setPostEventMode(opt.id)}
+                            className="min-h-[36px] rounded-full border px-2 text-[9.5px] font-semibold uppercase tracking-[0.08em]"
+                            style={{
+                              borderColor: active ? '#C8A24A' : 'var(--portal-border)',
+                              backgroundColor: active ? '#C8A24A' : 'transparent',
+                              color: active ? '#0B0B0C' : 'var(--text-primary)',
+                            }}
+                          >
+                            {opt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+
+                {props.effectiveTier === 'concierge' && (
+                  <input
+                    type="url"
+                    value={props.postEventAlbumUrl}
+                    onChange={(e) => props.setPostEventAlbumUrl(e.target.value)}
+                    placeholder="https://photos.app.goo.gl/..."
+                    className="min-h-[40px] rounded-lg border bg-transparent px-3 text-sm placeholder:text-[var(--portal-ink-muted)] placeholder:opacity-55"
+                    style={{ borderColor: 'var(--portal-border)' }}
+                  />
+                )}
+              </div>
             </div>
           )}
 
           {activeTab === 'publish' && (
             <div className="flex flex-col gap-3.5">
+              {/* Review & Launch Summary Card (parity with Classic Step 4) */}
+              <div
+                className="flex flex-col gap-3 rounded-2xl border p-4"
+                style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--bg-surface)' }}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-[0.16em]">
+                  <span style={{ color: 'var(--accent-gold)' }}>{props.activeTheme.name}</span>
+                  <span
+                    className="rounded-full border px-2.5 py-0.5"
+                    style={{
+                      borderColor: 'var(--accent-gold)',
+                      color: 'var(--portal-accent-strong)',
+                    }}
+                  >
+                    {props.activeTheme.requiredTier.toUpperCase()} · {props.tierPriceLabel}
+                  </span>
+                </div>
+                <div className="border-y py-3" style={{ borderColor: 'var(--portal-border)' }}>
+                  <p className="text-[9.5px] font-semibold uppercase tracking-[0.18em]" style={{ color: 'var(--text-secondary)' }}>
+                    {props.isNonWedding ? 'Host Names' : 'Bride & Groom'}
+                  </p>
+                  <p className="mt-0.5 font-serif text-2xl font-semibold">
+                    {namesValid ? (
+                      props.previewInvitation.hostNames
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('names')}
+                        className="text-lg font-medium underline underline-offset-4"
+                        style={{ color: 'var(--portal-accent-strong)' }}
+                      >
+                        Add names in Names tab
+                      </button>
+                    )}
+                  </p>
+                </div>
+                <div className="grid grid-cols-3 gap-2 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                  <div className="min-w-0">
+                    <span className="block text-[9px] uppercase tracking-[0.14em]" style={{ color: 'var(--accent-gold)' }}>
+                      Ritual
+                    </span>
+                    <span className="block break-words leading-snug">{activeRitualLabel}</span>
+                  </div>
+                  <div className="min-w-0">
+                    <span className="block text-[9px] uppercase tracking-[0.14em]" style={{ color: 'var(--accent-gold)' }}>
+                      Events
+                    </span>
+                    <span className="block leading-snug">
+                      {props.subEvents.length} function{props.subEvents.length > 1 ? 's' : ''}
+                    </span>
+                  </div>
+                  <div className="min-w-0">
+                    <span className="block text-[9px] uppercase tracking-[0.14em]" style={{ color: 'var(--accent-gold)' }}>
+                      Header
+                    </span>
+                    <span className="block break-words leading-snug">{props.sacredLabels[props.sacredHeader]}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Real Validation Checklist */}
               <div
                 className="flex flex-col gap-2 rounded-2xl border p-3.5 text-xs"
                 style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--bg-surface)' }}
@@ -1014,48 +1293,110 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
                   Checklist
                 </p>
                 <div className="flex items-center gap-2">
-                  <Check className={`h-3.5 w-3.5 ${namesValid ? 'text-emerald-400' : 'opacity-30'}`} />
-                  <span>Names: {props.previewInvitation.hostNames || 'Missing'}</span>
+                  <Check className={`h-3.5 w-3.5 shrink-0 ${namesValid ? 'text-emerald-400' : 'text-amber-400 opacity-70'}`} />
+                  <span>{namesValid ? `Names: ${props.previewInvitation.hostNames}` : 'Required: Add couple / host name(s)'}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Check className={`h-3.5 w-3.5 ${eventValid ? 'text-emerald-400' : 'opacity-30'}`} />
-                  <span>Primary Event &amp; Venue</span>
+                  <Check className={`h-3.5 w-3.5 shrink-0 ${eventValid ? 'text-emerald-400' : 'text-amber-400 opacity-70'}`} />
+                  <span>{eventValid ? 'Primary Event, Date, Venue & Address ready' : 'Required: Complete event title, date, venue & address'}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Check className={`h-3.5 w-3.5 ${slugValid ? 'text-emerald-400' : 'opacity-30'}`} />
-                  <span>Custom Link Available</span>
+                  <Check className={`h-3.5 w-3.5 shrink-0 ${slugValid ? 'text-emerald-400' : 'text-amber-400 opacity-70'}`} />
+                  <span>
+                    {props.editingPublished
+                      ? 'Custom Link Locked (Published)'
+                      : slugValid
+                        ? 'Custom Link Available'
+                        : props.slugCheckState === 'checking'
+                          ? 'Checking link availability...'
+                          : 'Choose an available custom link'}
+                  </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Check className={`h-3.5 w-3.5 ${waValid ? 'text-emerald-400' : 'opacity-30'}`} />
-                  <span>WhatsApp Group Link Valid</span>
+                  <Check
+                    className={`h-3.5 w-3.5 shrink-0 ${
+                      waStatus === 'valid'
+                        ? 'text-emerald-400'
+                        : waStatus === 'invalid'
+                          ? 'text-amber-400'
+                          : 'opacity-35'
+                    }`}
+                  />
+                  <span style={{ color: waStatus === 'empty' ? 'var(--text-secondary)' : undefined }}>
+                    {waStatus === 'empty'
+                      ? 'WhatsApp Group Link (Optional)'
+                      : waStatus === 'valid'
+                        ? 'WhatsApp Group Link Valid'
+                        : 'WhatsApp link must start with https://chat.whatsapp.com/'}
+                  </span>
                 </div>
               </div>
 
               {!props.editingPublished && (
-                <label className="flex flex-col gap-1">
+                <label className="flex flex-col gap-1.5">
                   <span className="text-[10px] font-semibold uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
-                    Invitation Link Slug
+                    Custom Invitation URL
                   </span>
-                  <input
-                    type="text"
-                    value={props.effectiveSlug}
-                    onChange={(e) => {
-                      props.setSlugTouched(true);
-                      props.setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'));
+                  <div
+                    className="flex items-center rounded-xl border px-3 focus-within:border-[#C8A24A]"
+                    style={{
+                      borderColor:
+                        props.slugCheckState === 'taken' || props.slugCheckState === 'invalid'
+                          ? '#D97706'
+                          : props.slugCheckState === 'available' || props.slugCheckState === 'owned'
+                            ? '#059669'
+                            : 'var(--portal-border)',
                     }}
-                    className="min-h-[44px] rounded-xl border bg-transparent px-3 text-sm focus:border-[#C8A24A] focus:outline-none"
-                    style={{ borderColor: 'var(--portal-border)' }}
-                  />
-                  {props.slugCheckState === 'available' && (
-                    <span className="text-[10px] text-emerald-400">Available ✓</span>
-                  )}
-                  {props.slugCheckState === 'taken' && (
-                    <span className="text-[10px] text-amber-400">
-                      Already taken{props.slugSuggestion ? ` — try ${props.slugSuggestion}` : ''}
+                  >
+                    <span className="shrink-0 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                      {props.displayHost}/i/
                     </span>
-                  )}
+                    <input
+                      type="text"
+                      value={props.effectiveSlug}
+                      onChange={(e) => {
+                        props.setSlugTouched(true);
+                        props.setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'));
+                      }}
+                      className="min-h-[44px] min-w-0 flex-1 bg-transparent text-sm focus:outline-none"
+                    />
+                  </div>
+                  <div className="pt-1">
+                    {props.slugCheckState === 'checking' && (
+                      <span className="text-[10px]" style={{ color: 'var(--text-secondary)' }}>
+                        Checking availability...
+                      </span>
+                    )}
+                    {props.slugCheckState === 'available' && (
+                      <span className="inline-block rounded-full border border-emerald-500/45 bg-emerald-100 px-2.5 py-0.5 text-[10px] font-medium text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-300">
+                        Available ✓
+                      </span>
+                    )}
+                    {props.slugCheckState === 'owned' && (
+                      <span className="inline-block rounded-full border border-[#9A7622]/45 bg-[#FEF3C7] px-2.5 py-0.5 text-[10px] font-medium text-[#7D5E16] dark:border-[#C8A24A]/50 dark:bg-[#C8A24A]/15 dark:text-[#F2D88F]">
+                        Owned by you ✓
+                      </span>
+                    )}
+                    {props.slugCheckState === 'taken' && (
+                      <span className="inline-block text-[10px] text-amber-400">
+                        Already taken{props.slugSuggestion ? ` — try ${props.slugSuggestion}` : ''}
+                      </span>
+                    )}
+                  </div>
                 </label>
               )}
+
+              <label className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-xl border p-3 text-xs leading-relaxed" style={{ borderColor: 'var(--portal-border)' }}>
+                <input
+                  type="checkbox"
+                  checked={props.confirmed}
+                  onChange={(e) => props.setConfirmed(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#C8A24A]"
+                />
+                <span>
+                  I have reviewed all names, religious greetings, dates, timings, and venues for accuracy.
+                </span>
+              </label>
 
               {props.errorMsg && (
                 <div className="rounded-xl border border-rose-500/45 bg-rose-500/10 p-3 text-xs text-rose-300">
@@ -1101,23 +1442,23 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
           ) : (
             <button
               type="button"
-              disabled={props.publishing || !slugValid || !waValid}
+              disabled={props.publishing || !allReady}
               onClick={props.onPublish}
-              className="min-h-[44px] flex-1 rounded-full bg-[#C8A24A] px-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0B0B0C] disabled:opacity-55"
+              className="min-h-[44px] flex-1 rounded-full bg-[#C8A24A] px-3 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#0B0B0C] disabled:opacity-45 sm:text-[11px]"
             >
               {props.publishing
                 ? 'Saving...'
                 : props.editingPublished
                   ? 'Save Changes'
                   : props.isPaidTheme
-                    ? `Proceed (${props.tierPriceLabel})`
+                    ? `Proceed to Payment & Publish (${props.tierPriceLabel})`
                     : 'Publish Free →'}
             </button>
           )}
         </footer>
       </section>
 
-      {/* Slide-Up Auto-Fill Drawer (Scan Card / Paste JSON) */}
+      {/* Slide-Up Auto-Fill Drawer (Scan Card / Paste JSON) — sticky header stays visible above soft keyboard */}
       {autoFillDrawer && (
         <div
           role="dialog"
@@ -1127,11 +1468,14 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
           onClick={() => setAutoFillDrawer(null)}
         >
           <div
-            className="flex max-h-[86dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border sm:rounded-3xl"
+            className="flex max-h-[85dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border sm:rounded-3xl"
             style={{ borderColor: 'var(--accent-gold)', backgroundColor: 'var(--bg-elevated)' }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b px-5 py-3.5" style={{ borderColor: 'var(--portal-border)' }}>
+            <div
+              className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b px-5 py-3.5"
+              style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--bg-elevated)' }}
+            >
               <span className="font-serif text-lg font-medium" style={{ color: 'var(--portal-accent-strong)' }}>
                 Auto-Fill Details
               </span>
@@ -1139,13 +1483,13 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
                 type="button"
                 onClick={() => setAutoFillDrawer(null)}
                 aria-label="Close"
-                className="flex h-9 w-9 items-center justify-center rounded-full border"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border"
                 style={{ borderColor: 'var(--portal-border)' }}
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="flex flex-col gap-3 overflow-y-auto p-4">
+            <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 pb-8">
               <CardReaderBox
                 aiScannerEnabled={props.aiFlags.aiCardScannerEnabled}
                 controlledMode={autoFillDrawer}

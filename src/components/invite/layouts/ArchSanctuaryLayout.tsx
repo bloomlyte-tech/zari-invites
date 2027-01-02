@@ -18,6 +18,7 @@ import {
 import { VoiceWelcomePlayer } from '@/components/invitation/VoiceWelcomePlayer';
 import { GoldDiamondDivider, VerifiedVerseHeader } from './EditorialPrimitives';
 import { RsvpStationeryForm } from './RsvpStationeryForm';
+import { formatDisplayTimezone, formatEventClock } from '@/lib/utils/eventDate';
 import type { InnerLayoutProps } from './types';
 
 /**
@@ -133,7 +134,7 @@ export function ArchSanctuaryLayout(props: InnerLayoutProps) {
           </div>
         )}
         <p className="mt-4 font-sans text-[9px] uppercase tracking-[0.2em]" style={{ color: palette.inkMuted, opacity: 0.72 }}>
-          {dict.timezoneNote} · {invitation.timezone}
+          {dict.timezoneNote} · {formatDisplayTimezone(invitation.timezone)}
         </p>
         <GoldDiamondDivider color={palette.accent} className="mb-0 mt-7" />
       </section>
@@ -168,7 +169,7 @@ export function ArchSanctuaryLayout(props: InnerLayoutProps) {
                   style={{ backgroundColor: palette.surface, borderColor: palette.accent }}
                 />
                 <span className="font-sans text-[10px] uppercase tracking-[0.18em]" style={{ color: palette.accent }}>
-                  {props.formatDate(ev.dateIso)} · {ev.startTime}{ev.endTime ? ` – ${ev.endTime}` : ''}
+                  {props.formatDate(ev.dateIso)} · {formatEventClock(ev.startTime)}{ev.endTime ? ` – ${formatEventClock(ev.endTime)}` : ''}
                 </span>
                 <h3 className={`font-serif text-3xl font-medium ${headingLH}`}>{ev.title}</h3>
                 <p className="font-serif text-base" style={{ color: palette.ink }}>{ev.venueName}</p>

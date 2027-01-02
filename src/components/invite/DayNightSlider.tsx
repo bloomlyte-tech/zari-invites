@@ -78,13 +78,13 @@ export function DayNightSlider({ accent, ink, dict, subEvents = [] }: DayNightSl
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-2 text-[10px] font-medium uppercase tracking-[0.14em]">
-        <span className="inline-flex min-w-0 items-center gap-1 truncate" style={{ color: ink }}>
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 text-[10px] font-medium uppercase tracking-[0.12em] leading-snug">
+        <span className="inline-flex items-center gap-1 text-start" style={{ color: ink }}>
           <Sun className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} aria-hidden="true" />
-          <span className="truncate">{startLabel}</span>
+          <span>{startLabel}</span>
         </span>
-        <span className="inline-flex min-w-0 items-center gap-1 truncate text-right" style={{ color: ink }}>
-          <span className="truncate">{endLabel}</span>
+        <span className="ms-auto inline-flex items-center gap-1 text-end" style={{ color: ink }}>
+          <span>{endLabel}</span>
           <Moon className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} aria-hidden="true" />
         </span>
       </div>

@@ -19,6 +19,7 @@ import { VoiceWelcomePlayer } from '@/components/invitation/VoiceWelcomePlayer';
 import { BotanicalHairlineDivider, GoldDiamondDivider, VerifiedVerseHeader } from './EditorialPrimitives';
 import { EditorialDateCrest } from '@/components/invitation/EditorialDateCrest';
 import { RsvpStationeryForm } from './RsvpStationeryForm';
+import { formatEventClock } from '@/lib/utils/eventDate';
 import type { InnerLayoutProps } from './types';
 
 /**
@@ -368,7 +369,7 @@ export function CourtyardMosaicLayout(props: InnerLayoutProps) {
                   </p>
                   <h3 className={`mt-0.5 break-words font-serif text-2xl font-medium ${headingLH}`}>{ev.title}</h3>
                   <p className="mt-1 font-sans text-xs" style={{ color: palette.inkMuted }}>
-                    {ev.startTime}{ev.endTime ? ` – ${ev.endTime}` : ''}
+                    {formatEventClock(ev.startTime)}{ev.endTime ? ` – ${formatEventClock(ev.endTime)}` : ''}
                   </p>
                 </div>
                 <a

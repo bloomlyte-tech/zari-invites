@@ -19,6 +19,7 @@ import { VoiceWelcomePlayer } from '@/components/invitation/VoiceWelcomePlayer';
 import { GoldDiamondDivider, VerifiedVerseHeader } from './EditorialPrimitives';
 import { EditorialDateCrest } from '@/components/invitation/EditorialDateCrest';
 import { RsvpStationeryForm } from './RsvpStationeryForm';
+import { formatDisplayTimezone, formatEventClock } from '@/lib/utils/eventDate';
 import type { InnerLayoutProps } from './types';
 
 /**
@@ -183,7 +184,7 @@ export function SilkFolioLayout(props: InnerLayoutProps) {
           </div>
         )}
         <p className="mt-4 font-sans text-[9px] uppercase tracking-[0.2em]" style={{ color: palette.inkMuted, opacity: 0.72 }}>
-          {invitation.timezone}
+          {formatDisplayTimezone(invitation.timezone)}
         </p>
       </section>
 
@@ -209,7 +210,7 @@ export function SilkFolioLayout(props: InnerLayoutProps) {
             >
               <div className="flex min-w-0 flex-col gap-2">
                 <span className="font-sans text-[9px] uppercase tracking-[0.24em]" style={{ color: palette.accent }}>
-                  {dict.chapter} 0{idx + 1} · {ev.startTime}
+                  {dict.chapter} 0{idx + 1} · {formatEventClock(ev.startTime)}
                 </span>
                 <h3 className={`min-w-0 break-words font-serif text-3xl font-medium italic ${headingLH}`}>{ev.title}</h3>
                 <p className="font-sans text-[11px]" style={{ color: palette.accent }}>

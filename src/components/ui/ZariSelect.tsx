@@ -40,8 +40,19 @@ export function ZariSelect({
   align = 'left',
 }: ZariSelectProps) {
   const [open, setOpen] = useState(false);
+  const [openUpward, setOpenUpward] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const computeOpenDirection = () => {
+    const el = containerRef.current;
+    if (!el || typeof window === 'undefined') return false;
+    const rect = el.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const spaceAbove = rect.top;
+    // Flip upward when cramped below (e.g., near sticky bottom bar) and more room exists above
+    return spaceBelow < 248 && spaceAbove > spaceBelow;
+  };
 
   const selectedIndex = options.findIndex((opt) => opt.value === value);
   const selected = selectedIndex >= 0 ? options[selectedIndex] : undefined;
@@ -67,6 +78,7 @@ export function ZariSelect({
   const toggleOpen = () => {
     if (disabled) return;
     if (!open) {
+      setOpenUpward(computeOpenDirection());
       setActiveIndex(selectedIndex >= 0 ? selectedIndex : 0);
     }
     setOpen((prev) => !prev);
@@ -77,6 +89,7 @@ export function ZariSelect({
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       if (!open) {
+        setOpenUpward(computeOpenDirection());
         setActiveIndex(selectedIndex >= 0 ? selectedIndex : 0);
         setOpen(true);
       } else {
@@ -85,6 +98,7 @@ export function ZariSelect({
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       if (!open) {
+        setOpenUpward(computeOpenDirection());
         setActiveIndex(selectedIndex >= 0 ? selectedIndex : Math.max(0, options.length - 1));
         setOpen(true);
       } else {
@@ -136,7 +150,9 @@ export function ZariSelect({
 
       {open && (
         <div
-          className={`absolute top-[calc(100%+6px)] z-50 min-w-[168px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border shadow-2xl ${
+          className={`absolute z-[80] min-w-[168px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border shadow-2xl ${
+            openUpward ? 'bottom-[calc(100%+6px)]' : 'top-[calc(100%+6px)]'
+          } ${
             align === 'right' ? 'right-0 left-auto' : 'left-0 right-auto'
           } ${menuTone}`}
         >

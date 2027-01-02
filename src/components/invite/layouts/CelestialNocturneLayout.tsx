@@ -18,6 +18,7 @@ import {
 import { VoiceWelcomePlayer } from '@/components/invitation/VoiceWelcomePlayer';
 import { ConstellationDivider, VerifiedVerseHeader } from './EditorialPrimitives';
 import { RsvpStationeryForm } from './RsvpStationeryForm';
+import { formatEventClock } from '@/lib/utils/eventDate';
 import type { InnerLayoutProps } from './types';
 
 const MICRO_STARS = [
@@ -188,7 +189,7 @@ export function CelestialNocturneLayout(props: InnerLayoutProps) {
                   style={{ backgroundColor: palette.accent }}
                 />
                 <span className="font-sans text-[9px] uppercase tracking-[0.14em]" style={{ color: palette.accent }}>
-                  {ev.startTime}
+                  {formatEventClock(ev.startTime)}
                 </span>
                 <h3 className={`font-serif text-xl font-medium ${headingLH}`}>{ev.title}</h3>
                 <p className="font-sans text-[10px]" style={{ color: palette.inkMuted }}>{props.formatDate(ev.dateIso)}</p>

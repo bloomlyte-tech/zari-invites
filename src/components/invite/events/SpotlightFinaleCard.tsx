@@ -5,6 +5,7 @@ import type { SubEvent } from '@/types/invitation';
 import type { ThemePalette } from '@/lib/themes/registry';
 import type { Dictionary } from '@/lib/i18n';
 import { AddToCalendarButton } from '@/components/invite/AddToCalendarButton';
+import { formatEventClock } from '@/lib/utils/eventDate';
 
 interface SpotlightFinaleCardProps {
   event: SubEvent;
@@ -51,7 +52,7 @@ export function SpotlightFinaleCard({
           style={{ color: accent }}
         >
           <Sparkles className="h-3 w-3" aria-hidden="true" />
-          <span>{dict.dateLabel} · {event.startTime}</span>
+          <span>{dict.dateLabel} · {formatEventClock(event.startTime)}</span>
         </p>
 
         <h3 className="relative z-10 mt-2 font-serif text-3xl font-medium">
