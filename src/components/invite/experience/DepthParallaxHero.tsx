@@ -71,6 +71,8 @@ export function DepthParallaxHero({
           <img
             src={bgPlate}
             alt=""
+            loading="eager"
+            decoding="sync"
             className="h-full w-full object-cover opacity-[0.22]"
           />
         )}

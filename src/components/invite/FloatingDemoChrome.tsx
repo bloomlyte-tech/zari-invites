@@ -16,7 +16,8 @@ interface FloatingDemoChromeProps {
  * is in the viewport; reappears only when BOTH conditions clear (prevents blur flicker).
  */
 export function FloatingDemoChrome({ templateId }: FloatingDemoChromeProps) {
-  const [hidden, setHidden] = useState(false);
+  // Start hidden to prevent a 1-frame flash over the hero countdown before syncVisibility runs (BUG-30 #4)
+  const [hidden, setHidden] = useState(true);
 
   useEffect(() => {
     let idleTimer: number | null = null;

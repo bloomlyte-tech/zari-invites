@@ -11,7 +11,6 @@ import type { ThemeConfig } from '@/lib/themes/registry';
 import type { Dictionary } from '@/lib/i18n';
 import { getOpeningHintLabel } from '@/lib/themes/openingInteraction';
 import { MonogramCrest } from './MonogramCrest';
-import { SacredHeaderMark } from './SacredHeaderMark';
 import { DiyaIgnition } from './rituals/DiyaIgnition';
 import { JaaliShadowSweep } from './rituals/JaaliShadowSweep';
 import { SarovarRipple } from './rituals/SarovarRipple';
@@ -243,7 +242,7 @@ export function OpeningStage({
   const envBackRef = useRef<HTMLDivElement | null>(null);
   const doorLeftRef = useRef<HTMLDivElement | null>(null);
   const doorRightRef = useRef<HTMLDivElement | null>(null);
-  const doorGlowRef = useRef<HTMLDivElement | null>(null);
+  const doorSealRef = useRef<HTMLDivElement | null>(null);
   const doorDragStartRef = useRef<number>(0);
 
   // Live finger-tracking gesture state (CR-26)
@@ -298,7 +297,7 @@ export function OpeningStage({
           );
         }
 
-        // Beat 2 (140–560ms): Flap hinges strictly around top-0 seam (ZERO independent y translation)
+        // Beat 2 (140–560ms): Flap hinges strictly upward around top-0 crease (no inversion, no gap)
         if (envFlapRef.current) {
           tl.to(
             envFlapRef.current,
@@ -308,73 +307,57 @@ export function OpeningStage({
           tl.set(envFlapRef.current, { zIndex: 15 }, 0.34);
         }
 
-        // Beat 3 (480–860ms): Crisp opacity:1 card rises cleanly out of stationary solid pocket
+        // Beat 3 (460–880ms): Pure foil-framed vellum insert rises smoothly inside pocket (ZERO z-index snap, ZERO duplicate text)
         if (envCardRef.current) {
           tl.to(
             envCardRef.current,
-            { y: 0, scale: 1, duration: 0.38, ease: 'zariPaper' },
-            0.48
+            { y: -28, scale: 1, duration: 0.42, ease: 'zariPaper' },
+            0.46
           );
         }
 
-        // Promote card strictly above the envelope BEFORE envelope fades so X-lines never bleed across text
-        if (envCardWrapRef.current) {
-          tl.set(envCardWrapRef.current, { zIndex: 45, clipPath: 'none' }, 0.68);
-        }
-        if (envBackRef.current && envPocketRef.current && envFlapRef.current) {
-          tl.to(
-            [envBackRef.current, envPocketRef.current, envFlapRef.current],
-            { opacity: 0, scale: 0.96, duration: 0.28, ease: 'power2.out' },
-            0.7
-          );
-        }
-
-        // Beat 4 (1040–1320ms): Fade ENTIRE envelope stage (card + backdrop) together as ONE plane
+        // Beat 4 (840–1220ms): Dissolve entire envelope stage together as one crisp plane into the live hero
         if (envRootRef.current) {
           tl.to(
             envRootRef.current,
-            { opacity: 0, duration: 0.28, ease: 'power2.out' },
-            1.04
+            { opacity: 0, duration: 0.38, ease: 'power2.out' },
+            0.84
           );
         }
       } else if (openingStyle === 'bifold-doors') {
         const startDeg = doorDragStartRef.current * 75;
-        // Golden seam light bloom behind parting leaves
-        if (doorGlowRef.current) {
+        // Seal lifts & fades smoothly over 250ms (ease-in-out); doors begin parting at 150ms (100ms overlap)
+        if (doorSealRef.current) {
           tl.to(
-            doorGlowRef.current,
-            { opacity: 0.92, duration: 0.55, ease: 'power2.out' },
-            0.05
-          ).to(
-            doorGlowRef.current,
-            { opacity: 0, duration: 0.6, ease: 'power2.inOut' },
-            0.6
+            doorSealRef.current,
+            { scale: 1.08, y: -8, opacity: 0, duration: 0.25, ease: 'power2.inOut' },
+            0
           );
         }
 
-        // Leaves swing deeply to ±88deg while staying 100% opaque through ±75deg
+        // Leaves swing deeply to ±88deg starting at 150ms; crisp true-to-palette reveal (no yellow washout)
         if (doorLeftRef.current) {
           tl.fromTo(
             doorLeftRef.current,
             { rotateY: -startDeg, opacity: 1 },
-            { rotateY: -88, duration: 0.98, ease: 'zariPaper' },
-            0.02
+            { rotateY: -88, duration: 0.9, ease: 'zariPaper' },
+            0.15
           ).to(
             doorLeftRef.current,
-            { opacity: 0, duration: 0.25, ease: 'power2.out' },
-            0.98
+            { opacity: 0, duration: 0.2, ease: 'power2.out' },
+            1.05
           );
         }
         if (doorRightRef.current) {
           tl.fromTo(
             doorRightRef.current,
             { rotateY: startDeg, opacity: 1 },
-            { rotateY: 88, duration: 0.98, ease: 'zariPaper' },
-            0.02
+            { rotateY: 88, duration: 0.9, ease: 'zariPaper' },
+            0.15
           ).to(
             doorRightRef.current,
-            { opacity: 0, duration: 0.25, ease: 'power2.out' },
-            0.98
+            { opacity: 0, duration: 0.2, ease: 'power2.out' },
+            1.05
           );
         }
       }
@@ -422,13 +405,15 @@ export function OpeningStage({
         ? 480
         : openingStyle === 'seam-glow-envelope'
           ? 920
-          : openingStyle === 'bifold-doors'
-            ? 1250
-            : openingStyle === 'wax-envelope' || openingStyle === 'royal-scroll'
-              ? 1350
-              : openingStyle === 'velvet-curtains' || openingStyle === 'palm-fan'
-                ? 1450
-                : 2200;
+          : openingStyle === 'wax-envelope'
+            ? 1220
+            : openingStyle === 'bifold-doors'
+              ? 1250
+              : openingStyle === 'royal-scroll'
+                ? 1350
+                : openingStyle === 'velvet-curtains' || openingStyle === 'palm-fan'
+                  ? 1450
+                  : 2200;
     timerRef.current = window.setTimeout(() => {
       onOpen();
       setAnimating(false);
@@ -575,18 +560,20 @@ export function OpeningStage({
           >
             {/* Real ScrollStory sits live underneath at opacity 1 for zero-delay reveal (BUG-09) */}
 
-            {/* Warm golden light bloom */}
-            <motion.div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-10"
-              style={{
-                background:
-                  'radial-gradient(circle at 50% 50%, rgba(255,238,176,0.92) 0%, rgba(200,162,74,0.36) 40%, transparent 74%)',
-              }}
-              initial={{ opacity: 0, scale: 0.5 }}
-              animate={animating ? { opacity: [0, 0.86, 0], scale: [0.6, 1.75, 2.1] } : { opacity: 0 }}
-              transition={{ duration: 2.1, ease: [0.16, 1, 0.3, 1], delay: 0.28 }}
-            />
+            {/* Warm golden light bloom (skipped on wax-envelope & bifold-doors to prevent muddy yellow washout — BUG-30 #7) */}
+            {openingStyle !== 'wax-envelope' && openingStyle !== 'bifold-doors' && (
+              <motion.div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-10"
+                style={{
+                  background:
+                    'radial-gradient(circle at 50% 50%, rgba(255,238,176,0.92) 0%, rgba(200,162,74,0.36) 40%, transparent 74%)',
+                }}
+                initial={{ opacity: 0, scale: 0.5 }}
+                animate={animating ? { opacity: [0, 0.86, 0], scale: [0.6, 1.75, 2.1] } : { opacity: 0 }}
+                transition={{ duration: 2.1, ease: [0.16, 1, 0.3, 1], delay: 0.28 }}
+              />
+            )}
 
             {/* ── RITUAL 1: Physical 3D Wax-Seal Envelope Pocket (BUG-28, GSAP 1400ms) ── */}
             {openingStyle === 'wax-envelope' && (
@@ -639,7 +626,7 @@ export function OpeningStage({
                     </div>
                   </div>
 
-                  {/* z-20 (closed) -> z-45 (cleared pocket lip): Crisp opacity:1 stationery card */}
+                  {/* z-20: Pure tactile vellum insert (NO duplicate hero copy -> zero double-vision across all wax-envelope themes — BUG-30 #2/#3) */}
                   <div
                     ref={envCardWrapRef}
                     className="pointer-events-none absolute inset-0"
@@ -647,44 +634,33 @@ export function OpeningStage({
                   >
                     <div
                       ref={envCardRef}
-                      className="pointer-events-none absolute inset-x-4 top-8 flex h-[340px] flex-col items-center justify-center gap-3 overflow-hidden rounded-[4px] border p-6 text-center shadow-[0_20px_44px_rgba(12,8,6,0.28)]"
+                      className="pointer-events-none absolute inset-x-4 top-8 flex h-[340px] flex-col items-center justify-center overflow-hidden rounded-[4px] border p-6 text-center shadow-[0_14px_30px_rgba(12,8,6,0.2)]"
                       style={{
                         backgroundColor: envTokens.cardBg,
                         borderColor: envTokens.cardAccent,
-                        transform: 'translateY(68px) scale(0.94)',
+                        transform: 'translateY(68px) scale(0.96)',
                       }}
                     >
                       <PaperGrainOverlay
                         surface={envTokens.isDarkPaper && palette.isDarkCard ? 'dark' : 'light'}
-                        opacity={0.045}
+                        opacity={0.05}
                         bordered
                         borderColor={palette.accentSoft}
                       />
-                      <div className="relative z-10 flex flex-col items-center gap-2.5">
-                        <SacredHeaderMark header={sacredHeader} color={envTokens.cardAccent} />
-                        <MonogramCrest
-                          hostNames={hostNames}
-                          accent={envTokens.cardAccent}
-                          surface={envTokens.cardBg}
-                          size={66}
-                          isRtl={isRtl}
-                          customMonogram={customMonogram}
-                          customMonogramUrl={customMonogramUrl}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-3 rounded-[2px] border"
+                        style={{ borderColor: `${envTokens.cardAccent}55` }}
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none relative z-10 flex flex-col items-center gap-3 opacity-80"
+                      >
+                        <span
+                          className="h-2.5 w-2.5 rotate-45 border"
+                          style={{ borderColor: envTokens.cardAccent }}
                         />
-                        <p
-                          dir={isRtl ? 'rtl' : 'ltr'}
-                          className="font-serif text-2xl font-medium leading-snug"
-                          style={{ color: envTokens.cardInk }}
-                        >
-                          {hostNames}
-                        </p>
-                        <span className="h-px w-14" style={{ backgroundColor: envTokens.cardAccent }} />
-                        <p
-                          className="font-sans text-[10px] uppercase tracking-[0.2em]"
-                          style={{ color: envTokens.cardMuted }}
-                        >
-                          {greetingLine || dict.openingNote}
-                        </p>
+                        <span className="h-px w-14" style={{ backgroundColor: `${envTokens.cardAccent}90` }} />
                       </div>
                     </div>
                   </div>
@@ -757,20 +733,21 @@ export function OpeningStage({
                       </svg>
                     </div>
 
-                    {/* Contrasting Silk Liner Face (visible when hinged open past -90deg) */}
+                    {/* Contrasting Silk Liner Face: inverted polygon compensates rotateX(180deg) so base stays welded to y=0 & tip points UP when open (BUG-30 #1) */}
                     <div
                       className="absolute inset-0 overflow-hidden"
                       style={{
-                        clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+                        clipPath: 'polygon(0 100%, 100% 100%, 50% 0)',
                         background: envTokens.linerBg,
                         transform: 'rotateX(180deg)',
+                        transformOrigin: 'center center',
                         backfaceVisibility: 'hidden',
                       }}
                     >
                       <PaperGrainOverlay surface={envTokens.isDarkPaper ? 'light' : 'dark'} opacity={0.045} />
                       <svg viewBox="0 0 356 236" className="absolute inset-0 h-full w-full" aria-hidden="true">
                         <polygon
-                          points="22,8 334,8 178,212"
+                          points="22,228 334,228 178,24"
                           fill="none"
                           stroke={envTokens.foilColor}
                           strokeWidth="0.95"
@@ -806,22 +783,10 @@ export function OpeningStage({
               </div>
             )}
 
-            {/* ── RITUAL 2: GSAP 3D Hinged Bi-Fold Doors (CR-54b, 1250ms) ─────────── */}
+            {/* ── RITUAL 2: GSAP 3D Hinged Bi-Fold Doors (BUG-30 #5/#6/#7) ─────────── */}
             {openingStyle === 'bifold-doors' && (
               <>
                 {!hasDoorsImg && theme.ornamentStyle === 'jharokha' && <MarigoldToran />}
-
-                {/* Soft warm radial light bloom emerging from behind seam as doors swing */}
-                <div
-                  ref={doorGlowRef}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-1/2 z-10 w-64 -translate-x-1/2"
-                  style={{
-                    opacity: 0.08,
-                    background:
-                      'radial-gradient(ellipse at center, rgba(255,238,176,0.82) 0%, rgba(200,162,74,0.32) 42%, transparent 74%)',
-                  }}
-                />
 
                 <div
                   ref={doorLeftRef}
@@ -844,8 +809,8 @@ export function OpeningStage({
                     className="pointer-events-none absolute inset-0 bg-gradient-to-l from-black/65 via-black/18 to-transparent transition-opacity duration-700"
                     style={{ opacity: animating ? 0.78 : 0.2 }}
                   />
-                  {/* Architectural door thickness edge highlight */}
-                  <div className="pointer-events-none absolute inset-y-0 right-0 w-[3px] bg-gradient-to-b from-[#F2D88F]/70 via-[#C8A24A]/50 to-[#8F6B24]/70" />
+                  {/* Subtle hairline seam highlight (BUG-30 #5) */}
+                  <div className="pointer-events-none absolute inset-y-0 right-0 w-px bg-gradient-to-b from-[#F2D88F]/35 via-[#C8A24A]/30 to-[#8F6B24]/35 opacity-60" />
                 </div>
 
                 <div
@@ -869,8 +834,8 @@ export function OpeningStage({
                     className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/65 via-black/18 to-transparent transition-opacity duration-700"
                     style={{ opacity: animating ? 0.78 : 0.2 }}
                   />
-                  {/* Architectural door thickness edge highlight */}
-                  <div className="pointer-events-none absolute inset-y-0 left-0 w-[3px] bg-gradient-to-b from-[#F2D88F]/70 via-[#C8A24A]/50 to-[#8F6B24]/70" />
+                  {/* Subtle hairline seam highlight (BUG-30 #5) */}
+                  <div className="pointer-events-none absolute inset-y-0 left-0 w-px bg-gradient-to-b from-[#F2D88F]/35 via-[#C8A24A]/30 to-[#8F6B24]/35 opacity-60" />
                 </div>
               </>
             )}
@@ -1383,16 +1348,19 @@ export function OpeningStage({
                   />
 
                   <motion.div
+                    ref={openingStyle === 'bifold-doors' ? doorSealRef : undefined}
                     whileTap={{ scale: 0.92 }}
                     animate={
-                      animating
-                        ? { scale: [1, 1.08, 0.82], opacity: [1, 1, 0] }
-                        : {
-                            scale: 1,
-                            opacity: 1,
-                            rotate: openingStyle === 'jaali-shadow-sweep' ? dialAngle : 0,
-                            y: gestureHint.kind === 'pull' ? pullPx : 0,
-                          }
+                      openingStyle === 'bifold-doors' && animating
+                        ? undefined
+                        : animating
+                          ? { scale: [1, 1.08, 0.82], opacity: [1, 1, 0] }
+                          : {
+                              scale: 1,
+                              opacity: 1,
+                              rotate: openingStyle === 'jaali-shadow-sweep' ? dialAngle : 0,
+                              y: gestureHint.kind === 'pull' ? pullPx : 0,
+                            }
                     }
                     transition={
                       animating
