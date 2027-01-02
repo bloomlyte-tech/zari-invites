@@ -62,6 +62,26 @@ export type OpeningDurationMs = z.infer<typeof OpeningDurationSchema>;
 
 export const DEFAULT_OPENING_DURATION_MS: OpeningDurationMs = 3000;
 
+export const WaxSealColorSchema = z.enum([
+  '#5C1423',
+  '#B08A3A',
+  '#184235',
+  '#1B2A4A',
+  '#9E4B4B',
+  '#1C1C1E',
+]);
+export type WaxSealColor = z.infer<typeof WaxSealColorSchema>;
+
+export const EnvelopeColorSchema = z.enum([
+  '#F7F1E5',
+  '#EADBC4',
+  '#3B0D19',
+  '#DCE3D8',
+  '#EAD7D4',
+  '#1D222B',
+]);
+export type EnvelopeColor = z.infer<typeof EnvelopeColorSchema>;
+
 export const OpeningStyleSchema = z.enum([
   'wax-envelope',
   'bifold-doors',
@@ -286,6 +306,8 @@ export const InvitationSchema = z.object({
   themeId: z.string().trim().min(1).max(64),
   openingStyle: OpeningStyleSchema.default('wax-envelope'),
   openingDurationMs: OpeningDurationSchema.optional(),
+  waxSealColor: WaxSealColorSchema.optional(),
+  envelopeColor: EnvelopeColorSchema.optional(),
   sacredHeader: SacredHeaderSchema.default('none'),
   verseId: z.string().trim().max(64).optional(),
   customVerseText: z.string().trim().max(280).optional(),

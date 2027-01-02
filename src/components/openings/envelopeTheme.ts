@@ -1,4 +1,8 @@
 import type { ThemeConfig } from '@/lib/themes/registry';
+import {
+  resolveEnvelopeOverride,
+  resolveWaxSealOverride,
+} from './stationerySwatches';
 
 export interface EnvelopeThemeTokens {
   paperBg: string;
@@ -20,11 +24,15 @@ export interface EnvelopeThemeTokens {
  * Zero shared beige cotton-paper photo overlay so every envelope unmistakably
  * reflects its own theme palette with crisp contrast.
  */
-export function getEnvelopeThemeTokens(theme: ThemeConfig): EnvelopeThemeTokens {
+export function getEnvelopeThemeTokens(
+  theme: ThemeConfig,
+  overrides?: { waxSealColor?: string | null; envelopeColor?: string | null }
+): EnvelopeThemeTokens {
   const { id, palette } = theme;
+  let tokens: EnvelopeThemeTokens;
 
   if (id === 'gulbahar-velvet-seal') {
-    return {
+    tokens = {
       paperBg: '#3B0D19',
       pocketBg: '#300A14',
       pocketFoldBg: '#46101F',
@@ -38,10 +46,8 @@ export function getEnvelopeThemeTokens(theme: ThemeConfig): EnvelopeThemeTokens 
       cardAccent: '#C8A24A',
       isDarkPaper: true,
     };
-  }
-
-  if (id === 'goan-heritage-villa') {
-    return {
+  } else if (id === 'goan-heritage-villa') {
+    tokens = {
       paperBg: '#E6EEF5',
       pocketBg: '#D5E2EE',
       pocketFoldBg: '#F0F5FA',
@@ -55,10 +61,8 @@ export function getEnvelopeThemeTokens(theme: ThemeConfig): EnvelopeThemeTokens 
       cardAccent: '#2B547E',
       isDarkPaper: false,
     };
-  }
-
-  if (id === 'kesari-floral-envelope') {
-    return {
+  } else if (id === 'kesari-floral-envelope') {
+    tokens = {
       paperBg: '#F7DFAB',
       pocketBg: '#EFCF8E',
       pocketFoldBg: '#FBEBC4',
@@ -72,10 +76,8 @@ export function getEnvelopeThemeTokens(theme: ThemeConfig): EnvelopeThemeTokens 
       cardAccent: '#C48A22',
       isDarkPaper: false,
     };
-  }
-
-  if (id === 'pearl-crescent-envelope') {
-    return {
+  } else if (id === 'pearl-crescent-envelope') {
+    tokens = {
       paperBg: '#FAF8F3',
       pocketBg: '#EFEBE1',
       pocketFoldBg: '#FFFFFF',
@@ -89,10 +91,8 @@ export function getEnvelopeThemeTokens(theme: ThemeConfig): EnvelopeThemeTokens 
       cardAccent: '#9A7622',
       isDarkPaper: false,
     };
-  }
-
-  if (id === 'shwetambar-ivory-filigree') {
-    return {
+  } else if (id === 'shwetambar-ivory-filigree') {
+    tokens = {
       paperBg: '#F8F4EC',
       pocketBg: '#EBE3D3',
       pocketFoldBg: '#FCF9F3',
@@ -106,10 +106,8 @@ export function getEnvelopeThemeTokens(theme: ThemeConfig): EnvelopeThemeTokens 
       cardAccent: '#A68335',
       isDarkPaper: false,
     };
-  }
-
-  if (id === 'atelier-vows') {
-    return {
+  } else if (id === 'atelier-vows') {
+    tokens = {
       paperBg: '#E7EDE5',
       pocketBg: '#D8E2D5',
       pocketFoldBg: '#F2F6F1',
@@ -123,10 +121,8 @@ export function getEnvelopeThemeTokens(theme: ThemeConfig): EnvelopeThemeTokens 
       cardAccent: '#6C806B',
       isDarkPaper: false,
     };
-  }
-
-  if (id === 'brass-heirloom') {
-    return {
+  } else if (id === 'brass-heirloom') {
+    tokens = {
       paperBg: '#281F18',
       pocketBg: '#1E1711',
       pocketFoldBg: '#32271F',
@@ -140,10 +136,8 @@ export function getEnvelopeThemeTokens(theme: ThemeConfig): EnvelopeThemeTokens 
       cardAccent: '#9F7726',
       isDarkPaper: true,
     };
-  }
-
-  if (id === 'minimal-editorial') {
-    return {
+  } else if (id === 'minimal-editorial') {
+    tokens = {
       paperBg: '#EFEBE2',
       pocketBg: '#E2DDD1',
       pocketFoldBg: '#F7F4EE',
@@ -157,10 +151,8 @@ export function getEnvelopeThemeTokens(theme: ThemeConfig): EnvelopeThemeTokens 
       cardAccent: '#8F7643',
       isDarkPaper: false,
     };
-  }
-
-  if (id === 'our-story-spark' || palette.isDarkCard) {
-    return {
+  } else if (id === 'our-story-spark' || palette.isDarkCard) {
+    tokens = {
       paperBg: palette.doorPrimary,
       pocketBg: palette.doorSecondary,
       pocketFoldBg: palette.surfaceAlt,
@@ -174,20 +166,29 @@ export function getEnvelopeThemeTokens(theme: ThemeConfig): EnvelopeThemeTokens 
       cardAccent: palette.accent,
       isDarkPaper: true,
     };
+  } else {
+    tokens = {
+      paperBg: palette.surfaceAlt,
+      pocketBg: palette.surface,
+      pocketFoldBg: palette.surfaceAlt,
+      linerBg: `linear-gradient(155deg, ${palette.doorPrimary} 0%, ${palette.doorSecondary} 100%)`,
+      foilColor: palette.accent,
+      sealColor: palette.sealBg,
+      sealAccent: '#F2D88F',
+      cardBg: palette.surface,
+      cardInk: palette.ink,
+      cardMuted: palette.inkMuted,
+      cardAccent: palette.accent,
+      isDarkPaper: false,
+    };
   }
 
+  const envOverride = resolveEnvelopeOverride(overrides?.envelopeColor);
+  const sealOverride = resolveWaxSealOverride(overrides?.waxSealColor);
+
   return {
-    paperBg: palette.surfaceAlt,
-    pocketBg: palette.surface,
-    pocketFoldBg: palette.surfaceAlt,
-    linerBg: `linear-gradient(155deg, ${palette.doorPrimary} 0%, ${palette.doorSecondary} 100%)`,
-    foilColor: palette.accent,
-    sealColor: palette.sealBg,
-    sealAccent: '#F2D88F',
-    cardBg: palette.surface,
-    cardInk: palette.ink,
-    cardMuted: palette.inkMuted,
-    cardAccent: palette.accent,
-    isDarkPaper: false,
+    ...tokens,
+    ...(envOverride ?? {}),
+    ...(sealOverride ? { sealColor: sealOverride.color, sealAccent: sealOverride.accent } : {}),
   };
 }

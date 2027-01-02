@@ -63,7 +63,16 @@ import {
   type ExtractedInviteData,
 } from '@/components/create/AiAssistPanel';
 import { CardReaderBox, type ParsedCardData } from '@/components/create/CardReaderBox';
+import { LiveMiniCardPreview } from '@/components/create/LiveMiniCardPreview';
 import { DressCodeSwatchPicker } from '@/components/create/DressCodeSwatchPicker';
+import {
+  ENVELOPE_COLOR_SWATCHES,
+  ENVELOPE_HEX_LIST,
+  WAX_SEAL_HEX_LIST,
+  WAX_SEAL_SWATCHES,
+  type EnvelopeColor,
+  type WaxSealColor,
+} from '@/components/openings/stationerySwatches';
 import { TemplateCardPreview } from '@/components/themes/TemplateCardPreview';
 import { ShimmerButton } from '@/components/ui/ShimmerButton';
 import { PortalThemeToggle, usePortalTheme } from '@/components/providers/ThemeProvider';
@@ -109,6 +118,8 @@ interface AutoSaveSnapshot {
   themeId: string;
   openingStyle: OpeningStyle;
   openingDurationMs?: OpeningDurationMs;
+  waxSealColor?: WaxSealColor;
+  envelopeColor?: EnvelopeColor;
   religion: ReligionCategory;
   eventCategory: string;
   language: LocaleCode;
@@ -263,6 +274,8 @@ function CreatorWizardInner() {
   const [themeId, setThemeId] = useState(initialTheme);
   const [openingStyle, setOpeningStyle] = useState<OpeningStyle>(matchedTheme.defaultOpening);
   const [openingDurationMs, setOpeningDurationMs] = useState<OpeningDurationMs>(DEFAULT_OPENING_DURATION_MS);
+  const [waxSealColor, setWaxSealColor] = useState<WaxSealColor | undefined>(undefined);
+  const [envelopeColor, setEnvelopeColor] = useState<EnvelopeColor | undefined>(undefined);
   const [language, setLanguage] = useState<LocaleCode>('en');
   const [sacredHeader, setSacredHeader] = useState<SacredHeader>('none'); // Opt-in default
   const [photoOptionalMode, setPhotoOptionalMode] = useState(true);
@@ -864,6 +877,18 @@ function CreatorWizardInner() {
     ) {
       setOpeningDurationMs(s.openingDurationMs as OpeningDurationMs);
     }
+    if (
+      typeof s.waxSealColor === 'string' &&
+      (WAX_SEAL_HEX_LIST as readonly string[]).includes(s.waxSealColor)
+    ) {
+      setWaxSealColor(s.waxSealColor as WaxSealColor);
+    }
+    if (
+      typeof s.envelopeColor === 'string' &&
+      (ENVELOPE_HEX_LIST as readonly string[]).includes(s.envelopeColor)
+    ) {
+      setEnvelopeColor(s.envelopeColor as EnvelopeColor);
+    }
     setReligion(s.religion);
     setEventCategory(s.eventCategory);
     setLanguage(s.language);
@@ -975,6 +1000,22 @@ function CreatorWizardInner() {
         ) {
           setOpeningDurationMs(d.openingDurationMs as OpeningDurationMs);
         }
+        if (
+          typeof d.waxSealColor === 'string' &&
+          (WAX_SEAL_HEX_LIST as readonly string[]).includes(d.waxSealColor)
+        ) {
+          setWaxSealColor(d.waxSealColor as WaxSealColor);
+        } else {
+          setWaxSealColor(undefined);
+        }
+        if (
+          typeof d.envelopeColor === 'string' &&
+          (ENVELOPE_HEX_LIST as readonly string[]).includes(d.envelopeColor)
+        ) {
+          setEnvelopeColor(d.envelopeColor as EnvelopeColor);
+        } else {
+          setEnvelopeColor(undefined);
+        }
         if (typeof d.religion === 'string') setReligion(d.religion as ReligionCategory);
         if (typeof d.eventCategory === 'string') setEventCategory(d.eventCategory);
         if (typeof d.sacredHeader === 'string') setSacredHeader(d.sacredHeader as SacredHeader);
@@ -1084,6 +1125,8 @@ function CreatorWizardInner() {
           themeId,
           openingStyle,
           openingDurationMs,
+          waxSealColor,
+          envelopeColor,
           religion,
           eventCategory,
           language,
@@ -1121,6 +1164,8 @@ function CreatorWizardInner() {
     themeId,
     openingStyle,
     openingDurationMs,
+    waxSealColor,
+    envelopeColor,
     religion,
     eventCategory,
     language,
@@ -1227,6 +1272,8 @@ function CreatorWizardInner() {
       themeId,
       openingStyle,
       openingDurationMs,
+      waxSealColor,
+      envelopeColor,
       sacredHeader,
       verseId: verseId !== 'none' ? verseId : undefined,
       customVerseText: customVerseText.trim() || undefined,
@@ -1367,6 +1414,8 @@ function CreatorWizardInner() {
             themeId,
             openingStyle,
             openingDurationMs,
+            waxSealColor,
+            envelopeColor,
             religion,
             eventCategory,
             language,
@@ -1588,6 +1637,8 @@ function CreatorWizardInner() {
       themeId,
       openingStyle,
       openingDurationMs,
+      waxSealColor,
+      envelopeColor,
       sacredHeader,
       verseId: verseId !== 'none' ? verseId : undefined,
       customVerseText: customVerseText.trim() || undefined,
@@ -1634,6 +1685,8 @@ function CreatorWizardInner() {
     themeId,
     openingStyle,
     openingDurationMs,
+    waxSealColor,
+    envelopeColor,
     sacredHeader,
     verseId,
     customVerseText,
@@ -2093,6 +2146,140 @@ function CreatorWizardInner() {
                   </div>
                 </div>
 
+                <div className="flex flex-col gap-2">
+                  <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
+                    {t('waxSealTint')}
+                  </span>
+                  <div
+                    role="radiogroup"
+                    aria-label={t('waxSealTint')}
+                    className="flex flex-wrap items-center gap-2.5"
+                  >
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={!waxSealColor}
+                      aria-label={`${t('waxSealTint')}: ${t('themeDefaultSwatch')}`}
+                      title={t('themeDefaultSwatch')}
+                      onClick={() => setWaxSealColor(undefined)}
+                      className="flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border-2 transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A24A]"
+                      style={{
+                        borderColor: !waxSealColor ? '#C8A24A' : 'var(--portal-border)',
+                        transform: !waxSealColor ? 'scale(1.06)' : undefined,
+                      }}
+                    >
+                      <span
+                        className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 text-[9px] font-semibold uppercase"
+                        style={{ backgroundColor: activeTheme.palette.sealBg, color: '#F2D88F' }}
+                      >
+                        Def
+                      </span>
+                    </button>
+                    {WAX_SEAL_SWATCHES.map((sw) => {
+                      const active = waxSealColor === sw.value;
+                      return (
+                        <button
+                          key={sw.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          aria-label={`${t('waxSealTint')}: ${sw.label}`}
+                          title={sw.label}
+                          onClick={() => setWaxSealColor(sw.value)}
+                          className="flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border-2 transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A24A]"
+                          style={{
+                            borderColor: active ? '#C8A24A' : 'var(--portal-border)',
+                            transform: active ? 'scale(1.06)' : undefined,
+                          }}
+                        >
+                          <span
+                            className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 shadow-inner"
+                            style={{ backgroundColor: sw.value }}
+                          >
+                            {active && (
+                              <Check
+                                className="h-3.5 w-3.5"
+                                style={{ color: sw.accent ?? '#F2D88F' }}
+                                aria-hidden="true"
+                              />
+                            )}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {openingStyle === 'wax-envelope' && (
+                  <div className="flex flex-col gap-2">
+                    <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
+                      {t('envelopeTint')}
+                    </span>
+                    <div
+                      role="radiogroup"
+                      aria-label={t('envelopeTint')}
+                      className="flex flex-wrap items-center gap-2.5"
+                    >
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={!envelopeColor}
+                        aria-label={`${t('envelopeTint')}: ${t('themeDefaultSwatch')}`}
+                        title={t('themeDefaultSwatch')}
+                        onClick={() => setEnvelopeColor(undefined)}
+                        className="flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border-2 transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A24A]"
+                        style={{
+                          borderColor: !envelopeColor ? '#C8A24A' : 'var(--portal-border)',
+                          transform: !envelopeColor ? 'scale(1.06)' : undefined,
+                        }}
+                      >
+                        <span
+                          className="flex h-8 w-8 items-center justify-center rounded-full border border-black/15 text-[9px] font-semibold uppercase"
+                          style={{
+                            backgroundColor: activeTheme.palette.surface,
+                            color: activeTheme.palette.ink,
+                          }}
+                        >
+                          Def
+                        </span>
+                      </button>
+                      {ENVELOPE_COLOR_SWATCHES.map((sw) => {
+                        const active = envelopeColor === sw.value;
+                        const isDark = sw.envelope?.isDarkPaper ?? false;
+                        return (
+                          <button
+                            key={sw.value}
+                            type="button"
+                            role="radio"
+                            aria-checked={active}
+                            aria-label={`${t('envelopeTint')}: ${sw.label}`}
+                            title={sw.label}
+                            onClick={() => setEnvelopeColor(sw.value)}
+                            className="flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border-2 transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A24A]"
+                            style={{
+                              borderColor: active ? '#C8A24A' : 'var(--portal-border)',
+                              transform: active ? 'scale(1.06)' : undefined,
+                            }}
+                          >
+                            <span
+                              className="flex h-8 w-8 items-center justify-center rounded-full border border-black/15 shadow-inner"
+                              style={{ backgroundColor: sw.value }}
+                            >
+                              {active && (
+                                <Check
+                                  className="h-3.5 w-3.5"
+                                  style={{ color: isDark ? '#F2D88F' : '#201506' }}
+                                  aria-hidden="true"
+                                />
+                              )}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
                 <div className="flex flex-col gap-1.5">
                   <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
                     Opt-In Sacred Header
@@ -2272,6 +2459,23 @@ function CreatorWizardInner() {
                       </div>
                     )}
                   </div>
+
+                  <LiveMiniCardPreview
+                    theme={activeTheme}
+                    hostNames={hostNames}
+                    cityOrDate={
+                      subEvents[0]?.venueName?.trim() ||
+                      subEvents[0]?.dateIso ||
+                      greetingLine.trim() ||
+                      activeTheme.name
+                    }
+                    sacredHeader={sacredHeader}
+                    photoOptionalMode={photoOptionalMode}
+                    isRtl={language === 'ur'}
+                    waxSealColor={waxSealColor}
+                    customMonogram={customMonogram.trim() || undefined}
+                    label={t('livePreviewTitle')}
+                  />
 
                   {/* Single-surface editorial sections separated by antique-gold hairlines */}
                   <div className="border-b border-[#C8A24A]/20 pb-2">
@@ -3382,6 +3586,8 @@ function CreatorWizardInner() {
             openingStyle={openingStyle}
             openingDurationMs={openingDurationMs}
             theme={activeTheme}
+            waxSealColor={waxSealColor}
+            envelopeColor={envelopeColor}
             hostNames={previewInvitation.hostNames}
             greetingLine={previewInvitation.greetingLine}
             sacredHeader={previewInvitation.sacredHeader}

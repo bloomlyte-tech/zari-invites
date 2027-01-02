@@ -48,6 +48,8 @@ rules_version = '2';
 //       'latkan-ribbon-untie' | 'ogee-folio' | 'blow-reveal' |
 //       'seam-glow-envelope'
 //   - openingDurationMs: int (optional) - 1500 | 2200 | 3000 | 4000
+//   - waxSealColor: string (optional) - '#5C1423' | '#B08A3A' | '#184235' | '#1B2A4A' | '#9E4B4B' | '#1C1C1E'
+//   - envelopeColor: string (optional) - '#F7F1E5' | '#EADBC4' | '#3B0D19' | '#DCE3D8' | '#EAD7D4' | '#1D222B'
 //   - sacredHeader: string (optional, 0..120)
 //   - verseId: string (optional, 0..64)
 //   - customVerseText: string (optional, 0..280)
@@ -449,7 +451,7 @@ service cloud.firestore {
       return hasOnlyAllowedFields(data, [
           'slug', 'ownerUid', 'planTier', 'watermarkEnabled', 'currency',
           'timezone', 'religion', 'eventCategory', 'themeId', 'openingStyle',
-          'openingDurationMs',
+          'openingDurationMs', 'waxSealColor', 'envelopeColor',
           'sacredHeader', 'verseId', 'customVerseText', 'customVerseTranslation',
           'photoOptionalMode', 'language', 'isRtl', 'translations', 'hostNames',
           'headline', 'greetingLine', 'heroImageUrl', 'galleryUrls', 'subEvents',
@@ -473,6 +475,8 @@ service cloud.firestore {
           'seam-glow-envelope'
         ] &&
         (!('openingDurationMs' in data) || (data.openingDurationMs is int && data.openingDurationMs in [1500, 2200, 3000, 4000])) &&
+        (!('waxSealColor' in data) || (data.waxSealColor is string && data.waxSealColor in ['#5C1423', '#B08A3A', '#184235', '#1B2A4A', '#9E4B4B', '#1C1C1E'])) &&
+        (!('envelopeColor' in data) || (data.envelopeColor is string && data.envelopeColor in ['#F7F1E5', '#EADBC4', '#3B0D19', '#DCE3D8', '#EAD7D4', '#1D222B'])) &&
         (!('hostNames' in data) || (data.hostNames is string && data.hostNames.size() >= 1 && data.hostNames.size() <= 200)) &&
         (!('headline' in data) || (data.headline is string && data.headline.size() <= 240)) &&
         (!('greetingLine' in data) || (data.greetingLine is string && data.greetingLine.size() <= 240)) &&

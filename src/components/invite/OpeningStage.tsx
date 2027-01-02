@@ -23,6 +23,7 @@ import { SeamGlowEnvelopeOpening } from '@/components/openings/SeamGlowEnvelopeO
 import { PaperGrainOverlay } from '@/components/openings/PaperGrainOverlay';
 import { BeveledWaxSeal } from '@/components/openings/BeveledWaxSeal';
 import { getEnvelopeThemeTokens } from '@/components/openings/envelopeTheme';
+import { resolveWaxSealOverride } from '@/components/openings/stationerySwatches';
 import { SkipOpeningPill } from './experience/GuestPocketDock';
 
 if (typeof window !== 'undefined') {
@@ -34,6 +35,8 @@ if (typeof window !== 'undefined') {
 interface OpeningStageProps {
   openingStyle: OpeningStyle;
   openingDurationMs?: OpeningDurationMs | number;
+  waxSealColor?: string;
+  envelopeColor?: string;
   theme: ThemeConfig;
   hostNames: string;
   greetingLine: string;
@@ -210,6 +213,8 @@ function VelvetCurtainSvgFallback({
 export function OpeningStage({
   openingStyle,
   openingDurationMs,
+  waxSealColor,
+  envelopeColor,
   theme,
   hostNames,
   greetingLine,
@@ -525,7 +530,10 @@ export function OpeningStage({
   };
 
   const { palette, artAssets } = theme;
-  const envTokens = getEnvelopeThemeTokens(theme);
+  const envTokens = getEnvelopeThemeTokens(theme, { waxSealColor, envelopeColor });
+  const sealOverride = resolveWaxSealOverride(waxSealColor);
+  const resolvedSealColor = sealOverride?.color ?? palette.sealBg;
+  const resolvedSealAccent = sealOverride?.accent ?? '#F2D88F';
   const hasDoorsImg = Boolean(artAssets.doorsImage) && !doorsErr;
   const hasCurtainsImg = Boolean(artAssets.curtainsImage) && !curtainsErr;
   const hasBackdropImg = Boolean(artAssets.backdropImage) && !backdropErr;
@@ -1468,8 +1476,8 @@ export function OpeningStage({
                       <div className="relative flex items-center justify-center">
                         <BeveledWaxSeal
                           hostNames={hostNames}
-                          color={palette.sealBg}
-                          accent="#F2D88F"
+                          color={resolvedSealColor}
+                          accent={resolvedSealAccent}
                           customMonogram={customMonogram}
                           isRtl={isRtl}
                           size={openingStyle === 'bifold-doors' ? 120 : 126}

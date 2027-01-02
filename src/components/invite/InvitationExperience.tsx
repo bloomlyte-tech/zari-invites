@@ -142,6 +142,8 @@ export function InvitationExperience({
         <OpeningStage
           openingStyle={effectiveOpening}
           openingDurationMs={invitation.openingDurationMs}
+          waxSealColor={invitation.waxSealColor}
+          envelopeColor={invitation.envelopeColor}
           theme={theme}
           hostNames={invitation.hostNames}
           greetingLine={invitation.greetingLine}
