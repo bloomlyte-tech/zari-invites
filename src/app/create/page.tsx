@@ -1151,8 +1151,18 @@ function CreatorWizardInner() {
   }, [searchParams]);
 
   // Debounce-save form progress locally (~500ms after edits, never raw File bytes)
+  // BUG-40 #4: When user clears edits back to empty (!isDirty), remove stale autosave snapshot immediately.
   useEffect(() => {
-    if (!isDirty || pendingRestore) return;
+    if (pendingRestore) return;
+    if (!isDirty) {
+      try {
+        window.localStorage.removeItem(AUTOSAVE_KEY);
+      } catch {
+        // ignore storage errors
+      }
+      const clearId = window.setTimeout(() => setSavedLocallyAt(false), 0);
+      return () => window.clearTimeout(clearId);
+    }
     const id = window.setTimeout(() => {
       try {
         const snap: AutoSaveSnapshot = {
@@ -1664,13 +1674,18 @@ function CreatorWizardInner() {
 
   const previewInvitation = useMemo<Invitation>(() => {
     const nowIso = new Date().toISOString();
+    const previewDict = getDictionary(language);
     const cleanSubEvents = subEvents.map((ev, i) => ({
       ...ev,
       id: ev.id || `event-${i + 1}`,
-      title: ev.title.trim() || 'Celebration',
-      venueName: ev.venueName.trim() || 'Venue to be announced',
-      address: ev.address.trim() || 'Location shared with guests',
+      title: ev.title.trim() || previewDict.defaultCeremonyTitle,
+      venueName: ev.venueName.trim() || previewDict.defaultVenueTba,
+      address: ev.address.trim() || previewDict.defaultLocationShared,
     }));
+    const displayCategory =
+      eventCategory === 'Wedding Celebration'
+        ? previewDict.defaultWeddingCategory
+        : eventCategory;
     return {
       slug: `demo-${effectiveSlug || 'preview'}`,
       ownerUid: user?.uid ?? 'preview',
@@ -1679,7 +1694,7 @@ function CreatorWizardInner() {
       currency: 'INR',
       timezone,
       religion,
-      eventCategory,
+      eventCategory: displayCategory,
       themeId,
       openingStyle,
       openingDurationMs,
@@ -1692,8 +1707,9 @@ function CreatorWizardInner() {
       photoOptionalMode,
       language,
       isRtl: language === 'ur',
-      hostNames: hostNames.trim() || (isNonWedding ? 'Your Family' : 'Bride & Groom'),
-      headline: headline.trim() || 'We warmly invite you to celebrate with us.',
+      hostNames:
+        hostNames.trim() || (isNonWedding ? 'Your Family' : previewDict.defaultBrideGroom),
+      headline: headline.trim() || previewDict.openingNote,
       greetingLine: greetingLine.trim(),
       heroImageUrl: !photoOptionalMode && galleryUrls[0] ? galleryUrls[0] : undefined,
       galleryUrls,
@@ -2225,7 +2241,7 @@ function CreatorWizardInner() {
                   <div
                     role="radiogroup"
                     aria-label={t('waxSealTint')}
-                    className="flex flex-wrap items-center gap-2.5"
+                    className="grid grid-cols-7 gap-1.5 sm:flex sm:flex-wrap sm:gap-2.5"
                   >
                     <button
                       type="button"
@@ -2234,14 +2250,14 @@ function CreatorWizardInner() {
                       aria-label={`${t('waxSealTint')}: ${t('themeDefaultSwatch')}`}
                       title={t('themeDefaultSwatch')}
                       onClick={() => setWaxSealColor(undefined)}
-                      className="flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border-2 transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A24A]"
+                      className="flex h-10 w-10 touch-manipulation items-center justify-center justify-self-center rounded-full border-2 transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A24A] sm:h-11 sm:w-11"
                       style={{
                         borderColor: !waxSealColor ? '#C8A24A' : 'var(--portal-border)',
                         transform: !waxSealColor ? 'scale(1.06)' : undefined,
                       }}
                     >
                       <span
-                        className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 text-[9px] font-semibold uppercase"
+                        className="flex h-7 w-7 items-center justify-center rounded-full border border-white/20 text-[9px] font-semibold uppercase sm:h-8 sm:w-8"
                         style={{ backgroundColor: activeTheme.palette.sealBg, color: '#F2D88F' }}
                       >
                         Def
@@ -2258,14 +2274,14 @@ function CreatorWizardInner() {
                           aria-label={`${t('waxSealTint')}: ${sw.label}`}
                           title={sw.label}
                           onClick={() => setWaxSealColor(sw.value)}
-                          className="flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border-2 transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A24A]"
+                          className="flex h-10 w-10 touch-manipulation items-center justify-center justify-self-center rounded-full border-2 transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A24A] sm:h-11 sm:w-11"
                           style={{
                             borderColor: active ? '#C8A24A' : 'var(--portal-border)',
                             transform: active ? 'scale(1.06)' : undefined,
                           }}
                         >
                           <span
-                            className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 shadow-inner"
+                            className="flex h-7 w-7 items-center justify-center rounded-full border border-white/20 shadow-inner sm:h-8 sm:w-8"
                             style={{ backgroundColor: sw.value }}
                           >
                             {active && (
@@ -2290,7 +2306,7 @@ function CreatorWizardInner() {
                     <div
                       role="radiogroup"
                       aria-label={t('envelopeTint')}
-                      className="flex flex-wrap items-center gap-2.5"
+                      className="grid grid-cols-7 gap-1.5 sm:flex sm:flex-wrap sm:gap-2.5"
                     >
                       <button
                         type="button"
@@ -2299,14 +2315,14 @@ function CreatorWizardInner() {
                         aria-label={`${t('envelopeTint')}: ${t('themeDefaultSwatch')}`}
                         title={t('themeDefaultSwatch')}
                         onClick={() => setEnvelopeColor(undefined)}
-                        className="flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border-2 transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A24A]"
+                        className="flex h-10 w-10 touch-manipulation items-center justify-center justify-self-center rounded-full border-2 transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A24A] sm:h-11 sm:w-11"
                         style={{
                           borderColor: !envelopeColor ? '#C8A24A' : 'var(--portal-border)',
                           transform: !envelopeColor ? 'scale(1.06)' : undefined,
                         }}
                       >
                         <span
-                          className="flex h-8 w-8 items-center justify-center rounded-full border border-black/15 text-[9px] font-semibold uppercase"
+                          className="flex h-7 w-7 items-center justify-center rounded-full border border-black/15 text-[9px] font-semibold uppercase sm:h-8 sm:w-8"
                           style={{
                             backgroundColor: activeTheme.palette.surface,
                             color: activeTheme.palette.ink,
@@ -2327,14 +2343,14 @@ function CreatorWizardInner() {
                             aria-label={`${t('envelopeTint')}: ${sw.label}`}
                             title={sw.label}
                             onClick={() => setEnvelopeColor(sw.value)}
-                            className="flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border-2 transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A24A]"
+                            className="flex h-10 w-10 touch-manipulation items-center justify-center justify-self-center rounded-full border-2 transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A24A] sm:h-11 sm:w-11"
                             style={{
                               borderColor: active ? '#C8A24A' : 'var(--portal-border)',
                               transform: active ? 'scale(1.06)' : undefined,
                             }}
                           >
                             <span
-                              className="flex h-8 w-8 items-center justify-center rounded-full border border-black/15 shadow-inner"
+                              className="flex h-7 w-7 items-center justify-center rounded-full border border-black/15 shadow-inner sm:h-8 sm:w-8"
                               style={{ backgroundColor: sw.value }}
                             >
                               {active && (

@@ -333,5 +333,12 @@
   "couponErrorInrOnly": "प्रोमो कोड केवल INR चेकआउट पर लागू होते हैं।",
   "couponErrorInvalidFormat": "मान्य प्रोमो कोड दर्ज करें (3–24 अक्षर, अंक, _ या -)।",
   "couponErrorGeneric": "अभी प्रोमो कोड की पुष्टि नहीं हो सकी।",
-  "buildPreviewFreeBanner": "बनाएं और प्रीव्यू करें मुफ़्त — लॉन्च ऑफ़र: सिग्नेचर ₹0, रॉयल ₹499, कॉनसिएर्ज ₹749!"
+  "buildPreviewFreeBanner": "बनाएं और प्रीव्यू करें मुफ़्त — लॉन्च ऑफ़र: सिग्नेचर ₹0, रॉयल ₹499, कॉनसिएर्ज ₹749!",
+  "theWeekendLabel": "सप्ताहांत",
+  "defaultWeddingCategory": "विवाह समारोह",
+  "defaultBrideGroom": "वधू और वर",
+  "defaultCeremonyTitle": "समारोह",
+  "defaultVenueTba": "स्थान की घोषणा शीघ्र",
+  "defaultLocationShared": "स्थान अतिथियों के साथ साझा किया जाएगा",
+  "liveEditPreviewNote": "लेबल स्वतः अनुवादित होते हैं; आपके लिखे नाम व स्थान वैसे ही रहेंगे।"
 }

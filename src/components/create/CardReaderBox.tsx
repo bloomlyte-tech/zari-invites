@@ -329,18 +329,26 @@ export function CardReaderBox({
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl bg-[#121110]/70 p-3">
+    <div
+      className="flex flex-col gap-3 rounded-xl border p-3"
+      style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--bg-surface)' }}
+    >
       {/* Mode Switcher Tabs (hidden when parent supplies slim Auto-Fill selector) */}
       {!hideModeTabs && (
-      <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-[#C8A24A]/25 bg-[#0B0B0C] p-1">
+      <div
+        className="grid grid-cols-2 gap-1.5 rounded-xl border p-1"
+        style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--bg-canvas)' }}
+      >
         <button
           type="button"
           onClick={() => {
             setMode('scan');
             setErrorMsg('');
           }}
-          className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-2 text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors ${
-            mode === 'scan' ? 'bg-[#C8A24A] text-[#0B0B0C]' : 'text-[#FAF6F0]/75 hover:text-[#F2D88F]'
+          className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-2 text-[10px] font-semibold uppercase tracking-[0.08em] transition-colors ${
+            mode === 'scan'
+              ? 'bg-[#C8A24A] text-[#0B0B0C]'
+              : 'text-[var(--text-secondary)] hover:text-[var(--portal-accent-strong)]'
           }`}
         >
           <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -352,30 +360,35 @@ export function CardReaderBox({
             setMode('json');
             setErrorMsg('');
           }}
-          className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-2 text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors ${
-            mode === 'json' ? 'bg-[#C8A24A] text-[#0B0B0C]' : 'text-[#FAF6F0]/75 hover:text-[#F2D88F]'
+          className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-2 text-[9.5px] font-semibold uppercase leading-tight tracking-[0.05em] transition-colors sm:text-[10px] ${
+            mode === 'json'
+              ? 'bg-[#C8A24A] text-[#0B0B0C]'
+              : 'text-[var(--text-secondary)] hover:text-[var(--portal-accent-strong)]'
           }`}
         >
           <FileJson className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span>Import JSON</span>
+          <span className="text-center">External AI / Paste JSON</span>
         </button>
       </div>
       )}
 
       {/* CR-40: Inline-Editable Extracted Preview w/ cursive accuracy warning & needsReview rings */}
       {extracted ? (
-        <div className="flex flex-col gap-3 rounded-xl border border-[#C8A24A]/45 bg-[#0B0B0C] p-3.5">
+        <div
+          className="flex flex-col gap-3 rounded-xl border p-3.5"
+          style={{ borderColor: 'var(--accent-gold)', backgroundColor: 'var(--bg-elevated)' }}
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#F2D88F]">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.16em]" style={{ color: 'var(--portal-accent-strong)' }}>
               Extracted Preview
             </span>
-            <span className="text-[10px] text-amber-300/90">
+            <span className="text-[10px] text-amber-700 dark:text-amber-300/90">
               Please double-check cursive names, spellings &amp; dates.
             </span>
           </div>
 
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <label className="flex flex-col gap-1 text-[10px] uppercase tracking-[0.12em] text-[#FAF6F0]/65">
+            <label className="flex flex-col gap-1 text-[10px] uppercase tracking-[0.12em]" style={{ color: 'var(--text-secondary)' }}>
               <span>Bride Name</span>
               <input
                 type="text"
@@ -392,14 +405,15 @@ export function CardReaderBox({
                       : prev
                   );
                 }}
-                className={`min-h-[38px] rounded-lg border bg-[#121110] px-2.5 text-xs normal-case tracking-normal text-[#FAF6F0] ${
+                className={`min-h-[38px] rounded-lg border px-2.5 text-xs normal-case tracking-normal ${
                   (extracted.needsReview ?? []).includes('brideName')
-                    ? 'border-amber-400 ring-1 ring-amber-400/60'
-                    : 'border-[#C8A24A]/35'
+                    ? 'border-amber-500 ring-1 ring-amber-400/60'
+                    : 'border-[var(--portal-border)]'
                 }`}
+                style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--text-primary)' }}
               />
             </label>
-            <label className="flex flex-col gap-1 text-[10px] uppercase tracking-[0.12em] text-[#FAF6F0]/65">
+            <label className="flex flex-col gap-1 text-[10px] uppercase tracking-[0.12em]" style={{ color: 'var(--text-secondary)' }}>
               <span>Groom Name</span>
               <input
                 type="text"
@@ -416,11 +430,12 @@ export function CardReaderBox({
                       : prev
                   );
                 }}
-                className={`min-h-[38px] rounded-lg border bg-[#121110] px-2.5 text-xs normal-case tracking-normal text-[#FAF6F0] ${
+                className={`min-h-[38px] rounded-lg border px-2.5 text-xs normal-case tracking-normal ${
                   (extracted.needsReview ?? []).includes('groomName')
-                    ? 'border-amber-400 ring-1 ring-amber-400/60'
-                    : 'border-[#C8A24A]/35'
+                    ? 'border-amber-500 ring-1 ring-amber-400/60'
+                    : 'border-[var(--portal-border)]'
                 }`}
+                style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--text-primary)' }}
               />
             </label>
           </div>
@@ -432,11 +447,12 @@ export function CardReaderBox({
                 return (
                   <div
                     key={idx}
-                    className={`grid grid-cols-12 items-center gap-1.5 rounded-lg border bg-[#121110] px-2.5 py-1.5 text-[11px] ${
-                      flagged ? 'border-amber-400 ring-1 ring-amber-400/50' : 'border-[#C8A24A]/25'
+                    className={`grid grid-cols-12 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] ${
+                      flagged ? 'border-amber-500 ring-1 ring-amber-400/50' : 'border-[var(--portal-border)]'
                     }`}
+                    style={{ backgroundColor: 'var(--bg-canvas)' }}
                   >
-                    <span className="col-span-6 truncate text-[#FAF6F0]">
+                    <span className="col-span-6 truncate" style={{ color: 'var(--text-primary)' }}>
                       {ev.title || `Event ${idx + 1}`}
                     </span>
                     <input
@@ -456,7 +472,12 @@ export function CardReaderBox({
                           };
                         });
                       }}
-                      className="col-span-6 min-h-[30px] rounded border border-[#C8A24A]/30 bg-[#0B0B0C] px-2 font-mono text-[10px] text-[#F2D88F]"
+                      className="col-span-6 min-h-[30px] rounded border px-2 font-mono text-[10px]"
+                      style={{
+                        borderColor: 'var(--portal-border)',
+                        backgroundColor: 'var(--bg-surface)',
+                        color: 'var(--portal-accent-strong)',
+                      }}
                     />
                   </div>
                 );
@@ -469,7 +490,12 @@ export function CardReaderBox({
               {summaryChips.map((chip) => (
                 <span
                   key={chip}
-                  className="rounded-full border border-[#C8A24A]/25 bg-[#181714] px-2.5 py-0.5 text-[10px] text-[#FAF6F0]/80"
+                  className="rounded-full border px-2.5 py-0.5 text-[10px]"
+                  style={{
+                    borderColor: 'var(--portal-border)',
+                    backgroundColor: 'var(--bg-canvas)',
+                    color: 'var(--text-primary)',
+                  }}
                 >
                   {chip}
                 </span>
@@ -494,7 +520,8 @@ export function CardReaderBox({
             <button
               type="button"
               onClick={() => setExtracted(null)}
-              className="inline-flex min-h-[42px] items-center gap-1 rounded-full border border-[#C8A24A]/35 px-4 text-[10px] uppercase tracking-[0.14em] text-[#FAF6F0]/80"
+              className="inline-flex min-h-[42px] items-center gap-1 rounded-full border px-4 text-[10px] uppercase tracking-[0.14em]"
+              style={{ borderColor: 'var(--portal-border)', color: 'var(--text-secondary)' }}
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
               Dismiss
@@ -503,21 +530,27 @@ export function CardReaderBox({
         </div>
       ) : mode === 'scan' ? (
         !aiScannerEnabled ? (
-          <div className="rounded-xl border border-[#C8A24A]/30 bg-[#0B0B0C] p-4 text-center text-xs text-[#FAF6F0]/80">
-            <p className="font-medium text-[#F2D88F]">AI Card Scanner is currently paused</p>
-            <p className="mt-1 text-[11px] text-[#FAF6F0]/65">
-              Use the free <strong>Import JSON</strong> tab to extract your card with Gemini, ChatGPT, or Claude with 100% accuracy.
+          <div
+            className="rounded-xl border p-4 text-center text-xs"
+            style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--bg-canvas)', color: 'var(--text-primary)' }}
+          >
+            <p className="font-medium" style={{ color: 'var(--portal-accent-strong)' }}>AI Card Scanner is currently paused</p>
+            <p className="mt-1 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+              Use the free <strong>External AI / Paste JSON</strong> tab to extract your card with Gemini, ChatGPT, or Claude with 100% accuracy.
             </p>
             <button
               type="button"
               onClick={() => setMode('json')}
               className="mt-3 inline-flex min-h-[38px] items-center rounded-full bg-[#C8A24A] px-4 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0B0B0C]"
             >
-              Switch to Import JSON →
+              Switch to External AI →
             </button>
           </div>
         ) : loading ? (
-          <div className="flex items-center justify-center rounded-xl border border-[#C8A24A]/25 bg-[#0B0B0C] py-5">
+          <div
+            className="flex items-center justify-center rounded-xl border py-5"
+            style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--bg-canvas)' }}
+          >
             <ZariLoader size="sm" label={`Scanning ${queued.length} card page(s)...`} />
           </div>
         ) : (
@@ -527,13 +560,14 @@ export function CardReaderBox({
                 {queued.map((item) => (
                   <div
                     key={item.id}
-                    className="relative flex aspect-[3/4] items-center justify-center overflow-hidden rounded-xl border border-[#C8A24A]/35 bg-[#0B0B0C]"
+                    className="relative flex aspect-[3/4] items-center justify-center overflow-hidden rounded-xl border"
+                    style={{ borderColor: 'var(--portal-border)', backgroundColor: 'var(--bg-canvas)' }}
                   >
                     {item.previewUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={item.previewUrl} alt={item.file.name} className="h-full w-full object-cover" />
                     ) : (
-                      <span className="px-2 text-center text-[10px] text-[#F2D88F]">PDF</span>
+                      <span className="px-2 text-center text-[10px]" style={{ color: 'var(--portal-accent-strong)' }}>PDF</span>
                     )}
                     <button
                       type="button"
@@ -549,12 +583,21 @@ export function CardReaderBox({
             )}
 
             {queued.length < MAX_FILES && (
-              <label className="flex min-h-[58px] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[#C8A24A]/45 bg-[#0B0B0C] px-4 py-3 text-center hover:border-[#F2D88F]">
-                <div className="flex items-center gap-2 text-xs font-medium text-[#FAF6F0]">
+              <label
+                className="flex min-h-[72px] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed px-4 py-3 text-center transition-colors hover:border-[#C8A24A]"
+                style={{
+                  borderColor: 'var(--accent-gold)',
+                  backgroundColor: 'var(--bg-canvas)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                <div className="flex items-center gap-2 text-xs font-medium">
                   <FileUp className="h-4 w-4 text-[#C8A24A]" aria-hidden="true" />
                   <span>Add Card Page ({queued.length}/{MAX_FILES})</span>
                 </div>
-                <span className="text-[10px] text-[#FAF6F0]/55">JPG, PNG, WebP, or PDF · max 5MB each</span>
+                <span className="text-[10px]" style={{ color: 'var(--text-secondary)' }}>
+                  JPG, PNG, WebP, or PDF · max 5MB each
+                </span>
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -581,7 +624,7 @@ export function CardReaderBox({
       ) : (
         /* CR-38B: Zero-API External AI → JSON Import Flow */
         <div className="flex flex-col gap-3">
-          <p className="text-[11px] leading-relaxed text-[#FAF6F0]/75">
+          <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             Upload your card photo(s) in any AI app, paste our prompt, then paste or upload the JSON reply below.
           </p>
 
@@ -600,7 +643,8 @@ export function CardReaderBox({
                 href={app.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-[#C8A24A]/40 px-3 text-[10px] font-medium uppercase tracking-[0.1em] text-[#F2D88F] hover:border-[#F2D88F]"
+                className="inline-flex min-h-[40px] items-center gap-1 rounded-full border px-3 text-[10px] font-medium uppercase tracking-[0.1em] hover:border-[#C8A24A]"
+                style={{ borderColor: 'var(--portal-border)', color: 'var(--portal-accent-strong)' }}
               >
                 {app.name}
                 <ExternalLink className="h-3 w-3" />
@@ -609,7 +653,7 @@ export function CardReaderBox({
           </div>
 
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F2D88F]">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--portal-accent-strong)' }}>
               JSON Reply
             </span>
             <div className="flex items-center gap-1.5">
@@ -629,7 +673,8 @@ export function CardReaderBox({
                     setErrorMsg('Clipboard read blocked — tap inside the box and paste manually.');
                   }
                 }}
-                className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-[#C8A24A]/45 px-2.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#F2D88F] hover:bg-[#C8A24A]/15"
+                className="inline-flex min-h-[34px] items-center gap-1 rounded-full border px-2.5 text-[10px] font-semibold uppercase tracking-[0.1em] hover:bg-[#C8A24A]/15"
+                style={{ borderColor: 'var(--accent-gold)', color: 'var(--portal-accent-strong)' }}
               >
                 <ClipboardPaste className="h-3 w-3" aria-hidden="true" />
                 Paste
@@ -641,7 +686,8 @@ export function CardReaderBox({
                   setExtracted(null);
                   setErrorMsg('');
                 }}
-                className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-[#C8A24A]/25 px-2.5 text-[10px] uppercase tracking-[0.1em] text-[#FAF6F0]/70 hover:text-[#FAF6F0]"
+                className="inline-flex min-h-[34px] items-center gap-1 rounded-full border px-2.5 text-[10px] uppercase tracking-[0.1em]"
+                style={{ borderColor: 'var(--portal-border)', color: 'var(--text-secondary)' }}
               >
                 <Trash2 className="h-3 w-3" aria-hidden="true" />
                 Clear
@@ -654,7 +700,12 @@ export function CardReaderBox({
             value={jsonText}
             onChange={(e) => setJsonText(e.target.value)}
             placeholder='Paste JSON reply here (e.g. { "brideName": "...", "events": [...] })'
-            className="w-full rounded-xl border border-[#C8A24A]/35 bg-[#0B0B0C] p-3 font-mono text-[11px] text-[#FAF6F0]"
+            className="w-full rounded-xl border p-3 font-mono text-[11px] placeholder:opacity-55 focus:border-[#C8A24A] focus:outline-none"
+            style={{
+              borderColor: 'var(--portal-border)',
+              backgroundColor: 'var(--bg-canvas)',
+              color: 'var(--text-primary)',
+            }}
           />
 
           <div className="flex flex-wrap items-center gap-2">
@@ -666,7 +717,10 @@ export function CardReaderBox({
               <Check className="h-3.5 w-3.5" />
               Preview Extracted JSON
             </button>
-            <label className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-full border border-[#C8A24A]/40 px-3.5 text-[10px] font-medium uppercase tracking-[0.12em] text-[#F2D88F]">
+            <label
+              className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-[10px] font-medium uppercase tracking-[0.12em]"
+              style={{ borderColor: 'var(--portal-border)', color: 'var(--portal-accent-strong)' }}
+            >
               <Upload className="h-3.5 w-3.5" />
               .json
               <input
@@ -689,13 +743,14 @@ export function CardReaderBox({
       )}
 
       {errorMsg && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-500/35 bg-red-500/10 px-3 py-2 text-[11px] text-red-300">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-500/35 bg-red-500/10 px-3 py-2 text-[11px] text-red-700 dark:text-red-300">
           <span>{errorMsg}</span>
           {needsSignIn && (
             <button
               type="button"
               onClick={() => void onSignInPrompt()}
-              className="rounded-full border border-[#C8A24A] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F2D88F]"
+              className="rounded-full border border-[#C8A24A] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em]"
+              style={{ color: 'var(--portal-accent-strong)' }}
             >
               Sign In
             </button>

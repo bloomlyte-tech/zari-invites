@@ -333,5 +333,12 @@
   "couponErrorInrOnly": "پرومو کوڈز صرف INR چیک آؤٹ پر لاگو ہوتے ہیں۔",
   "couponErrorInvalidFormat": "درست پرومو کوڈ درج کریں (3–24 حروف، ہندسے، _ یا -)۔",
   "couponErrorGeneric": "اس وقت پرومو کوڈ کی تصدیق نہیں ہو سکی۔",
-  "buildPreviewFreeBanner": "مفت بنائیں اور پریویو دیکھیں — لانچ آفر: سگنیچر ₹0، رائل ₹499، کانسیرج ₹749!"
+  "buildPreviewFreeBanner": "مفت بنائیں اور پریویو دیکھیں — لانچ آفر: سگنیچر ₹0، رائل ₹499، کانسیرج ₹749!",
+  "theWeekendLabel": "ہفتے کا اختتام",
+  "defaultWeddingCategory": "تقریبِ نکاح و شادی",
+  "defaultBrideGroom": "دلہن اور دلہا",
+  "defaultCeremonyTitle": "تقریب",
+  "defaultVenueTba": "مقام کا اعلان جلد",
+  "defaultLocationShared": "مقام مہمانوں کے ساتھ شیئر کیا جائے گا",
+  "liveEditPreviewNote": "لیبل خودکار ترجمہ ہوتے ہیں؛ آپ کے لکھے نام اور مقامات ویسے ہی رہیں گے۔"
 }

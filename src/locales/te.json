@@ -333,5 +333,12 @@
   "couponErrorInrOnly": "ప్రోమో కోడ్‌లు INR చెక్‌అవుట్‌కు మాత్రమే వర్తిస్తాయి.",
   "couponErrorInvalidFormat": "సరైన ప్రోమో కోడ్ నమోదు చేయండి (3–24 అక్షరాలు, సంఖ్యలు, _ లేదా -).",
   "couponErrorGeneric": "ప్రస్తుతం ప్రోమో కోడ్‌ను ధృవీకరించలేకపోయాము.",
-  "buildPreviewFreeBanner": "ఉచితంగా రూపొందించి ప్రివ్యూ చూడండి — లాంచ్ ఆఫర్: సిగ్నేచర్ ₹0, రాయల్ ₹499, కాన్సియర్జ్ ₹749!"
+  "buildPreviewFreeBanner": "ఉచితంగా రూపొందించి ప్రివ్యూ చూడండి — లాంచ్ ఆఫర్: సిగ్నేచర్ ₹0, రాయల్ ₹499, కాన్సియర్జ్ ₹749!",
+  "theWeekendLabel": "వారాంతం",
+  "defaultWeddingCategory": "వివాహ వేడుక",
+  "defaultBrideGroom": "వధువు & వరుడు",
+  "defaultCeremonyTitle": "వేడుక",
+  "defaultVenueTba": "వేదిక త్వరలో ప్రకటించబడుతుంది",
+  "defaultLocationShared": "వేదిక అతిథులతో పంచుకోబడుతుంది",
+  "liveEditPreviewNote": "లేబుళ్లు స్వయంచాలకంగా అనువదించబడతాయి; మీరు రాసిన పేర్లు అలాగే ఉంటాయి."
 }

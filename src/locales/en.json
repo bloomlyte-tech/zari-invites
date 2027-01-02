@@ -333,5 +333,12 @@
   "couponErrorInrOnly": "Promo codes apply to INR checkout only.",
   "couponErrorInvalidFormat": "Enter a valid promo code (3–24 letters, numbers, _ or -).",
   "couponErrorGeneric": "Could not validate promo code right now.",
-  "buildPreviewFreeBanner": "Build & preview free — publish Signature at ₹0, Royal at ₹499, or Concierge at ₹749 (launch offer)!"
+  "buildPreviewFreeBanner": "Build & preview free — publish Signature at ₹0, Royal at ₹499, or Concierge at ₹749 (launch offer)!",
+  "theWeekendLabel": "The Weekend",
+  "defaultWeddingCategory": "Wedding Celebration",
+  "defaultBrideGroom": "Bride & Groom",
+  "defaultCeremonyTitle": "Ceremony",
+  "defaultVenueTba": "Venue to be announced",
+  "defaultLocationShared": "Location shared with guests",
+  "liveEditPreviewNote": "Labels translate automatically; custom names & venues stay as typed."
 }

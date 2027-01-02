@@ -127,7 +127,7 @@ export function EditorialGazetteLayout(props: InnerLayoutProps) {
       {!props.skipInlineEvents && (
       <section id="chapter-events" className="scroll-mt-20 px-6 py-12">
         <p className="mb-6 font-sans text-[10px] font-semibold uppercase tracking-[0.28em]" style={{ color: palette.accent }}>
-          The Weekend · {dict.events}
+          {dict.theWeekendLabel} · {dict.events}
         </p>
         <div className="grid grid-cols-1 gap-8">
           {invitation.subEvents.map((ev, idx) => (

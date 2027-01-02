@@ -182,31 +182,40 @@ export function HomeShell({ uiConfig = DEFAULT_PORTAL_UI_CONFIG }: HomeShellProp
             {t('tryLiveDemo')}
           </span>
         </div>
-        <div className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] sm:flex-wrap sm:justify-center [&::-webkit-scrollbar]:hidden">
-          {SHOWCASE_DEMOS.map((demo) => {
-            const tmplTier = THEME_MAP[demo.templateId]?.requiredTier ?? 'royal';
-            return (
-              <Link
-                key={demo.slug}
-                href={`/demo/${demo.slug}`}
-                className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-full border px-3.5 text-[11px] font-medium transition-colors hover:opacity-90"
-                style={{
-                  borderColor: 'var(--border-subtle)',
-                  backgroundColor: 'var(--bg-surface)',
-                  color: 'var(--text-primary)',
-                }}
-              >
-                <span
-                  aria-hidden="true"
-                  className="h-2 w-2 shrink-0 rounded-full shadow-[0_0_8px_rgba(200,162,74,0.65)]"
-                  style={{ backgroundColor: getTierDotColor(tmplTier) }}
-                />
-                <span style={{ color: 'var(--portal-accent-strong)' }}>{demo.city}</span>
-                <span className="opacity-35">·</span>
-                <span>{demo.label}</span>
-              </Link>
-            );
-          })}
+        <div className="relative">
+          <div className="flex gap-2 overflow-x-auto pb-2 pr-8 [scrollbar-width:none] sm:flex-wrap sm:justify-center sm:pr-0 [&::-webkit-scrollbar]:hidden">
+            {SHOWCASE_DEMOS.map((demo) => {
+              const tmplTier = THEME_MAP[demo.templateId]?.requiredTier ?? 'royal';
+              return (
+                <Link
+                  key={demo.slug}
+                  href={`/demo/${demo.slug}`}
+                  className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-full border px-3.5 text-[11px] font-medium transition-colors hover:opacity-90"
+                  style={{
+                    borderColor: 'var(--border-subtle)',
+                    backgroundColor: 'var(--bg-surface)',
+                    color: 'var(--text-primary)',
+                  }}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 shrink-0 rounded-full shadow-[0_0_8px_rgba(200,162,74,0.65)]"
+                    style={{ backgroundColor: getTierDotColor(tmplTier) }}
+                  />
+                  <span style={{ color: 'var(--portal-accent-strong)' }}>{demo.city}</span>
+                  <span className="opacity-35">·</span>
+                  <span>{demo.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:hidden"
+            style={{
+              background: 'linear-gradient(90deg, transparent 0%, var(--portal-bg) 92%)',
+            }}
+          />
         </div>
       </section>
 

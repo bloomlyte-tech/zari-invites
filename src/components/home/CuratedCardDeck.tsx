@@ -397,7 +397,7 @@ export function CuratedCardDeck({ themes, totalCount }: CuratedCardDeckProps) {
       >
         <div className="min-w-0 text-start">
           <p className="font-serif text-base font-medium leading-snug text-[#F2D88F] sm:text-lg">
-            {t('browseAllThemes').replace(/\b\d+\b/, String(totalCount))}
+            {t('browseAllThemes').replace(/\b\d+\b/, String(totalCount)).replace(/\s*→\s*$/, '')}
           </p>
           <span className="text-[10px] uppercase tracking-[0.16em] text-[#FAF6F0]/75">
             {t('tierSignature')} · {t('tierRoyal')} · {t('tierConcierge')}

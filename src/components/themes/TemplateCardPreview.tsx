@@ -468,6 +468,44 @@ export function TemplateCardPreview({
     );
   }
 
+  if (theme.id === 'minimal-editorial') {
+    return (
+      <div
+        className="relative flex h-full w-full items-center justify-center overflow-hidden"
+        style={{
+          background: 'linear-gradient(155deg, #EFE8DC 0%, #E3D9C7 58%, #D6C9B3 100%)',
+        }}
+      >
+        <svg viewBox="0 0 240 320" className="h-full w-full" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+          {/* Outer editorial double hairline frame for crisp Light Mode separation */}
+          <rect x="14" y="14" width="212" height="292" rx="8" fill="#FAF6F0" fillOpacity="0.72" stroke="#9A7622" strokeWidth="1.2" opacity="0.88" />
+          <rect x="24" y="24" width="192" height="272" rx="4" fill="none" stroke="#9A7622" strokeWidth="0.7" opacity="0.52" />
+          <line x1="68" y1="68" x2="172" y2="68" stroke="#9A7622" strokeWidth="0.7" opacity="0.55" />
+          <text x="120" y="58" textAnchor="middle" fill="#6A5F52" fontSize="7.5" letterSpacing="3.4" fontFamily="sans-serif" fontWeight="600">
+            EDITORIAL
+          </text>
+          <circle cx="120" cy="154" r="40" fill="#F2ECE0" stroke="#9A7622" strokeWidth="1.15" />
+          <circle cx="120" cy="154" r="33" fill="none" stroke="#9A7622" strokeWidth="0.5" opacity="0.55" />
+          <text
+            x="120"
+            y="162"
+            textAnchor="middle"
+            fill="#1F1B16"
+            fontSize="22"
+            fontFamily="Georgia, serif"
+            letterSpacing="2"
+          >
+            {monogram}
+          </text>
+          <line x1="78" y1="224" x2="162" y2="224" stroke="#9A7622" strokeWidth="0.7" opacity="0.5" />
+          <text x="120" y="244" textAnchor="middle" fill="#6A5F52" fontSize="8" letterSpacing="2.8" fontFamily="Georgia, serif" fontStyle="italic">
+            Archival Ivory
+          </text>
+        </svg>
+      </div>
+    );
+  }
+
   if (heroPlate) {
     return (
       <>

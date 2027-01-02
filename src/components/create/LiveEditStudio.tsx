@@ -191,7 +191,8 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<LiveEditTab>('names');
   const [keyboardFocused, setKeyboardFocused] = useState(false);
-  const [autoFillDrawer, setAutoFillDrawer] = useState<'scan' | 'json' | null>(null);
+  const [viewportHeight, setViewportHeight] = useState<number | null>(null);
+  const [autoFillOpen, setAutoFillOpen] = useState(false);
   const [showThemePicker, setShowThemePicker] = useState(false);
   const [themeFilter, setThemeFilter] = useState('all');
   const [previewSound, setPreviewSound] = useState(false);
@@ -202,6 +203,22 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
   useEffect(() => {
     return () => {
       if (blurTimerRef.current) window.clearTimeout(blurTimerRef.current);
+    };
+  }, []);
+
+  // Track visualViewport height so soft keyboard never leaves an empty dead band on mobile
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.visualViewport) return;
+    const vv = window.visualViewport;
+    const sync = () => {
+      setViewportHeight(Math.round(vv.height));
+    };
+    sync();
+    vv.addEventListener('resize', sync);
+    vv.addEventListener('scroll', sync);
+    return () => {
+      vv.removeEventListener('resize', sync);
+      vv.removeEventListener('scroll', sync);
     };
   }, []);
 
@@ -301,16 +318,23 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
   return (
     <div
       dir="ltr"
-      className="fixed inset-0 z-[55] flex h-[100dvh] w-full flex-col overflow-hidden lg:flex-row"
-      style={{ backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
+      className="fixed inset-x-0 top-0 z-[55] flex h-[100dvh] w-full flex-col overflow-hidden lg:flex-row"
+      style={{
+        backgroundColor: 'var(--bg-canvas)',
+        color: 'var(--portal-ink)',
+        height: viewportHeight ? `${viewportHeight}px` : undefined,
+      }}
     >
       {/* ── LEFT / TOP: Live Preview Stage (auto-collapses on mobile soft-keyboard focus) ── */}
       <section
         aria-label={t('livePreviewTitle')}
         className={`relative shrink-0 overflow-hidden border-b transition-[height] duration-300 ease-out lg:h-full lg:w-1/2 lg:border-b-0 lg:border-e ${
-          keyboardFocused ? 'h-[20%] lg:h-full' : 'h-[45%] lg:h-full'
+          keyboardFocused ? 'h-[116px] lg:h-full' : 'h-[45%] lg:h-full'
         }`}
-        style={{ borderColor: 'var(--portal-border)', backgroundColor: props.activeTheme.palette.backdrop }}
+        style={{
+          borderColor: 'var(--portal-border)',
+          backgroundColor: keyboardFocused ? props.activeTheme.palette.surface : props.activeTheme.palette.backdrop,
+        }}
       >
         {/* Compact Top Mode Switch Bar + Preview Controls (soft scrim keeps text legible below) */}
         <div
@@ -353,7 +377,7 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
         {/* Mobile Keyboard-Collapsed Compact Header Strip */}
         {keyboardFocused && (
           <div
-            className="flex h-full w-full items-center gap-3 px-4 pt-9 lg:hidden"
+            className="flex h-full w-full items-center gap-3 px-4 pb-2 pt-11 lg:hidden"
             style={{ backgroundColor: props.activeTheme.palette.surface }}
           >
             <div className="shrink-0">
@@ -624,6 +648,9 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
                     label: `${loc.nativeName} (${loc.dir.toUpperCase()})`,
                   }))}
                 />
+                <span className="text-[10px] leading-snug" style={{ color: 'var(--text-secondary)' }}>
+                  {t('liveEditPreviewNote')}
+                </span>
               </div>
 
               {/* Wax Seal Tint */}
@@ -631,13 +658,13 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
                 <span className="text-[10px] font-semibold uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
                   {t('waxSealTint')}
                 </span>
-                <div role="radiogroup" aria-label={t('waxSealTint')} className="flex flex-wrap items-center gap-2">
+                <div role="radiogroup" aria-label={t('waxSealTint')} className="grid grid-cols-7 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
                   <button
                     type="button"
                     role="radio"
                     aria-checked={!props.waxSealColor}
                     onClick={() => props.setWaxSealColor(undefined)}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border-2"
+                    className="flex h-9 w-9 items-center justify-center justify-self-center rounded-full border-2 sm:h-10 sm:w-10"
                     style={{ borderColor: !props.waxSealColor ? '#C8A24A' : 'var(--portal-border)' }}
                   >
                     <span
@@ -657,7 +684,7 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
                         aria-checked={active}
                         aria-label={`${t('waxSealTint')}: ${sw.label}`}
                         onClick={() => props.setWaxSealColor(sw.value)}
-                        className="flex h-10 w-10 items-center justify-center rounded-full border-2"
+                        className="flex h-9 w-9 items-center justify-center justify-self-center rounded-full border-2 sm:h-10 sm:w-10"
                         style={{ borderColor: active ? '#C8A24A' : 'var(--portal-border)' }}
                       >
                         <span
@@ -678,13 +705,13 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
                   <span className="text-[10px] font-semibold uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
                     {t('envelopeTint')}
                   </span>
-                  <div role="radiogroup" aria-label={t('envelopeTint')} className="flex flex-wrap items-center gap-2">
+                  <div role="radiogroup" aria-label={t('envelopeTint')} className="grid grid-cols-7 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
                     <button
                       type="button"
                       role="radio"
                       aria-checked={!props.envelopeColor}
                       onClick={() => props.setEnvelopeColor(undefined)}
-                      className="flex h-10 w-10 items-center justify-center rounded-full border-2"
+                      className="flex h-9 w-9 items-center justify-center justify-self-center rounded-full border-2 sm:h-10 sm:w-10"
                       style={{ borderColor: !props.envelopeColor ? '#C8A24A' : 'var(--portal-border)' }}
                     >
                       <span
@@ -704,7 +731,7 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
                           aria-checked={active}
                           aria-label={`${t('envelopeTint')}: ${sw.label}`}
                           onClick={() => props.setEnvelopeColor(sw.value)}
-                          className="flex h-10 w-10 items-center justify-center rounded-full border-2"
+                          className="flex h-9 w-9 items-center justify-center justify-self-center rounded-full border-2 sm:h-10 sm:w-10"
                           style={{ borderColor: active ? '#C8A24A' : 'var(--portal-border)' }}
                         >
                           <span
@@ -758,35 +785,23 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
 
           {activeTab === 'names' && (
             <div className="flex flex-col gap-3.5">
-              {/* Compact Auto-Fill Bar (Scan Card / Paste JSON) */}
+              {/* Single Scan Card Entry Point (CR-72) — opens 2-tab Auto-Fill Details modal */}
               <div
-                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5"
+                className="flex items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5"
                 style={{ borderColor: 'var(--accent-gold)', backgroundColor: 'var(--bg-surface)' }}
               >
-                <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em]" style={{ color: 'var(--portal-accent-strong)' }}>
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Auto-Fill</span>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.14em]" style={{ color: 'var(--text-secondary)' }}>
+                  Auto-Fill from Card
                 </span>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    disabled={!props.canScanCard}
-                    onClick={() => setAutoFillDrawer('scan')}
-                    className="min-h-[34px] rounded-full border px-3 text-[10px] font-semibold uppercase tracking-[0.12em] disabled:opacity-50"
-                    style={{ borderColor: 'var(--accent-gold)', color: 'var(--portal-accent-strong)' }}
-                  >
-                    {t('autoFillScanCard')}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={!props.canPasteJson}
-                    onClick={() => setAutoFillDrawer('json')}
-                    className="min-h-[34px] rounded-full border px-3 text-[10px] font-semibold uppercase tracking-[0.12em] disabled:opacity-50"
-                    style={{ borderColor: 'var(--portal-border)', color: 'var(--text-primary)' }}
-                  >
-                    {t('autoFillPasteJson')}
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  disabled={!props.canScanCard && !props.canPasteJson}
+                  onClick={() => setAutoFillOpen(true)}
+                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full bg-[#C8A24A] px-3.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#0B0B0C] disabled:opacity-50"
+                >
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Scan Card</span>
+                </button>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -882,12 +897,13 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
               <div className="flex items-center justify-between gap-2">
                 <button
                   type="button"
-                  onClick={() => setAutoFillDrawer('scan')}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 text-[10px] font-semibold uppercase tracking-[0.12em]"
+                  disabled={!props.canScanCard && !props.canPasteJson}
+                  onClick={() => setAutoFillOpen(true)}
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3.5 text-[10px] font-semibold uppercase tracking-[0.12em] disabled:opacity-50"
                   style={{ borderColor: 'var(--accent-gold)', color: 'var(--portal-accent-strong)' }}
                 >
                   <Sparkles className="h-3 w-3" aria-hidden="true" />
-                  <span>Auto-Fill</span>
+                  <span>Scan Card</span>
                 </button>
                 {props.subEvents.length < 6 && (
                   <button
@@ -1458,14 +1474,14 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
         </footer>
       </section>
 
-      {/* Slide-Up Auto-Fill Drawer (Scan Card / Paste JSON) — sticky header stays visible above soft keyboard */}
-      {autoFillDrawer && (
+      {/* Slide-Up Auto-Fill Details Modal (CR-72: 2 tabs — AI Card Scan + External AI / Paste JSON) */}
+      {autoFillOpen && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Auto-Fill Invitation Details"
           className="fixed inset-0 z-[80] flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:p-4"
-          onClick={() => setAutoFillDrawer(null)}
+          onClick={() => setAutoFillOpen(false)}
         >
           <div
             className="flex max-h-[85dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border sm:rounded-3xl"
@@ -1481,7 +1497,7 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
               </span>
               <button
                 type="button"
-                onClick={() => setAutoFillDrawer(null)}
+                onClick={() => setAutoFillOpen(false)}
                 aria-label="Close"
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border"
                 style={{ borderColor: 'var(--portal-border)' }}
@@ -1492,20 +1508,19 @@ export function LiveEditStudio(props: LiveEditStudioProps) {
             <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 pb-8">
               <CardReaderBox
                 aiScannerEnabled={props.aiFlags.aiCardScannerEnabled}
-                controlledMode={autoFillDrawer}
                 inviteSlug={props.inviteSlug}
                 getIdToken={async () => (props.user ? props.user.getIdToken() : null)}
                 onSignInPrompt={props.onSignInPrompt}
                 onApply={(data) => {
                   props.onApplyParsedCard(data);
-                  setAutoFillDrawer(null);
+                  setAutoFillOpen(false);
                 }}
               />
-              {props.aiFlags.aiEnabled && autoFillDrawer === 'scan' && (
+              {props.aiFlags.aiEnabled && (
                 <PasteToFillDrawer
                   onApply={(data) => {
                     props.onApplyExtractedInvite(data);
-                    setAutoFillDrawer(null);
+                    setAutoFillOpen(false);
                   }}
                 />
               )}

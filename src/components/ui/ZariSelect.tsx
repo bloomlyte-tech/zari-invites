@@ -41,17 +41,22 @@ export function ZariSelect({
 }: ZariSelectProps) {
   const [open, setOpen] = useState(false);
   const [openUpward, setOpenUpward] = useState(false);
+  const [menuMaxHeight, setMenuMaxHeight] = useState(256);
   const [activeIndex, setActiveIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const computeOpenDirection = () => {
+  const computeMenuPlacement = () => {
     const el = containerRef.current;
-    if (!el || typeof window === 'undefined') return false;
+    if (!el || typeof window === 'undefined') return { upward: false, maxHeight: 256 };
     const rect = el.getBoundingClientRect();
-    const spaceBelow = window.innerHeight - rect.bottom;
-    const spaceAbove = rect.top;
-    // Flip upward when cramped below (e.g., near sticky bottom bar) and more room exists above
-    return spaceBelow < 248 && spaceAbove > spaceBelow;
+    const spaceBelow = Math.max(0, window.innerHeight - rect.bottom - 14);
+    const spaceAbove = Math.max(0, rect.top - 14);
+    const upward = spaceBelow < 220 && spaceAbove > spaceBelow;
+    const available = upward ? spaceAbove : spaceBelow;
+    return {
+      upward,
+      maxHeight: Math.max(132, Math.min(272, Math.floor(available - 8))),
+    };
   };
 
   const selectedIndex = options.findIndex((opt) => opt.value === value);
@@ -78,7 +83,9 @@ export function ZariSelect({
   const toggleOpen = () => {
     if (disabled) return;
     if (!open) {
-      setOpenUpward(computeOpenDirection());
+      const next = computeMenuPlacement();
+      setOpenUpward(next.upward);
+      setMenuMaxHeight(next.maxHeight);
       setActiveIndex(selectedIndex >= 0 ? selectedIndex : 0);
     }
     setOpen((prev) => !prev);
@@ -89,7 +96,9 @@ export function ZariSelect({
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       if (!open) {
-        setOpenUpward(computeOpenDirection());
+        const next = computeMenuPlacement();
+        setOpenUpward(next.upward);
+        setMenuMaxHeight(next.maxHeight);
         setActiveIndex(selectedIndex >= 0 ? selectedIndex : 0);
         setOpen(true);
       } else {
@@ -98,7 +107,9 @@ export function ZariSelect({
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       if (!open) {
-        setOpenUpward(computeOpenDirection());
+        const next = computeMenuPlacement();
+        setOpenUpward(next.upward);
+        setMenuMaxHeight(next.maxHeight);
         setActiveIndex(selectedIndex >= 0 ? selectedIndex : Math.max(0, options.length - 1));
         setOpen(true);
       } else {
@@ -158,7 +169,8 @@ export function ZariSelect({
         >
           <ul
             role="listbox"
-            className="max-h-64 overflow-y-auto p-1 pb-4 [scrollbar-color:rgba(200,162,74,0.45)_transparent] [scrollbar-width:thin]"
+            style={{ maxHeight: menuMaxHeight }}
+            className="overflow-y-auto p-1 pb-3 [scrollbar-color:rgba(200,162,74,0.45)_transparent] [scrollbar-width:thin]"
           >
             {options.map((opt, idx) => {
               const isSelected = opt.value === value;
