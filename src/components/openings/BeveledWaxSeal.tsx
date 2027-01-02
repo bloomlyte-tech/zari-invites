@@ -5,9 +5,9 @@ import { firstGrapheme, takeGraphemes } from '@/lib/text/grapheme';
 
 interface BeveledWaxSealProps {
   hostNames: string;
-  /** Primary wax body color (e.g. burgundy, antique gold, emerald, terracotta, champagne). */
+  /** Primary wax body color (e.g. burgundy, antique gold, emerald, terracotta, navy). */
   color: string;
-  /** Embossed metallic accent for ring & initials. */
+  /** Embossed metallic accent for stamped ring & initials. */
   accent?: string;
   customMonogram?: string;
   isRtl?: boolean;
@@ -18,7 +18,10 @@ interface BeveledWaxSealProps {
 function deriveInitials(hostNames: string, customMonogram?: string): string {
   const custom = customMonogram?.trim();
   if (custom) return takeGraphemes(custom, 3).toUpperCase();
-  const parts = hostNames.split(/[\s&,+]+/).filter((p) => p.length > 0 && p.toLowerCase() !== 'and');
+  const parts = hostNames
+    .split(/\s*(?:&|and|\+|و|और|ಮತ್ತು|மற்றும்|మరియు)\s*/i)
+    .map((p) => p.trim())
+    .filter(Boolean);
   if (parts.length >= 2) {
     return `${firstGrapheme(parts[0])}${firstGrapheme(parts[1])}`.toUpperCase();
   }
@@ -26,12 +29,19 @@ function deriveInitials(hostNames: string, customMonogram?: string): string {
 }
 
 /**
- * CR-54: Organic hand-poured 3D beveled wax seal inline SVG.
- * - Slightly irregular scalloped outer wax silhouette
- * - Recessed inner rim + top-left specular highlight gradient
- * - Multi-layer soft contact shadow
- * - Strictly non-figurative geometric ring emblem (zero figurative motifs)
- * - Supports RTL Arabic/Urdu monogram letters cleanly
+ * Organic hand-poured irregular wax pool silhouette (CR-54b).
+ * Noticeably imperfect lobed perimeter mimicking hot wax poured onto fine cotton paper.
+ */
+const ORGANIC_WAX_PATH =
+  'M60 4 C69 3, 76 10, 85 11 C94 12, 102 18, 105 27 C109 36, 117 44, 115 54 C113 63, 118 73, 112 83 C106 92, 99 102, 89 107 C79 112, 70 117, 59 115 C48 113, 38 116, 29 109 C20 102, 12 95, 9 84 C6 74, 2 64, 5 54 C8 44, 6 33, 14 25 C22 17, 29 9, 40 7 C49 5, 52 5, 60 4 Z';
+
+/**
+ * CR-54b: Organic hand-poured 3D beveled wax seal inline SVG.
+ * - Unmistakably irregular molten-wax outer pool silhouette
+ * - Raised stamped inner rim + sunken matte-wax center well
+ * - Directional top-left specular sheen & realistic multi-layer drop shadow
+ * - Strictly non-figurative geometric ring marks (zero figurative motifs)
+ * - Crisp debossed serif monogram with RTL support
  */
 export function BeveledWaxSeal({
   hostNames,
@@ -47,6 +57,7 @@ export function BeveledWaxSeal({
   const bodyGradId = `wax-body-${safeId}`;
   const specGradId = `wax-spec-${safeId}`;
   const rimGradId = `wax-rim-${safeId}`;
+  const wellGradId = `wax-well-${safeId}`;
   const initials = deriveInitials(hostNames, customMonogram);
 
   return (
@@ -58,83 +69,94 @@ export function BeveledWaxSeal({
       className={`select-none ${className}`}
       style={{
         filter:
-          'drop-shadow(0 2px 3px rgba(15,10,8,0.42)) drop-shadow(0 8px 16px rgba(15,10,8,0.34))',
+          'drop-shadow(0 2px 3px rgba(12,8,6,0.46)) drop-shadow(0 10px 20px rgba(12,8,6,0.38))',
       }}
     >
       <defs>
-        <radialGradient id={bodyGradId} cx="32%" cy="26%" r="76%">
+        <radialGradient id={bodyGradId} cx="30%" cy="24%" r="78%">
           <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.28" />
-          <stop offset="32%" stopColor={color} stopOpacity="1" />
-          <stop offset="100%" stopColor="#090607" stopOpacity="0.48" />
+          <stop offset="36%" stopColor={color} stopOpacity="1" />
+          <stop offset="100%" stopColor="#070405" stopOpacity="0.54" />
         </radialGradient>
-        <radialGradient id={specGradId} cx="28%" cy="24%" r="48%">
-          <stop offset="0%" stopColor="#FFF8E2" stopOpacity="0.52" />
-          <stop offset="65%" stopColor="#FFF8E2" stopOpacity="0.06" />
+        <radialGradient id={specGradId} cx="26%" cy="22%" r="44%">
+          <stop offset="0%" stopColor="#FFF8E2" stopOpacity="0.58" />
+          <stop offset="60%" stopColor="#FFF8E2" stopOpacity="0.08" />
           <stop offset="100%" stopColor="#FFF8E2" stopOpacity="0" />
         </radialGradient>
         <linearGradient id={rimGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#FFF8DC" stopOpacity="0.85" />
-          <stop offset="50%" stopColor={accent} stopOpacity="0.72" />
-          <stop offset="100%" stopColor="#0B0B0C" stopOpacity="0.45" />
+          <stop offset="0%" stopColor="#FFF8DC" stopOpacity="0.92" />
+          <stop offset="48%" stopColor={accent} stopOpacity="0.72" />
+          <stop offset="100%" stopColor="#0A0708" stopOpacity="0.55" />
         </linearGradient>
+        <radialGradient id={wellGradId} cx="62%" cy="66%" r="70%">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.06" />
+          <stop offset="68%" stopColor="#000000" stopOpacity="0.18" />
+          <stop offset="100%" stopColor="#000000" stopOpacity="0.34" />
+        </radialGradient>
       </defs>
 
-      {/* Organic hand-poured slightly irregular wax outer silhouette */}
-      <path
-        d="M60 7 C74 6, 86 11, 95 20 C105 29, 113 43, 112 58 C113 72, 107 86, 97 96 C88 106, 74 114, 59 113 C45 113, 30 107, 21 96 C11 86, 6 72, 8 58 C7 42, 14 29, 24 20 C34 11, 47 6, 60 7 Z"
-        fill={color}
-      />
-      {/* Beveled directional shading overlay */}
-      <path
-        d="M60 7 C74 6, 86 11, 95 20 C105 29, 113 43, 112 58 C113 72, 107 86, 97 96 C88 106, 74 114, 59 113 C45 113, 30 107, 21 96 C11 86, 6 72, 8 58 C7 42, 14 29, 24 20 C34 11, 47 6, 60 7 Z"
-        fill={`url(#${bodyGradId})`}
-      />
-      {/* Top-left glossy specular highlight */}
-      <circle cx="48" cy="40" r="38" fill={`url(#${specGradId})`} />
+      {/* Outer irregular poured wax pool */}
+      <path d={ORGANIC_WAX_PATH} fill={color} />
+      <path d={ORGANIC_WAX_PATH} fill={`url(#${bodyGradId})`} />
 
-      {/* Outer poured lip ridge */}
+      {/* Outer rolled lip bevel highlight */}
+      <path
+        d="M24 26 C38 14, 72 11, 92 24 C105 34, 111 54, 106 74"
+        fill="none"
+        stroke="#FFF8E2"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        opacity="0.28"
+      />
+      <circle cx="44" cy="36" r="34" fill={`url(#${specGradId})`} />
+
+      {/* Raised stamped outer collar */}
       <circle
         cx="60"
         cy="60"
-        r="43.5"
+        r="41.5"
         fill="none"
         stroke={`url(#${rimGradId})`}
-        strokeWidth="2.2"
-        opacity="0.72"
+        strokeWidth="4.2"
+        opacity="0.86"
       />
-      {/* Recessed inner stamp well */}
+      {/* Sunken matte-wax center well */}
+      <circle cx="60" cy="60" r="36.5" fill={color} />
+      <circle cx="60" cy="60" r="36.5" fill={`url(#${wellGradId})`} />
       <circle
         cx="60"
         cy="60"
-        r="37"
-        fill="rgba(0,0,0,0.18)"
+        r="36.5"
+        fill="none"
         stroke={accent}
-        strokeWidth="1.2"
-        opacity="0.9"
+        strokeWidth="1.05"
+        opacity="0.82"
       />
-      {/* Delicate non-figurative geometric diamond beads around ring */}
+
+      {/* Non-figurative geometric beads around inner collar */}
       {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => {
         const rad = (deg * Math.PI) / 180;
-        const cx = 60 + Math.cos(rad) * 32.5;
-        const cy = 60 + Math.sin(rad) * 32.5;
+        const cx = 60 + Math.cos(rad) * 31.8;
+        const cy = 60 + Math.sin(rad) * 31.8;
         return (
           <circle
             key={deg}
             cx={cx}
             cy={cy}
-            r={deg % 90 === 0 ? 1.55 : 0.95}
+            r={deg % 90 === 0 ? 1.5 : 0.9}
             fill={accent}
-            opacity="0.78"
+            opacity="0.8"
           />
         );
       })}
-      {/* Embossed 8-point hairline framing mark */}
-      <g transform="translate(60 60)" fill="none" stroke={accent} strokeWidth="0.65" opacity="0.28">
-        <rect x="-21" y="-21" width="42" height="42" />
-        <rect x="-21" y="-21" width="42" height="42" transform="rotate(45)" />
+
+      {/* Hairline 8-point geometric frame */}
+      <g transform="translate(60 60)" fill="none" stroke={accent} strokeWidth="0.6" opacity="0.26">
+        <rect x="-20" y="-20" width="40" height="40" />
+        <rect x="-20" y="-20" width="40" height="40" transform="rotate(45)" />
       </g>
 
-      {/* Crisp centered monogram initials (RTL-safe) */}
+      {/* Crisp debossed serif monogram (RTL-safe, single line) */}
       <text
         x="60"
         y="66.5"
@@ -144,9 +166,9 @@ export function BeveledWaxSeal({
         fontSize={initials.length >= 3 ? '18' : '22'}
         fontWeight="600"
         fontFamily="Georgia, serif"
-        letterSpacing={isRtl ? '0' : '2'}
+        letterSpacing={isRtl ? '0' : '1.8'}
         style={{
-          filter: 'drop-shadow(0 1px 1px rgba(0,0,0,0.45))',
+          filter: 'drop-shadow(0 1px 1px rgba(0,0,0,0.52))',
         }}
       >
         {initials}

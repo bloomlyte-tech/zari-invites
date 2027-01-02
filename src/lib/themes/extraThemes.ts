@@ -853,11 +853,11 @@ export const EXTRA_THEMES: RawThemeConfig[] = [
   {
     id: 'gulbahar-velvet-seal',
     name: 'Gulbahar Velvet Seal',
-    subtitle: 'Oxblood girih seam-glow envelope, rose-blush arch & dusk pool (RTL)',
+    subtitle: 'Oxblood velvet 3D wax-seal envelope, champagne liner & blush arch (RTL)',
     tradition: 'islamic',
     requiredTier: 'royal',
     innerLayout: 'courtyard-mosaic',
-    defaultOpening: 'seam-glow-envelope',
+    defaultOpening: 'wax-envelope',
     defaultSacredHeader: 'none',
     rtlReady: true,
     confettiPreset: 'royal-burgundy',

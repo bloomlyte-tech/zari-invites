@@ -671,7 +671,7 @@ export const SHOWCASE_DEMOS: readonly ShowcaseDemoEntry[] = [
       religion: 'islamic',
       eventCategory: 'Nikah & Walima',
       themeId: 'gulbahar-velvet-seal',
-      openingStyle: 'seam-glow-envelope',
+      openingStyle: 'wax-envelope',
       sacredHeader: 'none',
       photoOptionalMode: true,
       language: 'en',

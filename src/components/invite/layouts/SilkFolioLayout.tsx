@@ -92,6 +92,7 @@ export function SilkFolioLayout(props: InnerLayoutProps) {
             isRtl={isRtl}
             customMonogram={invitation.customMonogram}
             customMonogramUrl={invitation.customMonogramUrl}
+            animateRing={Boolean(props.isOpen)}
           />
         )}
 

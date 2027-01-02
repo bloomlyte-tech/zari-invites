@@ -77,6 +77,7 @@ export function EditorialGazetteLayout(props: InnerLayoutProps) {
                 isRtl={isRtl}
                 customMonogram={invitation.customMonogram}
                 customMonogramUrl={invitation.customMonogramUrl}
+                animateRing={Boolean(props.isOpen)}
               />
             </div>
           )}
