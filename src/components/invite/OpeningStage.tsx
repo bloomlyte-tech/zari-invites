@@ -28,6 +28,7 @@ import { SkipOpeningPill } from './experience/GuestPocketDock';
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(CustomEase);
   CustomEase.create('zariPaper', '0.22, 1, 0.36, 1');
+  CustomEase.create('zariCeremony', '0.36, 0.06, 0.28, 1');
 }
 
 interface OpeningStageProps {
@@ -225,11 +226,13 @@ export function OpeningStage({
   const prefersReduced = useReducedMotion();
   const [animating, setAnimating] = useState(false);
   const [skipping, setSkipping] = useState(false);
+  const [openingCleared, setOpeningCleared] = useState(false);
   const [rippleKey, setRippleKey] = useState(0);
   const [doorsErr, setDoorsErr] = useState(false);
   const [curtainsErr, setCurtainsErr] = useState(false);
   const [backdropErr, setBackdropErr] = useState(false);
   const timerRef = useRef<number | null>(null);
+  const clearedTimerRef = useRef<number | null>(null);
   const dragStartRef = useRef<{ x: number; y: number } | null>(null);
   const holdRafRef = useRef<number | null>(null);
   const holdStartRef = useRef<number>(0);
@@ -273,6 +276,7 @@ export function OpeningStage({
   useEffect(() => {
     return () => {
       if (timerRef.current) window.clearTimeout(timerRef.current);
+      if (clearedTimerRef.current) window.clearTimeout(clearedTimerRef.current);
       if (holdRafRef.current) window.cancelAnimationFrame(holdRafRef.current);
       gsapTlRef.current?.kill();
       gsapCtxRef.current?.kill();
@@ -286,8 +290,7 @@ export function OpeningStage({
       ? openingDurationMs
       : DEFAULT_OPENING_DURATION_MS;
   const totalSec = effectiveDurationMs / 1000;
-  // Scale factor relative to a 1.5s baseline for Motion-based rituals (CR-56)
-  const motionScale = totalSec / 1.5;
+  const CEREMONY_EASE: [number, number, number, number] = [0.35, 0.08, 0.25, 1];
 
   // GSAP 3.15 physical pocket-envelope & bi-fold door choreography (BUG-27 / BUG-30 / BUG-31 / CR-56)
   useEffect(() => {
@@ -326,7 +329,7 @@ export function OpeningStage({
         if (envFlapRef.current) {
           tl.to(
             envFlapRef.current,
-            { rotateX: -165, duration: flapDur, ease: 'zariPaper' },
+            { rotateX: -165, duration: flapDur, ease: 'zariCeremony' },
             flapStart
           );
           tl.set(envFlapRef.current, { zIndex: 15 }, flapZAt);
@@ -336,7 +339,7 @@ export function OpeningStage({
         if (envCardRef.current) {
           tl.to(
             envCardRef.current,
-            { y: -28, scale: 1, duration: cardDur, ease: 'zariPaper' },
+            { y: -28, scale: 1, duration: cardDur, ease: 'zariCeremony' },
             cardStart
           );
         }
@@ -365,12 +368,12 @@ export function OpeningStage({
           );
         }
 
-        // Weighted wooden swing to ±88deg with ease-out deceleration; final crisp fade
+        // Weighted wooden swing to ±88deg with balanced ceremonial deceleration across full duration
         if (doorLeftRef.current) {
           tl.fromTo(
             doorLeftRef.current,
             { rotateY: -startDeg, opacity: 1 },
-            { rotateY: -88, duration: doorDur, ease: 'zariPaper' },
+            { rotateY: -88, duration: doorDur, ease: 'zariCeremony' },
             doorStart
           ).to(
             doorLeftRef.current,
@@ -382,7 +385,7 @@ export function OpeningStage({
           tl.fromTo(
             doorRightRef.current,
             { rotateY: startDeg, opacity: 1 },
-            { rotateY: 88, duration: doorDur, ease: 'zariPaper' },
+            { rotateY: 88, duration: doorDur, ease: 'zariCeremony' },
             doorStart
           ).to(
             doorRightRef.current,
@@ -436,6 +439,12 @@ export function OpeningStage({
 
     // CR-56: Honor designer-chosen openingDurationMs (default 3000ms) across all styles
     const openDelayMs = effectiveDurationMs;
+    // CR-56 / BUG-34: Dismiss Skip Opening immediately as the hero clears (~65% of duration)
+    // so it never lingers over the revealed countdown (SECS).
+    clearedTimerRef.current = window.setTimeout(() => {
+      setOpeningCleared(true);
+    }, Math.round(effectiveDurationMs * 0.65));
+
     // BUG-31: Only trigger parent unmount (keep animating=true until onExitComplete
     // so neither GSAP nor Motion rituals revert to closed state during exit).
     timerRef.current = window.setTimeout(() => {
@@ -529,12 +538,14 @@ export function OpeningStage({
     <AnimatePresence
       onExitComplete={() => {
         // BUG-31: Overlay DOM is fully unmounted here — safe to revert GSAP & reset state for Replay Opening.
+        if (clearedTimerRef.current) window.clearTimeout(clearedTimerRef.current);
         gsapTlRef.current?.kill();
         gsapTlRef.current = null;
         gsapCtxRef.current?.revert();
         gsapCtxRef.current = null;
         setAnimating(false);
         setSkipping(false);
+        setOpeningCleared(false);
         setDoorDrag(0);
         setDialAngle(0);
         setPullPx(0);
@@ -875,7 +886,7 @@ export function OpeningStage({
               </>
             )}
 
-            {/* ── RITUAL 3: Velvet Curtains (BUG-28, 1450ms) ──────────────────── */}
+            {/* ── RITUAL 3: Velvet Curtains (BUG-34 scaled across full openingDurationMs) ── */}
             {openingStyle === 'velvet-curtains' && (
               <>
                 <motion.div
@@ -888,7 +899,7 @@ export function OpeningStage({
                   }
                   transition={
                     animating
-                      ? { duration: 1.35 * motionScale, ease: [0.22, 1, 0.36, 1], times: [0, 0.82, 1] }
+                      ? { duration: totalSec * 0.94, ease: CEREMONY_EASE, times: [0, 0.84, 1] }
                       : { type: 'spring', stiffness: 260, damping: 28 }
                   }
                 >
@@ -911,7 +922,7 @@ export function OpeningStage({
                   }
                   transition={
                     animating
-                      ? { duration: 1.35 * motionScale, ease: [0.22, 1, 0.36, 1], times: [0, 0.82, 1] }
+                      ? { duration: totalSec * 0.94, ease: CEREMONY_EASE, times: [0, 0.84, 1] }
                       : { type: 'spring', stiffness: 260, damping: 28 }
                   }
                 >
@@ -942,7 +953,7 @@ export function OpeningStage({
                     onError={() => setBackdropErr(true)}
                     className="absolute inset-0 h-full w-full object-cover"
                     animate={animating ? { scale: 1.14, opacity: 0 } : { scale: 1, opacity: 0.94 }}
-                    transition={{ duration: 2.2, ease: [0.16, 1, 0.3, 1], delay: 0.4 }}
+                    transition={{ duration: totalSec * 0.82, ease: CEREMONY_EASE, delay: animating ? totalSec * 0.14 : 0 }}
                   />
                 )}
                 <svg viewBox="0 0 400 400" className="relative z-10 h-[380px] w-[380px]" fill="none">
@@ -952,7 +963,7 @@ export function OpeningStage({
                       style={{ transformOrigin: '200px 200px' }}
                       initial={{ rotate: deg, scale: 0.96, opacity: 0.96 }}
                       animate={animating ? { rotate: deg + 24, scale: 1.72, opacity: 0 } : { rotate: [deg - 1.5, deg + 1.5, deg - 1.5], scale: 0.96, opacity: 0.94 }}
-                      transition={animating ? { duration: 1.55, ease: [0.16, 1, 0.3, 1], delay: 0.28 } : { duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
+                      transition={animating ? { duration: totalSec * 0.68, ease: CEREMONY_EASE, delay: totalSec * 0.08 } : { duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
                     >
                       <path d="M200 200 C150 140 142 68 200 20 C258 68 250 140 200 200 Z" fill="#EADAC0" stroke={palette.accent} strokeWidth="1.5" />
                       <line x1="200" y1="196" x2="200" y2="32" stroke="#C8A24A" strokeWidth="1" opacity="0.65" />
@@ -964,7 +975,7 @@ export function OpeningStage({
                       style={{ transformOrigin: '200px 200px' }}
                       initial={{ rotate: deg, scale: 0.86, opacity: 0.95 }}
                       animate={animating ? { rotate: deg - 24, scale: 1.58, opacity: 0 } : { rotate: deg, scale: 0.86, opacity: 0.95 }}
-                      transition={{ duration: 1.5, ease: [0.16, 1, 0.3, 1], delay: animating ? 0.56 : 0 }}
+                      transition={{ duration: totalSec * 0.65, ease: CEREMONY_EASE, delay: animating ? totalSec * 0.2 : 0 }}
                     >
                       <path d="M200 200 C158 148 158 84 200 44 C242 84 242 148 200 200 Z" fill="#F6EFE2" stroke="#C8A24A" strokeWidth="1.4" />
                     </motion.g>
@@ -975,7 +986,7 @@ export function OpeningStage({
                       style={{ transformOrigin: '200px 200px' }}
                       initial={{ rotate: deg, scale: 0.72, opacity: 0.94 }}
                       animate={animating ? { rotate: deg + 36, scale: 1.48, opacity: 0 } : { rotate: deg, scale: 0.72, opacity: 0.94 }}
-                      transition={{ duration: 1.45, ease: [0.16, 1, 0.3, 1], delay: animating ? 0.84 : 0 }}
+                      transition={{ duration: totalSec * 0.62, ease: CEREMONY_EASE, delay: animating ? totalSec * 0.32 : 0 }}
                     >
                       <path d="M200 200 C172 160 172 114 200 84 C228 114 228 160 200 200 Z" fill="#FFFDF8" stroke="#855E14" strokeWidth="1.3" />
                     </motion.g>
@@ -995,7 +1006,7 @@ export function OpeningStage({
                     borderBottom: `2px solid ${palette.accent}`,
                   }}
                   animate={animating ? { y: '-104%' } : { y: '0%' }}
-                  transition={{ duration: 1.2 * motionScale, ease: [0.22, 1, 0.36, 1], delay: animating ? 0.08 * motionScale : 0 }}
+                  transition={{ duration: totalSec * 0.88, ease: CEREMONY_EASE, delay: animating ? totalSec * 0.06 : 0 }}
                 >
                   <PaperGrainOverlay surface="dark" opacity={0.055} />
                   <div
@@ -1012,7 +1023,7 @@ export function OpeningStage({
                     borderTop: `2px solid ${palette.accent}`,
                   }}
                   animate={animating ? { y: '104%' } : { y: '0%' }}
-                  transition={{ duration: 1.2 * motionScale, ease: [0.22, 1, 0.36, 1], delay: animating ? 0.08 * motionScale : 0 }}
+                  transition={{ duration: totalSec * 0.88, ease: CEREMONY_EASE, delay: animating ? totalSec * 0.06 : 0 }}
                 >
                   <PaperGrainOverlay surface="dark" opacity={0.055} />
                   <div
@@ -1028,7 +1039,7 @@ export function OpeningStage({
                     background: 'linear-gradient(180deg, #5C3A21 0%, #2D1A0E 55%, #C8A24A 100%)',
                   }}
                   animate={animating ? { y: '-52vh' } : { y: 0 }}
-                  transition={{ duration: 1.2 * motionScale, ease: [0.22, 1, 0.36, 1], delay: animating ? 0.08 * motionScale : 0 }}
+                  transition={{ duration: totalSec * 0.88, ease: CEREMONY_EASE, delay: animating ? totalSec * 0.06 : 0 }}
                 >
                   <span className="absolute -start-1 top-1/2 h-9 w-4 -translate-y-1/2 rounded-full bg-gradient-to-b from-[#F2D88F] via-[#C8A24A] to-[#8F6B24] shadow" />
                   <span className="absolute -end-1 top-1/2 h-9 w-4 -translate-y-1/2 rounded-full bg-gradient-to-b from-[#F2D88F] via-[#C8A24A] to-[#8F6B24] shadow" />
@@ -1041,7 +1052,7 @@ export function OpeningStage({
                     background: 'linear-gradient(0deg, #5C3A21 0%, #2D1A0E 55%, #C8A24A 100%)',
                   }}
                   animate={animating ? { y: '52vh' } : { y: 0 }}
-                  transition={{ duration: 1.2 * motionScale, ease: [0.22, 1, 0.36, 1], delay: animating ? 0.08 * motionScale : 0 }}
+                  transition={{ duration: totalSec * 0.88, ease: CEREMONY_EASE, delay: animating ? totalSec * 0.06 : 0 }}
                 >
                   <span className="absolute -start-1 top-1/2 h-9 w-4 -translate-y-1/2 rounded-full bg-gradient-to-b from-[#F2D88F] via-[#C8A24A] to-[#8F6B24] shadow" />
                   <span className="absolute -end-1 top-1/2 h-9 w-4 -translate-y-1/2 rounded-full bg-gradient-to-b from-[#F2D88F] via-[#C8A24A] to-[#8F6B24] shadow" />
@@ -1058,7 +1069,7 @@ export function OpeningStage({
                   background: `radial-gradient(circle at 50% 50%, ${palette.surfaceAlt} 0%, ${palette.doorPrimary} 72%, ${palette.doorSecondary} 100%)`,
                 }}
                 animate={animating ? { opacity: 0, scale: 1.08 } : { opacity: 1, scale: 1 }}
-                transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: 1.85 }}
+                transition={{ duration: totalSec * 0.35, ease: CEREMONY_EASE, delay: animating ? totalSec * 0.6 : 0 }}
               >
                 <svg viewBox="0 0 400 400" className="h-[360px] w-[360px]" fill="none">
                   {[0, 45, 90, 135, 180, 225, 270, 315].map((deg, idx) => (
@@ -1118,7 +1129,7 @@ export function OpeningStage({
                     'radial-gradient(circle at 50% 42%, rgba(255,253,248,0.82) 0%, rgba(244,236,238,0.72) 55%, rgba(220,205,210,0.68) 100%)',
                 }}
                 animate={animating ? { y: '-108%', opacity: 0 } : { y: '0%', opacity: 1 }}
-                transition={{ duration: 2.2, ease: [0.16, 1, 0.3, 1], delay: 0.25 }}
+                transition={{ duration: totalSec * 0.88, ease: CEREMONY_EASE, delay: animating ? totalSec * 0.08 : 0 }}
               >
                 <svg viewBox="0 0 430 800" className="h-full w-full opacity-55" fill="none">
                   <rect x="18" y="18" width="394" height="764" rx="18" stroke={palette.accent} strokeWidth="1" strokeDasharray="3 5" />
@@ -1182,7 +1193,7 @@ export function OpeningStage({
                     r="165"
                     fill="url(#eclipse-corona)"
                     animate={animating ? { scale: 1.9, opacity: 0 } : { scale: [0.95, 1.06, 0.95], opacity: 0.9 }}
-                    transition={animating ? { duration: 0.44, ease: [0.22, 1, 0.36, 1] } : { duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+                    transition={animating ? { duration: totalSec * 0.9, ease: CEREMONY_EASE } : { duration: 5, repeat: Infinity, ease: 'easeInOut' }}
                     style={{ transformOrigin: '215px 400px' }}
                   />
                   {/* Fine concentric brass orbital rings */}
@@ -1195,7 +1206,7 @@ export function OpeningStage({
                     strokeDasharray="2 7"
                     opacity="0.45"
                     animate={animating ? { scale: 1.5, opacity: 0 } : { rotate: 360 }}
-                    transition={animating ? { duration: 0.44, ease: [0.22, 1, 0.36, 1] } : { duration: 42, repeat: Infinity, ease: 'linear' }}
+                    transition={animating ? { duration: totalSec * 0.88, ease: CEREMONY_EASE } : { duration: 42, repeat: Infinity, ease: 'linear' }}
                     style={{ transformOrigin: '215px 400px' }}
                   />
                   <motion.circle
@@ -1206,7 +1217,7 @@ export function OpeningStage({
                     strokeWidth="1.2"
                     opacity="0.72"
                     animate={animating ? { scale: 1.8, opacity: 0 } : { scale: [0.97, 1.03, 0.97], opacity: [0.5, 0.82, 0.5] }}
-                    transition={animating ? { duration: 0.44, ease: [0.22, 1, 0.36, 1] } : { duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+                    transition={animating ? { duration: totalSec * 0.9, ease: CEREMONY_EASE } : { duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
                     style={{ transformOrigin: '215px 400px' }}
                   />
                 </svg>
@@ -1240,7 +1251,7 @@ export function OpeningStage({
                         ? { rotateZ: deg, x: (idx - 1) * 110, y: idx === 1 ? -40 : 18, opacity: 0, scale: 1.02 }
                         : { rotateZ: (idx - 1) * 4, y: 0, opacity: 1 }
                     }
-                    transition={{ duration: 1.25, ease: [0.22, 1, 0.36, 1], delay: idx * 0.06 }}
+                    transition={{ duration: totalSec * 0.82, ease: CEREMONY_EASE, delay: animating ? idx * totalSec * 0.05 : 0 }}
                   >
                     <PaperGrainOverlay surface={idx === 1 && !palette.isDarkCard ? 'light' : 'dark'} opacity={0.05} />
                     <div className="absolute inset-3 rounded-lg border" style={{ borderColor: palette.accentSoft }} />
@@ -1500,18 +1511,21 @@ export function OpeningStage({
               {openingStyle === 'jaali-shadow-sweep' && <RotateCw className="h-3.5 w-3.5 shrink-0" />}
               <span>{gestureHint.label}</span>
             </motion.span>
-            {/* Opt-in Skip Opening Pill — collapses remaining beats over 150ms (instant under reduced motion) */}
-            {theme.experience.showSkipOpening && !skipping && !isOpen && (
+            {/* Opt-in Skip Opening Pill — unmounts immediately as hero clears (~65%) so it never sits over SECS (BUG-34) */}
+            {theme.experience.showSkipOpening && !openingCleared && !skipping && !isOpen && (
               <SkipOpeningPill
                 onSkip={() => {
                   if (timerRef.current) window.clearTimeout(timerRef.current);
+                  if (clearedTimerRef.current) window.clearTimeout(clearedTimerRef.current);
                   gsapTlRef.current?.kill();
                   gsapTlRef.current = null;
                   if (prefersReduced) {
                     setAnimating(false);
+                    setOpeningCleared(true);
                     onOpen();
                     return;
                   }
+                  setOpeningCleared(true);
                   setSkipping(true);
                   timerRef.current = window.setTimeout(() => {
                     onOpen();

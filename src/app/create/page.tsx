@@ -1710,7 +1710,7 @@ function CreatorWizardInner() {
 
   return (
     <main
-      className="min-h-[100dvh] px-4 py-6 sm:px-8"
+      className="min-h-[100dvh] px-4 pb-24 pt-6 sm:px-8 lg:pb-10"
       style={{ backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
     >
       <div className="mx-auto max-w-6xl">
@@ -1752,7 +1752,7 @@ function CreatorWizardInner() {
               type="button"
               onClick={openLivePreview}
               aria-label={t('previewLabel')}
-              className="inline-flex min-h-[40px] touch-manipulation items-center gap-1.5 rounded-full border px-3.5 text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors hover:opacity-90"
+              className="hidden min-h-[40px] touch-manipulation items-center gap-1.5 rounded-full border px-3.5 text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors hover:opacity-90 lg:inline-flex"
               style={{
                 borderColor: 'var(--accent-gold)',
                 backgroundColor: 'var(--bg-elevated)',
@@ -3265,7 +3265,22 @@ function CreatorWizardInner() {
         </div>
       </div>
 
-      {/* Floating circular Play Preview FAB permanently removed per CR-41A — Preview lives cleanly in the top header */}
+      {/* CR-57: Floating thumb-zone Preview pill on mobile (above sticky Back/Next bar) */}
+      {!previewModalOpen && (
+        <button
+          type="button"
+          onClick={openLivePreview}
+          aria-label={t('previewLabel')}
+          className={`fixed right-4 z-30 inline-flex min-h-[44px] touch-manipulation items-center gap-1.5 rounded-full border border-[#C8A24A]/75 bg-[#3B0D19]/92 px-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#F2D88F] shadow-[0_10px_28px_rgba(0,0,0,0.45)] backdrop-blur-md transition-all hover:border-[#F2D88F] active:scale-95 lg:hidden ${
+            step === 4
+              ? 'bottom-[calc(8.5rem+env(safe-area-inset-bottom))]'
+              : 'bottom-[calc(5.25rem+env(safe-area-inset-bottom))]'
+          }`}
+        >
+          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{t('previewLabel')}</span>
+        </button>
+      )}
 
       {authToast && (
         <div
