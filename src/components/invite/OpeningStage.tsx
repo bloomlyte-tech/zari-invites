@@ -291,6 +291,7 @@ export function OpeningStage({
       : DEFAULT_OPENING_DURATION_MS;
   const totalSec = effectiveDurationMs / 1000;
   const CEREMONY_EASE: [number, number, number, number] = [0.35, 0.08, 0.25, 1];
+  const CURTAIN_EASE: [number, number, number, number] = [0.45, 0.05, 0.55, 0.95];
 
   // GSAP 3.15 physical pocket-envelope & bi-fold door choreography (BUG-27 / BUG-30 / BUG-31 / CR-56)
   useEffect(() => {
@@ -439,11 +440,10 @@ export function OpeningStage({
 
     // CR-56: Honor designer-chosen openingDurationMs (default 3000ms) across all styles
     const openDelayMs = effectiveDurationMs;
-    // CR-56 / BUG-34: Dismiss Skip Opening immediately as the hero clears (~65% of duration)
-    // so it never lingers over the revealed countdown (SECS).
+    // BUG-35b: Dismiss Skip Opening before the parting curtains/doors uncover the hero SECS column (~50%).
     clearedTimerRef.current = window.setTimeout(() => {
       setOpeningCleared(true);
-    }, Math.round(effectiveDurationMs * 0.65));
+    }, Math.round(effectiveDurationMs * 0.5));
 
     // BUG-31: Only trigger parent unmount (keep animating=true until onExitComplete
     // so neither GSAP nor Motion rituals revert to closed state during exit).
@@ -886,7 +886,7 @@ export function OpeningStage({
               </>
             )}
 
-            {/* ── RITUAL 3: Velvet Curtains (BUG-34 scaled across full openingDurationMs) ── */}
+            {/* ── RITUAL 3: Velvet Curtains (BUG-35a full openingDurationMs glide, zero early finish) ── */}
             {openingStyle === 'velvet-curtains' && (
               <>
                 <motion.div
@@ -894,12 +894,12 @@ export function OpeningStage({
                   className="absolute inset-y-0 start-0 z-20 w-1/2 origin-left overflow-hidden shadow-[14px_0_32px_rgba(0,0,0,0.48)]"
                   animate={
                     animating
-                      ? { x: '-96%', scaleX: 0.42, opacity: [1, 1, 0] }
+                      ? { x: '-100%', scaleX: 0.88, opacity: [1, 1, 0] }
                       : { x: `-${doorDrag * 42}%`, scaleX: 1, opacity: 1 }
                   }
                   transition={
                     animating
-                      ? { duration: totalSec * 0.94, ease: CEREMONY_EASE, times: [0, 0.84, 1] }
+                      ? { duration: totalSec, ease: CURTAIN_EASE, times: [0, 0.9, 1] }
                       : { type: 'spring', stiffness: 260, damping: 28 }
                   }
                 >
@@ -917,12 +917,12 @@ export function OpeningStage({
                   className="absolute inset-y-0 end-0 z-20 w-1/2 origin-right overflow-hidden shadow-[-14px_0_32px_rgba(0,0,0,0.48)]"
                   animate={
                     animating
-                      ? { x: '96%', scaleX: 0.42, opacity: [1, 1, 0] }
+                      ? { x: '100%', scaleX: 0.88, opacity: [1, 1, 0] }
                       : { x: `${doorDrag * 42}%`, scaleX: 1, opacity: 1 }
                   }
                   transition={
                     animating
-                      ? { duration: totalSec * 0.94, ease: CEREMONY_EASE, times: [0, 0.84, 1] }
+                      ? { duration: totalSec, ease: CURTAIN_EASE, times: [0, 0.9, 1] }
                       : { type: 'spring', stiffness: 260, damping: 28 }
                   }
                 >

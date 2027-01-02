@@ -82,7 +82,7 @@ export function MiniRouteCard({
             href={directionsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full border px-3 font-sans text-[10px] font-semibold uppercase tracking-[0.12em]"
+            className="inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 font-sans text-[10px] font-semibold uppercase tracking-[0.08em]"
             style={{
               backgroundColor: palette.accent,
               borderColor: palette.accent,
@@ -96,7 +96,7 @@ export function MiniRouteCard({
           <button
             type="button"
             onClick={() => void handleCopy()}
-            className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full border px-3 font-sans text-[10px] font-semibold uppercase tracking-[0.12em]"
+            className="inline-flex min-h-[42px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 font-sans text-[10px] font-semibold uppercase tracking-[0.08em]"
             style={{ borderColor: palette.accent, color: palette.ink }}
           >
             {copied ? (

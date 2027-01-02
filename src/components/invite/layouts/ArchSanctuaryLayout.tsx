@@ -186,15 +186,15 @@ export function ArchSanctuaryLayout(props: InnerLayoutProps) {
                     <iframe title={ev.venueName} src={embed} loading="lazy" className="h-36 w-full border-0" />
                   </div>
                 )}
-                <div className="flex flex-wrap gap-3 pt-2">
+                <div className="flex flex-wrap items-center gap-3 pt-2">
                   <a
                     href={props.getDirectionsUrl(ev)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center gap-1.5 border-b font-sans text-[10px] font-semibold uppercase tracking-[0.18em]"
+                    className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap border-b font-sans text-[10px] font-semibold uppercase tracking-[0.12em]"
                     style={{ borderColor: palette.accent, color: palette.accent }}
                   >
-                    <Navigation className="h-3 w-3" /> {dict.getDirections}
+                    <Navigation className="h-3 w-3 shrink-0" /> {dict.getDirections}
                   </a>
                   <AddToCalendarButton
                     googleCalendarUrl={props.getGoogleCalendarUrl(ev)}

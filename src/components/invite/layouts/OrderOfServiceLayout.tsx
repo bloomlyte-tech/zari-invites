@@ -155,15 +155,15 @@ export function OrderOfServiceLayout(props: InnerLayoutProps) {
                     {capabilities.dressCodeSwatches && <DressCodeSwatches colors={ev.dressCodeColors} accentSoft={palette.accentSoft} />}
                   </div>
                 )}
-                <div className="flex gap-4 pt-2">
+                <div className="flex flex-wrap items-center gap-3 pt-2">
                   <a
                     href={props.getDirectionsUrl(ev)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center gap-1 font-sans text-[9px] font-semibold uppercase tracking-[0.18em] underline underline-offset-4"
+                    className="inline-flex min-h-[44px] shrink-0 items-center gap-1 whitespace-nowrap font-sans text-[9px] font-semibold uppercase tracking-[0.12em] underline underline-offset-4"
                     style={{ color: palette.accent }}
                   >
-                    <Navigation className="h-3 w-3" /> {dict.getDirections}
+                    <Navigation className="h-3 w-3 shrink-0" /> {dict.getDirections}
                   </a>
                   <AddToCalendarButton
                     googleCalendarUrl={props.getGoogleCalendarUrl(ev)}

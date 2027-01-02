@@ -1446,7 +1446,8 @@ function CreatorWizardInner() {
     // Smart Past-Date Guard (BUG-21 #3) — client + server-side validation; admins bypass for demos/testing
     if (hasPastDateEvent && !isAdminUser) {
       setErrorMsg(t('pastDateBlocked'));
-      setErrorHint(`Current date in ${timezone}: ${todayInEventTz}. Go to Details to update event date(s).`);
+      const displayTimezone = timezone === 'Asia/Calcutta' ? 'Asia/Kolkata' : timezone;
+    setErrorHint(`Current date in ${displayTimezone}: ${todayInEventTz}. Go to Details to update event date(s).`);
       return;
     }
 
@@ -1710,7 +1711,7 @@ function CreatorWizardInner() {
 
   return (
     <main
-      className="min-h-[100dvh] px-4 pb-24 pt-6 sm:px-8 lg:pb-10"
+      className="min-h-[100dvh] px-4 pb-28 pt-6 sm:px-8 lg:pb-10"
       style={{ backgroundColor: 'var(--portal-bg)', color: 'var(--portal-ink)' }}
     >
       <div className="mx-auto max-w-6xl">
@@ -2419,7 +2420,12 @@ function CreatorWizardInner() {
                               value={timezone}
                               onChange={setTimezoneOverride}
                               ariaLabel="Timezone"
-                              options={Array.from(new Set([detectedTimezone, ...COMMON_TIMEZONES])).map((tz) => ({
+                              options={Array.from(
+                                new Set([
+                                  detectedTimezone === 'Asia/Calcutta' ? 'Asia/Kolkata' : detectedTimezone,
+                                  ...COMMON_TIMEZONES,
+                                ])
+                              ).map((tz) => ({
                                 value: tz,
                                 label: tz === 'Asia/Calcutta' ? 'Asia/Kolkata' : tz,
                               }))}
@@ -2553,7 +2559,7 @@ function CreatorWizardInner() {
                               <p className="text-[11px] text-amber-700 dark:text-amber-300">
                                 {isAdminUser
                                   ? `Past date (${ev.dateIso}) — admin test bypass active.`
-                                  : `This date (${ev.dateIso}) is in the past for ${timezone}. Please choose ${todayInEventTz} or later.`}
+                                  : `This date (${ev.dateIso}) is in the past for ${timezone === 'Asia/Calcutta' ? 'Asia/Kolkata' : timezone}. Please choose ${todayInEventTz} or later.`}
                               </p>
                             )}
                             {idx > 0 && firstEventDate && ev.dateIso && ev.dateIso < firstEventDate && (
@@ -3265,20 +3271,20 @@ function CreatorWizardInner() {
         </div>
       </div>
 
-      {/* CR-57: Floating thumb-zone Preview pill on mobile (above sticky Back/Next bar) */}
+      {/* CR-58: Compact circular floating Play Preview button in thumb zone (above sticky Back/Next bar) */}
       {!previewModalOpen && (
         <button
           type="button"
           onClick={openLivePreview}
-          aria-label={t('previewLabel')}
-          className={`fixed right-4 z-30 inline-flex min-h-[44px] touch-manipulation items-center gap-1.5 rounded-full border border-[#C8A24A]/75 bg-[#3B0D19]/92 px-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#F2D88F] shadow-[0_10px_28px_rgba(0,0,0,0.45)] backdrop-blur-md transition-all hover:border-[#F2D88F] active:scale-95 lg:hidden ${
+          aria-label="Preview invitation"
+          title="Preview invitation"
+          className={`fixed right-4 z-30 flex h-12 w-12 touch-manipulation items-center justify-center rounded-full border border-[#C8A24A]/80 bg-[#3B0D19]/95 text-[#F2D88F] shadow-[0_10px_28px_rgba(0,0,0,0.48)] backdrop-blur-md transition-all hover:border-[#F2D88F] active:scale-95 lg:hidden ${
             step === 4
-              ? 'bottom-[calc(8.5rem+env(safe-area-inset-bottom))]'
-              : 'bottom-[calc(5.25rem+env(safe-area-inset-bottom))]'
+              ? 'bottom-[calc(8.6rem+env(safe-area-inset-bottom))]'
+              : 'bottom-[calc(5.15rem+env(safe-area-inset-bottom))]'
           }`}
         >
-          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{t('previewLabel')}</span>
+          <Play className="h-5 w-5 fill-current pl-0.5" aria-hidden="true" />
         </button>
       )}
 

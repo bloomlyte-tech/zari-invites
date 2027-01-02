@@ -394,15 +394,15 @@ export function CourtyardMosaicLayout(props: InnerLayoutProps) {
                 )}
               </div>
 
-              <div className="flex gap-4 pt-1">
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <a
                   href={props.getDirectionsUrl(ev)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-1 font-sans text-[10px] font-semibold uppercase tracking-[0.14em]"
+                  className="inline-flex min-h-[44px] shrink-0 items-center gap-1 whitespace-nowrap font-sans text-[10px] font-semibold uppercase tracking-[0.12em]"
                   style={{ color: palette.accent }}
                 >
-                  <Navigation className="h-3 w-3" /> {dict.getDirections}
+                  <Navigation className="h-3 w-3 shrink-0" /> {dict.getDirections}
                 </a>
                 <AddToCalendarButton
                   googleCalendarUrl={props.getGoogleCalendarUrl(ev)}
