@@ -141,6 +141,7 @@ export function InvitationExperience({
       ) : (
         <OpeningStage
           openingStyle={effectiveOpening}
+          openingDurationMs={invitation.openingDurationMs}
           theme={theme}
           hostNames={invitation.hostNames}
           greetingLine={invitation.greetingLine}

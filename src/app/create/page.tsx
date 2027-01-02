@@ -27,9 +27,12 @@ import {
   X,
 } from 'lucide-react';
 import {
+  DEFAULT_OPENING_DURATION_MS,
   InvitationSchema,
+  OPENING_DURATION_PRESETS,
   type AppSettings,
   type Invitation,
+  type OpeningDurationMs,
   type OpeningStyle,
   type PlanTier,
   type PostEventMode,
@@ -105,6 +108,7 @@ interface AutoSaveSnapshot {
   step: number;
   themeId: string;
   openingStyle: OpeningStyle;
+  openingDurationMs?: OpeningDurationMs;
   religion: ReligionCategory;
   eventCategory: string;
   language: LocaleCode;
@@ -258,6 +262,7 @@ function CreatorWizardInner() {
   const [eventCategory, setEventCategory] = useState('Wedding Celebration');
   const [themeId, setThemeId] = useState(initialTheme);
   const [openingStyle, setOpeningStyle] = useState<OpeningStyle>(matchedTheme.defaultOpening);
+  const [openingDurationMs, setOpeningDurationMs] = useState<OpeningDurationMs>(DEFAULT_OPENING_DURATION_MS);
   const [language, setLanguage] = useState<LocaleCode>('en');
   const [sacredHeader, setSacredHeader] = useState<SacredHeader>('none'); // Opt-in default
   const [photoOptionalMode, setPhotoOptionalMode] = useState(true);
@@ -853,6 +858,12 @@ function CreatorWizardInner() {
     setStep(Math.min(4, Math.max(1, s.step || 1)));
     setThemeId(s.themeId);
     setOpeningStyle(s.openingStyle);
+    if (
+      typeof s.openingDurationMs === 'number' &&
+      (OPENING_DURATION_PRESETS as readonly number[]).includes(s.openingDurationMs)
+    ) {
+      setOpeningDurationMs(s.openingDurationMs as OpeningDurationMs);
+    }
     setReligion(s.religion);
     setEventCategory(s.eventCategory);
     setLanguage(s.language);
@@ -958,6 +969,12 @@ function CreatorWizardInner() {
           setThemeId(d.themeId);
         }
         if (typeof d.openingStyle === 'string') setOpeningStyle(d.openingStyle as OpeningStyle);
+        if (
+          typeof d.openingDurationMs === 'number' &&
+          (OPENING_DURATION_PRESETS as readonly number[]).includes(d.openingDurationMs)
+        ) {
+          setOpeningDurationMs(d.openingDurationMs as OpeningDurationMs);
+        }
         if (typeof d.religion === 'string') setReligion(d.religion as ReligionCategory);
         if (typeof d.eventCategory === 'string') setEventCategory(d.eventCategory);
         if (typeof d.sacredHeader === 'string') setSacredHeader(d.sacredHeader as SacredHeader);
@@ -1066,6 +1083,7 @@ function CreatorWizardInner() {
           step,
           themeId,
           openingStyle,
+          openingDurationMs,
           religion,
           eventCategory,
           language,
@@ -1102,6 +1120,7 @@ function CreatorWizardInner() {
     step,
     themeId,
     openingStyle,
+    openingDurationMs,
     religion,
     eventCategory,
     language,
@@ -1207,6 +1226,7 @@ function CreatorWizardInner() {
       eventCategory,
       themeId,
       openingStyle,
+      openingDurationMs,
       sacredHeader,
       verseId: verseId !== 'none' ? verseId : undefined,
       customVerseText: customVerseText.trim() || undefined,
@@ -1346,6 +1366,7 @@ function CreatorWizardInner() {
             step,
             themeId,
             openingStyle,
+            openingDurationMs,
             religion,
             eventCategory,
             language,
@@ -1565,6 +1586,7 @@ function CreatorWizardInner() {
       eventCategory,
       themeId,
       openingStyle,
+      openingDurationMs,
       sacredHeader,
       verseId: verseId !== 'none' ? verseId : undefined,
       customVerseText: customVerseText.trim() || undefined,
@@ -1610,6 +1632,7 @@ function CreatorWizardInner() {
     eventCategory,
     themeId,
     openingStyle,
+    openingDurationMs,
     sacredHeader,
     verseId,
     customVerseText,
@@ -2022,6 +2045,50 @@ function CreatorWizardInner() {
                         label: `${loc.nativeName} (${loc.dir.toUpperCase()})`,
                       }))}
                     />
+                  </div>
+                </div>
+
+                {/* CR-56: Designer Opening Duration preset pills (>= 44px touch targets) */}
+                <div className="flex flex-col gap-2">
+                  <span className="text-[10px] uppercase tracking-[0.16em]" style={{ color: 'var(--portal-ink-muted)' }}>
+                    {t('openingDuration')}
+                  </span>
+                  <div
+                    role="radiogroup"
+                    aria-label={t('openingDuration')}
+                    className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+                  >
+                    {[
+                      { ms: 1500 as OpeningDurationMs, label: '1.5s', sub: t('durationQuick') },
+                      { ms: 2200 as OpeningDurationMs, label: '2.2s', sub: t('durationBalanced') },
+                      { ms: 3000 as OpeningDurationMs, label: '3.0s', sub: t('durationCeremonial') },
+                      { ms: 4000 as OpeningDurationMs, label: '4.0s', sub: t('durationGrand') },
+                    ].map((opt) => {
+                      const active = openingDurationMs === opt.ms;
+                      return (
+                        <button
+                          key={opt.ms}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => setOpeningDurationMs(opt.ms)}
+                          className="flex min-h-[44px] touch-manipulation flex-col items-center justify-center rounded-xl border px-2 py-1.5 text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A24A]"
+                          style={{
+                            backgroundColor: active ? 'rgba(200, 162, 74, 0.16)' : 'transparent',
+                            borderColor: active ? '#C8A24A' : 'var(--portal-border)',
+                            color: active ? '#C8A24A' : 'var(--portal-ink)',
+                          }}
+                        >
+                          <span className="text-xs font-semibold tabular-nums">{opt.label}</span>
+                          <span
+                            className="text-[9px] uppercase tracking-[0.12em]"
+                            style={{ color: active ? '#C8A24A' : 'var(--portal-ink-muted)' }}
+                          >
+                            {opt.sub}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -3292,6 +3359,7 @@ function CreatorWizardInner() {
 
           <OpeningStage
             openingStyle={openingStyle}
+            openingDurationMs={openingDurationMs}
             theme={activeTheme}
             hostNames={previewInvitation.hostNames}
             greetingLine={previewInvitation.greetingLine}

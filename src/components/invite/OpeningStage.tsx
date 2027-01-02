@@ -6,7 +6,8 @@ import gsap from 'gsap';
 import { CustomEase } from 'gsap/CustomEase';
 import confetti from 'canvas-confetti';
 import { ArrowDown, MoveHorizontal, RotateCw, Volume2, VolumeX, Wind } from 'lucide-react';
-import type { OpeningStyle, SacredHeader } from '@/types/invitation';
+import type { OpeningDurationMs, OpeningStyle, SacredHeader } from '@/types/invitation';
+import { DEFAULT_OPENING_DURATION_MS, OPENING_DURATION_PRESETS } from '@/types/invitation';
 import type { ThemeConfig } from '@/lib/themes/registry';
 import type { Dictionary } from '@/lib/i18n';
 import { getOpeningHintLabel } from '@/lib/themes/openingInteraction';
@@ -31,6 +32,7 @@ if (typeof window !== 'undefined') {
 
 interface OpeningStageProps {
   openingStyle: OpeningStyle;
+  openingDurationMs?: OpeningDurationMs | number;
   theme: ThemeConfig;
   hostNames: string;
   greetingLine: string;
@@ -206,6 +208,7 @@ function VelvetCurtainSvgFallback({
 
 export function OpeningStage({
   openingStyle,
+  openingDurationMs,
   theme,
   hostNames,
   greetingLine,
@@ -277,7 +280,16 @@ export function OpeningStage({
     };
   }, []);
 
-  // GSAP 3.15 physical pocket-envelope & bi-fold door choreography (BUG-27 / BUG-30 / BUG-31)
+  const effectiveDurationMs =
+    typeof openingDurationMs === 'number' &&
+    (OPENING_DURATION_PRESETS as readonly number[]).includes(openingDurationMs)
+      ? openingDurationMs
+      : DEFAULT_OPENING_DURATION_MS;
+  const totalSec = effectiveDurationMs / 1000;
+  // Scale factor relative to a 1.5s baseline for Motion-based rituals (CR-56)
+  const motionScale = totalSec / 1.5;
+
+  // GSAP 3.15 physical pocket-envelope & bi-fold door choreography (BUG-27 / BUG-30 / BUG-31 / CR-56)
   useEffect(() => {
     if (!animating || prefersReduced) return;
     if (openingStyle !== 'wax-envelope' && openingStyle !== 'bifold-doors') return;
@@ -287,80 +299,95 @@ export function OpeningStage({
       gsapTlRef.current = tl;
 
       if (openingStyle === 'wax-envelope') {
-        // Beat 1 (0–220ms): Organic wax seal lifts & releases
+        // Proportionally scaled beats across totalSec (default 3.0s ceremonial pace)
+        const s1 = totalSec * 0.06;   // seal lift up
+        const s2 = totalSec * 0.06;   // seal release/fade
+        const flapStart = totalSec * 0.10;
+        const flapDur = totalSec * 0.34;
+        const flapZAt = flapStart + flapDur * 0.48;
+        const cardStart = totalSec * 0.48;
+        const cardDur = totalSec * 0.30;
+        const fadeStart = totalSec * 0.76;
+        const fadeDur = totalSec * 0.24;
+
         if (envSealRef.current) {
           tl.to(
             envSealRef.current,
-            { scale: 1.08, y: -6, duration: 0.11, ease: 'power2.out' },
+            { scale: 1.08, y: -6, duration: s1, ease: 'power2.out' },
             0
           ).to(
             envSealRef.current,
-            { scale: 0.84, y: -12, opacity: 0, duration: 0.11, ease: 'power2.in' },
-            0.11
+            { scale: 0.84, y: -12, opacity: 0, duration: s2, ease: 'power2.in' },
+            s1
           );
         }
 
-        // Beat 2 (180–720ms): Flap hinges strictly upward around top-0 crease w/ brief liner beat (no inversion, no gap)
+        // Flap hinges strictly upward around top-0 crease (BUG-30 geometry preserved)
         if (envFlapRef.current) {
           tl.to(
             envFlapRef.current,
-            { rotateX: -165, duration: 0.54, ease: 'zariPaper' },
-            0.18
+            { rotateX: -165, duration: flapDur, ease: 'zariPaper' },
+            flapStart
           );
-          tl.set(envFlapRef.current, { zIndex: 15 }, 0.42);
+          tl.set(envFlapRef.current, { zIndex: 15 }, flapZAt);
         }
 
-        // Beat 3 (780–1280ms): Pure foil-framed vellum insert draws smoothly inside pocket (ZERO z-index snap, ZERO duplicate text)
+        // Pure foil-framed vellum insert draws smoothly inside pocket (zero double-vision)
         if (envCardRef.current) {
           tl.to(
             envCardRef.current,
-            { y: -28, scale: 1, duration: 0.5, ease: 'zariPaper' },
-            0.78
+            { y: -28, scale: 1, duration: cardDur, ease: 'zariPaper' },
+            cardStart
           );
         }
 
-        // Beat 4 (1240–1650ms): Dissolve entire envelope stage together as one crisp plane into the live hero
+        // Dissolve entire envelope stage together as one crisp plane into the live hero
         if (envRootRef.current) {
           tl.to(
             envRootRef.current,
-            { opacity: 0, duration: 0.41, ease: 'power2.out' },
-            1.24
+            { opacity: 0, duration: fadeDur, ease: 'power2.out' },
+            fadeStart
           );
         }
       } else if (openingStyle === 'bifold-doors') {
         const startDeg = doorDragStartRef.current * 75;
-        // Seal lifts & fades smoothly over 280ms (ease-in-out); doors begin weighted swing at 180ms (100ms overlap)
+        const sealDur = totalSec * 0.16;
+        const doorStart = totalSec * 0.10;
+        const doorDur = totalSec * 0.76;
+        const fadeStart = totalSec * 0.86;
+        const fadeDur = totalSec * 0.14;
+
         if (doorSealRef.current) {
           tl.to(
             doorSealRef.current,
-            { scale: 1.08, y: -8, opacity: 0, duration: 0.28, ease: 'power2.inOut' },
+            { scale: 1.08, y: -8, opacity: 0, duration: sealDur, ease: 'power2.inOut' },
             0
           );
         }
 
-        // Leaves swing deeply to ±88deg starting at 180ms with weighted ease-out deceleration (~1.5s total)
+        // Weighted wooden swing to ±88deg with ease-out deceleration; final crisp fade
         if (doorLeftRef.current) {
           tl.fromTo(
             doorLeftRef.current,
             { rotateY: -startDeg, opacity: 1 },
-            { rotateY: -88, duration: 1.12, ease: 'zariPaper' },
-            0.18
+            { rotateY: -88, duration: doorDur, ease: 'zariPaper' },
+            doorStart
           ).to(
             doorLeftRef.current,
-            { opacity: 0, duration: 0.2, ease: 'power2.out' },
-            1.3
+            { opacity: 0, duration: fadeDur, ease: 'power2.out' },
+            fadeStart
           );
         }
         if (doorRightRef.current) {
           tl.fromTo(
             doorRightRef.current,
             { rotateY: startDeg, opacity: 1 },
-            { rotateY: 88, duration: 1.12, ease: 'zariPaper' },
-            0.18
+            { rotateY: 88, duration: doorDur, ease: 'zariPaper' },
+            doorStart
           ).to(
             doorRightRef.current,
-            { opacity: 0, duration: 0.2, ease: 'power2.out' },
-            1.3
+            { opacity: 0, duration: fadeDur, ease: 'power2.out' },
+            fadeStart
           );
         }
       }
@@ -375,7 +402,7 @@ export function OpeningStage({
       gsapTlRef.current?.kill();
       gsapTlRef.current = null;
     };
-  }, [animating, openingStyle, prefersReduced]);
+  }, [animating, openingStyle, prefersReduced, totalSec]);
 
   const triggerOpen = useCallback(() => {
     if (animating || isOpen) return;
@@ -407,26 +434,14 @@ export function OpeningStage({
       // Ignore canvas-confetti errors in restricted webviews.
     }
 
-    const openDelayMs =
-      openingStyle === 'sarovar-ripple' || openingStyle === 'celestial-eclipse'
-        ? 480
-        : openingStyle === 'seam-glow-envelope'
-          ? 920
-          : openingStyle === 'bifold-doors'
-            ? 1500
-            : openingStyle === 'wax-envelope'
-              ? 1650
-              : openingStyle === 'royal-scroll'
-                ? 1350
-                : openingStyle === 'velvet-curtains' || openingStyle === 'palm-fan'
-                  ? 1450
-                  : 2200;
+    // CR-56: Honor designer-chosen openingDurationMs (default 3000ms) across all styles
+    const openDelayMs = effectiveDurationMs;
     // BUG-31: Only trigger parent unmount (keep animating=true until onExitComplete
     // so neither GSAP nor Motion rituals revert to closed state during exit).
     timerRef.current = window.setTimeout(() => {
       onOpen();
     }, openDelayMs);
-  }, [animating, isOpen, cancelHold, doorDrag, openingStyle, soundEnabled, prefersReduced, theme.confettiColors, onOpen]);
+  }, [animating, isOpen, cancelHold, doorDrag, effectiveDurationMs, soundEnabled, prefersReduced, theme.confettiColors, onOpen]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (animating || isOpen) return;
@@ -873,7 +888,7 @@ export function OpeningStage({
                   }
                   transition={
                     animating
-                      ? { duration: 1.35, ease: [0.22, 1, 0.36, 1], times: [0, 0.82, 1] }
+                      ? { duration: 1.35 * motionScale, ease: [0.22, 1, 0.36, 1], times: [0, 0.82, 1] }
                       : { type: 'spring', stiffness: 260, damping: 28 }
                   }
                 >
@@ -896,7 +911,7 @@ export function OpeningStage({
                   }
                   transition={
                     animating
-                      ? { duration: 1.35, ease: [0.22, 1, 0.36, 1], times: [0, 0.82, 1] }
+                      ? { duration: 1.35 * motionScale, ease: [0.22, 1, 0.36, 1], times: [0, 0.82, 1] }
                       : { type: 'spring', stiffness: 260, damping: 28 }
                   }
                 >
@@ -980,7 +995,7 @@ export function OpeningStage({
                     borderBottom: `2px solid ${palette.accent}`,
                   }}
                   animate={animating ? { y: '-104%' } : { y: '0%' }}
-                  transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: animating ? 0.08 : 0 }}
+                  transition={{ duration: 1.2 * motionScale, ease: [0.22, 1, 0.36, 1], delay: animating ? 0.08 * motionScale : 0 }}
                 >
                   <PaperGrainOverlay surface="dark" opacity={0.055} />
                   <div
@@ -997,7 +1012,7 @@ export function OpeningStage({
                     borderTop: `2px solid ${palette.accent}`,
                   }}
                   animate={animating ? { y: '104%' } : { y: '0%' }}
-                  transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: animating ? 0.08 : 0 }}
+                  transition={{ duration: 1.2 * motionScale, ease: [0.22, 1, 0.36, 1], delay: animating ? 0.08 * motionScale : 0 }}
                 >
                   <PaperGrainOverlay surface="dark" opacity={0.055} />
                   <div
@@ -1013,7 +1028,7 @@ export function OpeningStage({
                     background: 'linear-gradient(180deg, #5C3A21 0%, #2D1A0E 55%, #C8A24A 100%)',
                   }}
                   animate={animating ? { y: '-52vh' } : { y: 0 }}
-                  transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: animating ? 0.08 : 0 }}
+                  transition={{ duration: 1.2 * motionScale, ease: [0.22, 1, 0.36, 1], delay: animating ? 0.08 * motionScale : 0 }}
                 >
                   <span className="absolute -start-1 top-1/2 h-9 w-4 -translate-y-1/2 rounded-full bg-gradient-to-b from-[#F2D88F] via-[#C8A24A] to-[#8F6B24] shadow" />
                   <span className="absolute -end-1 top-1/2 h-9 w-4 -translate-y-1/2 rounded-full bg-gradient-to-b from-[#F2D88F] via-[#C8A24A] to-[#8F6B24] shadow" />
@@ -1026,7 +1041,7 @@ export function OpeningStage({
                     background: 'linear-gradient(0deg, #5C3A21 0%, #2D1A0E 55%, #C8A24A 100%)',
                   }}
                   animate={animating ? { y: '52vh' } : { y: 0 }}
-                  transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: animating ? 0.08 : 0 }}
+                  transition={{ duration: 1.2 * motionScale, ease: [0.22, 1, 0.36, 1], delay: animating ? 0.08 * motionScale : 0 }}
                 >
                   <span className="absolute -start-1 top-1/2 h-9 w-4 -translate-y-1/2 rounded-full bg-gradient-to-b from-[#F2D88F] via-[#C8A24A] to-[#8F6B24] shadow" />
                   <span className="absolute -end-1 top-1/2 h-9 w-4 -translate-y-1/2 rounded-full bg-gradient-to-b from-[#F2D88F] via-[#C8A24A] to-[#8F6B24] shadow" />
@@ -1124,7 +1139,7 @@ export function OpeningStage({
               </motion.div>
             )}
 
-            {/* ── RITUAL 8: Celestial Eclipse — Luxury Twilight Halo (BUG-29, instant 440ms reveal) ── */}
+            {/* ── RITUAL 8: Celestial Eclipse — Luxury Twilight Halo (CR-56 scaled) ── */}
             {openingStyle === 'celestial-eclipse' && (
               <motion.div
                 aria-hidden="true"
@@ -1133,7 +1148,7 @@ export function OpeningStage({
                   background: `radial-gradient(circle at 50% 48%, ${palette.doorPrimary} 0%, ${palette.backdrop} 86%)`,
                 }}
                 animate={animating ? { opacity: 0 } : { opacity: 1 }}
-                transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: totalSec * 0.92, ease: [0.22, 1, 0.36, 1] }}
               >
                 <PaperGrainOverlay surface="dark" opacity={0.05} />
                 <svg viewBox="0 0 430 800" className="h-full w-full" fill="none">
@@ -1245,13 +1260,13 @@ export function OpeningStage({
               <JaaliShadowSweep theme={theme} animating={animating} prefersReduced={Boolean(prefersReduced)} />
             )}
 
-            {/* ── RITUAL 12 (US-09): Sarovar Dawn Ripple (BUG-29 instant 440ms reveal) ── */}
+            {/* ── RITUAL 12 (US-09): Sarovar Dawn Ripple (CR-56 scaled) ── */}
             {openingStyle === 'sarovar-ripple' && (
               <motion.div
                 aria-hidden="true"
                 className="absolute inset-0 z-20"
                 animate={animating ? { opacity: 0, scale: 1.03 } : { opacity: 1, scale: 1 }}
-                transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: totalSec * 0.92, ease: [0.22, 1, 0.36, 1] }}
               >
                 <SarovarRipple theme={theme} animating={animating} prefersReduced={Boolean(prefersReduced)} />
               </motion.div>

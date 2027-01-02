@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
 import { firstGrapheme, takeGraphemes } from '@/lib/text/grapheme';
@@ -8,6 +8,11 @@ import { firstGrapheme, takeGraphemes } from '@/lib/text/grapheme';
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(DrawSVGPlugin);
 }
+
+const useIsomorphicLayoutEffect =
+  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
+const OUTER_RING_CIRCUMFERENCE = 2 * Math.PI * 82;
 
 interface MonogramCrestProps {
   hostNames: string;
@@ -53,20 +58,34 @@ export function MonogramCrest({
 }: MonogramCrestProps) {
   const [imgErr, setImgErr] = useState(false);
   const ringRef = useRef<SVGCircleElement | null>(null);
+  const hasAnimatedRef = useRef(false);
   const overrideText = customMonogram?.trim().slice(0, 6);
   const initials = overrideText || getInitials(hostNames);
   const showCustomCrest = Boolean(customMonogramUrl) && !imgErr;
 
-  useEffect(() => {
-    if (!animateRing || !ringRef.current) return;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  // BUG-33: Run synchronously before paint via useLayoutEffect (and only once per mount)
+  // so the outer geometric ring never flashes 100% -> 0% -> 100% right as the hero settles.
+  useIsomorphicLayoutEffect(() => {
+    const circle = ringRef.current;
+    if (!animateRing || !circle || hasAnimatedRef.current) return;
+    hasAnimatedRef.current = true;
+
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      circle.style.strokeDasharray = '';
+      circle.style.strokeDashoffset = '';
+      return;
+    }
 
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ringRef.current,
-        { drawSVG: '0%' },
-        { drawSVG: '100%', duration: 0.6, ease: 'power2.out' }
-      );
+      gsap.set(circle, {
+        strokeDasharray: OUTER_RING_CIRCUMFERENCE,
+        strokeDashoffset: OUTER_RING_CIRCUMFERENCE,
+      });
+      gsap.to(circle, {
+        strokeDashoffset: 0,
+        duration: 0.65,
+        ease: 'power2.out',
+      });
     });
     return () => ctx.revert();
   }, [animateRing]);

@@ -51,6 +51,17 @@ export type CurrencyCode = z.infer<typeof CurrencyCodeSchema>;
 export const PlanTierSchema = z.enum(['signature', 'royal', 'concierge']);
 export type PlanTier = z.infer<typeof PlanTierSchema>;
 
+export const OPENING_DURATION_PRESETS = [1500, 2200, 3000, 4000] as const;
+export const OpeningDurationSchema = z.union([
+  z.literal(1500),
+  z.literal(2200),
+  z.literal(3000),
+  z.literal(4000),
+]);
+export type OpeningDurationMs = z.infer<typeof OpeningDurationSchema>;
+
+export const DEFAULT_OPENING_DURATION_MS: OpeningDurationMs = 3000;
+
 export const OpeningStyleSchema = z.enum([
   'wax-envelope',
   'bifold-doors',
@@ -274,6 +285,7 @@ export const InvitationSchema = z.object({
   eventCategory: z.string().trim().min(1).max(60),
   themeId: z.string().trim().min(1).max(64),
   openingStyle: OpeningStyleSchema.default('wax-envelope'),
+  openingDurationMs: OpeningDurationSchema.optional(),
   sacredHeader: SacredHeaderSchema.default('none'),
   verseId: z.string().trim().max(64).optional(),
   customVerseText: z.string().trim().max(280).optional(),
